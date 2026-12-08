@@ -1,155 +1,121 @@
 #!/usr/bin/env python3
-"""Parallel phase runner for Shark Fitness (v3, 25 Nov 2026). Orchestration only: all product code is written by Claude Code.
+"""Shark Fitness v2 phase runner (amankeshri7542/Shark-Fitness-). Orchestration only: all product code is written by
+Claude Code (claude-fable-5-2, --effort xhigh, headless -p). Ported from indians-gym-orchestration/runner.py (8 Dec 2026)
+with: git/gh network calls under `timeout`, phase 'base' and extra 'merge' refs, Shark ports/env, per-process model pins.
 
-Usage: runner.py | runner.py --dry-run | runner.py --sync-state [msg] | runner.py --push-phase
-Create a STOP file in this dir to stop launching new Claude sessions (running ones finish their current step).
-
-- schedule.json defines a DAG of nodes (phases and Claude-run integration merges), a concurrency cap, and the stall timeout.
-- Each node runs in its own git worktree (P01 keeps the main checkout) on its own branch, in its own thread.
-- Every Claude session: claude-opus-5-5, --effort high, --dangerously-skip-permissions, --disallowedTools guardrails,
-  --session-id fixed up front so the runner can watch the session's jsonl for activity.
-- Stall detection: no jsonl / output / commit / index activity and no CPU in the session's process tree for
-  stall_minutes -> kill that session's process tree and resume it (claude --resume); after 2 stalled resumes, restart
-  the attempt fresh (the prompt's resume check picks up the progress file and uncommitted work).
-- Adoption: logs/<ID>.run.json records the live claude pid; a restarted runner waits on a live pid instead of
-  launching a duplicate.
-- Usage limits: a global gate pauses new launches for 30 minutes, then the limited session is resumed.
-- Pushes: plain fast-forward pushes of phase/* and integration/* branches only; never --force, never main.
-  The orchestration folder (no logs) is mirrored to the orphan branch orchestration/state."""
-import json, os, re, subprocess, sys, time, datetime, pathlib, shutil, threading, zoneinfo, uuid, signal, traceback
+Usage: runner.py | runner.py --sync-state [msg] | runner.py --push-phase | runner.py --status
+Create a STOP file in this dir to stop after the current step.
+- Phases from phases.json run in order (SHARK_LANES, default 1), each in a git worktree under WT_ROOT; a phase branch
+  starts from its first dependency's branch. Each phase: implementation (+3 continuations), fresh review session,
+  runner-verified checks.sh, up to 2 fix sessions while any check FAILs, plain push, draft PR to main. Never merges.
+- Global cap: never starts a Claude session while GLOBAL_CAP or more `claude -p` processes run box-wide (shared with cement).
+- Claude runs with --strict-mcp-config (no MCP servers: no Juice, no Vercel, no Gmail) and a deny list.
+- Usage limits: log the reset text, wait 30 min, resume the same session, forever. Stall guard: silent 45 min -> kill + resume."""
+import json, os, re, subprocess, sys, time, datetime, pathlib, shutil, threading, zoneinfo, glob
 
 ORCH = pathlib.Path("/workspace/shark-fitness-orchestration")
 REPO = pathlib.Path("/workspace/shark-fitness-repo")
+WT_ROOT = pathlib.Path("/workspace/sf-wt")
 LOGS = ORCH / "logs"; PHASES = ORCH / "phases"; PR = ORCH / "pr"
-STATE = ORCH / "state.json"; SCHED = ORCH / "schedule.json"
-MODEL = "claude-opus-5-5"
+STATE = ORCH / "state.json"
+MODEL = "claude-fable-5-2"   # `--model fable` resolves to this id (checked 8 Dec 2026 via modelUsage)
+EFFORT = "xhigh"   # Claude Code effort level "Extra high" (levels: low, medium, high, xhigh, max); also exported as CLAUDE_CODE_EFFORT_LEVEL so subagents inherit it
+FIRST_BASE = "integration/features"
 STATE_BRANCH = "orchestration/state"
 NODE_DIR = "/home/box/opt/node22"
+LANES = int(os.environ.get("SHARK_LANES", "1"))
+GLOBAL_CAP = int(os.environ.get("CLAUDE_GLOBAL_CAP", "6"))
+STALL_S = 45 * 60
 CLAUDE = "/home/box/.local/bin/claude" if os.path.exists("/home/box/.local/bin/claude") else (shutil.which("claude") or "claude")
-DENY_COMMON = ["Bash(git push*)", "Bash(git reset --hard*)", "Bash(git rebase*)", "Bash(git branch -D*)",
-        "Bash(git branch -d*)", "Bash(git push --force*)", "Bash(gh pr merge*)", "Bash(gh pr create*)",
-        "Bash(gh pr close*)", "Bash(gh pr comment*)", "Bash(gh pr review*)", "Bash(gh issue*)",
+DENY = ["Bash(git push*)", "Bash(git reset --hard*)", "Bash(git rebase*)", "Bash(git branch -D*)",
+        "Bash(git branch -d*)", "Bash(git push --force*)", "Bash(git worktree remove*)", "Bash(gh pr merge*)",
+        "Bash(gh pr create*)", "Bash(gh pr close*)", "Bash(gh pr comment*)", "Bash(gh pr review*)", "Bash(gh issue*)",
         "Bash(gh release*)", "Bash(gh repo*)", "Bash(git checkout main*)", "Bash(git switch main*)",
-        "Bash(git worktree*)", "Bash(pkill*)", "Bash(killall*)",
-        "Bash(vercel*)", "Bash(render*)", "Bash(flyctl*)", "Bash(railway*)"]
-DENY_PHASE = DENY_COMMON + ["Bash(git merge*)"]       # phase sessions never merge other branches
-DENY_INTEGRATE = DENY_COMMON                           # integration sessions merge phase branches into integration/*
-ENV = dict(os.environ, COREPACK_HOME="/home/box/.corepack", CI="1", TZ="Asia/Kolkata",
+        "Bash(vercel*)", "Bash(render*)", "Bash(flyctl*)", "Bash(railway*)", "Bash(catalyst*)", "Bash(eas *)",
+        "Bash(npm publish*)", "Bash(*tryjuice*)", "Bash(*juice.env*)", "Bash(*.secrets*)", "Read(/workspace/.secrets/**)",
+        "Bash(gh api*)", "Bash(npx vercel*)"]
+ENV = dict(os.environ, COREPACK_HOME="/home/box/.corepack", CI="1", TZ="Asia/Kolkata", SHARK_API_PORT="3600", PORT="3600", SHARK_MEMBER_DEV_PORT="3601", SHARK_ADMIN_DEV_PORT="3602",
+           SHARK_WEBSITE_PORT="3603", SHARK_E2E_PORT="3610", SHARK_E2E_RAZORPAY_PORT="3611", SHARK_API_DEV_ORIGIN="http://localhost:3600",
+           SHARK_API_URL="http://localhost:3600", SHARK_E2E_WORKERS="2", PLAYWRIGHT_WORKERS="2",
            PATH=f"{NODE_DIR}/bin:/home/box/.local/bin:" + os.environ.get("PATH", ""))
-NODE22 = rf"""test -x {NODE_DIR}/bin/node || {{ V=$(curl -fsSL https://nodejs.org/dist/index.json | python3 -c 'import json,sys;print(next(r["version"] for r in json.load(sys.stdin) if r["version"].startswith("v22.")))'); mkdir -p {NODE_DIR} && curl -fsSL https://nodejs.org/dist/$V/node-$V-linux-x64.tar.xz | tar -xJ -C {NODE_DIR} --strip-components=1; }}; test -x {NODE_DIR}/bin/pnpm || corepack enable --install-directory {NODE_DIR}/bin pnpm; node -v"""
-LIMIT_RE = re.compile(r"usage limit|hit your limit|limit reached|weekly limit|rate[ _-]?limit|429|overloaded|quota", re.I)
-SYNC_GLOBS = ["runner.py", "start-runner.sh", "phases.json", "schedule.json", "state.json", "STATUS.md", "PHASE-PLAN.md",
-              "PROMPT-GUIDE-NOTES.md", "README-ORCHESTRATION.md", "prompts/*", "phases/*.md", "phases/*.json", "pr/*"]
-POLL_S = 60
-SYNC_MAX_GAP_S = 20 * 60
-LIMIT_WAIT_S = 30 * 60
-GLOBAL_CLAUDE_CAP = int(os.environ.get("SHARK_GLOBAL_CLAUDE_CAP", "6"))  # all `claude -p` on the box (other projects too)
-TERMINAL = ("done", "done_with_issues")
-GIT_LOCK = threading.RLock(); STATE_LOCK = threading.RLock(); LOG_LOCK = threading.Lock()
-LIMIT = {"until": 0.0}
-class Stop(Exception): pass
+for k in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY"): ENV.pop(k, None)   # no paid API calls from tests
+
+for k in ("CLAUDE_CODE_SUBAGENT_MODEL","ANTHROPIC_DEFAULT_SONNET_MODEL","ANTHROPIC_DEFAULT_HAIKU_MODEL","ANTHROPIC_DEFAULT_OPUS_MODEL","ANTHROPIC_SMALL_FAST_MODEL","ANTHROPIC_MODEL"): ENV[k] = MODEL   # Fable only, incl. subagents/background tasks (per process; ~/.claude/settings.json untouched)
+ENV["CLAUDE_CODE_EFFORT_LEVEL"] = EFFORT
+LIMIT_RE = re.compile(r"usage limit|hit your [\w -]*limit|limit reached|limit .{0,3}resets|resets \d|5-hour|weekly limit|rate[ _-]?limit|429|overloaded|quota", re.I)
+SYNC_GLOBS = ["runner.py", "start-runner.sh", "checks.sh", "phases.json", "state.json", "STATUS.md", "PHASE-PLAN.md", "DECISIONS.md",
+              "PROMPT-GUIDE-NOTES.md", "README-ORCHESTRATION.md", "prompts/*", "phases/*.md",
+              "phases/*.json", "pr/*", "phases/*-screens/*.png"]
+PUSH_POLL_S = 60; PUSH_MAX_GAP_S = 20 * 60
+GIT_LOCK = threading.RLock(); STATE_LOCK = threading.RLock(); LAUNCH_LOCK = threading.Lock()
 
 def now(): return datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M IST")
 def log(msg):
-    line = f"[{now()}] {msg}"
-    with LOG_LOCK:
-        print(line, flush=True); LOGS.mkdir(exist_ok=True)
-        with open(LOGS / "runner.log", "a") as f: f.write(line + "\n")
-def sh(cmd, cwd=None, check=False, env=None):
-    r = subprocess.run(cmd, cwd=cwd or REPO, shell=True, capture_output=True, text=True, env=env or ENV)
+    line = f"[{now()}] {msg}"; print(line, flush=True)
+    LOGS.mkdir(exist_ok=True)
+    with open(LOGS / "runner.log", "a") as f: f.write(line + "\n")
+def load_state():
+    with STATE_LOCK: return json.loads(STATE.read_text()) if STATE.exists() else {"phases": {}}
+def update_state(fn, sync=True):
+    with STATE_LOCK:
+        s = load_state(); fn(s); STATE.write_text(json.dumps(s, indent=2)); write_status(s)
+    if sync: sync_state("state: " + ", ".join(f"{k}={v.get('state')}" for k, v in s.get("phases", {}).items()))
+    return s
+def set_phase(pid, **kw): return update_state(lambda s: s["phases"].setdefault(pid, {}).update(kw))
+def add_blocker(msg): update_state(lambda s: (s.setdefault("blockers", []).append(msg) if msg not in s.get("blockers", []) else None))
+def drop_blocker(msg): update_state(lambda s: s.__setitem__("blockers", [b for b in s.get("blockers", []) if b != msg]))
+NET_RE = re.compile(r"^\s*(git (fetch|push|pull|ls-remote|clone)\b|gh )")
+def sh(cmd, cwd=None, check=False, env=None, timeout=None):
+    if NET_RE.match(cmd): cmd = "timeout -k 10 150 " + cmd   # a hung git fetch stalled the gym runner twice (8 Dec)
+    r = subprocess.run(cmd, cwd=cwd or REPO, shell=True, capture_output=True, text=True, env=env or ENV, timeout=timeout)
     if check and r.returncode: raise RuntimeError(f"{cmd}: {r.stderr[-2000:]}")
     return r
 
-# ---------- schedule / state ----------
-def sched(): return json.loads(SCHED.read_text())
-def nodes(): return sched()["nodes"]
-def node(nid): return next(n for n in nodes() if n["id"] == nid)
-def titles(): return {p["id"]: p for p in json.loads((ORCH / "phases.json").read_text())["phases"]}
-def title(n): return n.get("title") or titles()[n["id"]]["title"]
-def branch(n):
-    if isinstance(n, str): n = node(n)
-    return n.get("branch") or f"phase/{n['id']}-{titles()[n['id']]['slug']}"
-def workdir(n):
-    return pathlib.Path(n["workdir"]) if n.get("workdir") else pathlib.Path(sched().get("worktree_root", "/workspace/sf-wt")) / n["id"]
-def ports(n):
-    i = [x["id"] for x in nodes()].index(n["id"]); lo = 18000 + i * 100
-    return f"{lo}-{lo + 99}"
-def load_state():
-    with STATE_LOCK: return json.loads(STATE.read_text()) if STATE.exists() else {"phases": {}}
-def save_state(s, sync=True):
-    with STATE_LOCK: STATE.write_text(json.dumps(s, indent=2)); write_status(s)
-    if sync: sync_state("state: " + ", ".join(f"{k}={v.get('state')}" for k, v in s.get("phases", {}).items()))
-def update(nid, sync=True, **kw):
-    with STATE_LOCK:
-        s = load_state(); st = s["phases"].setdefault(nid, {}); st.update(kw); save_state(s, sync=False)
-    if sync: sync_state(f"{nid}: " + ", ".join(f"{k}={v}" for k, v in kw.items())[:200])
-    return st
-def get(nid): return load_state()["phases"].get(nid, {})
-def blocker(msg, add=True):
-    with STATE_LOCK:
-        s = load_state(); bl = s.setdefault("blockers", [])
-        if add and msg not in bl: bl.append(msg)
-        if not add: s["blockers"] = [b for b in bl if b != msg]
-        save_state(s, sync=False)
+def plan():
+    ps = json.loads((ORCH / "phases.json").read_text())["phases"]
+    for i, p in enumerate(ps):
+        if "depends" not in p: p["depends"] = [ps[i - 1]["id"]] if i else []
+    return ps
+def branch(p): return f"phase/{p['id']}-{p['slug']}"
+def wt(p): return WT_ROOT / p["id"]
+def by_id(): return {p["id"]: p for p in plan()}
+def base_of(p):
+    d = by_id(); return branch(d[p["depends"][0]]) if p["depends"] else p.get("base", FIRST_BASE)
 
 def write_status(s):
-    try: ns = nodes()
-    except Exception: return
-    rows = ["| Node | Title | State | Branch | Base | PR | Checks (runner-verified) | Notes |", "|---|---|---|---|---|---|---|---|"]
-    for n in ns:
-        st = s["phases"].get(n["id"], {})
-        rows.append(f"| {n['id']} | {title(n)} | {st.get('state','pending')} | `{branch(n)}` | `{st.get('base','')}` | {st.get('pr','')} | {st.get('checks','')} | {st.get('note','')} |")
-    run = ["| Node | Session tag | pid | Last activity | Started |", "|---|---|---|---|---|"]
-    for n in ns:
-        st = s["phases"].get(n["id"], {})
-        if st.get("running"): r = st["running"]; run.append(f"| {n['id']} | {r.get('tag')} | {r.get('pid')} | {r.get('activity','')} | {r.get('started','')} |")
-    sc = sched()
-    txt = (f"# Shark Fitness build status\n\nUpdated {now()} by runner.py v3 (parallel). Model: `{MODEL}` (Claude Code CLI, effort high).\n"
-           f"Concurrency cap: {sc.get('cap')} Shark sessions (and at most {GLOBAL_CLAUDE_CAP} `claude -p` processes on the box in total); stall timeout {sc.get('stall_minutes')} min.\n\n"
-           f"Runner: `{ORCH}/runner.py`, log `{LOGS}/runner.log`, per-session logs `{LOGS}/<tag>-<n>.json`. Worktrees: `{sc.get('worktree_root')}/<ID>` (P01: `{REPO}`).\n"
-           f"Backups on origin: `phase/*` and `integration/*` branches (pushed after every commit), orchestration state on `{STATE_BRANCH}`.\n"
-           f"Last pushes: {json.dumps(s.get('pushes', {}))}\n\n## Nodes\n" + "\n".join(rows) +
-           "\n\n## Running sessions\n" + ("\n".join(run) if len(run) > 2 else "- none") +
-           "\n\n## Blockers / waiting\n" + ("\n".join(f"- {b}" for b in s.get("blockers", [])) or "- none") + "\n")
+    if not (ORCH / "phases.json").exists(): return
+    rows = ["| Phase | Title | Depends | State | Branch | PR | Checks (runner-verified) | Notes |", "|---|---|---|---|---|---|---|---|"]
+    for p in plan():
+        st = s["phases"].get(p["id"], {})
+        rows.append(f"| {p['id']} | {p['title']} | {','.join(p['depends']) or FIRST_BASE} | {st.get('state','pending')} | `{branch(p)}` | {st.get('pr','')} | {st.get('checks','')} | {st.get('note','')} |")
+    txt = (f"# Shark Fitness v2 build status\n\nUpdated {now()} by runner.py. Model: `{MODEL}` (Claude Code CLI, effort {EFFORT}). "
+           f"Lanes: {LANES}; global Claude session cap {GLOBAL_CAP}.\n\n"
+           f"Runner: `{ORCH}/runner.py`, log `{LOGS}/runner.log`. Worktrees: `{WT_ROOT}/<phase>`. First base: `{FIRST_BASE}`.\n"
+           f"Backups on origin: phase branches `phase/*` (pushed after every commit), orchestration state on `{STATE_BRANCH}`.\n"
+           f"Last pushes: {json.dumps(s.get('pushes', {}))}\n\n" + "\n".join(rows) +
+           "\n\n## Blockers / waiting\n" + ("\n".join(f"- {b}" for b in s.get("blockers", [])) or "- none") + "\n" +
+           (f"\nFinished: {s['finished']}\n" if s.get("finished") else ""))
     (ORCH / "STATUS.md").write_text(txt)
 
 def section(pid):
     text = (ORCH / "PHASE-PLAN.md").read_text()
-    b = re.search(r"^## Environment bootstrap.*?(?=^## |\Z)", text, re.S | re.M)
-    boot = b.group(0).strip() if b else ""
-    if not re.match(r"P\d\d$", pid): return boot
     m = re.search(rf"^## Phase {pid}:.*?(?=^## |\Z)", text, re.S | re.M)
-    return (boot + "\n\n" if boot else "") + (m.group(0).strip() if m else f"(section for {pid} not found; read PHASE-PLAN.md)")
-
-def parallel_note(n, wd):
-    lines = []
-    if n.get("note"): lines.append("- " + n["note"])
-    lines.append(f"- Parallel build: other Claude Code sessions work on this machine at the same time in other git worktrees. Yours is {wd}. "
-                 f"For any server you start (API smoke, Vite, Playwright webServer) use ports {ports(n)}; if a script or config hard-codes a port, "
-                 "make it overridable by an environment variable that keeps the current default. Use your own mktemp SHARK_DB and temp dirs. "
-                 "Only stop processes you started yourself; never pkill or killall by name.")
-    if n["kind"] == "phase" and n["id"] not in ("P01",):
-        lines.append("- Where your phase spec depends on a phase that is not on your branch, build against the interface PHASE-PLAN.md describes for it, keep that seam small, "
-                     "and list it under a heading \"## Integration notes\" in your notes file (what you assumed, which files, what the integration session must wire up). "
-                     "Do not build the other phase's features yourself. Keep churn in shared files (root package.json, pnpm-lock.yaml, shared contracts, routers and layouts, CI workflow) "
-                     "to additions, and put schema changes in as few migration files as possible so a later merge can renumber them.")
-        lines.append("- If the @shark/e2e Playwright harness from P01 is not on your branch, cover your flows with integration and component tests plus a manual Playwright check with screenshots, "
-                     "and list the e2e specs P08 should add in your notes. If it is on your branch, add e2e specs for your flows.")
-    return "\n".join(lines)
-
-def render(tpl, n, base, wd):
+    sec = m.group(0).strip() if m else f"(section for {pid} not found; read PHASE-PLAN.md)"
+    b = re.search(r"^## Environment bootstrap.*?(?=^## |\Z)", text, re.S | re.M)
+    pb = None
+    return (b.group(0).strip() + "\n\n" if b else "") + (pb.group(0).strip() + "\n\n" if pb else "") + sec
+def is_platform(pid): return True   # every Shark v2 phase stacks its PR on the previous phase
+def render(tpl, p, extra=""):
     t = (ORCH / "prompts" / tpl).read_text()
-    base_sha = sh(f"git rev-parse --short {base}").stdout.strip() or sh(f"git rev-parse --short origin/{base}").stdout.strip()
-    merge_list = "\n".join(f"  {i+1}. {branch(m)} (phase {m}: {titles()[m]['title']})" for i, m in enumerate(n.get("merge", [])))
-    for k, v in {"ID": n["id"], "TITLE": title(n), "BRANCH": branch(n), "BASE": base, "BASE_SHA": base_sha, "WORKDIR": str(wd),
-                 "PORTS": ports(n), "PARALLEL": parallel_note(n, wd), "MERGE_LIST": merge_list, "SECTION": section(n["id"])}.items():
+    for k, v in {"ID": p["id"], "TITLE": p["title"], "BRANCH": branch(p), "BASE": base_of(p), "WT": str(wt(p)),
+                 "SECTION": section(p["id"]), "MERGE_NOTE": extra,
+                 "DECISIONS": (ORCH / "DECISIONS.md").read_text() if (ORCH / "DECISIONS.md").exists() else ""}.items():
         t = t.replace("{{" + k + "}}", v)
     return t
 
 # ---------- backups to origin (plain pushes only, never --force) ----------
-def pushable(b): return bool(b) and b not in ("main", "master") and (b.startswith("phase/") or b.startswith("integration/"))
 def push_branch(b):
-    if not pushable(b): return False
+    if not b or b in ("main", "master") or not b.startswith("phase/"): return False
     msg = ""; r = None
     with GIT_LOCK:
         if sh(f"git rev-parse --verify --quiet refs/heads/{b}").returncode: return False
@@ -159,12 +125,10 @@ def push_branch(b):
             if sh(f"git merge-base --is-ancestor origin/{b} {b}").returncode:
                 msg = f"push of {b} skipped: origin/{b} has diverged from local (no force-push; needs a human)"
         if not msg: r = sh(f"git push --quiet -u origin refs/heads/{b}:refs/heads/{b}")
-    if msg: log(msg); blocker(msg); return False
+    if msg: log(msg); add_blocker(msg); return False
     if r.returncode: log(f"push of {b} failed: {r.stderr.strip()[-300:]}"); return False
-    head = sh(f"git rev-parse --short {b}").stdout.strip()
-    log(f"pushed {b} @ {head}")
-    with STATE_LOCK:
-        s = load_state(); s.setdefault("pushes", {})[b] = f"{head} at {now()}"; save_state(s, sync=False)
+    head = sh(f"git rev-parse --short {b}").stdout.strip(); log(f"pushed {b} @ {head}")
+    update_state(lambda s: s.setdefault("pushes", {}).__setitem__(b, f"{head} at {now()}"), sync=False)
     return True
 
 def sync_state(msg="sync"):
@@ -189,338 +153,295 @@ def sync_state(msg="sync"):
         finally:
             sh("rm -f " + idx)
 
-# ---------- process helpers ----------
-def proc_table():
-    t = {}
-    for d in os.listdir("/proc"):
-        if not d.isdigit(): continue
-        try:
-            raw = open(f"/proc/{d}/stat").read(); rest = raw[raw.rindex(")") + 2:].split()
-            t[int(d)] = (int(rest[1]), int(rest[11]) + int(rest[12]), rest[0])   # ppid, utime+stime, state
-        except Exception: pass
-    return t
-def descendants(pid, t=None):
-    t = t or proc_table(); kids = {}
-    for p, (pp, _, _) in t.items(): kids.setdefault(pp, []).append(p)
-    out, stack = [], [pid]
-    while stack:
-        for c in kids.get(stack.pop(), []): out.append(c); stack.append(c)
-    return out
-def is_claude(pid):
-    try:
-        if open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[0] == "Z": return False
-        return "claude" in open(f"/proc/{pid}/cmdline", "rb").read().decode(errors="ignore")
-    except Exception: return False
-def kill_tree(pid, proc=None):
-    pids = descendants(pid) + [pid]
-    for sig in (signal.SIGTERM, signal.SIGKILL):
-        for p in pids:
-            try: os.kill(p, sig)
-            except Exception: pass
-        for _ in range(30):
-            if not any(os.path.exists(f"/proc/{p}") and is_alive_any(p) for p in pids): break
-            time.sleep(1)
-    if proc:
-        try: proc.wait(timeout=10)
-        except Exception: pass
-def is_alive_any(pid):
-    try: return open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[0] != "Z"
-    except Exception: return False
-def count_claude_p():
-    n = 0
-    for d in os.listdir("/proc"):
-        if d.isdigit():
+def project_dir(cwd): return pathlib.Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(cwd))
+class Watcher(threading.Thread):
+    """While a session runs: push its branch after commits / every 20 min; kill it if its transcript is silent > STALL_S."""
+    def __init__(self, b, cwd, proc, started):
+        super().__init__(daemon=True); self.b, self.cwd, self.proc, self.started = b, cwd, proc, started
+        self.stop = threading.Event(); self.killed = False
+    def run(self):
+        last = time.time()
+        while not self.stop.wait(PUSH_POLL_S):
             try:
-                c = open(f"/proc/{d}/cmdline", "rb").read().split(b"\0")
-                if c and b"claude" in c[0].rsplit(b"/", 1)[-1] + c[0] and b"-p" in c and is_alive_any(int(d)): n += 1
-            except Exception: pass
+                if self.b and (push_branch(self.b) or time.time() - last >= PUSH_MAX_GAP_S):
+                    sync_state(f"progress sync during {self.b}"); last = time.time()
+                fs = glob.glob(str(project_dir(self.cwd) / "*.jsonl"))
+                newest = max([os.path.getmtime(f) for f in fs] + [self.started])
+                if time.time() - newest > STALL_S and self.proc.poll() is None:
+                    kids = sh(f"pgrep -P {self.proc.pid}").stdout.split()
+                    busy = any(sh(f"pgrep -P {k}").stdout.strip() for k in kids)   # a long test run is not a stall
+                    if not busy:
+                        log(f"session in {self.cwd} silent {int(time.time()-newest)}s: killing pid {self.proc.pid} (will resume)")
+                        self.killed = True; self.proc.terminate(); time.sleep(20); self.proc.kill() if self.proc.poll() is None else None
+            except Exception as e:
+                print(f"[{now()}] watcher error: {e}", flush=True)
+
+MIN_FREE_MB = int(os.environ.get("SHARK_MIN_FREE_MB", "900"))
+def mem_avail_mb():
+    try:
+        for l in open("/proc/meminfo"):
+            if l.startswith("MemAvailable:"): return int(l.split()[1]) // 1024
+    except Exception: pass
+    return 99999
+def claude_count():
+    n = 0
+    for l in sh("pgrep -af -- ' -p '").stdout.splitlines():
+        parts = l.split()
+        if len(parts) > 2 and parts[1].endswith("/claude") or (len(parts) > 2 and parts[1] == "claude"):
+            if parts[2] == "-p": n += 1
     return n
-def mem_avail_gb():
-    for l in open("/proc/meminfo"):
-        if l.startswith("MemAvailable:"): return int(l.split()[1]) / 1048576
-    return 99.0
-def mtime(p):
-    try: return os.path.getmtime(p)
-    except Exception: return 0.0
-def jsonl_dir(wd): return pathlib.Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(wd))
-def newest_jsonl(wd):
-    d = jsonl_dir(wd)
-    try: return max((f.stat().st_mtime for f in d.glob("*.jsonl")), default=0.0)
-    except Exception: return 0.0
 
-def gate():
-    """Block while STOP exists (raise) or a usage-limit pause is active."""
-    while True:
-        if (ORCH / "STOP").exists(): raise Stop()
-        w = LIMIT["until"] - time.time()
-        if w <= 0: return
-        time.sleep(min(w, 60))
-
-# ---------- Claude sessions ----------
-def run_claude(n, prompt, tag, resume=None, max_turns=400):
-    """Run (or adopt) one claude -p session for node n, with stall detection and usage-limit handling. Returns the result JSON."""
-    nid = n["id"]; wd = workdir(n); b = branch(n)
-    deny = DENY_INTEGRATE if n["kind"] == "integrate" else DENY_PHASE
-    original = prompt; stall_resumes = 0; errors = 0
-    stall_s = int(sched().get("stall_minutes", 30)) * 60
-    runfile = LOGS / f"{nid}.run.json"
-    while True:
-        rec = None
+SESS = ORCH / "sessions"
+def _sess_file(tag): return SESS / (tag.split("-")[0] + ".json")
+def _sess_load(tag):
+    try: return json.loads(_sess_file(tag).read_text())
+    except Exception: return None
+def _sess_save(tag, **kw):
+    try:
+        SESS.mkdir(exist_ok=True); f = _sess_file(tag); rec = _sess_load(tag) or {}; rec.update(kw)
+        t = f.with_suffix(".tmp"); t.write_text(json.dumps(rec)); os.replace(t, f)
+    except Exception as e: print(f"[{now()}] session record failed: {e}", flush=True)
+def _track_session(tag, base, cwd, proc, started):
+    """Remember the live session id so a runner restart (e.g. to change effort) can --resume the same session instead of starting over."""
+    last = None
+    while proc.poll() is None:
         try:
-            rec = json.loads(runfile.read_text()) if runfile.exists() else None
-            if rec and not (rec.get("tag") == tag and is_claude(int(rec["pid"]))): rec = None
-        except Exception: rec = None
-        proc = None
-        if rec:
-            pid = int(rec["pid"]); out = pathlib.Path(rec["out"]); err = pathlib.Path(rec["err"]); sid = rec.get("session_id")
-            log(f"{nid}: adopting live claude session {tag} pid {pid} (session {sid})")
-        else:
-            gate()
-            while count_claude_p() >= GLOBAL_CLAUDE_CAP:
-                gate(); time.sleep(60)
-            k = 1
-            while (LOGS / f"{tag}-{k}.json").exists() and (LOGS / f"{tag}-{k}.json").stat().st_size > 0: k += 1
-            out = LOGS / f"{tag}-{k}.json"; err = LOGS / f"{tag}-{k}.err"
-            sid = resume or str(uuid.uuid4())
-            cmd = [CLAUDE, "-p", prompt, "--model", MODEL, "--effort", "high", "--dangerously-skip-permissions",
-                   "--add-dir", str(ORCH), "--max-turns", str(max_turns), "--output-format", "json", "--disallowedTools", *deny]
-            cmd += ["--resume", resume] if resume else ["--session-id", sid]
-            log(f"{nid}: claude run {tag} #{k} (resume={resume}) in {wd}")
-            with open(out, "w") as o, open(err, "w") as e:
-                proc = subprocess.Popen(cmd, cwd=wd, stdout=o, stderr=e, stdin=subprocess.DEVNULL, env=ENV, start_new_session=True)
-            pid = proc.pid
-            runfile.write_text(json.dumps({"pid": pid, "tag": tag, "out": str(out), "err": str(err), "session_id": sid,
-                                           "workdir": str(wd), "started": now()}))
-        update(nid, sync=False, running={"tag": tag, "pid": pid, "started": now(), "activity": now()})
-        outcome = watch(n, pid, proc, out, err, wd, b, stall_s)
-        try: runfile.unlink()
+            sid = latest_session(cwd, started)
+            if sid and sid != last: _sess_save(tag, tag=tag, base=base, sid=sid, active=True, updated=now()); last = sid
         except Exception: pass
-        update(nid, sync=False, running=None)
-        push_branch(b); sync_state(f"after {tag} ({nid})")
-        if outcome == "stalled":
-            stall_resumes += 1
-            if sid and stall_resumes <= 2 and jsonl_dir(wd).joinpath(f"{sid}.jsonl").exists():
-                log(f"{nid}: session {tag} stalled > {stall_s//60} min; killed and resuming session {sid} ({stall_resumes}/2)")
-                resume = sid; prompt = ("Your previous turn stalled and was stopped by the orchestrator. Continue the task from where you stopped: "
-                                        "check git status, your notes and progress file first, commit any finished work, and avoid long-running "
-                                        "commands that don't exit on their own (start servers in the background and stop them when done).")
-            else:
-                log(f"{nid}: session {tag} stalled again; restarting the attempt fresh (the prompt resumes from the progress file)")
-                resume = None; prompt = original; stall_resumes = 0
-            continue
-        raw = (out.read_text() if out.exists() else "") + (err.read_text() if err.exists() else "")
+        time.sleep(20)
+
+def run_claude(prompt, tag, cwd, resume=None, max_turns=400, push=None):
+    attempt = 0
+    base = re.sub(r"-cont\d+$", "", tag); rec = _sess_load(tag)
+    if resume is None and rec and rec.get("active") and rec.get("base") == base and rec.get("sid"):
+        resume = rec["sid"]; prompt = "The orchestration runner was restarted (settings change: effort level). Continue the task from exactly where you stopped; check your progress file, git status and git log first, and do not redo finished work."
+        log(f"{tag}: resuming interrupted session {resume} after runner restart")
+    while True:
+        if (ORCH / "STOP").exists(): log(f"STOP file present; {tag} not started"); raise SystemExit(0)
+        attempt += 1
+        out = LOGS / f"{tag}-{attempt}.json"; err = LOGS / f"{tag}-{attempt}.err"
+        cmd = [CLAUDE, "-p", prompt, "--model", MODEL, "--effort", EFFORT, "--dangerously-skip-permissions",
+               "--add-dir", str(ORCH), "--strict-mcp-config", "--max-turns", str(max_turns), "--output-format", "json",
+               "--disallowedTools", *DENY]
+        if resume: cmd += ["--resume", resume]
+        with LAUNCH_LOCK:
+            waited = False
+            while claude_count() >= GLOBAL_CAP:
+                if not waited: log(f"{tag}: {claude_count()} Claude sessions already running (cap {GLOBAL_CAP}); waiting"); waited = True
+                time.sleep(60)
+            t0 = time.time()
+            while mem_avail_mb() < MIN_FREE_MB and time.time() - t0 < 1800:
+                if t0 and int(time.time() - t0) < 61: log(f"{tag}: only {mem_avail_mb()} MB RAM available (< {MIN_FREE_MB}); waiting up to 30 min")
+                time.sleep(60)
+            log(f"claude run {tag} attempt {attempt} (resume={resume}) in {cwd}")
+            o, e = open(out, "w"), open(err, "w")
+            started = time.time()
+            proc = subprocess.Popen(cmd, cwd=cwd, stdout=o, stderr=e, env=ENV)
+            time.sleep(5)
+        w = Watcher(push, cwd, proc, started); w.start()
+        threading.Thread(target=_track_session, args=(tag, base, cwd, proc, started), daemon=True).start()
+        try: rc = proc.wait()
+        finally:
+            w.stop.set(); w.join(timeout=120); o.close(); e.close()
+        if push: push_branch(push); sync_state(f"after {tag} attempt {attempt}")
+        raw = out.read_text() + err.read_text()
         try: res = json.loads(out.read_text().strip().splitlines()[-1])
         except Exception: res = {}
+        if w.killed:
+            sid = res.get("session_id") or latest_session(cwd, started)
+            if sid: resume = sid; prompt = "Your previous turn stalled and was restarted. Continue the task from where you stopped; check your progress file, git status and git log first."
+            continue
         limited = (res.get("is_error") and LIMIT_RE.search(str(res.get("result", "")) + str(res.get("api_error_status", "")))) \
                   or (not res and LIMIT_RE.search(raw))
         if limited:
-            LIMIT["until"] = max(LIMIT["until"], time.time() + LIMIT_WAIT_S)
-            msg = f"Claude usage limit hit (latest during {tag}); new sessions paused, retrying every 30 min"
-            blocker(msg); log(f"{nid}: {msg}: {str(res.get('result',''))[:200] or raw[-200:]}")
-            resume = res.get("session_id") or sid
-            prompt = "You were interrupted by a usage limit. Continue the task from where you stopped; check your progress file and git status first."
-            time.sleep(60); gate(); blocker(msg, add=False)
+            _rm = re.search(r"resets?[^\n\"]{0,60}", str(res.get("result", "")) + raw, re.I)
+            msg = f"{now()}: Claude usage limit hit during {tag}; limit says: {_rm.group(0) if _rm else 'reset time unknown'}; retrying every 30 min and resuming the same session"
+            add_blocker(msg); log(msg)
+            sid = res.get("session_id") or latest_session(cwd, started)
+            if sid: resume = sid; prompt = "You were interrupted by a usage limit. Continue the task from where you stopped; check your progress file first."
+            time.sleep(1800); drop_blocker(msg)
             continue
-        if not res:
-            errors += 1
-            if errors <= 4:
-                log(f"{nid}: claude run {tag} produced no JSON ({raw.strip()[-200:]!r}); retry in 2 min")
-                time.sleep(120)
-                if sid and jsonl_dir(wd).joinpath(f"{sid}.jsonl").exists():
-                    resume = sid; prompt = "Your previous run ended unexpectedly. Continue the task from where you stopped; check your progress file and git status first."
-                continue
-        log(f"{nid}: claude run {tag} finished subtype={res.get('subtype')} turns={res.get('num_turns')} cost={res.get('total_cost_usd')}")
+        if res.get("is_error") and (res.get("num_turns") or 0) <= 1 and not w.killed:
+            msg = f"{now()}: {tag} ended at once with an error ({str(res.get('result',''))[:120]}); waiting 10 min then retrying"
+            add_blocker(msg); log(msg); time.sleep(600); drop_blocker(msg)
+            continue
+        if not res and attempt < 6:
+            log(f"claude run {tag} produced no JSON (rc={rc}); retry in 2 min"); time.sleep(120)
+            sid = latest_session(cwd, started)
+            if sid: resume = sid; prompt = "Your previous run ended unexpectedly. Continue the task from where you stopped; check your progress file, git status and git log first."
+            continue
+        _sess_save(tag, active=False, finished=now())
+        log(f"claude run {tag} finished rc={rc} subtype={res.get('subtype')} turns={res.get('num_turns')} cost={res.get('total_cost_usd')}")
         return res
 
-def watch(n, pid, proc, out, err, wd, b, stall_s):
-    """Wait for the session; push new commits each minute; return 'exited' or 'stalled'."""
-    nid = n["id"]; last_act = time.time(); last_sync = time.time(); cpu_prev = {}
-    idx = sh("git rev-parse --git-path index", cwd=wd).stdout.strip()
-    idx = idx if os.path.isabs(idx) else str(pathlib.Path(wd) / idx)
-    while True:
-        alive = (proc.poll() is None) if proc else is_claude(pid)
-        if not alive: return "exited"
-        time.sleep(POLL_S)
-        try:
-            if push_branch(b) or time.time() - last_sync >= SYNC_MAX_GAP_S: sync_state(f"progress sync during {nid}"); last_sync = time.time()
-        except Exception as e: print(f"[{now()}] {nid} push error: {e}", flush=True)
-        ct = sh(f"git log -1 --format=%ct {b}").stdout.strip()
-        act = max(mtime(out), mtime(err), newest_jsonl(wd), mtime(idx), float(ct or 0))
-        t = proc_table(); busy = False; cur = {}
-        for p in descendants(pid, t):
-            cur[p] = t[p][1]
-            if cur[p] - cpu_prev.get(p, 0 if p not in cpu_prev and cpu_prev else cur[p]) >= 100: busy = True   # >= 1 s CPU in the interval
-        cpu_prev = cur
-        if busy: act = time.time()
-        if act > last_act:
-            last_act = act
-            update(nid, sync=False, running={**(get(nid).get("running") or {}), "activity": datetime.datetime.fromtimestamp(act, zoneinfo.ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M IST")})
-        if time.time() - last_act > stall_s:
-            log(f"{nid}: no activity for {int((time.time()-last_act)//60)} min (jsonl, output, commits, index, CPU); killing pid {pid} tree")
-            kill_tree(pid, proc); return "stalled"
+def latest_session(cwd, since):
+    fs = [f for f in glob.glob(str(project_dir(cwd) / "*.jsonl")) if os.path.getmtime(f) >= since]
+    return pathlib.Path(max(fs, key=os.path.getmtime)).stem if fs else None
 
-# ---------- per-node flow ----------
-def progress_done(nid):
-    try: return json.loads((PHASES / f"{nid}-progress.json").read_text()).get("status") == "done"
+def progress_done(pid):
+    try: return json.loads((PHASES / f"{pid}-progress.json").read_text()).get("status") == "done"
     except Exception: return False
-def dirty(wd): return bool(sh("git status --porcelain", cwd=wd).stdout.strip())
 
-def checks(wd, n):
-    sh(NODE22)
-    lo = int(ports(n).split("-")[0])
-    r = sh(f"export SHARK_DB=$(mktemp -d)/shark.db PORT={lo+90} E2E_PORT={lo+91}; pnpm install --frozen-lockfile >/dev/null 2>&1; C='typecheck lint test build'; grep -q '\"e2e\"' package.json && C=\"$C e2e\"; for c in $C; do pnpm $c >/tmp/sf-{n['id']}-$c.log 2>&1 && echo \"$c:pass\" || echo \"$c:FAIL\"; done", cwd=pathlib.Path(wd) / "shark-fitness")
-    return " ".join(r.stdout.split())
+def checks(cwd):
+    if (ORCH / "checks.sh").exists():
+        r = sh(f"timeout 5400 bash '{ORCH}/checks.sh' '{cwd}'", cwd=cwd)
+    else:
+        r = sh("npm ci >/dev/null 2>&1; for c in typecheck lint test build; do npm run $c >/tmp/shark-$c.log 2>&1 && echo \"$c:pass\" || echo \"$c:FAIL\"; done", cwd=cwd, timeout=5400)
+    return " ".join(l for l in r.stdout.split() if ":" in l)[-400:] or f"checks produced no result (rc={r.returncode})"
 
-def resolve_base(n):
-    st = get(n["id"])
-    if st.get("base"): return st["base"]
-    return n.get("base") or branch(n["base_from"])
-
-def ensure_worktree(n, base):
-    b = branch(n); wd = workdir(n)
+def ensure_worktree(p):
+    """Worktree WT_ROOT/<id> on the phase branch: reuse local branch, else origin's (fresh box), else create from base."""
+    b, path, base = branch(p), wt(p), base_of(p)
     with GIT_LOCK:
         sh("git fetch origin --quiet")
         local = sh(f"git rev-parse --verify --quiet refs/heads/{b}").returncode == 0
         remote = sh(f"git rev-parse --verify --quiet refs/remotes/origin/{b}").returncode == 0
-        if wd == REPO:
-            if sh("git branch --show-current").stdout.strip() != b:
-                if local: sh(f"git checkout {b}", check=True)
-                elif remote: sh(f"git checkout -b {b} --track origin/{b}", check=True)
-                else: sh(f"git checkout -b {b} {base if sh(f'git rev-parse --verify --quiet {base}').returncode == 0 else 'origin/' + base}", check=True)
-            return wd
-        if (wd / ".git").exists():
-            cur = sh("git branch --show-current", cwd=wd).stdout.strip()
-            if cur != b: raise RuntimeError(f"worktree {wd} is on {cur!r}, expected {b}")
-            if remote and sh(f"git merge-base --is-ancestor {b} origin/{b}").returncode == 0: sh(f"git merge --ff-only origin/{b}", cwd=wd)
-            return wd
-        sh("git worktree prune"); wd.parent.mkdir(parents=True, exist_ok=True)
-        if local: sh(f"git worktree add '{wd}' {b}", check=True)
-        elif remote: sh(f"git worktree add --track -b {b} '{wd}' origin/{b}", check=True); log(f"{n['id']}: restored {b} from origin")
-        else:
-            start = base if sh(f"git rev-parse --verify --quiet refs/heads/{base}").returncode == 0 else f"origin/{base}"
-            sh(f"git worktree add -b {b} '{wd}' {start}", check=True)
-            log(f"{n['id']}: created worktree {wd} on {b} from {start} @ {sh(f'git rev-parse --short {b}').stdout.strip()}")
-    return wd
+        if not local:
+            if remote: sh(f"git branch --track {b} origin/{b}", check=True); log(f"restored {b} from origin")
+            else:
+                start = base if sh(f"git rev-parse --verify --quiet refs/heads/{base}").returncode == 0 else f"origin/{base}"
+                sh(f"git branch {b} {start}", check=True)
+        if not (path / ".git").exists():
+            sh("git worktree prune"); WT_ROOT.mkdir(exist_ok=True)
+            if path.exists(): path.rename(str(path) + f".stale-{int(time.time())}")
+            sh(f"git worktree add '{path}' {b}", check=True)
+        elif remote and sh(f"git merge-base --is-ancestor {b} origin/{b}", cwd=path).returncode == 0:
+            sh(f"git merge --ff-only origin/{b}", cwd=path)
+    # merge the other dependency branches (runner tries; on conflict Claude does it)
+    pending = []
+    d = by_id()
+    refs = []
+    for dep in p["depends"][1:]:
+        db = branch(d[dep]); refs.append(db if sh(f"git rev-parse --verify --quiet refs/heads/{db}").returncode == 0 else f"origin/{db}")
+    refs += p.get("merge", [])
+    busy = bool(sh("git status --porcelain", cwd=path).stdout.strip()) or sh("git rev-parse -q --verify MERGE_HEAD", cwd=path).returncode == 0
+    for ref in refs:
+        if sh(f"git merge-base --is-ancestor {ref} HEAD", cwd=path).returncode == 0: continue
+        if busy: pending.append(ref); continue   # never abort a merge/edit a Claude session left in progress
+        r = sh(f"git merge --no-edit {ref}", cwd=path)
+        if r.returncode:
+            sh("git merge --abort", cwd=path); pending.append(ref); log(f"{p['id']}: merge of {ref} conflicts; Claude will merge it")
+        else: log(f"{p['id']}: merged {ref}")
+    return pending
 
-def open_pr(n, base, wd):
-    b = branch(n)
+def open_pr(p):
+    b, base = branch(p), (base_of(p) if is_platform(p["id"]) else "main")   # platform PRs stack on the previous phase
     push_branch(b)
-    if sh(f"git rev-parse --verify --quiet refs/remotes/origin/{b}").returncode: raise RuntimeError(f"{b} is not on origin")
+    sh(f"git push -u origin {b}", check=True)   # never force
     existing = sh(f"gh pr list --head {b} --state all --json url -q '.[0].url'").stdout.strip()
     if existing: return existing
-    f = PR / f"{n['id']}.md"
-    body = f.read_text() if f.exists() else f"{n['id']}: {title(n)}\n\nSee PHASE-PLAN.md."
-    lines = body.splitlines(); hdr = bool(lines) and lines[0].startswith("#")
-    ttl = lines[0].lstrip("# ").strip() if hdr else f"{n['id']}: {title(n)}"
-    rest = "\n".join(lines[1:]) if hdr else body
-    kind = "integration merge (done by Claude Code)" if n["kind"] == "integrate" else f"Phase {n['id']} of the Shark Fitness build plan"
-    rest += f"\n\n---\nStacked PR: base `{base}`. {kind}. Code written by Claude Code (`{MODEL}`){'' if n['kind']=='integrate' else ', reviewed by a separate fresh Claude Code session'}. Built in parallel with other phases; integration branches combine them. Not merged automatically; please review."
-    bf = PR / f"{n['id']}.body.md"; bf.write_text(rest)
-    r = sh(f"gh pr create --base '{base}' --head '{b}' --title {json.dumps(ttl[:200])} --body-file '{bf}'")
+    f = PR / f"{p['id']}.md"
+    body = f.read_text() if f.exists() else f"Phase {p['id']}: {p['title']}\n\nSee PHASE-PLAN.md."
+    lines = body.splitlines(); hashed = bool(lines) and lines[0].startswith("#")
+    title = lines[0].lstrip("# ").strip() if hashed else f"{p['id']}: {p['title']}"
+    rest = "\n".join(lines[1:]) if hashed else body
+    rest += (f"\n\n---\nPhase {p['id']} of the Shark Fitness v2 build plan (orchestration on branch `{STATE_BRANCH}`). "
+             f"Branch starts from `{base_of(p)}`, so this PR also contains earlier phases until they are merged. Code written by "
+             f"Claude Code (`{MODEL}`), reviewed by a separate fresh Claude Code session. Runner-verified checks: "
+             f"{load_state()['phases'].get(p['id'], {}).get('checks', 'n/a')}. Not merged automatically; please review.")
+    bf = PR / f"{p['id']}.body.md"; bf.write_text(rest)
+    r = sh(f"gh pr create --draft --base '{base}' --head '{b}' --title {json.dumps(title[:200])} --body-file '{bf}'")
     if r.returncode: raise RuntimeError(r.stderr)
     return r.stdout.strip().splitlines()[-1]
 
-def run_node(n):
-    nid = n["id"]; b = branch(n)
-    base = resolve_base(n)
-    log(f"=== {nid} {title(n)} (branch {b}, base {base}) ===")
-    sh(NODE22)
-    wd = ensure_worktree(n, base)
-    st = get(nid)
-    if not st.get("base"): update(nid, base=base, base_sha=sh(f"git merge-base {b} {base}").stdout.strip()[:9])
-    st = get(nid)
-    work_state = "integrating" if n["kind"] == "integrate" else "implementing"
-    if st.get("state") in (None, "pending", "implementing", "integrating"):
-        update(nid, state=work_state)
-        tpl = "integrate-template.md" if n["kind"] == "integrate" else "impl-template.md"
-        res = run_claude(n, render(tpl, n, base, wd), f"{nid}-impl")
+def run_phase(p):
+    pid, b, path = p["id"], branch(p), wt(p)
+    st = load_state()["phases"].get(pid, {})
+    try:
+        pending = ensure_worktree(p)
+    except Exception as e:
+        set_phase(pid, state=st.get("state", "pending"), note=f"worktree failed: {str(e)[:200]}"); log(f"{pid}: worktree failed: {e}"); time.sleep(600); return False
+    merge_note = ""
+    if pending:
+        merge_note = ("<merge_first>\nBefore anything else, merge these dependency branches into " + b + " with "
+                      "`git merge --no-edit <ref>` (one at a time), resolve every conflict by keeping both sides' intent, "
+                      "run the checks, and commit the merge: " + ", ".join(pending) + "\n</merge_first>")
+    if st.get("state") in (None, "pending", "implementing"):
+        set_phase(pid, state="implementing", started=st.get("started") or now())
+        res = run_claude(render("impl-template.md", p, merge_note), f"{pid}-impl", path, push=b)
         sid = res.get("session_id")
         for i in range(3):
-            if progress_done(nid) and not dirty(wd): break
-            if sh("git branch --show-current", cwd=wd).stdout.strip() != b: sh(f"git checkout {b}", cwd=wd)
-            res = run_claude(n, f"Your checklist in /workspace/shark-fitness-orchestration/phases/{nid}-progress.json is not marked done, or the working tree has uncommitted changes. "
-                                f"Continue with the open items, run the full verification, commit everything on {b}, write pr/{nid}.md, and set status done. "
-                                "If an item is truly blocked, mark it blocked with the reason and finish.", f"{nid}-impl-cont{i+1}", resume=sid)
+            if progress_done(pid) and not sh("git status --porcelain", cwd=path).stdout.strip(): break
+            res = run_claude(f"Your checklist in {PHASES}/{pid}-progress.json is not marked done, or the working tree has uncommitted changes. Continue with the open items, run the full verification, commit everything on {b}, write {PR}/{pid}.md, and set status done. If an item is truly blocked, mark it blocked with the reason and finish.",
+                             f"{pid}-impl-cont{i+1}", path, resume=sid, push=b)
             sid = res.get("session_id", sid)
-        update(nid, state="reviewing" if n["kind"] == "phase" else "verifying",
-               note="" if progress_done(nid) else "work not marked done after 3 continuations")
-    st = get(nid)
+        set_phase(pid, state="reviewing", note="" if progress_done(pid) else "impl not marked done after 3 continuations")
+        st = load_state()["phases"][pid]
     if st.get("state") == "reviewing":
-        run_claude(n, render("review-template.md", n, base, wd), f"{nid}-review", max_turns=250)
-        update(nid, state="verifying")
-    st = get(nid)
-    if st.get("state") == "verifying":
-        if dirty(wd):
-            run_claude(n, f"Commit all remaining finished changes on {b} with a fix:/test:/chore: message and make sure the working tree is clean.", f"{nid}-commit", max_turns=30)
-        update(nid, state="pr", checks=checks(wd, n))
-    st = get(nid)
-    if st.get("state") == "pr":
-        try: update(nid, pr=open_pr(n, base, wd), state="done")
+        run_claude(render("review-template.md", p), f"{pid}-review", path, max_turns=250, push=b)
+        if sh("git status --porcelain", cwd=path).stdout.strip():
+            run_claude(f"Commit all remaining changes from your review on {b} with a fix:/test: message and make sure the working tree is clean.", f"{pid}-review-commit", path, max_turns=30, push=b)
+        set_phase(pid, state="checking")
+    if load_state()["phases"][pid].get("state") == "checking":
+        log(f"{pid}: runner-verified checks"); c = checks(path); log(f"{pid}: checks {c}")
+        for i in range(2):
+            if "FAIL" not in c and "no result" not in c: break
+            set_phase(pid, checks=c, note=f"fixing failed checks (round {i+1})")
+            run_claude(f"The orchestrator ran `bash {ORCH}/checks.sh {path}` on {b} and got: {c}. Logs are in {path}/.local/logs/. "
+                       f"Investigate every FAIL, fix the root cause (never weaken, skip or delete tests), self-review your diff, "
+                       f"re-run the checks until all pass, commit on {b}, and update {PR}/{pid}.md test results.", f"{pid}-fix{i+1}", path, max_turns=200, push=b)
+            c = checks(path); log(f"{pid}: checks after fix round {i+1}: {c}")
+        set_phase(pid, checks=c, state="pr", note="" if "FAIL" not in c else "some checks still FAIL after 2 fix rounds (see PR)")
+    if load_state()["phases"][pid].get("state") == "pr":
+        try: set_phase(pid, pr=open_pr(p), state="done", finished=now())
         except Exception as e:
-            errs = st.get("pr_errors", 0) + 1
-            note = f"PR/push failed: {str(e)[:200]}"; log(f"{nid}: {note}")
-            update(nid, note=note, pr_errors=errs, state="done_with_issues" if errs >= 3 else "pr")
-    log(f"{nid}: finished with state {get(nid).get('state')}")
+            n = f"PR/push failed: {str(e)[:200]}"; log(n); set_phase(pid, note=n, state="pr", finished=now())
+    return load_state()["phases"][pid].get("state") == "done"
 
-def node_thread(n):
-    try: run_node(n)
-    except Stop: log(f"{n['id']}: STOP file present; not launching more sessions")
-    except Exception as e:
-        st = get(n["id"]); errs = st.get("errors", 0) + 1
-        log(f"{n['id']}: runner error #{errs}: {e}\n{traceback.format_exc()[-1500:]}")
-        update(n["id"], errors=errs, note=f"runner error: {str(e)[:150]}", running=None)
-        if errs >= 5:
-            update(n["id"], state="done_with_issues"); blocker(f"{n['id']} failed 5 times in the runner: {str(e)[:150]}")
-        else: time.sleep(300)
+def finished(pid):
+    st = load_state()["phases"].get(pid, {})
+    return st.get("state") == "done" or bool(st.get("finished"))
 
 def discover():
     pp, pj = ORCH / "PHASE-PLAN.md", ORCH / "phases.json"
-    if pp.exists() and pp.stat().st_size > 10_000 and pj.exists() and pj.stat().st_size > 0: return
-    log("PHASE-PLAN.md/phases.json missing; restore them from origin/orchestration/state (start-runner.sh does this)"); sys.exit(1)
+    if pp.exists() and pj.exists() and pj.stat().st_size > 0: return
+    log("PHASE-PLAN.md/phases.json missing: running the Claude Code discovery session (prompts/00-discovery.md)")
+    with GIT_LOCK: sh(f"git checkout -q {FIRST_BASE}")
+    run_claude((ORCH / "prompts" / "00-discovery.md").read_text(), "00-discovery", REPO, max_turns=300)
+    if not (pp.exists() and pj.exists()):
+        log("discovery did not produce PHASE-PLAN.md and phases.json; retrying once")
+        run_claude("Finish the discovery task: write PHASE-PLAN.md, phases.json and checks.sh as specified in your instructions.", "00-discovery-cont", REPO, max_turns=150)
+    if not (pp.exists() and pj.exists()): log("discovery failed twice; stopping"); sys.exit(1)
+    if sh("git status --porcelain").stdout.strip(): log("warning: discovery left changes in the main clone: " + sh("git status --porcelain").stdout[:300])
+    sync_state("discovery: PHASE-PLAN.md and phases.json")
 
-def main(dry=False):
+def main():
     discover()
-    s = load_state()
-    for n in nodes(): s["phases"].setdefault(n["id"], {}).setdefault("state", "pending")
-    s.pop("finished", None); save_state(s)
-    threads = {}; noted = set()
-    log(f"runner v3 (parallel) started: cap {sched().get('cap')}, global claude cap {GLOBAL_CLAUDE_CAP}, stall {sched().get('stall_minutes')} min")
+    update_state(lambda s: None)
+    running = {}
     while True:
-        sc = sched(); cap = int(sc.get("cap", 4)); minmem = float(sc.get("min_mem_avail_gb", 2.0))
-        st = load_state()["phases"]
-        done = {k for k, v in st.items() if v.get("state") in TERMINAL}
-        if all(n["id"] in done for n in sc["nodes"]): break
-        running = [k for k, t in threads.items() if t.is_alive()]
-        stop = (ORCH / "STOP").exists()
-        if stop and not running: log("STOP file present and no sessions running; exiting"); return
-        for n in sc["nodes"]:
-            nid = n["id"]
-            if nid in done or nid in running or stop: continue
-            if not all(d in done for d in n.get("after", [])): continue
-            adopt = (LOGS / f"{nid}.run.json").exists()
-            if len(running) >= cap and not adopt: break
-            if not adopt and time.time() < LIMIT["until"]: break
-            if not adopt and mem_avail_gb() < minmem:
-                if "mem" not in noted: log(f"waiting for memory before starting {nid} ({mem_avail_gb():.1f} GB available)"); noted.add("mem")
-                break
-            if not adopt and count_claude_p() >= GLOBAL_CLAUDE_CAP:
-                if "glob" not in noted: log(f"waiting: {count_claude_p()} claude sessions already running on the box (global cap {GLOBAL_CLAUDE_CAP})"); noted.add("glob")
-                break
-            noted.discard("mem"); noted.discard("glob")
-            if dry: log(f"[dry-run] would start {nid} (base {resolve_base(n)})"); running.append(nid); continue
-            t = threading.Thread(target=node_thread, args=(n,), name=nid, daemon=True); t.start()
-            threads[nid] = t; running.append(nid); time.sleep(5)
-        if dry: return
-        with STATE_LOCK: write_status(load_state())
+        if (ORCH / "STOP").exists() and not running: log("STOP file present; exiting"); return
+        for pid, t in list(running.items()):
+            if not t.is_alive(): running.pop(pid)
+        ps = plan()
+        if all(finished(p["id"]) for p in ps) and not running: break
+        if not (ORCH / "STOP").exists():
+            for p in ps:
+                if len(running) >= LANES: break
+                if p["id"] in running or finished(p["id"]): continue
+                if all(finished(d) for d in p["depends"]):
+                    log(f"=== phase {p['id']} {p['title']} (base {base_of(p)}, depends {p['depends']}) ===")
+                    t = threading.Thread(target=lambda p=p: guarded(p), daemon=True); t.start(); running[p["id"]] = t
+                    time.sleep(30)
+        (LOGS / "heartbeat").write_text(now() + "\n")
         time.sleep(30)
-    log("all nodes finished"); s = load_state(); s["finished"] = now(); save_state(s)
+    log("all phases processed"); update_state(lambda s: s.__setitem__("finished", now()))
+
+def guarded(p):
+    try: run_phase(p)
+    except SystemExit: pass
+    except Exception as e:
+        log(f"phase {p['id']} crashed: {e}"); set_phase(p["id"], note=f"runner error: {str(e)[:200]}")
+        time.sleep(300)   # main loop will start it again (state kept)
 
 if __name__ == "__main__":
     LOGS.mkdir(exist_ok=True); PHASES.mkdir(exist_ok=True); PR.mkdir(exist_ok=True)
     if "--sync-state" in sys.argv:
         i = sys.argv.index("--sync-state"); sync_state(sys.argv[i + 1] if len(sys.argv) > i + 1 else "manual sync"); sys.exit(0)
     if "--push-phase" in sys.argv:
-        for n in nodes():
-            if n["id"] in load_state()["phases"]: push_branch(branch(n))
+        for p in plan():
+            if p["id"] in load_state()["phases"]: push_branch(branch(p))
         sys.exit(0)
-    main(dry="--dry-run" in sys.argv)
+    if "--status" in sys.argv: update_state(lambda s: None, sync=False); print((ORCH / "STATUS.md").read_text()); sys.exit(0)
+    main()

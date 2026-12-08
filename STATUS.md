@@ -1,33 +1,25 @@
-# Shark Fitness build status
+# Shark Fitness v2 build status
 
-Updated 2026-11-26 11:41 IST by runner.py v3 (parallel). Model: `claude-opus-5-5` (Claude Code CLI, effort high).
-Concurrency cap: 4 Shark sessions (and at most 6 `claude -p` processes on the box in total); stall timeout 30 min.
+Updated 2026-12-08 10:27 IST by runner.py. Model: `claude-fable-5-2` (Claude Code CLI, effort xhigh). Lanes: 1; global Claude session cap 4.
 
-Runner: `/workspace/shark-fitness-orchestration/runner.py`, log `/workspace/shark-fitness-orchestration/logs/runner.log`, per-session logs `/workspace/shark-fitness-orchestration/logs/<tag>-<n>.json`. Worktrees: `/workspace/sf-wt/<ID>` (P01: `/workspace/shark-fitness-repo`).
-Backups on origin: `phase/*` and `integration/*` branches (pushed after every commit), orchestration state on `orchestration/state`.
-Last pushes: {"phase/P01-prod-readiness": "2c15353 at 2026-11-25 09:56 IST", "phase/P02-payments-razorpay": "2ffa570 at 2026-11-25 20:21 IST", "phase/P06-staff-security": "d9e656c at 2026-11-26 00:51 IST", "phase/P04-member-mobile-app": "3f01e21 at 2026-11-26 00:56 IST", "phase/P03-public-website": "41af417 at 2026-11-26 00:51 IST", "phase/P05-member-core-gaps": "aed39cb at 2026-11-26 06:13 IST", "phase/P07-engagement-ops-modules": "05bd3d6 at 2026-11-26 06:44 IST", "integration/features": "4fa023b at 2026-11-26 08:17 IST", "phase/P08-test-suite": "ffc8074 at 2026-11-26 11:40 IST", "phase/P09-code-review": "013d249 at 2026-11-26 11:33 IST", "phase/P10-ux-audit": "1420717 at 2026-11-26 11:35 IST"}
+Runner: `/workspace/shark-fitness-orchestration/runner.py`, log `/workspace/shark-fitness-orchestration/logs/runner.log`. Worktrees: `/workspace/sf-wt/<phase>`. First base: `integration/features`.
+Backups on origin: phase branches `phase/*` (pushed after every commit), orchestration state on `orchestration/state`.
+Last pushes: {}
 
-## Nodes
-| Node | Title | State | Branch | Base | PR | Checks (runner-verified) | Notes |
+| Phase | Title | Depends | State | Branch | PR | Checks (runner-verified) | Notes |
 |---|---|---|---|---|---|---|---|
-| P01 | Finish pilot hosting (PR #27) and production readiness | done | `phase/P01-prod-readiness` | `claude/musing-wilbur-d67503` | https://github.com/amankeshri7542/Shark-Fitness-/pull/28 | typecheck:pass lint:pass test:pass build:pass e2e:pass |  |
-| P02 | Razorpay payments in test mode | done | `phase/P02-payments-razorpay` | `phase/P01-prod-readiness` | https://github.com/amankeshri7542/Shark-Fitness-/pull/29 | typecheck:pass lint:pass test:pass build:pass e2e:pass |  |
-| P06 | Staff security: MFA, step-up auth, sessions, CSP, outbound webhooks | done | `phase/P06-staff-security` | `phase/P01-prod-readiness` | https://github.com/amankeshri7542/Shark-Fitness-/pull/31 | typecheck:pass lint:pass test:pass build:pass e2e:pass |  |
-| P04 | Installable member app (PWA + Android TWA) and staff console PWA | done | `phase/P04-member-mobile-app` | `phase/P01-prod-readiness` | https://github.com/amankeshri7542/Shark-Fitness-/pull/32 | typecheck:pass lint:pass test:pass build:pass e2e:pass |  |
-| P03 | Public website, public API and lead capture | done | `phase/P03-public-website` | `phase/P01-prod-readiness` | https://github.com/amankeshri7542/Shark-Fitness-/pull/30 | typecheck:pass lint:pass test:pass build:pass e2e:pass |  |
-| P05 | QR check-in, safe waitlist, credit packs, private media and progress photos | done | `phase/P05-member-core-gaps` | `phase/P02-payments-razorpay` | https://github.com/amankeshri7542/Shark-Fitness-/pull/33 | typecheck:pass lint:pass test:pass build:pass e2e:pass |  |
-| P07 | Messaging channels, member messaging, community moderation, tasks, coaching, broadcasts | done | `phase/P07-engagement-ops-modules` | `phase/P06-staff-security` | https://github.com/amankeshri7542/Shark-Fitness-/pull/34 | typecheck:pass lint:pass test:pass build:pass e2e:pass |  |
-| INT1 | Integrate feature phases P01-P07 | done | `integration/features` | `phase/P01-prod-readiness` | https://github.com/amankeshri7542/Shark-Fitness-/pull/35 | typecheck:pass lint:pass test:pass build:pass e2e:pass |  |
-| P08 | Full test pass: route coverage, critical scenarios, Playwright E2E for every app | implementing | `phase/P08-test-suite` | `integration/features` |  |  |  |
-| P09 | Code review and fixes: security, correctness, performance, consistency | implementing | `phase/P09-code-review` | `integration/features` |  |  |  |
-| P10 | UI/UX and accessibility audit of every app (findings report) | implementing | `phase/P10-ux-audit` | `integration/features` |  |  |  |
-| INT2 | Integrate test, review and audit phases P08-P10 | pending | `integration/qa` | `` |  |  |  |
-| P11 | Implement the UI/UX audit fixes and gate accessibility in CI | pending | `phase/P11-ux-fixes` | `` |  |  |  |
-| P12 | Release candidate verification and client handover | pending | `phase/P12-release-handover` | `` |  |  |  |
-
-## Running sessions
-- none
+| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | pending | `phase/S01-integrate-baseline` |  |  |  |
+| S02 | PostgreSQL 17 + row-level security data layer, tenant-scoped repositories, two-tenant isolation tests | S01 | pending | `phase/S02-postgres-rls` |  |  |  |
+| S03 | SaaS platform: module licences, usage metering, tenant onboarding wizard, regions and franchise hierarchy | S02 | pending | `phase/S03-saas-licences-onboarding` |  |  |  |
+| S04 | Memberships and billing v2: pause-days wallet, transfers, up/downgrade proration, family plans, dunning, UPI autopay (mock) | S03 | pending | `phase/S04-memberships-billing-v2` |  |  |  |
+| S05 | Front desk and access: fast check-in with reasons, kiosk, offline queue, guest passes, biometric adapter (mock), staff attendance | S04 | pending | `phase/S05-front-desk-access` |  |  |  |
+| S06 | CRM and retention: one person record, pipeline, follow-up pool, trials, referrals, renewal desk, churn risk, campaigns (mock providers) | S05 | pending | `phase/S06-crm-retention` |  |  |  |
+| S07 | Classes, PT and trainer app: never-oversell booking, pre-book caps, fair waitlist, no-show rules, PT packages, trainer mobile view | S06 | pending | `phase/S07-classes-pt-trainer` |  |  |  |
+| S08 | Member app v2 in English and Hindi: today home, self-serve pause/transfer/renew, leaderboards, community, referrals, wearables import, privacy centre | S07 | pending | `phase/S08-member-app-v2-en-hi` |  |  |  |
+| S09 | Integrations: public API v1 + OpenAPI 3.1, scoped API keys, Standard Webhooks, CSV import/export with mapping, sync adapters, ICS | S08 | pending | `phase/S09-integrations-api` |  |  |  |
+| S10 | Owner analytics and franchise: roll-up KPIs by branch/region/brand, cohorts, utilisation, royalty and cross-branch settlement | S09 | pending | `phase/S10-owner-analytics-franchise` |  |  |  |
+| S11 | Security, DPDP privacy and performance hardening: ASVS L2 pass, problem+json, rights flows, budgets in CI | S10 | pending | `phase/S11-security-dpdp-performance` |  |  |  |
+| S12 | UI/UX polish across all apps, release candidate, runbooks and honest readiness report | S11 | pending | `phase/S12-ux-polish-release` |  |  |  |
 
 ## Blockers / waiting
-- Claude usage limit hit (latest during P09-impl); new sessions paused, retrying every 30 min
-- Claude usage limit hit (latest during P08-impl); new sessions paused, retrying every 30 min
+- none
