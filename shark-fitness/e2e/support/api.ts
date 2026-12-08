@@ -1,8 +1,7 @@
 import { expect, request, type APIRequestContext } from '@playwright/test';
 import { DEMO } from './demo';
 import { completeApiTwoStep } from './totp';
-import { csrfOf } from './member';
-import { OWNER_STATE } from './paths';
+import { csrfOf, ownerContext } from './member';
 
 /**
  * A signed-in API session for setting a scene, separate from the browser
@@ -20,7 +19,7 @@ export async function apiSession(baseURL: string, email: string, password = 'sha
   let csrfToken: string;
   if (email === DEMO.owner.email) {
     // The owner's session global setup saved: no TOTP step spent per call.
-    context = await request.newContext({ baseURL, storageState: OWNER_STATE, extraHTTPHeaders: { origin: baseURL } });
+    context = await ownerContext(baseURL, { origin: baseURL });
     csrfToken = await csrfOf(context);
   } else {
     context = await request.newContext({ baseURL, extraHTTPHeaders: { origin: baseURL } });

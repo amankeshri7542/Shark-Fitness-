@@ -13,7 +13,8 @@ test('a member writes to the front desk, reception replies from the Inbox, the m
 
   await signInToMemberApp(page, account);
   await page.goto('/app/messages/new');
-  await page.getByRole('radio', { name: /front desk/i }).check();
+  // By value: a member with no coach sees "front desk" in the disabled coach option's hint too.
+  await page.getByRole('radio', { name: /front desk/i }).and(page.locator('[value="desk"]')).check();
   await page.getByLabel('About').selectOption('facilities');
   await page.getByLabel('Message').fill(words);
   await page.getByRole('button', { name: 'Send' }).click();

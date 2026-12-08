@@ -17,9 +17,11 @@ const POOLS = [
     workout: 'rhea.kapoor@example.com',
     offline: 'siddharth.venkatesh@example.com',
     session: 'nikita.bhat@example.com',
-    // Haptics changes this member's branch anti-passback window: a branch no
-    // other check-in spec uses (Bengaluru HSR; the second pool: Indiranagar).
-    preferences: 'rahul.mehta@example.com',
+    // Haptics checks this member in at a branch no other check-in spec uses
+    // (HSR; the second pool: Indiranagar) and changes its anti-passback
+    // window. An all-branch, any-hour plan, so the desk admits her whatever
+    // time of day the suite runs (an off-peak plan is refused after 16:00).
+    preferences: 'neha.sinha@example.com',
     push: 'meera.joshi@example.com',
     book: 'arjun.nair@example.com',
     waitlistFirst: 'kavya.reddy@example.com',
@@ -48,13 +50,14 @@ const POOLS = [
     credits: 'divya.krishnan@example.com',
     photos: 'aditya.shetty@example.com',
     messages: 'pooja.agarwal@example.com',
-    notifications: 'neha.sinha@example.com',
+    notifications: 'rahul.mehta@example.com',
     reducedMotion: 'priya.iyer@example.com',
-    deskMessages: 'omkar.deshpande@example.com',
+    // Koramangala: the desk that answers (reception@) only sees its own branch's threads.
+    deskMessages: 'ritika.chandra@example.com',
     // Koramangala, where the seeded feed posts are.
     community: 'harsh.vora@example.com',
     signOut: 'anjali.prasad@example.com',
-    spare: 'ritika.chandra@example.com',
+    spare: 'omkar.deshpande@example.com',
   },
 ] as const;
 

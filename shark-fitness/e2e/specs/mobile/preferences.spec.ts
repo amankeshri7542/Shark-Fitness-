@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../support/fixtures';
 import { signInToMemberApp } from '../../support/demo';
-import { memberFor } from '../../support/accounts';
+import { memberFor, poolIndex } from '../../support/accounts';
 import { apiAs } from '../../support/member';
 
 // The installed app: its service worker runs for real (P04).
@@ -107,10 +107,12 @@ test('haptics: a desk check-in buzzes the phone only while haptics are on @membe
   await expect(page.getByText('Live', { exact: true })).toBeVisible();
   const vibrations = () => page.evaluate(() => (window as unknown as { __vibrations: unknown[] }).__vibrations.length);
 
-  // The member's own branch: the anti-passback change below stays there.
-  const { memberId, branchId } = await page.evaluate(async () => {
-    const { viewer } = (await (await fetch('/v1/me')).json()) as { viewer: { memberId: string; homeBranchId: string } };
-    return { memberId: viewer.memberId, branchId: viewer.homeBranchId };
+  // A branch per project that no other check-in spec uses: the anti-passback
+  // change below stays there, and the two projects never undo each other's.
+  const branchId = ['br_hsr', 'br_ind'][poolIndex(testInfo)]!;
+  const memberId = await page.evaluate(async () => {
+    const { viewer } = (await (await fetch('/v1/me')).json()) as { viewer: { memberId: string } };
+    return viewer.memberId;
   });
   const desk = await apiAs(branchId === 'br_kor' ? 'reception@sharkfitness.in' : 'owner@sharkfitness.in');
   // Two desk check-ins a minute apart would hit the branch's anti-passback
