@@ -1,18 +1,72 @@
 {
-  "comment": "Shark Fitness v2 (8 Dec 2026). One lane, stacked. S01 starts from integration/features and merges the P08-P10 branches listed in 'merge'.",
-  "phases": [
-    {"id": "S01", "slug": "integrate-baseline", "title": "Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates", "depends": [], "base": "integration/features",
-     "merge": ["origin/phase/P08-test-suite", "origin/phase/P09-code-review", "origin/phase/P10-ux-audit"]},
-    {"id": "S02", "slug": "postgres-rls", "title": "PostgreSQL 17 + row-level security data layer, tenant-scoped repositories, two-tenant isolation tests"},
-    {"id": "S03", "slug": "saas-licences-onboarding", "title": "SaaS platform: module licences, usage metering, tenant onboarding wizard, regions and franchise hierarchy"},
-    {"id": "S04", "slug": "memberships-billing-v2", "title": "Memberships and billing v2: pause-days wallet, transfers, up/downgrade proration, family plans, dunning, UPI autopay (mock)"},
-    {"id": "S05", "slug": "front-desk-access", "title": "Front desk and access: fast check-in with reasons, kiosk, offline queue, guest passes, biometric adapter (mock), staff attendance"},
-    {"id": "S06", "slug": "crm-retention", "title": "CRM and retention: one person record, pipeline, follow-up pool, trials, referrals, renewal desk, churn risk, campaigns (mock providers)"},
-    {"id": "S07", "slug": "classes-pt-trainer", "title": "Classes, PT and trainer app: never-oversell booking, pre-book caps, fair waitlist, no-show rules, PT packages, trainer mobile view"},
-    {"id": "S08", "slug": "member-app-v2-en-hi", "title": "Member app v2 in English and Hindi: today home, self-serve pause/transfer/renew, leaderboards, community, referrals, wearables import, privacy centre"},
-    {"id": "S09", "slug": "integrations-api", "title": "Integrations: public API v1 + OpenAPI 3.1, scoped API keys, Standard Webhooks, CSV import/export with mapping, sync adapters, ICS"},
-    {"id": "S10", "slug": "owner-analytics-franchise", "title": "Owner analytics and franchise: roll-up KPIs by branch/region/brand, cohorts, utilisation, royalty and cross-branch settlement"},
-    {"id": "S11", "slug": "security-dpdp-performance", "title": "Security, DPDP privacy and performance hardening: ASVS L2 pass, problem+json, rights flows, budgets in CI"},
-    {"id": "S12", "slug": "ux-polish-release", "title": "UI/UX polish across all apps, release candidate, runbooks and honest readiness report"}
-  ]
+ "comment": "Shark Fitness v2 (8 Dec 2026). One lane, stacked. S01 starts from integration/features and merges the P08-P10 branches listed in 'merge'.",
+ "phases": [
+  {
+   "id": "S01",
+   "slug": "integrate-baseline",
+   "title": "Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates",
+   "depends": [],
+   "base": "integration/features",
+   "merge": [
+    "origin/phase/P08-test-suite",
+    "origin/phase/P09-code-review",
+    "origin/phase/P10-ux-audit"
+   ]
+  },
+  {
+   "id": "S02",
+   "slug": "tenant-isolation-sqlite",
+   "title": "Tenant-scoped repository layer on SQLite (Aman: stay on SQLite), enforced tenant/branch scoping, two-tenant isolation tests"
+  },
+  {
+   "id": "S03",
+   "slug": "saas-licences-onboarding",
+   "title": "SaaS platform: module licences, usage metering, tenant onboarding wizard, regions and franchise hierarchy"
+  },
+  {
+   "id": "S04",
+   "slug": "memberships-billing-v2",
+   "title": "Memberships and billing v2: pause-days wallet, transfers, up/downgrade proration, family plans, dunning, UPI autopay (mock)"
+  },
+  {
+   "id": "S05",
+   "slug": "front-desk-access",
+   "title": "Front desk and access: fast check-in with reasons, kiosk, offline queue, guest passes, biometric adapter (mock), staff attendance"
+  },
+  {
+   "id": "S06",
+   "slug": "crm-retention",
+   "title": "CRM and retention: one person record, pipeline, follow-up pool, trials, referrals, renewal desk, churn risk, campaigns (mock providers)"
+  },
+  {
+   "id": "S07",
+   "slug": "classes-pt-trainer",
+   "title": "Classes, PT and trainer app: never-oversell booking, pre-book caps, fair waitlist, no-show rules, PT packages, trainer mobile view"
+  },
+  {
+   "id": "S08",
+   "slug": "member-app-v2-en-hi",
+   "title": "Member app v2 in English and Hindi: today home, self-serve pause/transfer/renew, leaderboards, community, referrals, wearables import, privacy centre"
+  },
+  {
+   "id": "S09",
+   "slug": "integrations-api",
+   "title": "Integrations: public API v1 + OpenAPI 3.1, scoped API keys, Standard Webhooks, CSV import/export with mapping, sync adapters, ICS"
+  },
+  {
+   "id": "S10",
+   "slug": "owner-analytics-franchise",
+   "title": "Owner analytics and franchise: roll-up KPIs by branch/region/brand, cohorts, utilisation, royalty and cross-branch settlement"
+  },
+  {
+   "id": "S11",
+   "slug": "security-dpdp-performance",
+   "title": "Security, DPDP privacy and performance hardening: ASVS L2 pass, problem+json, rights flows, budgets in CI"
+  },
+  {
+   "id": "S12",
+   "slug": "ux-polish-release",
+   "title": "UI/UX polish across all apps, release candidate, runbooks and honest readiness report"
+  }
+ ]
 }

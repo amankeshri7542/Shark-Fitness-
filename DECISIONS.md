@@ -35,3 +35,6 @@ build rules from 7 Dec (self-review, adversarial testing, autonomous work, draft
 12. **Work autonomously:** Aman cannot be asked during a run. Make the decision a senior engineer would make consistent with
     PRD-v3, record it in notes/ADR and the PR, and keep going. PRD-v3 §13 decisions are Aman's: build mechanisms with mocks
     and list the question; never decide or fake them.
+
+## Decision (Aman, 8 Dec 2026 10:39 IST)
+S02: stay on SQLite. Do NOT migrate to PostgreSQL. S02 builds the tenant-scoped repository layer, enforced tenant/branch scoping and two-tenant isolation tests on the existing SQLite (Drizzle) stack, keeping it portable for a later Postgres move.
