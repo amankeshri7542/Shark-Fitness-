@@ -1,7 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../support/fixtures';
-import { DEMO, signInToMemberApp } from '../../support/demo';
+import { signInToMemberApp } from '../../support/demo';
+import { memberFor } from '../../support/accounts';
 import { apiAs } from '../../support/member';
+
+// The installed app: its service worker runs for real (P04).
+test.use({ serviceWorkers: 'allow' });
 
 /** PHASE-PLAN P04 criterion 5: saved preferences actually change the app. */
 
@@ -11,8 +15,8 @@ async function savePreference(page: Page, group: string, option: string): Promis
   expect((await saved).ok()).toBe(true);
 }
 
-async function resetPreferences(): Promise<void> {
-  const { api, csrf } = await apiAs(DEMO.member.email);
+async function resetPreferences(email: string): Promise<void> {
+  const { api, csrf } = await apiAs(email);
   await api.patch('/v1/me/preferences', {
     headers: { 'x-csrf-token': csrf },
     data: { theme: 'dark', unitSystem: 'metric', reducedMotion: false, haptics: true },
@@ -20,10 +24,11 @@ async function resetPreferences(): Promise<void> {
   await api.dispose();
 }
 
-test.afterEach(resetPreferences);
+test.afterEach(async ({}, testInfo) => resetPreferences(memberFor('preferences', testInfo).email));
 
-test('theme switches at once and the next load paints it before the app starts', async ({ page }) => {
-  await signInToMemberApp(page);
+test('theme switches at once and the next load paints it before the app starts @member', async ({ page }, testInfo) => {
+  const account = memberFor('preferences', testInfo);
+  await signInToMemberApp(page, account);
   await page.goto('/app/profile');
   await savePreference(page, 'Theme', 'Light');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -52,8 +57,9 @@ test('theme switches at once and the next load paints it before the app starts',
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('reduce motion stops animation', async ({ page }) => {
-  await signInToMemberApp(page);
+test('reduce motion stops animation @member', async ({ page }, testInfo) => {
+  const account = memberFor('preferences', testInfo);
+  await signInToMemberApp(page, account);
   await page.goto('/app/profile');
   const liveDot = page.locator('header .animate-breath').first();
   const duration = () => liveDot.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
@@ -64,36 +70,52 @@ test('reduce motion stops animation', async ({ page }) => {
   expect(await duration()).toBeLessThan(0.01);
 });
 
-test('pounds: Progress shows records converted from the stored kilograms', async ({ page }) => {
-  await signInToMemberApp(page);
+test('pounds: Progress shows weights converted from the stored kilograms @member', async ({ page }, testInfo) => {
+  const account = memberFor('preferences', testInfo);
+  // A body-weight measurement of exactly 80 kg, recorded by the member today.
+  const { api, csrf } = await apiAs(account.email);
+  const today = new Date().toISOString().slice(0, 10);
+  const recorded = await api.post('/v1/member/progress/measurements', { headers: { 'x-csrf-token': csrf }, data: { takenOn: today, weightKg: 80 } });
+  expect(recorded.ok(), await recorded.text()).toBe(true);
+  await api.dispose();
+
+  await signInToMemberApp(page, account);
   await page.goto('/app/progress');
-  // Seeded record: 182.5 kg deadlift.
-  await expect(page.getByText('182.5 kg', { exact: true })).toBeVisible();
+  const weight = page.getByText('Weight', { exact: true }).locator('xpath=..');
+  await expect(weight).toContainText('80');
+  await expect(weight).toContainText('kg');
 
   await page.goto('/app/profile');
   await savePreference(page, 'Units', 'lb');
   await page.goto('/app/progress');
-  // 182.5 / 0.45359237 = 402.34
-  await expect(page.getByText('402.3 lb', { exact: true })).toBeVisible();
-  await expect(page.getByText('182.5 kg', { exact: true })).toHaveCount(0);
+  // 80 / 0.45359237 = 176.37
+  await expect(weight).toContainText('176.4');
+  await expect(weight).toContainText('lb');
+  await expect(weight).not.toContainText('kg');
 });
 
-test('haptics: a desk check-in buzzes the phone only while haptics are on', async ({ page }) => {
+test('haptics: a desk check-in buzzes the phone only while haptics are on @member', async ({ page }, testInfo) => {
+  const account = memberFor('preferences', testInfo);
   await page.addInitScript(() => {
     const calls: unknown[] = [];
     (window as unknown as { __vibrations: unknown[] }).__vibrations = calls;
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (pattern: unknown) => (calls.push(pattern), true) });
   });
-  await signInToMemberApp(page);
+  await signInToMemberApp(page, account);
   await expect(page.getByText('Live', { exact: true })).toBeVisible();
   const vibrations = () => page.evaluate(() => (window as unknown as { __vibrations: unknown[] }).__vibrations.length);
 
-  const desk = await apiAs('reception@sharkfitness.in');
+  // The member's own branch: the anti-passback change below stays there.
+  const { memberId, branchId } = await page.evaluate(async () => {
+    const { viewer } = (await (await fetch('/v1/me')).json()) as { viewer: { memberId: string; homeBranchId: string } };
+    return { memberId: viewer.memberId, branchId: viewer.homeBranchId };
+  });
+  const desk = await apiAs(branchId === 'br_kor' ? 'reception@sharkfitness.in' : 'owner@sharkfitness.in');
   // Two desk check-ins a minute apart would hit the branch's anti-passback
   // window (90 s); the owner sets it to 1 s for this test and restores it.
   const owner = await apiAs('owner@sharkfitness.in');
   const setAntiPassback = async (value: number | null) => {
-    const response = await owner.api.patch('/v1/admin/settings/branches/br_kor', {
+    const response = await owner.api.patch(`/v1/admin/settings/branches/${branchId}`, {
       headers: { 'x-csrf-token': owner.csrf },
       data: { policy: { antiPassbackSeconds: value } },
     });
@@ -102,17 +124,16 @@ test('haptics: a desk check-in buzzes the phone only while haptics are on', asyn
   // The desk refuses check-ins outside the branch's opening hours, so open
   // it around the clock for this test (restored below): the result must not
   // depend on the time of day the suite runs.
-  const branch = ((await (await owner.api.get('/v1/admin/settings/branches/br_kor')).json()) as {
+  const branch = ((await (await owner.api.get(`/v1/admin/settings/branches/${branchId}`)).json()) as {
     branch: { opensAt: string; closesAt: string; hours: unknown; holidays: string[] };
   }).branch;
   const patchBranch = async (data: Record<string, unknown>) => {
-    const response = await owner.api.patch('/v1/admin/settings/branches/br_kor', { headers: { 'x-csrf-token': owner.csrf }, data });
+    const response = await owner.api.patch(`/v1/admin/settings/branches/${branchId}`, { headers: { 'x-csrf-token': owner.csrf }, data });
     expect(response.ok(), await response.text()).toBe(true);
   };
   await setAntiPassback(1);
   test.info().attach('anti-passback', { body: 'set to 1 s for this test' });
   await patchBranch({ opensAt: '00:00', closesAt: '24:00', hours: null, holidays: [] });
-  const memberId = await page.evaluate(async () => ((await (await fetch('/v1/me')).json()) as { viewer: { memberId: string } }).viewer.memberId);
   // Out of the building first, if the seeded day left the member inside.
   const current = (await (await desk.api.get('/v1/admin/attendance/current')).json()) as { items: Array<{ checkInId: string; memberId: string }> };
   for (const open of current.items.filter((row) => row.memberId === memberId)) {
@@ -122,7 +143,7 @@ test('haptics: a desk check-in buzzes the phone only while haptics are on', asyn
   const visit = async (): Promise<void> => {
     const checkIn = await desk.api.post('/v1/admin/attendance/check-in', {
       headers: { 'x-csrf-token': desk.csrf },
-      data: { memberId, branchId: 'br_kor' },
+      data: { memberId, branchId },
     });
     expect(checkIn.ok(), await checkIn.text()).toBe(true);
     const result = (await checkIn.json()) as { checkInId: string; granted: boolean; message: string };

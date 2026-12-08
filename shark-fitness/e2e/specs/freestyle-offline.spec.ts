@@ -1,5 +1,6 @@
 import { expect, test } from '../support/fixtures';
-import { DEMO, signInToMemberApp } from '../support/demo';
+import { signInToMemberApp } from '../support/demo';
+import { memberFor } from '../support/accounts';
 
 /**
  * Logging a workout of your own with no signal (P05 acceptance 7; PF-WORK-004/005).
@@ -10,8 +11,8 @@ import { DEMO, signInToMemberApp } from '../support/demo';
  */
 test.use({ serviceWorkers: 'allow' });
 
-test('2 exercises × 3 sets logged offline, reloaded, then synced once @mobile', async ({ page, context }) => {
-  await signInToMemberApp(page, DEMO.member);
+test('2 exercises × 3 sets logged offline, reloaded, then synced once @member', async ({ page, context }, testInfo) => {
+  await signInToMemberApp(page, memberFor('workout', testInfo));
   // Let the service worker take control so the app shell loads offline.
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

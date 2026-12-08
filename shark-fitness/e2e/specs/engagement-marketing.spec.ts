@@ -2,7 +2,7 @@ import { expect, test } from '../support/fixtures';
 import { STAFF, signInToConsoleAs } from '../support/demo';
 
 /** Compose, preview, save and send an in-app broadcast (P07 AC6/AC9). */
-test('a manager previews who a broadcast reaches and what it costs, then sends it', async ({ page }) => {
+test('a manager previews who a broadcast reaches and what it costs, then sends it @admin', async ({ page }) => {
   await signInToConsoleAs(page, STAFF.manager, '/admin/marketing');
   await expect(page.getByRole('heading', { level: 1, name: 'Marketing' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Message channels' })).toContainText('Logged only');

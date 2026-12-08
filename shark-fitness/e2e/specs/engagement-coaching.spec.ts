@@ -2,7 +2,7 @@ import { expect, test } from '../support/fixtures';
 import { STAFF, signInToConsoleAs } from '../support/demo';
 
 /** A coach opens an assigned member and adds a habit from a template (P07 AC5/AC9). */
-test('a coach sees their member and assigns a habit template', async ({ page }) => {
+test('a coach sees their member and assigns a habit template @admin', async ({ page }) => {
   await signInToConsoleAs(page, STAFF.coach, '/admin/coaching');
   await expect(page.getByRole('heading', { level: 1, name: 'Nutrition & Habits' })).toBeVisible();
   await page.getByRole('region', { name: 'Your members' }).getByRole('button', { name: /Aman Mehra/ }).click();

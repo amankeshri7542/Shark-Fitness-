@@ -1,8 +1,12 @@
 import { expect, test } from '../../support/fixtures';
+import { memberFor } from '../../support/accounts';
 import { DEMO, signInToMemberApp } from '../../support/demo';
 import { apiAs, waitForMemberWorker } from '../../support/member';
 import { fakeSubscription, type Received } from '../../support/fake-push';
 import { stubPushManager } from '../../support/push-stub';
+
+// The installed app: its service worker runs for real (P04).
+test.use({ serviceWorkers: 'allow' });
 
 /**
  * PHASE-PLAN P04 criterion 8, end to end: the member switches push on in the
@@ -32,12 +36,13 @@ test.afterEach(async () => {
   quietHoursBranch = null;
 });
 
-test('switching push on, receiving a staff message, and switching it off', async ({ page, context }) => {
+test('switching push on, receiving a staff message, and switching it off @member', async ({ page, context }, testInfo) => {
+  const account = memberFor('push', testInfo);
   await context.grantPermissions(['notifications']);
   const push = process.env.SHARK_E2E_PUSH_ORIGIN!;
   const subscription = fakeSubscription(`${push}/push/ok-${test.info().project.name}-${Date.now()}`);
   await stubPushManager(page, subscription);
-  await signInToMemberApp(page);
+  await signInToMemberApp(page, account);
   await waitForMemberWorker(page);
 
   await page.goto('/app/profile');
@@ -115,7 +120,7 @@ test('switching push on, receiving a staff message, and switching it off', async
   // Off again: the server forgets this phone.
   await settings.getByRole('button', { name: 'Turn off on this phone' }).click();
   await expect(settings.getByRole('button', { name: 'Turn on notifications' })).toBeVisible();
-  const member = await apiAs(DEMO.member.email);
+  const member = await apiAs(account.email);
   const left = ((await (await member.api.get('/v1/me/push-subscriptions')).json()) as { items: Array<{ id: string }> }).items;
   expect(left.map((d) => d.id)).not.toContain(deviceId);
   await member.api.dispose();

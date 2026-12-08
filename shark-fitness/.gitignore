@@ -22,3 +22,6 @@ e2e/.state/
 
 # Request log of a route-coverage run (apps/api test:route-coverage)
 data/route-coverage.ndjson
+
+# Playwright reports (accessibility scan, JSON results)
+e2e/reports/

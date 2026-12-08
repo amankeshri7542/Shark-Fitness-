@@ -1,5 +1,6 @@
 import { rmSync } from 'node:fs';
 import { stopRecordedServer } from './global-setup';
+import { writeA11yReport } from './support/a11y';
 
 function alive(pid: number): boolean {
   try {
@@ -12,6 +13,7 @@ function alive(pid: number): boolean {
 
 /** Stops the server global setup started and deletes its temporary directory. */
 export default async function globalTeardown(): Promise<void> {
+  writeA11yReport();
   const state = stopRecordedServer();
   if (!state) return;
   const deadline = Date.now() + 10_000;

@@ -1,9 +1,11 @@
 import { expect, test } from '../support/fixtures';
+import { memberFor } from '../support/accounts';
 import { STAFF, signInToConsoleAs, signInToMemberApp } from '../support/demo';
 
 /** Report in the member feed → staff removes it from the Community queue (P07 AC3/AC9). */
-test('a reported post reaches the moderation queue and a manager removes it with a reason', async ({ page, context }) => {
-  await signInToMemberApp(page);
+test('a reported post reaches the moderation queue and a manager removes it with a reason @admin', async ({ page, context }, testInfo) => {
+  const account = memberFor('community', testInfo);
+  await signInToMemberApp(page, account);
   await page.goto('/app/pack');
   const post = page.getByRole('article').filter({ has: page.getByRole('button', { name: 'Report' }) }).first();
   await expect(post).toBeVisible();

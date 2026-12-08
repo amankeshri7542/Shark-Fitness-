@@ -15,7 +15,7 @@ interface PassPayload {
   code: { passes: Array<{ token: string; window: number }> } | null;
 }
 
-test('reception scans a member code from the code box: Admitted, then Already checked in; a blocked camera falls back to the box', async ({ page, baseURL }) => {
+test('reception scans a member code from the code box: Admitted, then Already checked in; a blocked camera falls back to the box @admin', async ({ page, baseURL }) => {
   // The browser refuses the camera, as when reception has said no to the prompt.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', {

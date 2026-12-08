@@ -11,7 +11,7 @@ import { razorpay, stubCheckout } from '../support/razorpay';
  * Razorpay's signed payment.captured webhook is what settles the invoice,
  * and the app shows Paid with a receipt when the server says so.
  */
-test('a member pays an open invoice through Razorpay Checkout and sees Paid with a receipt @payments', async ({ page, request, baseURL }) => {
+test('a member pays an open invoice through Razorpay Checkout and sees Paid with a receipt @member', async ({ page, request, baseURL }) => {
   const toRazorpay = await stubCheckout(page);
   await signInToMemberApp(page, DEMO.graceMember);
   await page.goto('/app/billing');

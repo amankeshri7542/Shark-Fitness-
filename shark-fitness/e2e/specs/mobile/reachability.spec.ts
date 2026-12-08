@@ -1,9 +1,12 @@
 import { expect, test } from '../../support/fixtures';
 import { signInToMemberApp } from '../../support/demo';
 
+// The installed app: its service worker runs for real (P04).
+test.use({ serviceWorkers: 'allow' });
+
 /** PHASE-PLAN P04 criterion 6: nothing is a dead end, nothing is out of reach. */
 
-test('Notifications is one tap from Home', async ({ page }) => {
+test('Notifications is one tap from Home @member', async ({ page }) => {
   await signInToMemberApp(page);
   await page.getByRole('link', { name: /^Notifications/ }).click();
   await expect(page).toHaveURL(/\/app\/notifications$/);
@@ -15,7 +18,7 @@ for (const [name, path] of [
   ['Messages', '/app/messages'],
   ['Help', '/app/help'],
 ] as const) {
-  test(`${name} is two taps from Home`, async ({ page }) => {
+  test(`${name} is two taps from Home @member`, async ({ page }) => {
     await signInToMemberApp(page);
     await page.getByRole('link', { name: 'Your profile and settings' }).click();
     await page.getByRole('navigation', { name: 'More' }).getByRole('link', { name: new RegExp(`^${name}`) }).click();
@@ -24,7 +27,7 @@ for (const [name, path] of [
   });
 }
 
-test('the workout summary has a way out: Done returns Home', async ({ page }) => {
+test('the workout summary has a way out: Done returns Home @member', async ({ page }) => {
   await signInToMemberApp(page);
   // A session finished on this phone that the server has not seen yet.
   await page.evaluate(() =>

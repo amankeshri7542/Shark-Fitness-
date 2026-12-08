@@ -1,7 +1,7 @@
 import { expect, test } from '../support/fixtures';
 import { signInToConsole } from '../support/demo';
 
-test('the owner signs in to the console and lands on Command Center', async ({ page }) => {
+test('the owner signs in to the console and lands on Command Center @admin', async ({ page }) => {
   await signInToConsole(page);
 
   await expect(page).toHaveURL(/\/admin\/?$/);

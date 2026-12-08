@@ -2,7 +2,7 @@ import { expect, test } from '../support/fixtures';
 import { STAFF, signInToConsoleAs } from '../support/demo';
 
 /** Create a task, see it in the strip, finish it with an outcome (P07 AC4/AC9). */
-test('a manager creates a task, sees it under My tasks and finishes it with an outcome', async ({ page }) => {
+test('a manager creates a task, sees it under My tasks and finishes it with an outcome @admin', async ({ page }) => {
   await signInToConsoleAs(page, STAFF.manager, '/admin/tasks');
   await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible();
   const title = `Restock towels ${Date.now()}`;

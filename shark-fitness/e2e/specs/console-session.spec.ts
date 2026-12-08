@@ -23,7 +23,7 @@ async function signIn(page: Page): Promise<void> {
  * that session's next request is refused, and its console shows "Session
  * expired" and comes back to the same page after signing in again.
  */
-test('revoking a device ends that session, which returns to the same page after signing in', async ({ browser, page }) => {
+test('revoking a device ends that session, which returns to the same page after signing in @admin', async ({ browser, page }) => {
   // The device that will be signed out: deep in the console, with filters in the URL.
   await signIn(page);
   await page.goto('/admin/reports?tab=attendance&from=2026-05-21&to=2026-06-18');

@@ -11,7 +11,7 @@ import { nextOwnerCode } from '../support/totp';
 // Each test signs the owner in and may wait for a fresh 30-second code.
 test.describe.configure({ timeout: 120_000 });
 
-test('an export after five minutes asks to confirm it’s you, then completes', async ({ page }) => {
+test('an export after five minutes asks to confirm it’s you, then completes @admin', async ({ page }) => {
   await signInToConsole(page);
   await page.goto('/admin/reports?tab=attendance');
   await expect(page.getByRole('heading', { level: 1, name: 'Reports' })).toBeVisible();
@@ -35,7 +35,7 @@ test('an export after five minutes asks to confirm it’s you, then completes', 
   expect(exportRequests[1]).toBe(exportRequests[0]);
 });
 
-test('an owner adds a webhook endpoint and sees its signing secret once', async ({ page }) => {
+test('an owner adds a webhook endpoint and sees its signing secret once @admin', async ({ page }) => {
   await signInToConsole(page);
   await page.goto('/admin/settings?tab=integrations');
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();

@@ -1,13 +1,14 @@
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { expect, test } from '../../support/fixtures';
 import { signInToMemberApp } from '../../support/demo';
 import { idbAll, ownerKey, waitForMemberWorker } from '../../support/member';
-import { WORKSPACE_ROOT } from '../../support/paths';
+import { memberFor } from '../../support/accounts';
+
+// The installed app: its service worker runs for real (P04).
+test.use({ serviceWorkers: 'allow' });
 
 /** PHASE-PLAN P04 criterion 3, on a phone. */
 
-test('the member app is controlled by its own worker, scoped to /app/', async ({ page }) => {
+test('the member app is controlled by its own worker, scoped to /app/ @member', async ({ page }) => {
   await signInToMemberApp(page);
   const script = await waitForMemberWorker(page);
   expect(new URL(script).pathname).toBe('/app/sw.js');
@@ -15,7 +16,7 @@ test('the member app is controlled by its own worker, scoped to /app/', async ({
   expect(new URL(scope!).pathname).toBe('/app/');
 });
 
-test('offline, a reload opens Home from the saved snapshot with the offline banner', async ({ page, context }) => {
+test('offline, a reload opens Home from the saved snapshot with the offline banner @member', async ({ page, context }) => {
   await signInToMemberApp(page);
   await waitForMemberWorker(page);
   const owner = await ownerKey(page);
@@ -46,14 +47,21 @@ test('offline, a reload opens Home from the saved snapshot with the offline bann
   await expect(page.getByTestId('offline-banner')).toHaveCount(0);
 });
 
-test('a new build never takes over during a workout, and does once it is over', async ({ page }) => {
-  // A second build, simulated by changing the deployed worker script on disk:
-  // the browser sees a byte-different /app/sw.js and installs it as waiting.
-  const swFile = resolve(WORKSPACE_ROOT, 'apps/member-pwa/dist/sw.js');
-  const original = readFileSync(swFile, 'utf8');
+test('a new build never takes over during a workout, and does once it is over @member', async ({ page, context }, testInfo) => {
+  // A second build, simulated for this browser only: once `deployed` is set,
+  // /app/sw.js comes back byte-different and the browser installs it as
+  // waiting. (Changing the file on disk would hand every parallel spec a new
+  // build too.)
   const marker = `e2e-build-${Date.now()}`;
-  try {
-    await signInToMemberApp(page);
+  let deployed = false;
+  await context.route('**/app/sw.js', async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const extra = `\nself.addEventListener('message', (e) => { if (e.data === 'build?') e.source.postMessage(${JSON.stringify(marker)}); });\n`;
+    await route.fulfill({ response, body: deployed ? body + extra : body });
+  });
+  {
+    await signInToMemberApp(page, memberFor('offline', testInfo));
     await waitForMemberWorker(page);
 
     // A workout in progress, exactly as the logger persists it.
@@ -66,10 +74,7 @@ test('a new build never takes over during a workout, and does once it is over', 
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 
-    appendFileSync(
-      swFile,
-      `\nself.addEventListener('message', (e) => { if (e.data === 'build?') e.source.postMessage(${JSON.stringify(marker)}); });\n`,
-    );
+    deployed = true;
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration('/app/'))!.update());
     await page.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration('/app/'))?.waiting));
 
@@ -103,7 +108,5 @@ test('a new build never takes over during a workout, and does once it is over', 
     await Promise.all([page.waitForEvent('load'), bar.getByRole('button', { name: 'Reload' }).click()]);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     await expect.poll(askBuild).toBe(marker);
-  } finally {
-    writeFileSync(swFile, original);
   }
 });

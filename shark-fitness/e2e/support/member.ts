@@ -1,12 +1,25 @@
 import { expect, request, type APIRequestContext, type Page } from '@playwright/test';
 import { DEMO } from './demo';
 import { completeApiTwoStep } from './totp';
+import { OWNER_STATE } from './paths';
+
+/** The CSRF token the API set as a cookie for this context's session. */
+export async function csrfOf(api: APIRequestContext): Promise<string> {
+  const cookie = (await api.storageState()).cookies.find((entry) => entry.name === 'shark_csrf');
+  if (!cookie) throw new Error('No CSRF cookie in this session.');
+  return cookie.value;
+}
 
 /** A signed-in API client in its own cookie jar (a second device, or staff). */
 export async function apiAs(email: string, password = 'shark1234'): Promise<{ api: APIRequestContext; csrf: string }> {
   const baseURL = process.env.SHARK_E2E_BASE_URL!;
   // Its own client address: another device, as far as rate limits go.
   const address = `10.250.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
+  if (email === DEMO.owner.email) {
+    // The owner's session global setup saved: no TOTP step spent per call.
+    const api = await request.newContext({ baseURL, storageState: OWNER_STATE, extraHTTPHeaders: { origin: baseURL, 'x-forwarded-for': address } });
+    return { api, csrf: await csrfOf(api) };
+  }
   const api = await request.newContext({ baseURL, extraHTTPHeaders: { origin: baseURL, 'x-forwarded-for': address } });
   const response = await api.post('/v1/auth/password', { data: { tenantSlug: DEMO.gym, email, password } });
   expect(response.status()).toBe(200);

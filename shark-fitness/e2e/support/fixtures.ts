@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test';
+import { scanA11y } from './a11y';
 
 export { expect };
 
@@ -21,8 +22,10 @@ export function clientAddress(seed: string): string {
  *   logs "Refused to …" to the console. Either fails the spec: a clean run is
  *   the proof that the enforced CSP does not break the product (P06
  *   acceptance 4).
+ * - An axe accessibility scan of every page still open when the spec ends,
+ *   written to e2e/reports/a11y.json (P08; reported, not gating).
  */
-export const test = base.extend<{ cspViolations: string[] }>({
+export const test = base.extend<{ cspViolations: string[]; a11yScan: void }>({
   extraHTTPHeaders: async ({ extraHTTPHeaders }, use, testInfo) => {
     await use({ ...extraHTTPHeaders, 'x-forwarded-for': clientAddress(`${testInfo.project.name}:${testInfo.titlePath.join('/')}:${testInfo.retry}`) });
   },
@@ -43,6 +46,14 @@ export const test = base.extend<{ cspViolations: string[] }>({
       context.on('page', watch);
       await use(violations);
       expect(violations, 'Content-Security-Policy violations on this spec’s pages').toEqual([]);
+    },
+    { auto: true },
+  ],
+  /** Scans every page the spec leaves open with axe (support/a11y.ts). Reported, not gating. */
+  a11yScan: [
+    async ({ context }, use, testInfo) => {
+      await use();
+      for (const page of context.pages()) await scanA11y(page, testInfo);
     },
     { auto: true },
   ],

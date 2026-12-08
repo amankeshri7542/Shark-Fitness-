@@ -1,4 +1,5 @@
 import { expect, test } from '../support/fixtures';
+import { memberFor } from '../support/accounts';
 import { STAFF, signInToConsoleAs, signInToMemberApp } from '../support/demo';
 
 /**
@@ -6,10 +7,11 @@ import { STAFF, signInToConsoleAs, signInToMemberApp } from '../support/demo';
  * One browser context, one person at a time, so every page is under the CSP
  * listener.
  */
-test('a member writes to the front desk, reception replies from the Inbox, the member reads it', async ({ page, context }) => {
+test('a member writes to the front desk, reception replies from the Inbox, the member reads it @admin', async ({ page, context }, testInfo) => {
+  const account = memberFor('deskMessages', testInfo);
   const words = `Is the steam room open on Sunday? (${Date.now()})`;
 
-  await signInToMemberApp(page);
+  await signInToMemberApp(page, account);
   await page.goto('/app/messages/new');
   await page.getByRole('radio', { name: /front desk/i }).check();
   await page.getByLabel('About').selectOption('facilities');
@@ -32,7 +34,7 @@ test('a member writes to the front desk, reception replies from the Inbox, the m
   await expect(page.getByRole('list', { name: 'Messages' }).getByText('Yes — 7am to 1pm on Sundays.')).toBeVisible();
 
   await context.clearCookies();
-  await signInToMemberApp(page);
+  await signInToMemberApp(page, account);
   await page.goto(threadUrl);
   await expect(page.getByText('Yes — 7am to 1pm on Sundays.')).toBeVisible();
   await expect(page.getByText('Regular Sunday visitor')).toHaveCount(0);

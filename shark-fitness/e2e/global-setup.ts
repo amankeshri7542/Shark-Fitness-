@@ -1,13 +1,15 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { API_ROOT, STATE_FILE, WORKSPACE_ROOT, type RunState } from './support/paths';
+import { request, type APIRequestContext } from '@playwright/test';
+import { A11Y_DIR, API_ROOT, E2E_ROOT, OWNER_STATE, STATE_DIR, STATE_FILE, WORKSPACE_ROOT, type RunState } from './support/paths';
 import { startFakeRazorpay, type FakeRazorpay } from '../apps/api/src/testing/razorpay-fake';
 import { startFakePushService, vapidKeys } from './support/fake-push';
-import { E2E_ANDROID } from './support/demo';
+import { DEMO, E2E_ANDROID } from './support/demo';
+import { completeApiTwoStep } from './support/totp';
 
 /**
  * Starts the real product the way production runs it: one Node process
@@ -85,6 +87,8 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       ['src/db/migrate.ts'],
       ['src/db/seed.ts'],
       ['src/db/mfa-fixture.ts', '--secret', ownerTotpSecret, '--email', 'owner@sharkfitness.in'],
+      // Every seeded member can sign in, so each mutating spec has its own (support/accounts.ts).
+      [resolve(E2E_ROOT, 'support/seed-accounts.ts'), DEMO.member.password],
     ];
     for (const [script, ...args] of scripts) {
       const result = spawnSync(process.execPath, ['--import', 'tsx', script!, ...args], { cwd: API_ROOT, env, encoding: 'utf8' });
@@ -101,6 +105,11 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     closeSync(logFd);
     server.unref();
     const state: RunState = { pid: server.pid!, tempDir, baseURL, serverLog, database, ownerTotpSecret };
+    // A fresh run: no TOTP steps used, no accessibility results from a previous run.
+    if (existsSync(STATE_DIR)) {
+      for (const name of readdirSync(STATE_DIR)) if (name.startsWith('totp-step-') || name === 'owner.json') rmSync(resolve(STATE_DIR, name), { force: true });
+    }
+    rmSync(A11Y_DIR, { recursive: true, force: true });
     mkdirSync(dirname(STATE_FILE), { recursive: true });
     writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
 
@@ -109,9 +118,10 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     await waitForReady(baseURL, () => exited, serverLog);
 
     process.env.SHARK_E2E_BASE_URL = baseURL;
+    process.env.SHARK_E2E_OWNER_TOTP_SECRET = ownerTotpSecret;
+    await saveOwnerSession(baseURL);
     process.env.SHARK_E2E_SERVER_LOG = serverLog;
     process.env.SHARK_E2E_DATABASE = database;
-    process.env.SHARK_E2E_OWNER_TOTP_SECRET = ownerTotpSecret;
     process.env.SHARK_E2E_PUSH_ORIGIN = push.origin;
     process.env.SHARK_E2E_VAPID_PUBLIC_KEY = vapid.publicKey;
     // For the payment specs (support/razorpay.ts), which run in worker processes.
@@ -132,6 +142,44 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     stopRecordedServer();
     rmSync(tempDir, { recursive: true, force: true });
     throw error;
+  }
+}
+
+/**
+ * Signs the demo owner in once (password + TOTP) and saves the browser state.
+ * Console specs start signed in from it (`test.use({ storageState: OWNER_STATE })`),
+ * so a run spends one 30-second TOTP step on the owner instead of one per
+ * spec. Specs about signing in, step-up or sessions still sign in themselves.
+ */
+async function saveOwnerSession(baseURL: string): Promise<void> {
+  const context = await request.newContext({ baseURL, extraHTTPHeaders: { origin: baseURL, 'x-forwarded-for': '10.254.0.1' } });
+  try {
+    const signIn = await context.post('/v1/auth/password', { data: { tenantSlug: DEMO.gym, email: DEMO.owner.email, password: DEMO.owner.password } });
+    if (signIn.status() !== 200) throw new Error(`Owner sign-in for the saved session failed: ${signIn.status()} ${await signIn.text()}`);
+    const csrf = await completeApiTwoStep(context, (await signIn.json()) as { csrfToken: string; mfa?: { state?: string } });
+    await openAroundTheClock(context, csrf);
+    await context.storageState({ path: OWNER_STATE });
+  } finally {
+    await context.dispose();
+  }
+}
+
+/**
+ * A gym whose answers do not depend on the time of day the suite runs: every
+ * Shark Fitness branch open 00:00–24:00 with no holidays (the desk refuses
+ * check-ins and bookings outside opening hours) and no quiet hours (which
+ * would hold pushes until morning). Opening hours and quiet hours themselves
+ * are proved by the API's integration tests.
+ */
+async function openAroundTheClock(context: APIRequestContext, csrf: string): Promise<void> {
+  for (const branchId of ['br_kor', 'br_ind', 'br_hsr']) {
+    for (const data of [
+      { opensAt: '00:00', closesAt: '24:00', hours: null, holidays: [] },
+      { policy: { quietHoursFrom: null, quietHoursTo: null } },
+    ]) {
+      const response = await context.patch(`/v1/admin/settings/branches/${branchId}`, { headers: { 'x-csrf-token': csrf }, data });
+      if (!response.ok()) throw new Error(`Preparing ${branchId} failed: ${response.status()} ${await response.text()}`);
+    }
   }
 }
 
