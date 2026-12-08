@@ -16,8 +16,19 @@ import { ALL_ROUTES, AUDIT_THEMES, SCREENSHOT_VIEWPORTS } from './routes';
  * placeholder in routes.ts from the seeded data.
  */
 
-test('owner signs in to the console', async ({ page }) => {
+test('owner signs in to the console', async ({ page, baseURL }) => {
   await signInToConsole(page);
+  // The audit reads console screens for hours and does nothing a person does
+  // to keep a session alive. This run's temporary gym gets the longest idle
+  // timeout a gym can choose (4 hours); with the default 30 minutes the saved
+  // session would end part-way and the rest of the console would be measured
+  // as the sign-in screen (lib/session.ts refuses that, route by route).
+  const csrf = await page.evaluate(() => sessionStorage.getItem('shark.admin.csrf') ?? '');
+  const longer = await page.request.patch('/v1/admin/security/settings', {
+    data: { staffIdleTimeoutMinutes: 240 },
+    headers: { 'x-csrf-token': csrf, origin: baseURL! },
+  });
+  expect(longer.status(), await longer.text()).toBe(200);
   mkdirSync(dirname(OWNER_STATE), { recursive: true });
   await page.context().storageState({ path: OWNER_STATE });
 });

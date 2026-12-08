@@ -1,8 +1,8 @@
-// `pnpm -F @shark/e2e audit`: the whole UI/UX and accessibility audit (P10).
+// `pnpm -F @shark/e2e run audit`: the whole UI/UX and accessibility audit (P10).
 //   1. token contrast table (no browser);
 //   2. the Playwright audit specs against the production build;
 //   3. the generated summaries in docs/ux-audit/.
-// Extra arguments go to Playwright, e.g. `pnpm -F @shark/e2e audit -- --grep console`
+// Extra arguments go to Playwright, e.g. `pnpm -F @shark/e2e run audit -- --grep console`
 // (then only the matching specs refresh their data; the summaries are rebuilt
 // from whatever data is on disk). See audit/README.md.
 import { spawnSync } from 'node:child_process';

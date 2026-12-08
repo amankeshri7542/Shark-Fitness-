@@ -7,11 +7,13 @@ two hours); its pure logic is unit-tested by `pnpm -F @shark/e2e test`.
 
 ```bash
 pnpm build                                   # the audit drives the built apps, like pnpm e2e
-pnpm -F @shark/e2e audit                     # everything: contrast table → Playwright audit specs → report
-pnpm -F @shark/e2e audit -- --grep "member"  # only the specs whose title matches; the report is rebuilt from what is on disk
+pnpm -F @shark/e2e run audit                     # everything: contrast table → Playwright audit specs → report
+pnpm -F @shark/e2e run audit -- --grep "member"  # only the specs whose title matches; the report is rebuilt from what is on disk
 node e2e/audit/report.mjs                    # rebuild the summaries only (no browser)
 node e2e/audit/validate-findings.mjs docs/ux-audit/findings.json   # schema + severity counts vs UX-AUDIT.md
 ```
+
+(`run` is required: without it pnpm takes `audit` for its own dependency-audit command.)
 
 The server, database and sign-ins come from `e2e/global-setup.ts`: a temporary seeded SQLite database with SAMPLE data,
 the API serving all three apps on one origin (`SHARK_E2E_PORT` pins the port), the demo owner enrolled in two-step

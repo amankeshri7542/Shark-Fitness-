@@ -5,7 +5,7 @@
 //   docs/ux-audit/findings-draft.json   findings drafted from the measured failures, for a person to curate
 // and refreshes the generated sections of UX-AUDIT.md (between
 // `<!-- coverage:start/end -->` and `<!-- severity-counts:start/end -->`).
-// `node audit/report.mjs` (run last by `pnpm -F @shark/e2e audit`). A data
+// `node audit/report.mjs` (run last by `pnpm -F @shark/e2e run audit`). A data
 // file that is missing is reported as "not run"; nothing here measures.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';

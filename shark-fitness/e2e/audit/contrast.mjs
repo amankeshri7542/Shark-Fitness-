@@ -1,7 +1,7 @@
 // Token contrast table (WCAG 1.4.3 text, 1.4.11 non-text) for both themes,
 // computed from packages/design-tokens/src/sonar.css. Writes
 // docs/ux-audit/contrast.md and docs/ux-audit/data/contrast.json.
-// `node audit/contrast.mjs` (run by `pnpm -F @shark/e2e audit`).
+// `node audit/contrast.mjs` (run by `pnpm -F @shark/e2e run audit`).
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import console from 'node:console';

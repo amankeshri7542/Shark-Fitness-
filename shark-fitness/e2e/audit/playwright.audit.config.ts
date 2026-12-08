@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * The UI/UX and accessibility audit (P10): `pnpm -F @shark/e2e audit`.
+ * The UI/UX and accessibility audit (P10): `pnpm -F @shark/e2e run audit`.
  *
  * Same production single-origin server as `pnpm e2e` (global setup builds a
  * temporary seeded database and enrols the owner's two-step sign-in), but its

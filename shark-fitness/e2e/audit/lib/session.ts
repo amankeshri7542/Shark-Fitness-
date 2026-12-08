@@ -92,6 +92,26 @@ export async function settle(page: Page, extraMs = 250): Promise<void> {
     .catch(() => undefined);
   await page.evaluate(() => document.fonts.ready).catch(() => undefined);
   await page.waitForTimeout(extraMs);
+  await refuseSignedOut(page);
+}
+
+/**
+ * A saved session that has ended sends every screen to sign-in. Measuring
+ * that as if it were the screen would fill the audit with confident nonsense,
+ * so it is an error for the route instead (each spec records the error and
+ * moves on, and the report shows the route as not measured).
+ */
+async function refuseSignedOut(page: Page): Promise<void> {
+  const where = await page
+    .evaluate(() => ({
+      now: location.pathname + location.search,
+      asked: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.name ?? '',
+    }))
+    .catch(() => null);
+  if (!where) return;
+  const signIn = /\/(app|admin)\/sign-in(\/|\?|#|$)/;
+  const bounced = signIn.test(where.now) && (!signIn.test(where.asked) || /[?&]redirect=/.test(where.now));
+  if (bounced) throw new Error(`Signed out: asked for ${where.asked || 'a screen'} and landed on ${where.now} (the audit's saved session has ended)`);
 }
 
 /** Opens a route in its theme and waits for it to settle. */

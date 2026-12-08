@@ -1,0 +1,665 @@
+[
+  {
+    "app": "website",
+    "slug": "home",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "155×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "132×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "131×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "113×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(1) > p:nth-of-type(3) > a > span",
+          "text": "for Koramangala",
+          "scroll": "118×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(2) > p:nth-of-type(3) > a > span",
+          "text": "for HSR Layout",
+          "scroll": "108×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(3) > p:nth-of-type(3) > a > span",
+          "text": "for Indiranagar",
+          "scroll": "102×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/home/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "155×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "132×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "131×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "113×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(1) > p:nth-of-type(3) > a > span",
+          "text": "for Koramangala",
+          "scroll": "118×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(2) > p:nth-of-type(3) > a > span",
+          "text": "for HSR Layout",
+          "scroll": "108×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(3) > p:nth-of-type(3) > a > span",
+          "text": "for Indiranagar",
+          "scroll": "102×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/home/zoom-200.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "plans",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "155×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "132×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "131×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "113×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_daypass > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Day Pass",
+          "scroll": "81×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_daypass > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Day Pass",
+          "scroll": "76×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_digital > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Digital Only",
+          "scroll": "109×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_digital > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Digital Only",
+          "scroll": "92×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_class_10 > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Class Pack — 10",
+          "scroll": "138×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_class_10 > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Class Pack — 10",
+          "scroll": "126×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_pt_10 > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Personal Training — 10 sessions",
+          "scroll": "275×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_pt_10 > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Personal Training — 10 sessions",
+          "scroll": "238×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/plans/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "classes",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/classes/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "coaches",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/coaches/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "locations",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "div > div > article:nth-of-type(1) > p:nth-of-type(3) > a > span",
+          "text": "for Koramangala",
+          "scroll": "118×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > article:nth-of-type(2) > p:nth-of-type(3) > a > span",
+          "text": "for HSR Layout",
+          "scroll": "108×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > article:nth-of-type(3) > p:nth-of-type(3) > a > span",
+          "text": "for Indiranagar",
+          "scroll": "102×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/locations/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "location-koramangala",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "154×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "155×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "132×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "131×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "113×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-koramangala/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "location-indiranagar",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "154×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-indiranagar/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "location-hsr",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "154×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "155×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "132×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-hsr/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "free-trial",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "main#main > section:nth-of-type(2) > div > div > h2",
+          "text": "Your details",
+          "scroll": "157×39",
+          "client": "1×1"
+        },
+        {
+          "selector": "p#form-intro > span:nth-of-type(2)",
+          "text": "required",
+          "scroll": "59×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div > form > fieldset:nth-of-type(2) > legend",
+          "text": "Permissions",
+          "scroll": "86×23",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/free-trial/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "about",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/about/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "faq",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/faq/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "contact",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "main#main > section:nth-of-type(2) > div > div > h2",
+          "text": "Send us a question",
+          "scroll": "235×39",
+          "client": "1×1"
+        },
+        {
+          "selector": "p#form-intro > span:nth-of-type(2)",
+          "text": "required",
+          "scroll": "59×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div > form > fieldset > legend",
+          "text": "Permissions",
+          "scroll": "86×23",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/contact/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "privacy",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/privacy/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "terms",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/terms/reflow-320.png"
+    }
+  },
+  {
+    "app": "website",
+    "slug": "not-found",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 373,
+      "viewportWidth": 320,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 373,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/not-found/reflow-320.png"
+    }
+  }
+]

@@ -22,16 +22,16 @@ Occurrences in `apps/{admin-web,member-pwa,website}/src` (tests excluded): `text
 |---|---:|---:|
 | `foam` | 74 | 6 |
 | `foam-80` | 111 | 6 |
-| `foam-65` | 269 | 9 |
+| `foam-65` | 270 | 9 |
 | `foam-50` | 123 | 0 |
-| `foam-45` | 257 | 3 |
+| `foam-45` | 258 | 3 |
 | `foam-35` | 164 | 0 |
 | `foam-25` | 7 | 0 |
 | `sonar` | 108 | 46 |
 | `sonar-dim` | 0 | 0 |
 | `flare` | 47 | 2 |
 | `kelp` | 23 | 2 |
-| `chum` | 93 | 3 |
+| `chum` | 96 | 3 |
 | `line-10` | 0 | 6 |
 | `line` | 0 | 24 |
 | `line-strong` | 0 | 8 |
