@@ -44,7 +44,7 @@ for k in ("CLAUDE_CODE_SUBAGENT_MODEL","ANTHROPIC_DEFAULT_SONNET_MODEL","ANTHROP
 ENV["CLAUDE_CODE_EFFORT_LEVEL"] = EFFORT
 LIMIT_RE = re.compile(r"usage limit|hit your [\w -]*limit|limit reached|limit .{0,3}resets|resets \d|5-hour|weekly limit|rate[ _-]?limit|429|overloaded|quota", re.I)
 SYNC_GLOBS = ["runner.py", "start-runner.sh", "checks.sh", "phases.json", "state.json", "STATUS.md", "PHASE-PLAN.md", "DECISIONS.md",
-              "PROMPT-GUIDE-NOTES.md", "README-ORCHESTRATION.md", "prompts/*", "phases/*.md",
+              "PROMPT-GUIDE-NOTES.md", "README-ORCHESTRATION.md", "V2-NOTES.md", "shark-db.sh", "prompts/*", "phases/*.md",
               "phases/*.json", "pr/*", "phases/*-screens/*.png"]
 PUSH_POLL_S = 60; PUSH_MAX_GAP_S = 20 * 60
 GIT_LOCK = threading.RLock(); STATE_LOCK = threading.RLock(); LAUNCH_LOCK = threading.Lock()
