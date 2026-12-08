@@ -1,6 +1,6 @@
 # Shark Fitness v2 build status
 
-Updated 2026-12-08 12:34 IST by runner.py. Model: `claude-fable-5-2` (Claude Code CLI, effort xhigh). Lanes: 1; global Claude session cap 4.
+Updated 2026-12-08 15:11 IST by runner.py. Model: `claude-fable-5-2` (Claude Code CLI, effort xhigh). Lanes: 1; global Claude session cap 4.
 
 Runner: `/workspace/shark-fitness-orchestration/runner.py`, log `/workspace/shark-fitness-orchestration/logs/runner.log`. Worktrees: `/workspace/sf-wt/<phase>`. First base: `integration/features`.
 Backups on origin: phase branches `phase/*` (pushed after every commit), orchestration state on `orchestration/state`.
@@ -23,3 +23,4 @@ Last pushes: {"phase/S01-integrate-baseline": "2d97736 at 2026-12-08 12:34 IST"}
 
 ## Blockers / waiting
 - 2026-12-08 11:23 IST: Claude usage limit hit during S01-impl; limit says: resets Dec 10, 6:30am (Asia/Kolkata){; retrying every 30 min and resuming the same session
+- 2026-12-08 15:11 IST: Claude usage limit hit during S01-impl; limit says: resets 4:30pm (Asia/Kolkata){; retrying every 30 min and resuming the same session
