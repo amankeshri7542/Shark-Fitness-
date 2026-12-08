@@ -11,8 +11,8 @@
   {
    "id": 2,
    "text": "Platform docs (PRD-v3, GAP-ANALYSIS, ENGINEERING-STANDARDS, platform-competitors, PHASE-PLAN) present on the branch",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "docs/platform/{PRD-v3,GAP-ANALYSIS,ENGINEERING-STANDARDS,platform-competitors,PHASE-PLAN}.md copied from origin/planning/shark-v2 (commit df832a5)"
   },
   {
    "id": 3,
@@ -35,26 +35,26 @@
   {
    "id": 6,
    "text": "pnpm typecheck green",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "pnpm run typecheck -> exit 0 (8 workspace projects) after commit 434c346"
   },
   {
    "id": 7,
    "text": "pnpm lint green",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "pnpm run lint (eslint . --max-warnings=0) -> exit 0; includes one-formatting-module rule, module-boundary rule, shark/no-literal-copy ratchet"
   },
   {
    "id": 8,
    "text": "pnpm test green (per-package counts)",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "pnpm run test -> exit 0: contracts 28, i18n 54, domain 319, website 25 (+1 skipped), member-pwa 342, admin-web 600, api 1419, e2e audit unit 32, lint-rule tests 31"
   },
   {
    "id": 9,
    "text": "pnpm build green",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "pnpm run build -> exit 0 (website, member-pwa, admin-web; api tsc)"
   },
   {
    "id": 10,
@@ -71,14 +71,14 @@
   {
    "id": 12,
    "text": "i18n foundation: @shark/i18n core, EN catalogues + HI scaffolding, t() in member PWA and staff console, lint ratchet, tests",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "packages/i18n (54 tests), apps/{member-pwa,admin-web}/src/i18n/{en,hi}.ts + lib/i18n.ts, member frame + console frame converted, eslint-rules/no-literal-copy (31 tests), ADR docs/adr/0005 (commit 434c346)"
   },
   {
    "id": 13,
    "text": "CI: ENGINEERING-STANDARDS checks in .github/workflows, no deploy steps",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": ".github/workflows/ci.yml: secrets scan, commit subjects, route coverage ratchet, untested screens, i18n check, e2e reports upload; YAML parsed OK with yaml@2.9.1; no deploy steps (commit 788708c)"
   },
   {
    "id": 14,

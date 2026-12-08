@@ -113,3 +113,26 @@ only when a second locale is `ready`.
 ## Log
 - 11:05 P09 merged. First typecheck: 2 errors (above). Lint: 3 errors (above).
 - 11:17 Unit: contracts 28/28, domain 319/319, website 16 (+10 skipped until built), member-pwa 322/322 (42 files).
+- 12:30 e2e first run: 99 failed in 2 ms each. Playwright 1.65.1 wants Chromium build 1255; the box only had 1243 (cache
+  from another project). Installed with `pnpm -F @shark/e2e exec playwright install chromium` (free CDN download).
+  checks.sh does not install browsers, so this was a machine prerequisite, now met.
+- 13:09 e2e second run: 11 failed, 2 flaky. Causes (all P08's half-finished move to parallel projects, none a product bug):
+  specs re-run on a second project against one-time seed state (webhook URL, Reef owner's MFA enrolment, habit template,
+  reported post, Rohit's single open invoice); desk-messages spec still selected "Aman Mehra"; the build-update spec's
+  `context.route` rewrite never delivered a new service worker (browser update checks cannot be intercepted).
+- "Owner session idle" failures: the VM is suspended from time to time (uptime advanced 1 h 12 m over 4 h 34 m of wall
+  clock), so the 30-minute staff idle timeout hit the session saved by global setup. Not a product bug. The helper now
+  signs the owner in again when the saved session has ended.
+- 17:20 A time-of-day dependency: the haptics spec checked in a member on an Off-Peak plan (10:00–16:00 window) and
+  failed after 16:00. Now uses an any-hour all-branch member and a fixed branch per project.
+- GAP-ANALYSIS: verified by a subagent reading the code row by row (it wrote the file before hitting a usage limit); I
+  spot-checked 124 tables, 0 foreign keys, feature flags unenforced, `prorate()` unused, `/v1/auth/tenants`, global
+  idempotency key, no problem+json; all confirmed. Its security observations went to docs/KNOWN-ISSUES.md.
+
+## Decisions taken during the phase
+- Route coverage (P08 wanted 100 % with ≤ 5 exceptions; it never got there): kept as a ratchet against a committed
+  baseline instead of dropping it or writing 60 route tests in an integration phase.
+- `exclusive` Playwright project for the one spec that changes a file every browser would see.
+- `@single` tag for the one spec that uses up once-per-database seed state.
+- i18n: see docs/adr/0005-i18n-foundation.md. No language picker component yet (it would render nothing: one ready
+  language); S08 builds it with the server-side preference.
