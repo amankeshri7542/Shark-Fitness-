@@ -1,0 +1,125 @@
+# admin /admin/schedule?tab=day (UX-A09) at 1440x900, dark theme
+- navigation "Modules":
+  - text: Shark Shark Ops Ops
+  - link "Command":
+    - /url: /admin/
+  - link "Tasks":
+    - /url: /admin/tasks
+  - link "Inbox":
+    - /url: /admin/inbox
+  - link "Leads":
+    - /url: /admin/leads
+  - link "Members":
+    - /url: /admin/members
+  - link "Plans":
+    - /url: /admin/plans
+  - link "Billing":
+    - /url: /admin/billing
+  - link "Floor":
+    - /url: /admin/floor
+  - link "Schedule":
+    - /url: /admin/schedule
+  - link "Training":
+    - /url: /admin/training
+  - link "Nutrition & Habits":
+    - /url: /admin/coaching
+  - link "Community":
+    - /url: /admin/community
+  - link "Staff":
+    - /url: /admin/staff
+  - link "Store":
+    - /url: /admin/store
+  - link "Equipment":
+    - /url: /admin/equipment
+  - link "Marketing":
+    - /url: /admin/marketing
+  - link "Automations":
+    - /url: /admin/automations
+  - link "Reports":
+    - /url: /admin/reports
+  - link "Support":
+    - /url: /admin/support
+  - link "Settings":
+    - /url: /admin/settings
+- banner:
+  - text: Branch
+  - combobox "Active branch":
+    - option "All branches (3)" [selected]
+    - option "HSR Trench"
+    - option "Indiranagar Reef"
+    - option "Koramangala Depot"
+  - button "Search ⌘K"
+  - 'link "My tasks: 0 open"':
+    - /url: /admin/tasks?view=mine
+    - text: My tasks 0
+  - text: Live
+  - button "Switch to compact density": Comfy
+  - button "Switch to light theme": Dark
+  - link "Your account (Vikas Menon)":
+    - /url: /admin/account
+    - text: VM Vikas Menon owner
+  - button "Sign out"
+- tablist "Schedule":
+  - tab "Day" [selected]
+  - tab "Recurring"
+- text: All branches (3) · Thursday 26 November
+- heading "Schedule" [level=1]
+- button "Thu 26" [pressed]
+- button "Fri 27"
+- button "Sat 28"
+- button "Sun 29"
+- button "Mon 30"
+- button "Tue 1"
+- button "Wed 2"
+- text: Classes 25 Seats filled 166 of 504 Utilisation Waiting 2
+- list:
+  - listitem:
+    - button "06:30 45 min Apex HIIT Nikhil Rao · Studio 1 · HSR Trench 4 / 24"
+  - listitem:
+    - button "06:30 45 min Apex HIIT Nikhil Rao · Studio 1 · Indiranagar Reef 7 / 24"
+  - listitem:
+    - button "06:30 45 min Apex HIIT Nikhil Rao · Studio 1 · Koramangala Depot 16 / 24"
+  - listitem:
+    - button "07:45 45 min Open Water Swim Priya Sharma · Pool · Indiranagar Reef 5 / 12"
+  - listitem:
+    - button "08:00 45 min Foundations Priya Sharma · Studio 2 · HSR Trench 4 / 18"
+  - listitem:
+    - button "08:00 45 min Foundations Priya Sharma · Studio 2 · Indiranagar Reef 2 / 18"
+  - listitem:
+    - button "08:00 45 min Foundations Priya Sharma · Studio 2 · Koramangala Depot 5 / 18"
+  - listitem:
+    - button "12:00 30 min Deep Mobility Priya Sharma · Studio 2 · HSR Trench 4 / 18"
+  - listitem:
+    - button "12:00 30 min Deep Mobility Priya Sharma · Studio 2 · Indiranagar Reef 7 / 18"
+  - listitem:
+    - button "12:00 30 min Deep Mobility Priya Sharma · Studio 2 · Koramangala Depot 17 / 18"
+  - listitem:
+    - button "18:15 60 min Strength Clinic Rehan Ahmed · Studio 1 · HSR Trench 4 / 24"
+  - listitem:
+    - button "18:15 60 min Strength Clinic Rehan Ahmed · Studio 1 · Indiranagar Reef 7 / 24"
+  - listitem:
+    - button "18:15 60 min Strength Clinic Rehan Ahmed · Studio 1 · Koramangala Depot 23 / 24"
+  - listitem:
+    - button "19:00 45 min Apex HIIT Nikhil Rao · Studio 2 · HSR Trench 0 / 18"
+  - listitem:
+    - button "19:00 45 min Apex HIIT Nikhil Rao · Studio 2 · Indiranagar Reef 0 / 18"
+  - listitem:
+    - button "19:00 45 min Apex HIIT Nikhil Rao · Studio 2 · Koramangala Depot 1 / 18"
+  - listitem:
+    - button "20:00 45 min Spin Sprint Nikhil Rao · Cycle Studio · HSR Trench 4 / 20"
+  - listitem:
+    - button "20:00 45 min Cage Boxing Rehan Ahmed · Studio 1 · HSR Trench 0 / 24"
+  - listitem:
+    - button "20:00 45 min Spin Sprint Nikhil Rao · Cycle Studio · Indiranagar Reef 7 / 20"
+  - listitem:
+    - button "20:00 45 min Cage Boxing Rehan Ahmed · Studio 1 · Indiranagar Reef 0 / 24"
+  - listitem:
+    - button "20:00 45 min Spin Sprint Nikhil Rao · Cycle Studio · Koramangala Depot 2 waiting 20 / 20"
+  - listitem:
+    - button "20:00 45 min Cage Boxing Rehan Ahmed · Studio 1 · Koramangala Depot 10 / 24"
+  - listitem:
+    - button "21:00 60 min Reef Yoga Priya Sharma · Studio 2 · HSR Trench 4 / 18"
+  - listitem:
+    - button "21:00 60 min Reef Yoga Priya Sharma · Studio 2 · Indiranagar Reef 7 / 18"
+  - listitem:
+    - button "21:00 60 min Reef Yoga Priya Sharma · Studio 2 · Koramangala Depot 8 / 18"

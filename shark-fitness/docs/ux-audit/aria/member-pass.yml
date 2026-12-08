@@ -1,0 +1,23 @@
+# member /app/pass (UX-M03) at 390x844, dark theme
+- banner:
+  - button "Close entry pass"
+  - heading "Gym pass" [level=1]
+- text: Access Valid
+- radiogroup "Branch you are checking in at":
+  - radio "Koramangala Depot (home branch)" [checked]
+  - radio "HSR Trench"
+  - radio "Indiranagar Reef"
+- img "Entry code for Aman Mehra. Show it to reception to scan."
+- text: Aman Mehra · SF-40219 Koramangala Depot Code changes in 22sec
+- progressbar
+- paragraph: The code changes every 30 seconds and works once, so a screenshot will not get anyone in. Turn your screen brightness up if the scanner struggles.
+- text: Membership Elite Annual Floor quiet Recent visits
+- list:
+  - listitem: Thu 26 Nov Koramangala Depot 08:28 – 09:38
+  - listitem: Thu 26 Nov Koramangala Depot 06:46 – 07:48
+  - listitem: Thu 26 Nov Koramangala Depot 06:38 – 08:04
+  - listitem: Wed 25 Nov Koramangala Depot 22:19 – 23:44
+  - listitem: Wed 25 Nov Koramangala Depot 20:25 – 21:52
+  - listitem: Sun 22 Nov Koramangala Depot 06:30 – 07:47
+  - listitem: Sat 21 Nov Koramangala Depot 18:19 – 19:06
+  - listitem: Wed 18 Nov Koramangala Depot 18:01 – 19:06

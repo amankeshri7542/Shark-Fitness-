@@ -1,0 +1,176 @@
+# admin /admin/reports?tab=revenue (UX-A13) at 1440x900, dark theme
+- navigation "Modules":
+  - text: Shark Shark Ops Ops
+  - link "Command":
+    - /url: /admin/
+  - link "Tasks":
+    - /url: /admin/tasks
+  - link "Inbox":
+    - /url: /admin/inbox
+  - link "Leads":
+    - /url: /admin/leads
+  - link "Members":
+    - /url: /admin/members
+  - link "Plans":
+    - /url: /admin/plans
+  - link "Billing":
+    - /url: /admin/billing
+  - link "Floor":
+    - /url: /admin/floor
+  - link "Schedule":
+    - /url: /admin/schedule
+  - link "Training":
+    - /url: /admin/training
+  - link "Nutrition & Habits":
+    - /url: /admin/coaching
+  - link "Community":
+    - /url: /admin/community
+  - link "Staff":
+    - /url: /admin/staff
+  - link "Store":
+    - /url: /admin/store
+  - link "Equipment":
+    - /url: /admin/equipment
+  - link "Marketing":
+    - /url: /admin/marketing
+  - link "Automations":
+    - /url: /admin/automations
+  - link "Reports":
+    - /url: /admin/reports
+  - link "Support":
+    - /url: /admin/support
+  - link "Settings":
+    - /url: /admin/settings
+- banner:
+  - text: Branch
+  - combobox "Active branch":
+    - option "All branches (3)" [selected]
+    - option "HSR Trench"
+    - option "Indiranagar Reef"
+    - option "Koramangala Depot"
+  - button "Search ⌘K"
+  - 'link "My tasks: 0 open"':
+    - /url: /admin/tasks?view=mine
+    - text: My tasks 0
+  - text: Live
+  - button "Switch to compact density": Comfy
+  - button "Switch to light theme": Dark
+  - link "Your account (Vikas Menon)":
+    - /url: /admin/account
+    - text: VM Vikas Menon owner
+  - button "Sign out"
+- text: Revenue
+- heading "Reports" [level=1]
+- button "Export CSV"
+- tablist "Reports":
+  - tab "Revenue" [selected]
+  - tab "Membership"
+  - tab "Attendance"
+  - tab "Coaches"
+  - tab "Retention"
+- text: Period
+- textbox "From": 2026-10-28
+- text: to
+- textbox "To": 2026-11-26
+- button "Last 7 days"
+- button "Last 30 days"
+- button "Last 90 days"
+- button "Last 12 months"
+- text: Branch
+- combobox "Branch":
+  - option "All branches (3)" [selected]
+  - option "HSR Trench"
+  - option "Indiranagar Reef"
+  - option "Koramangala Depot"
+- text: 2026-10-28 → 2026-11-26 30 days · Asia/Kolkata All 3 branches you can see. vs 2026-09-28 → 2026-10-27 Near real-time · 11:30 Net revenue ₹54,256.40 after refunds ▼ 45.2% vs previous Gross ₹54,256.40 20 invoices ▼ 45.2% vs previous Refunded ₹0.00 returned to members Per paying member ₹3,391.03 average
+- figure "Net revenue by day · INR peak ₹7,077.64":
+  - text: Net revenue by day · INR peak ₹7,077.64
+  - 'img "Net revenue by day · INR: 30 days"'
+  - text: 2026-10-28 2026-11-26
+- region "By branch":
+  - heading "By branch" [level=3]
+  - table "Revenue by branch":
+    - rowgroup:
+      - row "Branch Invoices Net":
+        - columnheader "Branch"
+        - columnheader "Invoices"
+        - columnheader "Net"
+    - rowgroup:
+      - row "Koramangala Depot 15 ₹43,642.30":
+        - cell "Koramangala Depot"
+        - cell "15"
+        - cell "₹43,642.30"
+      - row "HSR Trench 4 ₹9,435.28":
+        - cell "HSR Trench"
+        - cell "4"
+        - cell "₹9,435.28"
+      - row "Indiranagar Reef 1 ₹1,178.82":
+        - cell "Indiranagar Reef"
+        - cell "1"
+        - cell "₹1,178.82"
+- region "By payment method":
+  - heading "By payment method" [level=3]
+  - table "Revenue by payment method":
+    - rowgroup:
+      - row "Method Payments Amount":
+        - columnheader "Method"
+        - columnheader "Payments"
+        - columnheader "Amount"
+    - rowgroup:
+      - row "card 5 ₹14,154.10":
+        - cell "card"
+        - cell "5"
+        - cell "₹14,154.10"
+      - row "upi 4 ₹10,615.28":
+        - cell "upi"
+        - cell "4"
+        - cell "₹10,615.28"
+      - row "bank transfer 2 ₹5,897.64":
+        - cell "bank transfer"
+        - cell "2"
+        - cell "₹5,897.64"
+      - row "cash 3 ₹5,896.46":
+        - cell "cash"
+        - cell "3"
+        - cell "₹5,896.46"
+- region "What sold":
+  - heading "What sold" [level=3]
+  - table "What sold":
+    - rowgroup:
+      - row "Item Units Net":
+        - columnheader "Item"
+        - columnheader "Units"
+        - columnheader "Net"
+    - rowgroup:
+      - row "Depot Monthly 9 ₹31,849.38":
+        - cell "Depot Monthly"
+        - cell "9"
+        - cell "₹31,849.38"
+      - row "Off-Peak Monthly 8 ₹18,870.56":
+        - cell "Off-Peak Monthly"
+        - cell "8"
+        - cell "₹18,870.56"
+      - row "Digital Only 3 ₹3,536.46":
+        - cell "Digital Only"
+        - cell "3"
+        - cell "₹3,536.46"
+- region "By currency":
+  - heading "By currency" [level=3]
+  - table "Revenue by currency":
+    - rowgroup:
+      - row "Currency Invoices Gross Refunded Tax Net":
+        - columnheader "Currency"
+        - columnheader "Invoices"
+        - columnheader "Gross"
+        - columnheader "Refunded"
+        - columnheader "Tax"
+        - columnheader "Net"
+    - rowgroup:
+      - row "INR 20 ₹54,256.40 ₹0.00 ₹8,276.40 ₹54,256.40":
+        - cell "INR"
+        - cell "20"
+        - cell "₹54,256.40"
+        - cell "₹0.00"
+        - cell "₹8,276.40"
+        - cell "₹54,256.40"
+- paragraph: Net is gross less refunds. Voided invoices are excluded rather than netted. Days are the branch’s, in Asia/Kolkata.

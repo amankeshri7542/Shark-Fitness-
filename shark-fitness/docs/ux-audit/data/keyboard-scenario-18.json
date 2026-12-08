@@ -1,0 +1,920 @@
+[
+  {
+    "scenario": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "id": "18.0",
+    "task": "Skip to content / first stop",
+    "keys": "Tab",
+    "expected": "The first Tab stop is a skip link or the first control of the screen",
+    "result": "fail",
+    "observed": "First Tab stop: a \"Notifications\"",
+    "tabs": 0,
+    "focusTrail": [],
+    "screenshot": "phases/P10-screens/keyboard/scenario-18/18.0.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "id": "18.1",
+    "task": "Open the check-in pass",
+    "keys": "Tab×7, Enter",
+    "expected": "The pass opens; the code, member number and refresh countdown are shown as text; nothing keeps animating with reduced motion on",
+    "result": "pass",
+    "observed": "Pass open; countdown text present; member number shown; animations still running: none",
+    "tabs": 7,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div#root > div > header > div > a[aria-label=\"Your profile and settings\"]",
+        "role": "a",
+        "name": "Your profile and settings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(1) > a[aria-label=\"Open your bookings\"]",
+        "role": "a",
+        "name": "Open your bookings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "STRIKE NOW",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > button:nth-of-type(2)",
+        "role": "button",
+        "name": "PLAN",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(3) > button",
+        "role": "button",
+        "name": "SEE THE CHANGE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(2) > a",
+        "role": "a",
+        "name": "DEEP WATER CHALLENGE 4 days left #4 Ranked on sessions atten",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(7) > a:nth-of-type(1)",
+        "role": "a",
+        "name": "ENTRY CODE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-18/18.1.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "id": "18.2",
+    "task": "Close the pass",
+    "keys": "Tab×1, Enter",
+    "expected": "The close control is reachable and returns to Home",
+    "result": "pass",
+    "observed": "Back on Home",
+    "tabs": 1,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div#root > div > div > header > button[aria-label=\"Close entry pass\"]",
+        "role": "button",
+        "name": "Close entry pass",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-18/18.2.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "id": "18.3",
+    "task": "Book a class",
+    "keys": "Tab×3, Enter, Tab×18, Enter",
+    "expected": "The class list and its Book button are reachable; booking completes in ≤ 3 actions; the result is shown as text and announced",
+    "result": "pass",
+    "observed": "Book button reached; no confirmation step; booked classes 4 → 5; nothing announced in a live region",
+    "tabs": 21,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div#root > div > header > div > a[aria-label=\"Notifications, 2 unread\"]",
+        "role": "a",
+        "name": "Notifications, 2 unread",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "div#root > div > header > div > a[aria-label=\"Your profile and settings\"]",
+        "role": "a",
+        "name": "Your profile and settings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(1) > a[aria-label=\"Open your bookings\"]",
+        "role": "a",
+        "name": "Open your bookings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > button[aria-label=\"Thu 26, 8 classes\"]",
+        "role": "button",
+        "name": "Thu 26, 8 classes",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > button[aria-label=\"Fri 27, 8 classes\"]",
+        "role": "button",
+        "name": "Fri 27, 8 classes",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > button[aria-label=\"Sat 28, 8 classes\"]",
+        "role": "button",
+        "name": "Sat 28, 8 classes",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > button[aria-label=\"Sun 29, 7 classes\"]",
+        "role": "button",
+        "name": "Sun 29, 7 classes",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 7,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > button[aria-label=\"Mon 30, 8 classes\"]",
+        "role": "button",
+        "name": "Mon 30, 8 classes",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 8,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > button[aria-label=\"Tue 1, 8 classes\"]",
+        "role": "button",
+        "name": "Tue 1, 8 classes",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 9,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div > button[aria-label=\"Wed 2, 8 classes\"]",
+        "role": "button",
+        "name": "Wed 2, 8 classes",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 10,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(1)",
+        "role": "button",
+        "name": "ALL 8",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 11,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(2)",
+        "role": "button",
+        "name": "CARDIO 3",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 12,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(3)",
+        "role": "button",
+        "name": "STRENGTH 2",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 13,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(4)",
+        "role": "button",
+        "name": "COMBAT 1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 14,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(5)",
+        "role": "button",
+        "name": "MIND & BODY 1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 15,
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(6)",
+        "role": "button",
+        "name": "MOBILITY 1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 16,
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(1) > div > div:nth-of-type(3) > button",
+        "role": "button",
+        "name": "CANCEL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 17,
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(3) > div > div:nth-of-type(3) > button",
+        "role": "button",
+        "name": "CANCEL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 18,
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(5) > div > div:nth-of-type(3) > button",
+        "role": "button",
+        "name": "CANCEL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 19,
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(6) > div > div:nth-of-type(3) > button",
+        "role": "button",
+        "name": "CANCEL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 20,
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(8) > div > div:nth-of-type(3) > button",
+        "role": "button",
+        "name": "BOOK",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-18/18.3.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "id": "18.4",
+    "task": "Start the planned workout",
+    "keys": "Tab×4, Enter",
+    "expected": "Start is reachable from Home and opens the set logger",
+    "result": "pass",
+    "observed": "Workout open",
+    "tabs": 4,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div#root > div > header > div > a[aria-label=\"Notifications, 2 unread\"]",
+        "role": "a",
+        "name": "Notifications, 2 unread",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "div#root > div > header > div > a[aria-label=\"Your profile and settings\"]",
+        "role": "a",
+        "name": "Your profile and settings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(1) > a[aria-label=\"Open your bookings\"]",
+        "role": "a",
+        "name": "Open your bookings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "STRIKE NOW",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-18/18.4.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "id": "18.5",
+    "task": "Log a set with the keyboard",
+    "keys": "Tab×10, Enter",
+    "expected": "Enter on \"Log set 1\" logs it; the set count changes visibly (PRD 03: within 100 ms) and the change is announced",
+    "result": "pass",
+    "observed": "\"Log set 1\" reached; header \"❙❙ STRIKE · SET 0 OF 16 0:00 ⏹ BARBELL BENCH PRESS Exercise 1 of 5 · 4 × 6-8 @ RPE 8 · 65 kg\" → \"❙❙ STRIKE · SET 1 OF 16 0:00 ⏹ BARBELL BENCH PRESS Exercise 1 of 5 · 4 × 6-8 @ RPE 8 · 65 kg\" after ~23 ms (includes automation overhead); live region: none found",
+    "tabs": 10,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div > div > header > div:nth-of-type(1) > div > button[aria-label=\"Pause the session clock\"]",
+        "role": "button",
+        "name": "Pause the session clock",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "div > div > header > div:nth-of-type(1) > div > button[aria-label=\"Finish this session\"]",
+        "role": "button",
+        "name": "Finish this session",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(1) > div > button",
+        "role": "button",
+        "name": "KEEP ORIGINAL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(2) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "0/4 Barbell Bench Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(2) > button:nth-of-type(2)",
+        "role": "button",
+        "name": "0/3 Incline Dumbbell Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(2) > button:nth-of-type(3)",
+        "role": "button",
+        "name": "0/3 Seated Shoulder Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(2) > button:nth-of-type(4)",
+        "role": "button",
+        "name": "0/3 Cable Fly",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 7,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(2) > button:nth-of-type(5)",
+        "role": "button",
+        "name": "0/3 Triceps Rope Pushdown",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 8,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(3) > div:nth-of-type(2) > button[aria-label=\"Set 1, 65 kg for 8 reps\"]",
+        "role": "button",
+        "name": "Set 1, 65 kg for 8 reps",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 9,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(3) > div:nth-of-type(2) > button[aria-label=\"Log set 1\"]",
+        "role": "button",
+        "name": "Log set 1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-18/18.5.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "id": "18.6",
+    "task": "Finish the session",
+    "keys": "Shift+Tab×8, Enter, Tab×41, Enter",
+    "expected": "Finish is reachable; the confirmation sheet takes focus and keeps it; Save session opens the summary",
+    "result": "fail",
+    "observed": "Finish reached; confirmation sheet shown, focus stayed on the Finish button behind it; 41 Tab presses (through the workout behind the scrim) to reach its Save button; summary opened",
+    "tabs": 49,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(2) > button[aria-label=\"Set 1, 65 kg for 8 reps\"]",
+        "role": "button",
+        "name": "Set 1, 65 kg for 8 reps",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(5)",
+        "role": "button",
+        "name": "0/3 Triceps Rope Pushdown",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(4)",
+        "role": "button",
+        "name": "0/3 Cable Fly",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(3)",
+        "role": "button",
+        "name": "0/3 Seated Shoulder Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(2)",
+        "role": "button",
+        "name": "0/3 Incline Dumbbell Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "1/4 Barbell Bench Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div > button",
+        "role": "button",
+        "name": "KEEP ORIGINAL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 7,
+        "selector": "div > div > header > div:nth-of-type(1) > div > button[aria-label=\"Finish this session\"]",
+        "role": "button",
+        "name": "Finish this session",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 8,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div > button",
+        "role": "button",
+        "name": "KEEP ORIGINAL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 9,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "1/4 Barbell Bench Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 10,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(2)",
+        "role": "button",
+        "name": "0/3 Incline Dumbbell Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 11,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(3)",
+        "role": "button",
+        "name": "0/3 Seated Shoulder Press",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 12,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(4)",
+        "role": "button",
+        "name": "0/3 Cable Fly",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 13,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(3) > button:nth-of-type(5)",
+        "role": "button",
+        "name": "0/3 Triceps Rope Pushdown",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 14,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(2) > button[aria-label=\"Set 1, 65 kg for 8 reps\"]",
+        "role": "button",
+        "name": "Set 1, 65 kg for 8 reps",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 15,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(2) > button[aria-label=\"Undo set 1\"]",
+        "role": "button",
+        "name": "Undo set 1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 16,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(3) > button[aria-label=\"Set 2, 65 kg for 8 reps\"]",
+        "role": "button",
+        "name": "Set 2, 65 kg for 8 reps",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 17,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(3) > button[aria-label=\"Log set 2\"]",
+        "role": "button",
+        "name": "Log set 2",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 18,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > button[aria-label=\"Set 3, 65 kg for 8 reps\"]",
+        "role": "button",
+        "name": "Set 3, 65 kg for 8 reps",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 19,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > button[aria-label=\"Log set 3\"]",
+        "role": "button",
+        "name": "Log set 3",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 20,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(5) > button[aria-label=\"Set 4, 65 kg for 8 reps\"]",
+        "role": "button",
+        "name": "Set 4, 65 kg for 8 reps",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 21,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(5) > button[aria-label=\"Log set 4\"]",
+        "role": "button",
+        "name": "Log set 4",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 22,
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(6) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "+ ADD A SET",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 23,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(2) > button[aria-label=\"Decrease weight by 2.5\"]",
+        "role": "button",
+        "name": "Decrease weight by 2.5",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 24,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(2) > div:nth-of-type(2) > button[aria-label=\"Increase weight by 2.5\"]",
+        "role": "button",
+        "name": "Increase weight by 2.5",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 25,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(3) > div:nth-of-type(2) > button[aria-label=\"Decrease reps by 1\"]",
+        "role": "button",
+        "name": "Decrease reps by 1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 26,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(3) > div:nth-of-type(2) > button[aria-label=\"Increase reps by 1\"]",
+        "role": "button",
+        "name": "Increase reps by 1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 27,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(4) > div > button:nth-of-type(1)",
+        "role": "button",
+        "name": "6",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 28,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(4) > div > button:nth-of-type(2)",
+        "role": "button",
+        "name": "7",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 29,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(4) > div > button:nth-of-type(3)",
+        "role": "button",
+        "name": "8",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 30,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(4) > div > button:nth-of-type(4)",
+        "role": "button",
+        "name": "9",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 31,
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(4) > div > button:nth-of-type(5)",
+        "role": "button",
+        "name": "10",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 32,
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(5) > button",
+        "role": "button",
+        "name": "LOG SET 2",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 33,
+        "selector": "div#root > div > div > div:nth-of-type(1) > div > button",
+        "role": "button",
+        "name": "SKIP",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": true
+      },
+      {
+        "index": 34,
+        "selector": "div#root > div > div > div[aria-label=\"Log the strike\"] > button[aria-label=\"Close\"]",
+        "role": "button",
+        "name": "Close",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 35,
+        "selector": "div > div[aria-label=\"Log the strike\"] > div > div > div:nth-of-type(1) > button[aria-label=\"Close\"]",
+        "role": "button",
+        "name": "Close",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 36,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(1)",
+        "role": "button",
+        "name": "1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 37,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(2)",
+        "role": "button",
+        "name": "2",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 38,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(3)",
+        "role": "button",
+        "name": "3",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 39,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(4)",
+        "role": "button",
+        "name": "4",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 40,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(5)",
+        "role": "button",
+        "name": "5",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 41,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(6)",
+        "role": "button",
+        "name": "6",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 42,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(7)",
+        "role": "button",
+        "name": "7",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 43,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(8)",
+        "role": "button",
+        "name": "8",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 44,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(9)",
+        "role": "button",
+        "name": "9",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 45,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(10)",
+        "role": "button",
+        "name": "10",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 46,
+        "selector": "div[aria-label=\"Log the strike\"] > div > div > div:nth-of-type(2) > label > textarea",
+        "role": "textarea",
+        "name": "Anything to tell your coach? Optional",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 47,
+        "selector": "div[aria-label=\"Log the strike\"] > div > div > div:nth-of-type(2) > div:nth-of-type(3) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "KEEP GOING",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 48,
+        "selector": "div[aria-label=\"Log the strike\"] > div > div > div:nth-of-type(2) > div:nth-of-type(3) > button:nth-of-type(2)",
+        "role": "button",
+        "name": "SAVE SESSION",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-18/18.6.png"
+  }
+]

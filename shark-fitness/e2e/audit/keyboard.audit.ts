@@ -43,17 +43,20 @@ class Walk {
   ) {}
 
   /** Tab (or Shift+Tab) until the focused element matches, up to `max` presses. */
-  async tabTo(match: { name: RegExp; role?: RegExp }, max = 120, backwards = false): Promise<boolean> {
+  async tabTo(match: { name: RegExp; role?: RegExp; inside?: string }, max = 120, backwards = false): Promise<boolean> {
+    const within = async () =>
+      !match.inside || (await this.page.evaluate((sel) => Boolean(document.activeElement?.closest(sel)), match.inside));
+    const hit = async (f: FocusStep) => match.name.test(f.name) && (!match.role || match.role.test(f.role)) && (await within());
     for (let i = 0; i < max; i++) {
       const current = await describeFocus(this.page, this.trail.length);
       if (i > 0 || current.selector !== 'body') {
-        if (match.name.test(current.name) && (!match.role || match.role.test(current.role))) return true;
+        if (await hit(current)) return true;
       }
       await this.page.keyboard.press(backwards ? 'Shift+Tab' : 'Tab');
       this.tabs++;
       this.trail.push(await describeFocus(this.page, this.trail.length));
       const now = this.trail[this.trail.length - 1]!;
-      if (match.name.test(now.name) && (!match.role || match.role.test(now.role))) {
+      if (await hit(now)) {
         this.keys.push(`${backwards ? 'Shift+Tab' : 'Tab'}×${i + 1}`);
         return true;
       }
@@ -207,7 +210,7 @@ test('scenario 17: keyboard-only admin tasks (find member, record payment, book 
   await walk.type('Rohit');
   await page.getByRole('option', { name: /rohit/i }).first().waitFor({ timeout: 6_000 }).catch(() => undefined);
   await walk.press('Enter');
-  const dialogOpen = await visible(page, '[role="dialog"]:has-text("Record payment")', 8_000);
+  const dialogOpen = await visible(page, '[aria-label="Record payment"][aria-modal="true"]', 8_000);
   const focusInDialog = dialogOpen && (await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))));
   await walk.record('17.5a', 'Record payment: palette action, then the invoice', 'The palette asks for the invoice, Enter opens the Record payment dialog with focus inside it', invoiceMode && dialogOpen && focusInDialog, `${invoiceMode ? 'Palette switched to "Find the invoice"' : 'Palette did not ask for the invoice'}; dialog ${dialogOpen ? 'open' : 'not open'}; focus ${focusInDialog ? 'inside' : 'outside'} the dialog`);
   let recorded = false;
@@ -217,11 +220,12 @@ test('scenario 17: keyboard-only admin tasks (find member, record payment, book 
       await walk.tabTo({ name: /amount/i }, 10);
       await walk.type('100');
     }
-    const box = await walk.tabTo({ name: /independently verified/i, role: /input|checkbox/ }, 15);
+    const modal = '[role="dialog"][aria-label="Record payment"], [role="alertdialog"][aria-label="Record payment"]';
+    const box = await walk.tabTo({ name: /independently verified/i, role: /input|checkbox/, inside: modal }, 15);
     if (box) await walk.press('Space');
-    const submit = box && (await walk.tabTo({ name: /^record payment$/i, role: /button/ }, 6));
+    const submit = box && (await walk.tabTo({ name: /^record payment$/i, role: /button/, inside: modal }, 6));
     if (submit) await walk.press('Enter');
-    recorded = submit && (await page.locator('[role="dialog"]:has-text("Record payment")').waitFor({ state: 'detached', timeout: 8_000 }).then(() => true).catch(() => false));
+    recorded = submit && (await page.locator(modal).waitFor({ state: 'detached', timeout: 8_000 }).then(() => true).catch(() => false));
     const after = await text(page, '[role="status"], [role="alert"]');
     await walk.record('17.5b', 'Record payment: amount, method, verification, submit', 'Every field and the confirmation checkbox are reachable in order; Enter on "Record payment" records it, the dialog closes and the result is announced', recorded, `${recorded ? 'Recorded; dialog closed' : 'Not recorded'}${after ? `; live region: "${after}"` : '; no status/alert text announced after recording'}`);
   }
@@ -232,9 +236,14 @@ test('scenario 17: keyboard-only admin tasks (find member, record payment, book 
   ok = await walk.tabTo({ name: /^schedule$/i, role: /^a$|link/ });
   if (ok) await walk.press('Enter');
   ok = ok && (await heading(page, /schedule/i));
-  // Any class still open for booking today: its row toggles a detail panel.
-  const opened = ok && (await walk.tabTo({ name: /\d{1,2}:\d{2}/, role: /button/ }, 80));
-  if (opened) await walk.press('Enter');
+  // The last class of the day at Koramangala: still open, seats left. Its row toggles a detail panel.
+  const opened = ok && (await walk.tabTo({ name: /^21:00.*koramangala/i, role: /button/ }, 80));
+  if (opened) {
+    await walk.press('Enter');
+    // The roster loads after the row opens.
+    await page.waitForLoadState('networkidle').catch(() => undefined);
+    await page.waitForTimeout(500);
+  }
   const bookField = opened && (await walk.tabTo({ name: /book a member on/i }, 40));
   let bookingObserved = 'No booking field reached';
   let booked = false;
@@ -244,9 +253,30 @@ test('scenario 17: keyboard-only admin tasks (find member, record payment, book 
     const bookButton = await walk.tabTo({ name: /book seat/i, role: /button/ }, 4);
     if (bookButton) await walk.press('Enter');
     await page.waitForTimeout(1_500);
-    const alert = await text(page, '[role="alert"]');
-    booked = bookButton && !alert && (await page.getByText(/SF-40229|Imran/).count()) > 0;
-    bookingObserved = `Typed the member number SF-40229 into "Book a member on" (placeholder "Member ID") → ${alert ? `error: "${alert}"` : booked ? 'booked' : 'nothing visible happened'}. The field accepts only the internal record id (mbr_…), which the console never shows.`;
+    // The result appears as a panel at the top of the screen (not a live region), so it is read from the page.
+    const outcome = async () => {
+      const body = await page.locator('body').innerText();
+      const success = /Seat booked\.|already had a seat/.exec(body)?.[0];
+      const failure = /[^\n]*(could not be found|not eligible|cannot|can't|does not)[^\n]*/i.exec(body)?.[0];
+      const announced = await text(page, '[role="status"], [role="alert"], [aria-live]');
+      return { success, failure, announced };
+    };
+    const first = await outcome();
+    booked = bookButton && Boolean(first.success);
+    bookingObserved = `Typed the member number SF-40229 into "Book a member on" (placeholder "Member ID") → ${first.success ? `"${first.success}"` : first.failure ? `"${first.failure.trim()}" shown in a panel at the top of the screen, out of view` : 'nothing visible near the field'}; live region: ${first.announced ? `"${first.announced}"` : 'none'}.`;
+    if (!booked) {
+      // The same member by internal record id (only visible in a Member 360 URL), to separate the
+      // keyboard mechanics from the lookup problem.
+      const found = (await (await page.request.get('/v1/admin/members?q=Imran')).json()) as { items: Array<{ id: string }> };
+      await walk.tabTo({ name: /book a member on/i }, 6, true);
+      await walk.press('Control+a');
+      await walk.type(found.items[0]!.id);
+      const again = await walk.tabTo({ name: /book seat/i, role: /button/ }, 4);
+      if (again) await walk.press('Enter');
+      await page.waitForTimeout(1_500);
+      const second = await outcome();
+      bookingObserved += ` Retried with the internal record id ${found.items[0]!.id} (shown nowhere in the console except a Member 360 URL) → ${second.success ? `"${second.success}" (top of screen)` : second.failure ? `"${second.failure.trim()}"` : 'no visible result'}.`;
+    }
   }
   await walk.record('17.6', 'Book a member onto a class from Schedule', 'Open a class with the keyboard, find the member by name or member number, book a seat', booked, bookingObserved);
 
@@ -257,17 +287,19 @@ test('scenario 17: keyboard-only admin tasks (find member, record payment, book 
   if (ok) await walk.press('Enter');
   ok = ok && (await heading(page, /reports/i));
   const exportReached = ok && (await walk.tabTo({ name: /export csv/i, role: /button/ }, 80));
-  const download = page.waitForEvent('download', { timeout: 10_000 }).then(() => true).catch(() => false);
   if (exportReached) await walk.press('Enter');
-  if (await visible(page, '[role="dialog"]:has-text("Confirm")', 2_500)) {
+  if (await visible(page, '[role="dialog"]:has-text("Confirm it")', 2_500)) {
     await walk.tabTo({ name: /password/i }, 10);
     await walk.type(DEMO.owner.password);
     await walk.press('Enter');
   }
-  const gotFile = await download;
-  const exportStatus = await text(page, '[role="status"], [role="alert"]');
-  const exportLink = await page.getByRole('link', { name: /download/i }).count();
-  await walk.record('17.7', 'Export a report as CSV', '"Export CSV" is reachable; Enter starts the export; the result (file or download link) is announced', exportReached && (gotFile || exportLink > 0), `${exportReached ? 'Export button reached' : 'Export button not reached'}; ${gotFile ? 'file downloaded' : exportLink ? 'download link shown' : 'no file and no download link'}${exportStatus ? `; live region: "${exportStatus}"` : ''}`);
+  const ready = await visible(page, '[aria-modal="true"]:has-text("Export ready")', 8_000);
+  const readyFocus = ready && (await page.evaluate(() => Boolean(document.activeElement?.closest('[aria-modal="true"]'))));
+  const save = ready && (await walk.tabTo({ name: /save .*\.csv/i, role: /button|^a$|link/, inside: '[aria-modal="true"]' }, 10));
+  const download = page.waitForEvent('download', { timeout: 10_000 }).then(() => true).catch(() => false);
+  if (save) await walk.press('Enter');
+  const gotFile = save && (await download);
+  await walk.record('17.7', 'Export a report as CSV', '"Export CSV" is reachable; Enter prepares the export; the "Export ready" dialog takes focus; its Save button downloads the file', exportReached && readyFocus && gotFile, `${exportReached ? 'Export button reached' : 'Export button not reached'}; "Export ready" dialog ${ready ? `shown (focus ${readyFocus ? 'inside' : 'NOT inside'})` : 'not shown'}; ${gotFile ? 'CSV downloaded' : 'no file downloaded'}`);
 
   writeData('keyboard-scenario-17', walk.steps);
   await context.close();
@@ -356,12 +388,17 @@ test('scenario 18: member check-in, booking and workout with reduced motion, key
   const finish = await walk.tabTo({ name: /finish this session|log the strike|finish/i, role: /button/ }, 80, true);
   if (finish) await walk.press('Enter');
   const finishDialog = await visible(page, '[role="dialog"], [role="alertdialog"]', 2_000);
+  let focusMoved = false;
+  let tabsToSave = 0;
   if (finishDialog) {
-    const confirm = await walk.tabTo({ name: /finish|end|save|log the strike/i, role: /button/ }, 15);
+    focusMoved = await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')));
+    const before = walk.tabs;
+    const confirm = await walk.tabTo({ name: /save session|finish|end session|leave/i, role: /button/, inside: '[role="dialog"], [role="alertdialog"]' }, 80);
+    tabsToSave = walk.tabs - before;
     if (confirm) await walk.press('Enter');
   }
   const summary = await page.waitForURL(/\/workout\/summary\//, { timeout: 8_000 }).then(() => true).catch(() => false);
-  await walk.record('18.6', 'Finish the session', 'Finish is reachable; any confirmation keeps focus inside it; the summary opens', summary, `${finish ? 'Finish reached' : 'Finish not reached'}; ${finishDialog ? 'confirmation shown' : 'no confirmation'}; ${summary ? 'summary opened' : `URL ${new URL(page.url()).pathname}`}`);
+  await walk.record('18.6', 'Finish the session', 'Finish is reachable; the confirmation sheet takes focus and keeps it; Save session opens the summary', summary && (!finishDialog || focusMoved), `${finish ? 'Finish reached' : 'Finish not reached'}; ${finishDialog ? `confirmation sheet shown, focus ${focusMoved ? 'moved into it' : 'stayed on the Finish button behind it'}; ${tabsToSave} Tab presses (through the workout behind the scrim) to reach its Save button` : 'no confirmation'}; ${summary ? 'summary opened' : `URL ${new URL(page.url()).pathname}`}`);
 
   writeData('keyboard-scenario-18', walk.steps);
   await context.close();

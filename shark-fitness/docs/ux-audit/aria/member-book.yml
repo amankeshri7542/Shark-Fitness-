@@ -1,0 +1,59 @@
+# member /app/book (UX-M04) at 390x844, dark theme
+- banner:
+  - text: Shark Koramangala Depot Live
+  - link "Notifications, 2 unread":
+    - /url: /app/notifications
+    - text: "2"
+  - link "Your profile and settings":
+    - /url: /app/profile
+    - text: AM
+- main:
+  - heading "Book" [level=1]
+  - text: 4 credits
+  - button "Thu 26, 8 classes" [pressed]: Thu 26 8
+  - button "Fri 27, 8 classes": Fri 27 8
+  - button "Sat 28, 8 classes": Sat 28 8
+  - button "Sun 29, 7 classes": Sun 29 7
+  - button "Mon 30, 8 classes": Mon 30 8
+  - button "Tue 1, 8 classes": Tue 1 8
+  - button "Wed 2, 8 classes": Wed 2 8
+  - paragraph: Thursday 26 November
+  - button "All 8" [pressed]
+  - button "Cardio 3"
+  - button "Strength 2"
+  - button "Combat 1"
+  - button "Mind & body 1"
+  - button "Mobility 1"
+  - text: 06:30 45 min Apex HIIT Nikhil Rao · Studio 1 · 8 left
+  - paragraph: Booked. Cancelling now counts as a late cancellation.
+  - button "Cancel"
+  - text: 08:00 45 min Foundations Priya Sharma · Studio 2 · 13 left
+  - paragraph: This class has already started.
+  - text: Closed 12:00 30 min Deep Mobility Priya Sharma · Studio 2 · 1 left
+  - paragraph: Booked. Cancelling now counts as a late cancellation.
+  - button "Cancel"
+  - text: 18:15 60 min Strength Clinic Rehan Ahmed · Studio 1 · 1 left
+  - paragraph: You already have a booking that overlaps this time.
+  - text: Unavailable 19:00 45 min Apex HIIT Nikhil Rao · Studio 2 · 17 left
+  - paragraph: Booked. Free cancellation until 17:00.
+  - button "Cancel"
+  - text: 20:00 45 min Spin Sprint Nikhil Rao · Cycle Studio · 2 waiting
+  - paragraph: Booked. Free cancellation until 18:00.
+  - button "Cancel"
+  - text: 20:00 45 min Cage Boxing Rehan Ahmed · Studio 1 · 14 left
+  - paragraph: You already have a booking that overlaps this time.
+  - text: Unavailable 21:00 60 min Reef Yoga Priya Sharma · Studio 2 · 10 left
+  - paragraph: Included in your membership.
+  - paragraph: Uses 1 class credit · you have 4
+  - button "Book"
+- navigation "Main":
+  - link "Hunt":
+    - /url: /app/
+  - link "Pass":
+    - /url: /app/pass
+  - link "Strike":
+    - /url: /app/train
+  - link "Depth":
+    - /url: /app/progress
+  - link "Pack":
+    - /url: /app/pack

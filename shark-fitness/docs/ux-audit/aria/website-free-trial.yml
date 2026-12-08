@@ -1,0 +1,142 @@
+# website /free-trial/ (WEB) at 390x844, dark theme
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Shark Fitness home":
+    - /url: /
+    - text: Shark Fitness
+  - navigation "Main"
+  - link "Free trial":
+    - /url: /free-trial
+  - group
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem: /Free trial
+  - heading "Free trial week" [level=1]
+  - paragraph: Seven days on the floor and one coached class, at the branch you choose. Tell us when suits you; someone from the team calls to confirm.
+  - heading "Your details" [level=2]
+  - paragraph: Fields marked required are required. We use these details only to call you back about your trial.
+  - text: Your name
+  - textbox "Your name"
+  - text: Mobile number
+  - textbox "Mobile number"
+  - paragraph: We call from +91 80 4000 1000. Indian numbers need no country code.
+  - text: Email (optional)
+  - textbox "Email (optional)"
+  - text: Branch
+  - combobox "Branch":
+    - option "Choose a branch" [selected]
+    - option "Koramangala (Koramangala Depot)"
+    - option "HSR Layout (HSR Trench)"
+    - option "Indiranagar (Indiranagar Reef)"
+  - text: What are you after? (optional)
+  - combobox "What are you after? (optional)":
+    - option "Choose one" [selected]
+    - option "Get stronger"
+    - option "Lose weight"
+    - option "Get fitter"
+    - option "Join group classes"
+    - option "Train for a sport"
+    - option "Get back into training"
+    - option "Something else"
+  - group "Pick a class for your trial (optional)":
+    - text: Pick a class for your trial (optional)
+    - paragraph: Choose a branch to see its classes for the next seven days.
+  - text: Or a time that suits you (if no class)
+  - combobox "Or a time that suits you (if no class)":
+    - option "Choose a time" [selected]
+    - option "Early morning (5–8 am)"
+    - option "Morning (8–11 am)"
+    - option "Midday (11 am–4 pm)"
+    - option "Evening (4–8 pm)"
+    - option "Late evening (after 8 pm)"
+    - option "Weekends"
+  - text: Anything we should know? (optional)
+  - textbox "Anything we should know? (optional)"
+  - paragraph: An injury, a goal, a time you cannot do. Please do not include medical records.
+  - group "Permissions":
+    - text: Permissions
+    - checkbox "I agree that Shark Fitness may use these details to contact me about this trial, as described in the privacy notice."
+    - text: I agree that Shark Fitness may use these details to contact me about this trial, as described in the
+    - link "privacy notice":
+      - /url: /privacy
+    - text: .
+    - checkbox "Send me occasional offers and news. You can stop them at any time. (Optional)"
+    - text: Send me occasional offers and news. You can stop them at any time. (Optional)
+  - button "Request my free trial"
+  - complementary "What happens next":
+    - heading "What happens next" [level=2]
+    - list:
+      - listitem: We call you, usually within a few hours of opening, to fix the day.
+      - listitem: Bring trainers, water and a photo ID. Towels are provided.
+      - listitem: A coach shows you round and runs your first session.
+      - listitem: Nothing to pay, and no automatic messages afterwards.
+    - paragraph: Prefer to call?
+    - paragraph:
+      - text: "Koramangala:"
+      - link "+91 80 4000 1000":
+        - /url: tel:+918040001000
+    - paragraph:
+      - text: "HSR Layout:"
+      - link "+91 80 4000 1000":
+        - /url: tel:+918040001000
+    - paragraph:
+      - text: "Indiranagar:"
+      - link "+91 80 4000 1000":
+        - /url: tel:+918040001000
+- contentinfo:
+  - link "Shark Fitness home":
+    - /url: /
+    - text: Shark Fitness
+  - paragraph: Three gyms in south-east Bengaluru, coached classes every day, and a free first week to see if it fits.
+  - heading "Branches" [level=2]
+  - list:
+    - listitem:
+      - link "Koramangala":
+        - /url: /locations/koramangala
+    - listitem:
+      - link "HSR Layout":
+        - /url: /locations/hsr
+    - listitem:
+      - link "Indiranagar":
+        - /url: /locations/indiranagar
+  - paragraph: Mon–Fri 5 am–11 pm · Sat–Sun 6 am–10 pm
+  - heading "Visit" [level=2]
+  - list:
+    - listitem:
+      - link "Free trial":
+        - /url: /free-trial
+    - listitem:
+      - link "Plans and prices":
+        - /url: /plans
+    - listitem:
+      - link "Class timetable":
+        - /url: /classes
+    - listitem:
+      - link "Coaches":
+        - /url: /coaches
+    - listitem:
+      - link "Contact":
+        - /url: /contact
+  - heading "Members" [level=2]
+  - list:
+    - listitem:
+      - link "Member app sign in":
+        - /url: /app/
+    - listitem:
+      - link "FAQ":
+        - /url: /faq
+    - listitem:
+      - link "Privacy notice":
+        - /url: /privacy
+    - listitem:
+      - link "Terms":
+        - /url: /terms
+    - listitem:
+      - link "+91 80 4000 1000":
+        - /url: tel:+918040001000
+  - paragraph: © 2026 Shark Fitness Private Limited, Bengaluru. Prices include 18% GST. This site sets no cookies and loads no trackers.

@@ -1,0 +1,207 @@
+# website /plans/ (WEB) at 390x844, dark theme
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Shark Fitness home":
+    - /url: /
+    - text: Shark Fitness
+  - navigation "Main"
+  - link "Free trial":
+    - /url: /free-trial
+  - group
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem: /Plans and prices
+  - heading "Plans and prices" [level=1]
+  - paragraph: Every price includes 18% GST and comes with a GST invoice. Start with a free week; choose a plan after, if it suits you.
+  - region "Memberships":
+    - heading "Memberships" [level=2]
+    - paragraph: Monthly plans renew each month until you give notice. Elite Annual is paid for the year.
+    - article:
+      - paragraph: HSR Layout and Koramangala
+      - heading "Off-Peak Monthly" [level=3]
+      - strong: ₹2,358.82
+      - text: / month
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: Flexible days and a quieter floor.
+      - list:
+        - listitem: Weekdays, 10 am to 4 pm
+        - listitem: Koramangala and HSR Layout
+        - listitem: 7 days’ notice to cancel
+      - 'link "Start with a free week : Off-Peak Monthly"':
+        - /url: /free-trial?plan=prd_offpeak
+      - 'link "Already a member? Buy or renew in the app : Off-Peak Monthly"':
+        - /url: /app/billing?plan=prd_offpeak
+    - article:
+      - paragraph: Koramangala
+      - heading "Depot Monthly" [level=3]
+      - strong: ₹3,538.82
+      - text: / month
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: One home gym and the freedom to stop after any month.
+      - list:
+        - listitem: Gym floor at Koramangala
+        - listitem: Classes booked separately
+        - listitem: Freeze up to 14 days
+        - listitem: 7 days’ notice to cancel
+      - 'link "Start with a free week : Depot Monthly"':
+        - /url: /free-trial?plan=prd_monthly
+      - 'link "Already a member? Buy or renew in the app : Depot Monthly"':
+        - /url: /app/billing?plan=prd_monthly
+    - article:
+      - paragraph: Most chosen
+      - heading "Elite Annual" [level=3]
+      - strong: ₹29,498.82
+      - text: / year
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: Training four or more times a week, at more than one branch.
+      - list:
+        - listitem: Every branch, every day
+        - listitem: All classes included
+        - listitem: Priority class booking
+        - listitem: Two guest passes a month
+        - listitem: Freeze up to 60 days
+      - 'link "Start with a free week : Elite Annual"':
+        - /url: /free-trial?plan=prd_elite_annual
+      - 'link "Already a member? Buy or renew in the app : Elite Annual"':
+        - /url: /app/billing?plan=prd_elite_annual
+  - region "Class packs, coaching and passes":
+    - heading "Class packs, coaching and passes" [level=2]
+    - paragraph: For classes without a membership, one-to-one coaching, or a single visit.
+    - article:
+      - paragraph: All branches
+      - heading "Day Pass" [level=3]
+      - strong: ₹942.82
+      - text: one day
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: Visiting Bengaluru, or bringing a friend.
+      - list:
+        - listitem: One visit
+        - listitem: Any branch
+        - listitem: Valid on the day you buy it
+      - 'link "Ask about this : Day Pass"':
+        - /url: /free-trial?plan=prd_daypass
+      - 'link "Already a member? Buy or renew in the app : Day Pass"':
+        - /url: /app/billing?plan=prd_daypass
+    - article:
+      - paragraph: All branches
+      - heading "Digital Only" [level=3]
+      - strong: ₹1,178.82
+      - text: / month
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: Training at home or on the road.
+      - list:
+        - listitem: Programmes and tracking in the app
+        - listitem: On-demand library
+        - listitem: No gym floor access
+      - 'link "Ask about this : Digital Only"':
+        - /url: /free-trial?plan=prd_digital
+      - 'link "Already a member? Buy or renew in the app : Digital Only"':
+        - /url: /app/billing?plan=prd_digital
+    - article:
+      - paragraph: All branches
+      - heading "Class Pack — 10" [level=3]
+      - strong: ₹7,078.82
+      - text: one-time
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: Coming mainly for classes.
+      - list:
+        - listitem: Ten class credits
+        - listitem: Any branch
+        - listitem: Valid for six months
+        - listitem: Unused credits refundable within 14 days
+      - 'link "Ask about this : Class Pack — 10"':
+        - /url: /free-trial?plan=prd_class_10
+      - 'link "Already a member? Buy or renew in the app : Class Pack — 10"':
+        - /url: /app/billing?plan=prd_class_10
+    - article:
+      - paragraph: All branches
+      - heading "Personal Training — 10 sessions" [level=3]
+      - strong: ₹14,160
+      - text: one-time
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: A plan built around you, with a coach every session.
+      - list:
+        - listitem: Ten one-to-one sessions
+        - listitem: With your assigned coach
+        - listitem: Valid for four months
+      - 'link "Ask about this : Personal Training — 10 sessions"':
+        - /url: /free-trial?plan=prd_pt_10
+      - 'link "Already a member? Buy or renew in the app : Personal Training — 10 sessions"':
+        - /url: /app/billing?plan=prd_pt_10
+  - region "The small print, plainly":
+    - heading "The small print, plainly" [level=2]
+    - list:
+      - listitem: Prices include GST at 18%. Your invoice shows the price before tax and the GST separately.
+      - listitem: Monthly plans need 7 days’ notice to cancel and end at the end of the paid month.
+      - listitem: Elite Annual has a 12-month commitment. Leaving early costs ₹500.
+      - listitem: Pay at reception by UPI, card or cash. Members can also buy and renew in the member app.
+      - listitem: Prices can change. A change never affects a plan you have already paid for.
+    - paragraph:
+      - text: Full details are in our
+      - link "terms":
+        - /url: /terms
+      - text: .
+  - region "Try it free for a week":
+    - heading "Try it free for a week" [level=2]
+    - paragraph: Seven days on the floor and one coached class. Tell us when suits you and the team will call to set it up. No card, no contract.
+    - link "Book a free trial":
+      - /url: /free-trial
+    - link "Ask a question":
+      - /url: /contact
+- contentinfo:
+  - link "Shark Fitness home":
+    - /url: /
+    - text: Shark Fitness
+  - paragraph: Three gyms in south-east Bengaluru, coached classes every day, and a free first week to see if it fits.
+  - heading "Branches" [level=2]
+  - list:
+    - listitem:
+      - link "Koramangala":
+        - /url: /locations/koramangala
+    - listitem:
+      - link "HSR Layout":
+        - /url: /locations/hsr
+    - listitem:
+      - link "Indiranagar":
+        - /url: /locations/indiranagar
+  - paragraph: Mon–Fri 5 am–11 pm · Sat–Sun 6 am–10 pm
+  - heading "Visit" [level=2]
+  - list:
+    - listitem:
+      - link "Free trial":
+        - /url: /free-trial
+    - listitem:
+      - link "Plans and prices":
+        - /url: /plans
+    - listitem:
+      - link "Class timetable":
+        - /url: /classes
+    - listitem:
+      - link "Coaches":
+        - /url: /coaches
+    - listitem:
+      - link "Contact":
+        - /url: /contact
+  - heading "Members" [level=2]
+  - list:
+    - listitem:
+      - link "Member app sign in":
+        - /url: /app/
+    - listitem:
+      - link "FAQ":
+        - /url: /faq
+    - listitem:
+      - link "Privacy notice":
+        - /url: /privacy
+    - listitem:
+      - link "Terms":
+        - /url: /terms
+    - listitem:
+      - link "+91 80 4000 1000":
+        - /url: tel:+918040001000
+  - paragraph: © 2026 Shark Fitness Private Limited, Bengaluru. Prices include 18% GST. This site sets no cookies and loads no trackers.

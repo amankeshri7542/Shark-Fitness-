@@ -1,0 +1,1709 @@
+[
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.1a",
+    "task": "Sign in: gym code, email, password, Enter submits",
+    "keys": "Tab×1, type \"shark\", Tab×1, type \"owner@sharkfitness.in\", Tab×1, type \"shark1234\", Enter",
+    "expected": "Enter in the password field submits; the two-step code screen opens",
+    "result": "pass",
+    "observed": "Code screen shown",
+    "tabs": 3,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "input#\\:r0\\:",
+        "role": "input",
+        "name": "Gym code",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "input#\\:r1\\:",
+        "role": "input",
+        "name": "Work email",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "input#\\:r2\\:",
+        "role": "input",
+        "name": "Password",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.1a.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.1b",
+    "task": "Sign in: authenticator code, Enter verifies",
+    "keys": "type \"527491\", Enter",
+    "expected": "Code field focused on arrival; Enter verifies and Command Center opens",
+    "result": "pass",
+    "observed": "Code field had focus on arrival; Command Center open",
+    "tabs": 0,
+    "focusTrail": [],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.1b.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.2",
+    "task": "Skip to content",
+    "keys": "Tab, Tab×27",
+    "expected": "The first Tab stop is a \"Skip to content\" link (WCAG 2.4.1); content is reachable without walking the whole rail",
+    "result": "fail",
+    "observed": "First Tab stop: a \"Command\". Reaching the first Command Center action took 28 Tab presses.",
+    "tabs": 27,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Tasks\"]",
+        "role": "a",
+        "name": "Tasks",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Inbox\"]",
+        "role": "a",
+        "name": "Inbox",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Leads\"]",
+        "role": "a",
+        "name": "Leads",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Members\"]",
+        "role": "a",
+        "name": "Members",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Plans\"]",
+        "role": "a",
+        "name": "Plans",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Billing\"]",
+        "role": "a",
+        "name": "Billing",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Floor\"]",
+        "role": "a",
+        "name": "Floor",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 7,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Schedule\"]",
+        "role": "a",
+        "name": "Schedule",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 8,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Training\"]",
+        "role": "a",
+        "name": "Training",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 9,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Nutrition & Habits\"]",
+        "role": "a",
+        "name": "Nutrition & Habits",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 10,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Community\"]",
+        "role": "a",
+        "name": "Community",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 11,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Staff\"]",
+        "role": "a",
+        "name": "Staff",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 12,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Store\"]",
+        "role": "a",
+        "name": "Store",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 13,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Equipment\"]",
+        "role": "a",
+        "name": "Equipment",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 14,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Marketing\"]",
+        "role": "a",
+        "name": "Marketing",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 15,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Automations\"]",
+        "role": "a",
+        "name": "Automations",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 16,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Reports\"]",
+        "role": "a",
+        "name": "Reports",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 17,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Support\"]",
+        "role": "a",
+        "name": "Support",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 18,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Settings\"]",
+        "role": "a",
+        "name": "Settings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 19,
+        "selector": "div#root > div > div > header > label > select[aria-label=\"Active branch\"]",
+        "role": "select",
+        "name": "Active branch",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 20,
+        "selector": "div#root > div > div > header > button:nth-of-type(1)",
+        "role": "button",
+        "name": "SEARCH ⌘K",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 21,
+        "selector": "div#root > div > div > header > a[aria-label=\"My tasks: 0 open\"]",
+        "role": "a",
+        "name": "My tasks: 0 open",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 22,
+        "selector": "div#root > div > div > header > button[aria-label=\"Switch to compact density\"]",
+        "role": "button",
+        "name": "Switch to compact density",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 23,
+        "selector": "div#root > div > div > header > button[aria-label=\"Switch to light theme\"]",
+        "role": "button",
+        "name": "Switch to light theme",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 24,
+        "selector": "div#root > div > div > header > div > a[aria-label=\"Your account (Vikas Menon)\"]",
+        "role": "a",
+        "name": "Your account (Vikas Menon)",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 25,
+        "selector": "div#root > div > div > header > div > button",
+        "role": "button",
+        "name": "SIGN OUT",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 26,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > button",
+        "role": "button",
+        "name": "CREATE TASK",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.2.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.3",
+    "task": "Find a member with ⌘K / Ctrl+K",
+    "keys": "Control+k, type \"Rohit\", Enter",
+    "expected": "Ctrl+K focuses the search box; typing a name lists the member; Enter opens Member 360",
+    "result": "pass",
+    "observed": "Focus after Ctrl+K: combobox \"Search and commands\"; Member 360 opened",
+    "tabs": 0,
+    "focusTrail": [],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.3.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.4",
+    "task": "Find a member from Members: search box, then the row",
+    "keys": "Tab×5, Enter, Tab×25, type \"Imran\", Tab×5, Enter",
+    "expected": "The rail link, the search box and the result row are all reachable; Enter on the row opens Member 360",
+    "result": "pass",
+    "observed": "Member 360 opened",
+    "tabs": 35,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Command\"]",
+        "role": "a",
+        "name": "Command",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Tasks\"]",
+        "role": "a",
+        "name": "Tasks",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Inbox\"]",
+        "role": "a",
+        "name": "Inbox",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Leads\"]",
+        "role": "a",
+        "name": "Leads",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Members\"]",
+        "role": "a",
+        "name": "Members",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Plans\"]",
+        "role": "a",
+        "name": "Plans",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Billing\"]",
+        "role": "a",
+        "name": "Billing",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 7,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Floor\"]",
+        "role": "a",
+        "name": "Floor",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 8,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Schedule\"]",
+        "role": "a",
+        "name": "Schedule",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 9,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Training\"]",
+        "role": "a",
+        "name": "Training",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 10,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Nutrition & Habits\"]",
+        "role": "a",
+        "name": "Nutrition & Habits",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 11,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Community\"]",
+        "role": "a",
+        "name": "Community",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 12,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Staff\"]",
+        "role": "a",
+        "name": "Staff",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 13,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Store\"]",
+        "role": "a",
+        "name": "Store",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 14,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Equipment\"]",
+        "role": "a",
+        "name": "Equipment",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 15,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Marketing\"]",
+        "role": "a",
+        "name": "Marketing",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 16,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Automations\"]",
+        "role": "a",
+        "name": "Automations",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 17,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Reports\"]",
+        "role": "a",
+        "name": "Reports",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 18,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Support\"]",
+        "role": "a",
+        "name": "Support",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 19,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Settings\"]",
+        "role": "a",
+        "name": "Settings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 20,
+        "selector": "div#root > div > div > header > label > select[aria-label=\"Active branch\"]",
+        "role": "select",
+        "name": "Active branch",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 21,
+        "selector": "div#root > div > div > header > button:nth-of-type(1)",
+        "role": "button",
+        "name": "SEARCH ⌘K",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 22,
+        "selector": "div#root > div > div > header > a[aria-label=\"My tasks: 0 open\"]",
+        "role": "a",
+        "name": "My tasks: 0 open",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 23,
+        "selector": "div#root > div > div > header > button[aria-label=\"Switch to compact density\"]",
+        "role": "button",
+        "name": "Switch to compact density",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 24,
+        "selector": "div#root > div > div > header > button[aria-label=\"Switch to light theme\"]",
+        "role": "button",
+        "name": "Switch to light theme",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 25,
+        "selector": "div#root > div > div > header > div > a[aria-label=\"Your account (Vikas Menon)\"]",
+        "role": "a",
+        "name": "Your account (Vikas Menon)",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 26,
+        "selector": "div#root > div > div > header > div > button",
+        "role": "button",
+        "name": "SIGN OUT",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 27,
+        "selector": "div > div > div > div:nth-of-type(1) > div:nth-of-type(2) > button",
+        "role": "button",
+        "name": "ADD MEMBER",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 28,
+        "selector": "div > div:nth-of-type(2) > section > div > div > button",
+        "role": "button",
+        "name": "IMPORT CONTACTS",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 29,
+        "selector": "input#\\:r5\\:",
+        "role": "input",
+        "name": "Search",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 30,
+        "selector": "button#seg-Lifecycle-all",
+        "role": "button",
+        "name": "ALL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 31,
+        "selector": "button#seg-Risk-any",
+        "role": "button",
+        "name": "ANY",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 32,
+        "selector": "div:nth-of-type(3) > table > thead > tr > th:nth-of-type(1) > input[aria-label=\"Select all shown\"]",
+        "role": "input",
+        "name": "Select all shown",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 33,
+        "selector": "div:nth-of-type(3) > table > tbody > tr > td:nth-of-type(1) > input[aria-label=\"Select Imran Sheikh\"]",
+        "role": "input",
+        "name": "Select Imran Sheikh",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 34,
+        "selector": "div:nth-of-type(3) > table > tbody > tr > td:nth-of-type(2) > a",
+        "role": "a",
+        "name": "IS Imran Sheikh SF-40229 · KORAMANGALA DEPOT",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.4.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.5a",
+    "task": "Record payment: palette action, then the invoice",
+    "keys": "Control+k, type \"Record payment\", Enter, type \"Rohit\", Enter",
+    "expected": "The palette asks for the invoice, Enter opens the Record payment dialog with focus inside it",
+    "result": "pass",
+    "observed": "Palette switched to \"Find the invoice\"; dialog open; focus inside the dialog",
+    "tabs": 0,
+    "focusTrail": [],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.5a.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.5b",
+    "task": "Record payment: amount, method, verification, submit",
+    "keys": "Tab×2, type \"100\", Tab×3, Space, Tab×2, Enter",
+    "expected": "Every field and the confirmation checkbox are reachable in order; Enter on \"Record payment\" records it, the dialog closes and the result is announced",
+    "result": "pass",
+    "observed": "Recorded; dialog closed; no status/alert text announced after recording",
+    "tabs": 7,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div[aria-label=\"SF-2026-00090\"] > div > div:nth-of-type(2) > div[aria-label=\"Record payment\"] > header > button[aria-label=\"Close\"]",
+        "role": "button",
+        "name": "Close",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "input#\\:ra\\:",
+        "role": "input",
+        "name": "Amount (₹)",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "select#\\:rb\\:",
+        "role": "select",
+        "name": "Method (already received)",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "input#\\:rc\\:",
+        "role": "input",
+        "name": "Reference",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "div:nth-of-type(2) > div[aria-label=\"Record payment\"] > div:nth-of-type(1) > div > label > input",
+        "role": "input",
+        "name": "I independently verified that these funds have been received.",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div[aria-label=\"SF-2026-00090\"] > div > div:nth-of-type(2) > div[aria-label=\"Record payment\"] > div:nth-of-type(2) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "CANCEL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "div[aria-label=\"SF-2026-00090\"] > div > div:nth-of-type(2) > div[aria-label=\"Record payment\"] > div:nth-of-type(2) > button:nth-of-type(2)",
+        "role": "button",
+        "name": "RECORD PAYMENT",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.5b.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.6",
+    "task": "Book a member onto a class from Schedule",
+    "keys": "Tab×9, Enter, Tab×51, Enter, Tab×11, type \"SF-40229\", Tab×1, Enter, Shift+Tab×1, Control+a, type \"mbr_0mwx5kope6t9le1\", Tab×1, Enter",
+    "expected": "Open a class with the keyboard, find the member by name or member number, book a seat",
+    "result": "fail",
+    "observed": "Typed the member number SF-40229 into \"Book a member on\" (placeholder \"Member ID\") → \"That member could not be found.\" shown in a panel at the top of the screen, out of view; live region: none. Retried with the internal record id mbr_0mwx5kope6t9le1 (shown nowhere in the console except a Member 360 URL) → \"That member could not be found.\".",
+    "tabs": 74,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Command\"]",
+        "role": "a",
+        "name": "Command",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Tasks\"]",
+        "role": "a",
+        "name": "Tasks",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Inbox\"]",
+        "role": "a",
+        "name": "Inbox",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Leads\"]",
+        "role": "a",
+        "name": "Leads",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Members\"]",
+        "role": "a",
+        "name": "Members",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Plans\"]",
+        "role": "a",
+        "name": "Plans",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Billing\"]",
+        "role": "a",
+        "name": "Billing",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 7,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Floor\"]",
+        "role": "a",
+        "name": "Floor",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 8,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Schedule\"]",
+        "role": "a",
+        "name": "Schedule",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 9,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Training\"]",
+        "role": "a",
+        "name": "Training",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 10,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Nutrition & Habits\"]",
+        "role": "a",
+        "name": "Nutrition & Habits",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 11,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Community\"]",
+        "role": "a",
+        "name": "Community",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 12,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Staff\"]",
+        "role": "a",
+        "name": "Staff",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 13,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Store\"]",
+        "role": "a",
+        "name": "Store",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 14,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Equipment\"]",
+        "role": "a",
+        "name": "Equipment",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 15,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Marketing\"]",
+        "role": "a",
+        "name": "Marketing",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 16,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Automations\"]",
+        "role": "a",
+        "name": "Automations",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 17,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Reports\"]",
+        "role": "a",
+        "name": "Reports",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 18,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Support\"]",
+        "role": "a",
+        "name": "Support",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 19,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Settings\"]",
+        "role": "a",
+        "name": "Settings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 20,
+        "selector": "div#root > div > div > header > label > select[aria-label=\"Active branch\"]",
+        "role": "select",
+        "name": "Active branch",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 21,
+        "selector": "div#root > div > div > header > button:nth-of-type(1)",
+        "role": "button",
+        "name": "SEARCH ⌘K",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 22,
+        "selector": "div#root > div > div > header > a[aria-label=\"My tasks: 0 open\"]",
+        "role": "a",
+        "name": "My tasks: 0 open",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 23,
+        "selector": "div#root > div > div > header > button[aria-label=\"Switch to compact density\"]",
+        "role": "button",
+        "name": "Switch to compact density",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 24,
+        "selector": "div#root > div > div > header > button[aria-label=\"Switch to light theme\"]",
+        "role": "button",
+        "name": "Switch to light theme",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 25,
+        "selector": "div#root > div > div > header > div > a[aria-label=\"Your account (Vikas Menon)\"]",
+        "role": "a",
+        "name": "Your account (Vikas Menon)",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 26,
+        "selector": "div#root > div > div > header > div > button",
+        "role": "button",
+        "name": "SIGN OUT",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 27,
+        "selector": "button#tab-day",
+        "role": "tab",
+        "name": "DAY",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 28,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(1)",
+        "role": "button",
+        "name": "THU 26",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 29,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(2)",
+        "role": "button",
+        "name": "FRI 27",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 30,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(3)",
+        "role": "button",
+        "name": "SAT 28",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 31,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(4)",
+        "role": "button",
+        "name": "SUN 29",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 32,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(5)",
+        "role": "button",
+        "name": "MON 30",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 33,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(6)",
+        "role": "button",
+        "name": "TUE 1",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 34,
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(7)",
+        "role": "button",
+        "name": "WED 2",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 35,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(1) > button",
+        "role": "button",
+        "name": "06:30 45 MIN Apex HIIT NIKHIL RAO · STUDIO 1 · HSR TRENCH 4 ",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 36,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(2) > button",
+        "role": "button",
+        "name": "06:30 45 MIN Apex HIIT NIKHIL RAO · STUDIO 1 · INDIRANAGAR R",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 37,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(3) > button",
+        "role": "button",
+        "name": "06:30 45 MIN Apex HIIT NIKHIL RAO · STUDIO 1 · KORAMANGALA D",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 38,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(4) > button",
+        "role": "button",
+        "name": "07:45 45 MIN Open Water Swim PRIYA SHARMA · POOL · INDIRANAG",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 39,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(5) > button",
+        "role": "button",
+        "name": "08:00 45 MIN Foundations PRIYA SHARMA · STUDIO 2 · HSR TRENC",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 40,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(6) > button",
+        "role": "button",
+        "name": "08:00 45 MIN Foundations PRIYA SHARMA · STUDIO 2 · INDIRANAG",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 41,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(7) > button",
+        "role": "button",
+        "name": "08:00 45 MIN Foundations PRIYA SHARMA · STUDIO 2 · KORAMANGA",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 42,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(8) > button",
+        "role": "button",
+        "name": "12:00 30 MIN Deep Mobility PRIYA SHARMA · STUDIO 2 · HSR TRE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 43,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(9) > button",
+        "role": "button",
+        "name": "12:00 30 MIN Deep Mobility PRIYA SHARMA · STUDIO 2 · INDIRAN",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 44,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(10) > button",
+        "role": "button",
+        "name": "12:00 30 MIN Deep Mobility PRIYA SHARMA · STUDIO 2 · KORAMAN",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 45,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(11) > button",
+        "role": "button",
+        "name": "18:15 60 MIN Strength Clinic REHAN AHMED · STUDIO 1 · HSR TR",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 46,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(12) > button",
+        "role": "button",
+        "name": "18:15 60 MIN Strength Clinic REHAN AHMED · STUDIO 1 · INDIRA",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 47,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(13) > button",
+        "role": "button",
+        "name": "18:15 60 MIN Strength Clinic REHAN AHMED · STUDIO 1 · KORAMA",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 48,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(14) > button",
+        "role": "button",
+        "name": "19:00 45 MIN Apex HIIT NIKHIL RAO · STUDIO 2 · HSR TRENCH 0 ",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 49,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(15) > button",
+        "role": "button",
+        "name": "19:00 45 MIN Apex HIIT NIKHIL RAO · STUDIO 2 · INDIRANAGAR R",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 50,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(16) > button",
+        "role": "button",
+        "name": "19:00 45 MIN Apex HIIT NIKHIL RAO · STUDIO 2 · KORAMANGALA D",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 51,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(17) > button",
+        "role": "button",
+        "name": "20:00 45 MIN Spin Sprint NIKHIL RAO · CYCLE STUDIO · HSR TRE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 52,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(18) > button",
+        "role": "button",
+        "name": "20:00 45 MIN Cage Boxing REHAN AHMED · STUDIO 1 · HSR TRENCH",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 53,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(19) > button",
+        "role": "button",
+        "name": "20:00 45 MIN Spin Sprint NIKHIL RAO · CYCLE STUDIO · INDIRAN",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 54,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(20) > button",
+        "role": "button",
+        "name": "20:00 45 MIN Cage Boxing REHAN AHMED · STUDIO 1 · INDIRANAGA",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 55,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(21) > button",
+        "role": "button",
+        "name": "20:00 45 MIN Spin Sprint NIKHIL RAO · CYCLE STUDIO · KORAMAN",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 56,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(22) > button",
+        "role": "button",
+        "name": "20:00 45 MIN Cage Boxing REHAN AHMED · STUDIO 1 · KORAMANGAL",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 57,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(23) > button",
+        "role": "button",
+        "name": "21:00 60 MIN Reef Yoga PRIYA SHARMA · STUDIO 2 · HSR TRENCH ",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 58,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(24) > button",
+        "role": "button",
+        "name": "21:00 60 MIN Reef Yoga PRIYA SHARMA · STUDIO 2 · INDIRANAGAR",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 59,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(2) > ul > li:nth-of-type(25) > button",
+        "role": "button",
+        "name": "21:00 60 MIN Reef Yoga PRIYA SHARMA · STUDIO 2 · KORAMANGALA",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 60,
+        "selector": "li:nth-of-type(25) > div > div > div:nth-of-type(1) > label > select[aria-label=\"Assign a covering trainer\"]",
+        "role": "select",
+        "name": "Assign a covering trainer",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 61,
+        "selector": "ul > li:nth-of-type(25) > div > div > div:nth-of-type(1) > button",
+        "role": "button",
+        "name": "CANCEL CLASS",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 62,
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > button",
+        "role": "button",
+        "name": "RELEASE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 63,
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > button",
+        "role": "button",
+        "name": "RELEASE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 64,
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > button",
+        "role": "button",
+        "name": "RELEASE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 65,
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(4) > button",
+        "role": "button",
+        "name": "RELEASE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 66,
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(5) > button",
+        "role": "button",
+        "name": "RELEASE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 67,
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(6) > button",
+        "role": "button",
+        "name": "RELEASE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 68,
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(7) > button",
+        "role": "button",
+        "name": "RELEASE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 69,
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(8) > button",
+        "role": "button",
+        "name": "RELEASE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 70,
+        "selector": "input#\\:r5\\:",
+        "role": "input",
+        "name": "Book a member on",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 71,
+        "selector": "li:nth-of-type(25) > div > div > div:nth-of-type(3) > div > button",
+        "role": "button",
+        "name": "BOOK SEAT",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 72,
+        "selector": "input#\\:r5\\:",
+        "role": "input",
+        "name": "Book a member on",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 73,
+        "selector": "li:nth-of-type(25) > div > div > div:nth-of-type(3) > div > button",
+        "role": "button",
+        "name": "BOOK SEAT",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.6.png"
+  },
+  {
+    "scenario": "PRD 01 scenario 17 (console, keyboard only)",
+    "id": "17.7",
+    "task": "Export a report as CSV",
+    "keys": "Tab×18, Enter, Tab×10, Enter, Tab×3, Enter",
+    "expected": "\"Export CSV\" is reachable; Enter prepares the export; the \"Export ready\" dialog takes focus; its Save button downloads the file",
+    "result": "pass",
+    "observed": "Export button reached; \"Export ready\" dialog shown (focus inside); CSV downloaded",
+    "tabs": 31,
+    "focusTrail": [
+      {
+        "index": 0,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Command\"]",
+        "role": "a",
+        "name": "Command",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 1,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Tasks\"]",
+        "role": "a",
+        "name": "Tasks",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 2,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Inbox\"]",
+        "role": "a",
+        "name": "Inbox",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 3,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Leads\"]",
+        "role": "a",
+        "name": "Leads",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 4,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Members\"]",
+        "role": "a",
+        "name": "Members",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 5,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Plans\"]",
+        "role": "a",
+        "name": "Plans",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 6,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Billing\"]",
+        "role": "a",
+        "name": "Billing",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 7,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Floor\"]",
+        "role": "a",
+        "name": "Floor",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 8,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Schedule\"]",
+        "role": "a",
+        "name": "Schedule",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 9,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Training\"]",
+        "role": "a",
+        "name": "Training",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 10,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Nutrition & Habits\"]",
+        "role": "a",
+        "name": "Nutrition & Habits",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 11,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Community\"]",
+        "role": "a",
+        "name": "Community",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 12,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Staff\"]",
+        "role": "a",
+        "name": "Staff",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 13,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Store\"]",
+        "role": "a",
+        "name": "Store",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 14,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Equipment\"]",
+        "role": "a",
+        "name": "Equipment",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 15,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Marketing\"]",
+        "role": "a",
+        "name": "Marketing",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 16,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Automations\"]",
+        "role": "a",
+        "name": "Automations",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 17,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Reports\"]",
+        "role": "a",
+        "name": "Reports",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 18,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Support\"]",
+        "role": "a",
+        "name": "Support",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 19,
+        "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(2) > a[aria-label=\"Settings\"]",
+        "role": "a",
+        "name": "Settings",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 20,
+        "selector": "div#root > div > div > header > label > select[aria-label=\"Active branch\"]",
+        "role": "select",
+        "name": "Active branch",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 21,
+        "selector": "div#root > div > div > header > button:nth-of-type(1)",
+        "role": "button",
+        "name": "SEARCH ⌘K",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 22,
+        "selector": "div#root > div > div > header > a[aria-label=\"My tasks: 0 open\"]",
+        "role": "a",
+        "name": "My tasks: 0 open",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 23,
+        "selector": "div#root > div > div > header > button[aria-label=\"Switch to compact density\"]",
+        "role": "button",
+        "name": "Switch to compact density",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 24,
+        "selector": "div#root > div > div > header > button[aria-label=\"Switch to light theme\"]",
+        "role": "button",
+        "name": "Switch to light theme",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 25,
+        "selector": "div#root > div > div > header > div > a[aria-label=\"Your account (Vikas Menon)\"]",
+        "role": "a",
+        "name": "Your account (Vikas Menon)",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 26,
+        "selector": "div#root > div > div > header > div > button",
+        "role": "button",
+        "name": "SIGN OUT",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 27,
+        "selector": "div > div > div > div > div:nth-of-type(1) > button",
+        "role": "button",
+        "name": "EXPORT CSV",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 28,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(6) > div[aria-label=\"Export ready\"] > header > button[aria-label=\"Close\"]",
+        "role": "button",
+        "name": "Close",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 29,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(6) > div[aria-label=\"Export ready\"] > div:nth-of-type(2) > button:nth-of-type(1)",
+        "role": "button",
+        "name": "CLOSE",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 30,
+        "selector": "div > div:nth-of-type(2) > div:nth-of-type(6) > div[aria-label=\"Export ready\"] > div:nth-of-type(2) > button:nth-of-type(2)",
+        "role": "button",
+        "name": "SAVE SHARK-REVENUE-2026-10-28-TO-2026-11-26.CSV",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      }
+    ],
+    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.7.png"
+  }
+]

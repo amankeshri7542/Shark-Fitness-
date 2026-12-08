@@ -1,0 +1,7374 @@
+{
+  "usage": {
+    "foam": {
+      "textClass": 74,
+      "cssVar": 6
+    },
+    "foam-80": {
+      "textClass": 111,
+      "cssVar": 6
+    },
+    "foam-65": {
+      "textClass": 269,
+      "cssVar": 9
+    },
+    "foam-50": {
+      "textClass": 123,
+      "cssVar": 0
+    },
+    "foam-45": {
+      "textClass": 257,
+      "cssVar": 3
+    },
+    "foam-35": {
+      "textClass": 164,
+      "cssVar": 0
+    },
+    "foam-25": {
+      "textClass": 7,
+      "cssVar": 0
+    },
+    "sonar": {
+      "textClass": 108,
+      "cssVar": 46
+    },
+    "sonar-dim": {
+      "textClass": 0,
+      "cssVar": 0
+    },
+    "flare": {
+      "textClass": 47,
+      "cssVar": 2
+    },
+    "kelp": {
+      "textClass": 23,
+      "cssVar": 2
+    },
+    "chum": {
+      "textClass": 93,
+      "cssVar": 3
+    },
+    "line-10": {
+      "textClass": 0,
+      "cssVar": 6
+    },
+    "line": {
+      "textClass": 0,
+      "cssVar": 24
+    },
+    "line-strong": {
+      "textClass": 0,
+      "cssVar": 8
+    },
+    "line-accent": {
+      "textClass": 0,
+      "cssVar": 1
+    },
+    "data-1": {
+      "textClass": 0,
+      "cssVar": 0
+    },
+    "data-2": {
+      "textClass": 0,
+      "cssVar": 0
+    },
+    "data-3": {
+      "textClass": 0,
+      "cssVar": 0
+    },
+    "data-4": {
+      "textClass": 0,
+      "cssVar": 0
+    },
+    "data-5": {
+      "textClass": 0,
+      "cssVar": 0
+    },
+    "data-6": {
+      "textClass": 0,
+      "cssVar": 0
+    },
+    "data-track": {
+      "textClass": 0,
+      "cssVar": 5
+    },
+    "on-accent": {
+      "textClass": 9,
+      "cssVar": 5
+    }
+  },
+  "rows": [
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 17.54,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 11.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 7.52,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 4.77,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 4.04,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 2.85,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 1.98,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 10.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 5.24,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 7.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 12.75,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 5.45,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 1.14,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 1.28,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 1.8,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 2.4,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 10.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 5.45,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 10.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 12.75,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 7.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 9.55,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 5.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 5.45,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "abyss",
+      "surfaceHex": "#04080b",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 17.26,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 11.05,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 7.48,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 4.79,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 4.07,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 2.88,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 2.01,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 9.95,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 5.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 7.24,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 12.55,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 5.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 1.15,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 1.29,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 1.82,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 2.43,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 9.95,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 5.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 9.95,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 12.55,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 7.24,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 9.39,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 5.15,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 5.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "hull",
+      "surfaceHex": "#050b10",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 16.61,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 10.75,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 7.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 4.78,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 4.09,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 2.93,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 2.06,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 9.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 4.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 6.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 12.07,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 5.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 1.17,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 1.33,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 1.87,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 2.47,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 9.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 5.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 9.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 12.07,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 6.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 9.04,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 4.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 5.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "panel",
+      "surfaceHex": "#071119",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 15.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 10.44,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 7.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 4.75,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 4.08,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 2.95,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 2.1,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 9.2,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 4.77,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 6.7,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 11.61,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 4.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 1.35,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 1.89,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 2.48,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 9.2,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 4.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 9.2,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 11.61,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 6.7,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 8.69,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 4.76,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 4.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "overlay",
+      "surfaceHex": "#0a161f",
+      "ratio": 1.23,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 14.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 9.44,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 6.68,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 4.52,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 3.92,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 2.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 2.12,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 8.13,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 4.21,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 5.91,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 10.25,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 4.39,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 1.21,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 1.38,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 2.45,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 8.13,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 4.39,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 8.13,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 10.25,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 5.91,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 7.68,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 4.21,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 4.39,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "shelf-top",
+      "surfaceHex": "#0b2331",
+      "ratio": 1.26,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 16.63,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 10.76,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 7.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 4.78,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 4.08,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 2.93,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 2.06,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 9.58,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 4.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 6.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 12.09,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 5.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 1.17,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 1.33,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 1.87,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 2.47,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 9.58,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 5.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 9.58,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 12.09,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 6.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 9.05,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 4.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 5.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "shelf-mid",
+      "surfaceHex": "#061119",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 15.62,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 10.26,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 7.14,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 4.72,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 4.06,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 2.95,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 2.11,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 4.67,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 6.55,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 11.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 4.86,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 1.36,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 2.48,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 4.86,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 11.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 6.55,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 8.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 4.66,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 4.86,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#0a191e",
+      "ratio": 1.24,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 16.59,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 10.75,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 7.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 4.78,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 4.09,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 2.93,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 2.07,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 9.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 4.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 6.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 12.06,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 5.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 1.17,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 1.33,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 1.87,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 2.47,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 9.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 5.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 9.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 12.06,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 6.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 9.03,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 4.95,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 5.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#071216",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 16.46,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 10.69,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 7.35,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 4.79,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 4.1,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 2.94,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 2.08,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 9.48,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 4.92,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 6.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 11.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 5.12,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 1.17,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 1.32,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 1.86,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 2.44,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 9.48,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 5.12,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 9.48,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 11.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 6.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 8.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 4.91,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 5.12,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#14110e",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 16.59,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 10.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 7.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 4.78,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 4.09,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 2.93,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 2.07,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 9.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 4.95,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 6.95,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 12.05,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 5.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 1.16,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 1.31,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 1.85,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 2.42,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 9.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 5.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 9.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 12.05,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 6.95,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 9.03,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 4.95,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 5.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#160e10",
+      "ratio": 1.21,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 15.61,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 10.26,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 7.14,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 4.73,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 4.07,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 2.96,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 2.12,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 8.99,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 4.66,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 6.54,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 11.34,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 4.85,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 1.36,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 2.48,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 8.99,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 4.85,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 8.99,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 11.34,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 6.54,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 8.49,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 4.66,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 4.85,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#0e1919",
+      "ratio": 1.24,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 14.39,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 9.6,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 6.78,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 4.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 3.96,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 2.93,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 2.12,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 8.29,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 4.3,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 6.03,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 10.46,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 4.47,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 1.21,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 1.38,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 2.46,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 8.29,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 4.47,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 8.29,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 10.46,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 6.03,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 7.83,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 4.29,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 4.47,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#0d212b",
+      "ratio": 1.26,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 15.45,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 10.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 7.09,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 4.7,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 4.05,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 2.95,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 2.11,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 8.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 4.61,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 6.48,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 11.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 4.8,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 1.36,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 2.48,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 8.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 4.8,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 8.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 11.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 6.48,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 8.41,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 4.61,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 4.8,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#0a1a23",
+      "ratio": 1.25,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 15.4,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 10.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 7.09,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 4.71,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 4.06,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 2.97,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 2.13,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 8.87,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 4.6,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 6.45,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 11.19,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 4.79,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 1.36,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 2.46,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 8.87,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 4.79,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 8.87,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 11.19,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 6.45,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 8.38,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 4.59,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 4.79,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#17191b",
+      "ratio": 1.24,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 15.58,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 10.25,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 7.14,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 4.73,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 4.07,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 2.97,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 2.12,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 8.98,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 4.65,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 6.53,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 11.33,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 4.85,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 1.35,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 1.89,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 2.45,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 8.98,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 4.85,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 8.98,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 11.33,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 6.53,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 8.48,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 4.65,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 4.85,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#19161d",
+      "ratio": 1.24,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 14.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 9.6,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 6.78,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 4.58,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 3.97,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 2.94,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 2.13,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 8.28,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 4.29,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 6.02,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 10.44,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 4.47,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 1.21,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 1.38,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 2.46,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 8.28,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 4.47,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 8.28,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 10.44,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 6.02,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 7.82,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 4.29,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 4.47,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#112226",
+      "ratio": 1.26,
+      "verdict": "fail"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "on-accent",
+      "surface": "sonar (fill)",
+      "surfaceHex": "#46c8dd",
+      "ratio": 10.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "on-accent",
+      "surface": "kelp (fill)",
+      "surfaceHex": "#7fe0c0",
+      "ratio": 12.75,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "on-accent",
+      "surface": "flare (fill)",
+      "surfaceHex": "#e8823c",
+      "ratio": 7.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "dark",
+      "kind": "text",
+      "token": "on-accent",
+      "surface": "chum (fill)",
+      "surfaceHex": "#e5544c",
+      "ratio": 5.45,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 15.73,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 8.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 5.81,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 4.2,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 3.71,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 2.78,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 1.92,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 5.3,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 3.1,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 4.66,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 4.76,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 5.8,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 1.3,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 1.69,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 1.96,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 5.3,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 5.8,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 5.3,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 4.76,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 4.66,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 4.24,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 6.37,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 5.8,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "abyss",
+      "surfaceHex": "#eef2f4",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 14.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 8.31,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 5.61,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 4.1,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 3.63,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 2.73,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 4.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 2.87,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 4.32,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 4.41,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 5.38,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 1.29,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 1.67,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 4.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 5.38,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 4.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 4.41,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 4.32,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 3.93,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 5.9,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 5.38,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "hull",
+      "surfaceHex": "#e3eaee",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 16.89,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 9.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 6,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 4.3,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 3.79,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 2.81,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 1.94,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 5.69,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 3.33,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 5.01,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 5.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 6.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 1.31,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 1.72,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 2,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 5.69,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 6.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 5.69,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 5.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 5.01,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 4.55,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 6.85,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 6.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "panel",
+      "surfaceHex": "#f7fafb",
+      "ratio": 1.23,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 17.72,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 9.44,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 6.13,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 4.36,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 3.84,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 2.84,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 1.95,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 5.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 3.49,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 5.25,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 5.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 6.54,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 1.2,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 1.32,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 1.73,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 2.03,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 5.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 6.54,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 5.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 5.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 5.25,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 4.78,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 7.18,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 6.54,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "overlay",
+      "surfaceHex": "#ffffff",
+      "ratio": 1.23,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 13.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 7.84,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 5.39,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 3.98,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 3.54,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 2.68,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 1.88,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 4.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 2.63,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 3.96,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 4.04,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 4.93,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 1.17,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 1.28,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 1.64,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 1.85,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 4.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 4.93,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 4.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 4.04,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 3.96,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 3.6,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 5.41,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 4.93,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "shelf-top",
+      "surfaceHex": "#d3e2ea",
+      "ratio": 1.21,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 15.24,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 8.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 5.73,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 4.16,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 3.68,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 2.76,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 5.13,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 3,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 4.52,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 4.62,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 5.63,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 1.3,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 1.68,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 1.94,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 5.13,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 5.63,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 5.13,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 4.62,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 4.52,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 4.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 6.18,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 5.63,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "shelf-mid",
+      "surfaceHex": "#e8eff3",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 14.09,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 8.13,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 5.52,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 4.05,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 3.6,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 2.71,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 4.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 2.77,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 4.18,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 4.27,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 5.2,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 1.29,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 1.65,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 1.89,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 4.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 5.2,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 4.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 4.27,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 4.18,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 3.8,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 5.71,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 5.2,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-sonar on abyss",
+      "surfaceHex": "#dce7eb",
+      "ratio": 1.21,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 14.89,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 8.43,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 5.67,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 4.13,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 3.66,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 2.75,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 5.01,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 2.93,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 4.41,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 4.51,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 5.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 1.3,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 1.67,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 1.92,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 5.01,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 5.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 5.01,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 4.51,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 4.41,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 4.02,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 6.04,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 5.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-sonar-soft on abyss",
+      "surfaceHex": "#e5edef",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 14.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 8.24,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 5.58,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 4.08,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 3.62,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 2.73,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 4.83,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 2.83,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 4.26,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 4.35,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 5.3,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 1.29,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 1.66,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 4.83,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 5.3,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 4.83,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 4.35,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 4.26,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 3.87,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 5.82,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 5.3,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-flare on abyss",
+      "surfaceHex": "#e9e7e4",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 14.07,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 8.14,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 5.53,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 4.06,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 3.6,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 2.72,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 4.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 2.77,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 4.17,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 4.26,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 5.19,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 1.29,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 1.66,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 4.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 5.19,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 4.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 4.26,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 4.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 3.79,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 5.7,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 5.19,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-chum on abyss",
+      "surfaceHex": "#eae4e5",
+      "ratio": 1.21,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 14.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 8.16,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 5.54,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 4.06,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 3.6,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 2.72,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 1.9,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 4.77,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 2.79,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 4.2,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 4.29,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 5.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 1.29,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 1.66,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 1.89,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 4.77,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 5.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 4.77,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 4.29,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 4.2,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 3.82,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 5.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 5.23,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-kelp on abyss",
+      "surfaceHex": "#dce8e8",
+      "ratio": 1.21,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 15.09,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 8.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 5.7,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 4.14,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 3.67,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 2.75,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 5.08,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 2.97,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 4.47,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 4.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 5.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 1.3,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 1.68,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 1.93,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 5.08,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 5.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 5.08,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 4.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 4.47,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 4.07,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 6.12,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 5.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-sonar on panel",
+      "surfaceHex": "#e4eff1",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 15.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 8.83,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 5.85,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 4.22,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 3.73,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 2.78,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 1.92,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 5.38,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 3.14,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 4.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 4.84,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 5.89,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 1.3,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 1.7,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 1.96,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 5.38,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 5.89,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 5.38,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 4.84,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 4.74,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 4.31,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 6.47,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 5.89,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-sonar-soft on panel",
+      "surfaceHex": "#eef4f6",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 15.38,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 8.63,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 5.76,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 4.18,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 3.69,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 2.77,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 1.92,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 5.18,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 3.03,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 4.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 4.66,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 5.68,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 1.19,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 1.3,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 1.69,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 1.95,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 5.18,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 5.68,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 5.18,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 4.66,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 4.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 4.15,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 6.24,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 5.68,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-flare on panel",
+      "surfaceHex": "#f2eeeb",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 15.08,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 8.52,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 5.71,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 4.15,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 3.67,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 2.76,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 5.08,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 2.97,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 4.47,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 4.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 5.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 1.3,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 1.68,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 1.94,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 5.08,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 5.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 5.08,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 4.57,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 4.47,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 4.07,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 6.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 5.56,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-chum on panel",
+      "surfaceHex": "#f2ebeb",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 15.17,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-80",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 8.53,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-65",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 5.72,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-50",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 4.15,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-45",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 3.67,
+      "verdict": "large-only"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-35",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 2.75,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "foam-25",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 1.91,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 5.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "sonar-dim",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 2.99,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "flare",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 4.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "kelp",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 4.59,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "chum",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 5.6,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-10",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 1.18,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 1.3,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-strong",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 1.68,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "line-accent",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 1.93,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "sonar",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 5.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "chum",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 5.6,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-1",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 5.11,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-2",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 4.59,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-3",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 4.5,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-4",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 4.09,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-5",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 6.15,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-6",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 5.6,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "non-text",
+      "token": "data-track",
+      "surface": "wash-kelp on panel",
+      "surfaceHex": "#e5f0ee",
+      "ratio": 1.22,
+      "verdict": "fail"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "on-accent",
+      "surface": "sonar (fill)",
+      "surfaceHex": "#0a6d81",
+      "ratio": 5.97,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "on-accent",
+      "surface": "kelp (fill)",
+      "surfaceHex": "#10795c",
+      "ratio": 5.36,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "on-accent",
+      "surface": "flare (fill)",
+      "surfaceHex": "#a95511",
+      "ratio": 5.25,
+      "verdict": "pass"
+    },
+    {
+      "theme": "light",
+      "kind": "text",
+      "token": "on-accent",
+      "surface": "chum (fill)",
+      "surfaceHex": "#b4241c",
+      "ratio": 6.54,
+      "verdict": "pass"
+    }
+  ]
+}

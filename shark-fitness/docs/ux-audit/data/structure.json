@@ -1,0 +1,1668 @@
+[
+  {
+    "app": "website",
+    "slug": "home",
+    "screen": "WEB",
+    "title": "Shark Fitness: gyms in Koramangala, Indiranagar and HSR Layout",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 2,
+    "h1": [
+      "Train where someone notices."
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Train where someone notices.",
+      "h2: How the free week works",
+      "h3: Tell us when",
+      "h3: We call to confirm",
+      "h3: Train for seven days",
+      "h2: Plans, with GST included",
+      "h3: Off-Peak Monthly",
+      "h3: Depot Monthly",
+      "h3: Elite Annual",
+      "h2: Classes every day",
+      "h3: Foundations",
+      "h3: Strength Clinic",
+      "h3: Apex HIIT",
+      "h3: Spin Sprint",
+      "h3: Cage Boxing",
+      "h3: Deep Mobility",
+      "h3: Reef Yoga",
+      "h3: Open Water Swim",
+      "h2: Three gyms, one membership",
+      "h3: Koramangala",
+      "h3: HSR Layout",
+      "h3: Indiranagar",
+      "h2: The people on the floor",
+      "h3: Rehan Ahmed",
+      "h3: Nikhil Rao",
+      "h3: Priya Sharma",
+      "h2: Try it free for a week",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "plans",
+    "screen": "WEB",
+    "title": "Plans and prices | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Plans and prices"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Plans and prices",
+      "h2: Memberships",
+      "h3: Off-Peak Monthly",
+      "h3: Depot Monthly",
+      "h3: Elite Annual",
+      "h2: Class packs, coaching and passes",
+      "h3: Day Pass",
+      "h3: Digital Only",
+      "h3: Class Pack — 10",
+      "h3: Personal Training — 10 sessions",
+      "h2: The small print, plainly",
+      "h2: Try it free for a week",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "classes",
+    "screen": "WEB",
+    "title": "Classes and timetable | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Classes and timetable"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Classes and timetable",
+      "h2: What runs",
+      "h3: Foundations",
+      "h3: Strength Clinic",
+      "h3: Apex HIIT",
+      "h3: Spin Sprint",
+      "h3: Cage Boxing",
+      "h3: Deep Mobility",
+      "h3: Reef Yoga",
+      "h3: Open Water Swim",
+      "h2: The weekly timetable",
+      "h3: Koramangala",
+      "h3: HSR Layout",
+      "h3: Indiranagar",
+      "h2: This week, with spaces",
+      "h3: Thu, 26 Nov",
+      "h3: Fri, 27 Nov",
+      "h3: Sat, 28 Nov",
+      "h3: Sun, 29 Nov",
+      "h3: Mon, 30 Nov",
+      "h3: Tue, 1 Dec",
+      "h3: Wed, 2 Dec",
+      "h2: Try a class free",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "coaches",
+    "screen": "WEB",
+    "title": "Coaches | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Coaches"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Coaches",
+      "h2: Rehan Ahmed",
+      "h2: Nikhil Rao",
+      "h2: Priya Sharma",
+      "h2: Try it free for a week",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "locations",
+    "screen": "WEB",
+    "title": "Locations | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Locations"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Locations",
+      "h3: Koramangala",
+      "h3: HSR Layout",
+      "h3: Indiranagar",
+      "h2: Try it free for a week",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "location-koramangala",
+    "screen": "WEB",
+    "title": "Gym in Koramangala, Bengaluru | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Koramangala"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Koramangala",
+      "h2: Address",
+      "h2: Opening hours",
+      "h2: Getting there",
+      "h2: On the floor",
+      "h2: Weekly classes",
+      "h3: Koramangala",
+      "h2: Memberships here",
+      "h3: Off-Peak Monthly",
+      "h3: Depot Monthly",
+      "h3: Elite Annual",
+      "h2: Try Koramangala free",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "location-indiranagar",
+    "screen": "WEB",
+    "title": "Gym in Indiranagar, Bengaluru | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Indiranagar"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Indiranagar",
+      "h2: Address",
+      "h2: Opening hours",
+      "h2: Getting there",
+      "h2: On the floor",
+      "h2: Weekly classes",
+      "h3: Indiranagar",
+      "h2: Memberships here",
+      "h3: Elite Annual",
+      "h2: Try Indiranagar free",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "location-hsr",
+    "screen": "WEB",
+    "title": "Gym in HSR Layout, Bengaluru | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "HSR Layout"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: HSR Layout",
+      "h2: Address",
+      "h2: Opening hours",
+      "h2: Getting there",
+      "h2: On the floor",
+      "h2: Weekly classes",
+      "h3: HSR Layout",
+      "h2: Memberships here",
+      "h3: Off-Peak Monthly",
+      "h3: Elite Annual",
+      "h2: Try HSR Layout free",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "free-trial",
+    "screen": "WEB",
+    "title": "Book a free trial week | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Free trial week"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Free trial week",
+      "h2: Your details",
+      "h2: Request received",
+      "h2: What happens next",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "about",
+    "screen": "WEB",
+    "title": "About us | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "About Shark Fitness"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: About Shark Fitness",
+      "h2: How it started",
+      "h2: What we believe",
+      "h2: Working here",
+      "h2: Try it free for a week",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "faq",
+    "screen": "WEB",
+    "title": "Frequently asked questions | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Questions, answered"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Questions, answered",
+      "h2: Try it free for a week",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "contact",
+    "screen": "WEB",
+    "title": "Contact us | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Contact us"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Contact us",
+      "h2: Send us a question",
+      "h2: Message received",
+      "h2: Reach a branch",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "privacy",
+    "screen": "WEB",
+    "title": "Privacy notice | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Privacy notice"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Privacy notice",
+      "h2: Who we are",
+      "h2: What we collect, and why",
+      "h2: What we do not do",
+      "h2: Who sees your details",
+      "h2: How long we keep them",
+      "h2: Your rights",
+      "h2: Changes",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "terms",
+    "screen": "WEB",
+    "title": "Terms of membership and website use | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 3,
+    "h1": [
+      "Terms"
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Terms",
+      "h2: Prices and GST",
+      "h2: Paying",
+      "h2: Freezing",
+      "h2: Cancelling",
+      "h2: The free trial",
+      "h2: Safety",
+      "h2: This website",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "not-found",
+    "screen": "WEB",
+    "title": "Page not found | Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 2,
+    "h1": [
+      "Nothing at this depth."
+    ],
+    "skipLink": true,
+    "headingOrder": [
+      "h1: Nothing at this depth.",
+      "h2: Branches",
+      "h2: Visit",
+      "h2: Members"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "sign-in",
+    "screen": "UX-M01",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 0,
+    "navs": 0,
+    "h1": [
+      "Downwhere it counts"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Downwhere it counts"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "home",
+    "screen": "UX-M02",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "Keepmoving"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Keepmoving",
+      "h2: Push · Chest & Shoulders"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "pass",
+    "screen": "UX-M03",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 0,
+    "navs": 0,
+    "h1": [
+      "Gym pass"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Gym pass"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "book",
+    "screen": "UX-M04",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "Book"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Book"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "workout",
+    "screen": "UX-M05",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 0,
+    "h1": [
+      "Barbell Bench Press"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Barbell Bench Press"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "workout-freestyle",
+    "screen": "UX-M05",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 0,
+    "h1": [
+      "Build your session"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Build your session"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "summary",
+    "screen": "UX-M06",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 0,
+    "h1": [
+      "Lower · Hinge focus"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Lower · Hinge focus"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "train",
+    "screen": "UX-M07",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "Apex Hypertrophy"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Apex Hypertrophy"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "exercise",
+    "screen": "UX-M07",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Something went wrong."
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Something went wrong."
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "progress",
+    "screen": "UX-M08",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "Deeper every week"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Deeper every week"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "habits",
+    "screen": "UX-M09",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "1 of 5 done"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: 1 of 5 done",
+      "h3: Protein target",
+      "h3: Water",
+      "h3: Sleep 7h+",
+      "h3: 8,000 steps",
+      "h3: Mobility 10 min"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "challenge",
+    "screen": "UX-M10",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "Deep Water Challenge"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Deep Water Challenge"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "pack",
+    "screen": "UX-M11",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "Swim with the pack"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Swim with the pack"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "messages",
+    "screen": "UX-M12",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [],
+    "skipLink": false,
+    "headingOrder": [
+      "h3: Rehan Ahmed",
+      "h3: SUP-1054 · Booked spin class was cancelled twice",
+      "h3: Deepa Kumar"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "message-new",
+    "screen": "UX-M12",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "New message"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: New message"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "conversation",
+    "screen": "UX-M12",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "Rehan Ahmed"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Rehan Ahmed"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "help",
+    "screen": "UX-M12",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [
+      "How can we help"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: How can we help",
+      "h2: No signal on the gym floor?",
+      "h2: Getting in",
+      "h2: Notifications",
+      "h2: A shared phone",
+      "h2: Your data"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "library",
+    "screen": "UX-M13",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [],
+    "skipLink": false,
+    "headingOrder": [
+      "h3: Hip Mobility for Squatters",
+      "h3: Reef Flow — Evening Yoga",
+      "h3: Ten Minute Cool Down",
+      "h3: Twenty Minute Full Body",
+      "h3: Rowing Technique Clinic",
+      "h3: Deep Water Conditioning",
+      "h3: Bench Press Setup, Properly",
+      "h3: Deadlift: Bracing and Setup"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "profile",
+    "screen": "UX-M14",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 2,
+    "h1": [],
+    "skipLink": false,
+    "headingOrder": [
+      "h2: Aman Mehra"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "notifications",
+    "screen": "UX-M14",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [],
+    "skipLink": false,
+    "headingOrder": [
+      "h3: Rehan updated your bench",
+      "h3: Apex HIIT tonight at 19:00",
+      "h3: Four days left in Deep Water"
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "billing",
+    "screen": "UX-M14 / PF-BILL",
+    "title": "Shark Fitness",
+    "lang": "en-IN",
+    "mains": 1,
+    "navs": 1,
+    "h1": [],
+    "skipLink": false,
+    "headingOrder": [
+      "h2: Elite Annual"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "sign-in",
+    "screen": "Console auth",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 0,
+    "h1": [
+      "Run thewhole floor"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Run thewhole floor"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "command-center",
+    "screen": "UX-A01",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Command"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Command",
+      "h3: Today's classes",
+      "h3: Live door",
+      "h3: Occupancy by branch"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "leads",
+    "screen": "UX-A02",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Leads"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Leads",
+      "h3: new · 2",
+      "h3: contacted · 2",
+      "h3: qualified · 4",
+      "h3: trial booked · 9",
+      "h3: trial completed · 2",
+      "h3: nurture · 5",
+      "h3: won · 6",
+      "h3: lost · 4",
+      "h3: disqualified · 0"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "lead-detail",
+    "screen": "UX-A03",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Saanvi Jain"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Saanvi Jain",
+      "h3: Contact",
+      "h3: Actions",
+      "h3: Timeline"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "members",
+    "screen": "UX-A04",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 2,
+    "h1": [
+      "Members"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Members",
+      "h2: Roster import"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "member-detail",
+    "screen": "UX-A05",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Aman Mehra"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Aman Mehra",
+      "h3: Account activation",
+      "h2: Member details",
+      "h3: Existing account recovery",
+      "h3: Purchases and renewals",
+      "h3: Credits",
+      "h3: No packs yet",
+      "h3: Progress photos",
+      "h3: Membership",
+      "h3: Recent training",
+      "h3: Training plan",
+      "h3: Invoices",
+      "h3: Contact",
+      "h3: Private staff notes",
+      "h3: Membership timeline",
+      "h3: Door history"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "plans",
+    "screen": "UX-A06",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Plans"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Plans",
+      "h3: membership",
+      "h3: Elite Annual",
+      "h3: membership",
+      "h3: Depot Monthly",
+      "h3: membership",
+      "h3: Off-Peak Monthly",
+      "h3: class pack",
+      "h3: Class Pack — 10",
+      "h3: pt credits",
+      "h3: Personal Training — 10 sessions",
+      "h3: trial",
+      "h3: 7-Day Trial",
+      "h3: day pass",
+      "h3: Day Pass",
+      "h3: digital",
+      "h3: Digital Only"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "billing",
+    "screen": "UX-A07",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Billing"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Billing",
+      "h3: Dunning queue · 3",
+      "h3: Reconciliation"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "floor",
+    "screen": "UX-A08",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Floor"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Floor",
+      "h3: Scan pass",
+      "h3: Check in by name or number",
+      "h3: In the building",
+      "h3: Inside now · 24",
+      "h3: Today at the door",
+      "h3: Scanning"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "schedule",
+    "screen": "UX-A09",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Schedule"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Schedule"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "schedule-series",
+    "screen": "UX-A09",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Schedule"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Schedule",
+      "h3: Recurring classes · 25"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "staff",
+    "screen": "UX-A10",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Staff"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Staff"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "staff-commission",
+    "screen": "UX-A10",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Staff"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Staff",
+      "h3: Nothing accrued in this period"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "staff-detail",
+    "screen": "UX-A10",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Nikhil Rao"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Nikhil Rao",
+      "h3: Account activation",
+      "h3: Existing account recovery",
+      "h3: Profile",
+      "h3: Certifications",
+      "h3: Shifts and availability",
+      "h3: No shifts in this window",
+      "h3: Availability and cover",
+      "h3: Available",
+      "h3: Trainer workload",
+      "h3: Compensation rules"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "training",
+    "screen": "UX-A11",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Training"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Training",
+      "h3: Exercise library",
+      "h3: Program templates"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "training-builder",
+    "screen": "UX-A11",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Apex Hypertrophy"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Apex Hypertrophy",
+      "h3: Program metadata",
+      "h3: Program outline",
+      "h3: Version lifecycle"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "automations",
+    "screen": "UX-A12",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Automations"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Automations"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "automations-templates",
+    "screen": "UX-A12",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Automations"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Automations",
+      "h3: class.reminder",
+      "h3: member.welcome",
+      "h3: member.winback",
+      "h3: membership.expiring",
+      "h3: payment.failed"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "automations-runs",
+    "screen": "UX-A12",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Automations"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Automations",
+      "h3: Nothing here yet"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "reports-revenue",
+    "screen": "UX-A13",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Reports"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Reports",
+      "h3: By branch",
+      "h3: By payment method",
+      "h3: What sold",
+      "h3: By currency"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "reports-membership",
+    "screen": "UX-A13",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Reports"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Reports",
+      "h3: By product",
+      "h3: Movement"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "reports-attendance",
+    "screen": "UX-A13",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Reports"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Reports",
+      "h3: Busiest hours · Asia/Kolkata",
+      "h3: By branch",
+      "h3: Day by day"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "reports-trainer",
+    "screen": "UX-A13",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Reports"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Reports",
+      "h3: Utilisation and retention by coach"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "reports-retention",
+    "screen": "UX-A13",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Reports"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Reports",
+      "h3: Cohorts by joining month"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "store-register",
+    "screen": "UX-A14",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Store"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Store",
+      "h3: Pick a branch to open the till"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "store-inventory",
+    "screen": "UX-A14",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Store"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Store"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "store-orders",
+    "screen": "UX-A14",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Store"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Store"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "store-transfers",
+    "screen": "UX-A14",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Store"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Store"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "store-insights",
+    "screen": "UX-A14",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Store"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Store",
+      "h3: Needs reordering · 6",
+      "h3: Top sellers · 7",
+      "h3: Margin"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "equipment",
+    "screen": "UX-A14",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Equipment"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Equipment",
+      "h3: Equipment registry · 48",
+      "h3: Work orders · 3",
+      "h3: Facility tasks · 6"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "settings-business",
+    "screen": "UX-A15",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Settings"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Settings",
+      "h3: Identity",
+      "h3: Tax"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "settings-branches",
+    "screen": "UX-A15",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 2,
+    "h1": [
+      "Settings"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Settings",
+      "h2: HSR Trench",
+      "h3: Address and contact",
+      "h3: Opening hours",
+      "h3: Holidays",
+      "h3: Rooms and areas",
+      "h3: How this location differs"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "settings-privacy",
+    "screen": "UX-A15",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Settings"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Settings",
+      "h3: Data processing",
+      "h3: Data requests · 0",
+      "h3: No open requests"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "settings-security",
+    "screen": "UX-A15",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Settings"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Settings",
+      "h3: Sign-in rules",
+      "h3: Staff two-step sign-in"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "settings-integrations",
+    "screen": "UX-A15",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Settings"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Settings",
+      "h3: No endpoints yet"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "settings-setup",
+    "screen": "UX-A15",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Settings"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Settings",
+      "h3: Before members arrive",
+      "h3: When you get to it"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "platform-tenants",
+    "screen": "UX-A15",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Platform"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Platform"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "platform-health",
+    "screen": "UX-A15",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Platform"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Platform"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "support-queue",
+    "screen": "PRD 01 §4.20 Support",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Support"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Support"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "support-feedback",
+    "screen": "PRD 01 §4.20 Support",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Support"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Support",
+      "h3: Responses · 49",
+      "h3: Why people leave"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "support-retention",
+    "screen": "PRD 01 §4.20 Support",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Support"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Support",
+      "h3: At risk · 2",
+      "h3: Open interventions · 1",
+      "h3: Does it work?"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "inbox",
+    "screen": "PRD 01 §4.15 Communication",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Inbox"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Inbox",
+      "h3: Choose a conversation"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "tasks",
+    "screen": "PRD 01 §3.1 Tasks",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Tasks"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Tasks",
+      "h3: Nothing assigned to you"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-open",
+    "screen": "PRD 01 §3.1 Tasks",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Tasks"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Tasks",
+      "h3: No open tasks"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-done",
+    "screen": "PRD 01 §3.1 Tasks",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Tasks"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Tasks",
+      "h3: Nothing finished yet"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "coaching",
+    "screen": "PRD 01 §3.1 Nutrition & Habits",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Nutrition & Habits"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Nutrition & Habits",
+      "h3: Choose a member"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "marketing",
+    "screen": "PRD 01 §3.1 Marketing",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Marketing"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Marketing",
+      "h3: No broadcasts yet"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "community",
+    "screen": "PRD 01 §3.1 Community",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Community"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Community",
+      "h3: Nothing reported"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "account",
+    "screen": "UX-A15 (own security)",
+    "title": "Shark Fitness — Operations",
+    "lang": "en",
+    "mains": 0,
+    "navs": 1,
+    "h1": [
+      "Your account"
+    ],
+    "skipLink": false,
+    "headingOrder": [
+      "h1: Your account",
+      "h3: Two-step sign-in",
+      "h3: Your devices",
+      "h3: Only this device"
+    ]
+  }
+]

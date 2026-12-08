@@ -1,0 +1,86 @@
+# member /app/profile (UX-M14) at 390x844, dark theme
+- banner:
+  - text: Shark Koramangala Depot Live
+  - link "Notifications, 2 unread":
+    - /url: /app/notifications
+    - text: "2"
+  - link "Your profile and settings":
+    - /url: /app/profile
+    - text: AM
+- main:
+  - text: AM
+  - heading "Aman Mehra" [level=2]
+  - paragraph: aman@sharkfitness.in
+  - text: active More
+  - navigation "More":
+    - link "Billing Membership, invoices and receipts":
+      - /url: /app/billing
+    - link "Library Exercise demos and how-tos":
+      - /url: /app/library
+    - link "Messages Your coach and the front desk":
+      - /url: /app/messages
+    - button "Install app Open Shark from your home screen, full screen."
+    - link "Help Contact the gym, opening hours, how the app works":
+      - /url: /app/help
+  - text: How the app speaks Tone
+  - tablist:
+    - tab "Predator" [selected]
+    - tab "Plain"
+  - paragraph: Predator is the training-floor voice. Anything about money, access or your health always stays plain, whichever you pick.
+  - text: Units
+  - tablist:
+    - tab "kg" [selected]
+    - tab "lb"
+  - text: Theme
+  - tablist:
+    - tab "Dark" [selected]
+    - tab "Light"
+    - tab "Auto"
+  - checkbox "Haptics A short buzz when you log a set, a rest ends, reception checks you in or you set a record. Phones that cannot vibrate ignore it." [checked]
+  - text: Haptics A short buzz when you log a set, a rest ends, reception checks you in or you set a record. Phones that cannot vibrate ignore it.
+  - checkbox "Reduce motion Turns off sweeps and transitions. Nothing essential is animation-only."
+  - text: Reduce motion Turns off sweeps and transitions. Nothing essential is animation-only. Phone notifications
+  - paragraph: Notifications are blocked for this app in your browser or phone settings. Allow them there, then come back here to turn them on.
+  - text: Your data
+  - checkbox "Terms of membership Required to hold a membership." [disabled]
+  - text: Terms of membership Required to hold a membership.
+  - checkbox "How your data is handled Required to hold a membership." [disabled]
+  - text: How your data is handled Required to hold a membership.
+  - checkbox "Offers and news by email"
+  - text: Offers and news by email
+  - checkbox "Offers and news by SMS"
+  - text: Offers and news by SMS
+  - checkbox "Offers and news on WhatsApp" [checked]
+  - text: Offers and news on WhatsApp
+  - checkbox "Shark Fitness stores the progress photos you upload so you can compare them over time. They are private to you unless you share one with your assigned coach. You can delete any photo, or withdraw this consent, at any time; withdrawn photos are hidden from your coach straight away and deleted after the retention period."
+  - text: Shark Fitness stores the progress photos you upload so you can compare them over time. They are private to you unless you share one with your assigned coach. You can delete any photo, or withdraw this consent, at any time; withdrawn photos are hidden from your coach straight away and deleted after the retention period.
+  - checkbox "Import steps and sleep from your phone"
+  - text: Import steps and sleep from your phone
+  - checkbox "Show your name on gym leaderboards"
+  - text: Show your name on gym leaderboards
+  - checkbox "Notifications on your phone about classes, bookings, messages and payments"
+  - text: Notifications on your phone about classes, bookings, messages and payments
+  - checkbox "Class changes, booking updates and replies from the desk" [checked]
+  - text: Class changes, booking updates and replies from the desk
+  - checkbox "Check-in feedback and nudges from your coach" [checked]
+  - text: Check-in feedback and nudges from your coach Signed-in devices
+  - paragraph: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36
+  - paragraph: 10.56.171.7
+  - text: This device This phone
+  - paragraph: Removes your data from this phone, including anything saved for offline use, and stops notifications here.
+  - button "Sign out"
+  - text: Export and deletion
+  - button "Request a copy of my data"
+  - paragraph: This records a request for the gym’s privacy contact. The current release does not generate or email the file automatically.
+  - button "Request account deletion"
+- navigation "Main":
+  - link "Hunt":
+    - /url: /app/
+  - link "Pass":
+    - /url: /app/pass
+  - link "Strike":
+    - /url: /app/train
+  - link "Depth":
+    - /url: /app/progress
+  - link "Pack":
+    - /url: /app/pack
