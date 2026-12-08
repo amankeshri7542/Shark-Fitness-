@@ -1,0 +1,51 @@
+# Known issues
+
+Things that are wrong or unfinished and are not fixed yet, each with where it is, how bad it is and which phase owns
+it. An entry leaves this file in the commit that fixes it (with its regression test). Accessibility and UX findings
+from the audit are tracked separately in `docs/ux-audit/findings.json`.
+
+Severity: **High** blocks a paying gym; **Medium** loses or misstates data, or misleads staff; **Low** is cosmetic or
+has an easy way round.
+
+## API and data
+
+| # | Severity | Where | What | Owner |
+|---|---|---|---|---|
+| K-01 | Medium | `apps/api/src/lib/idempotency.ts:18`, `idempotency_keys.key` (primary key) | Idempotency keys are unique across all tenants, not per tenant. A second tenant that sends a key another tenant used gets `409`, which both blocks its request and reveals that the key exists. Keys are client-generated UUIDs, so a collision needs deliberate probing. ENGINEERING-STANDARDS §1 asks for per-tenant keys | S02 (key becomes `(tenant_id, key)` in the Postgres schema) |
+| K-02 | Medium | `apps/api/src/routes/auth.ts:114` `GET /v1/auth/tenants` | Without a session, returns the slug, display name and currency of every operational customer (rate-limited to 60/min per IP). Right for a single-gym pilot; for a multi-tenant SaaS it publishes the customer list | S03 (sign-in by gym code or subdomain only) |
+| K-03 | Medium | `apps/api/src/db/schema/*` | No foreign keys. A child row pointing at another tenant's parent is prevented only by service code (the cross-tenant tests cover the routes, not the database) | S02 (composite `(tenant_id, parent_id)` foreign keys) |
+| K-04 | Medium | `tenants.feature_flags`, `usage_meters.used` | Stored and editable by a platform admin, enforced nowhere: no route, job or screen reads a feature flag, and nothing increments a usage meter after the seed | S03 (module licences) |
+| K-05 | Low | Plan `access` fields `visitsPerWeek`, `guestPassesPerMonth`, `classPriorityTier`, `bookingWindowHours` | Stored on the plan, read by no rule | S04, S05, S07 |
+| K-06 | Low | `packages/domain/src/membership.ts` `prorate()` | Tested, never called: no upgrade or downgrade flow exists | S04 |
+| K-07 | Low | Late-cancel fee (classes) | Shown to the member and audited, never invoiced | S07 |
+| K-08 | Low | `packages/contracts/src/envelope.ts` `PageQuery` / `pageOf` | The cursor pagination contract exists but every list route uses offset pagination | S09, S11 |
+| K-09 | Low | Error responses | A custom envelope (`{ error: { code, message, details, requestId } }`), not `application/problem+json` | S11 |
+| K-10 | Low | `apps/api/route-coverage.json` | Some API routes are not reached by any integration test (the file lists them). The gate stops the list growing; it does not shrink it | every phase that touches a listed route |
+| K-11 | To verify | Desk check-in of a "Digital Only" member | The seeded Digital Only plan has no branch access (`access.branchIds: []`), yet a desk check-in of such a member at her home branch is admitted (seen in `e2e/specs/mobile/preferences.spec.ts`, second pool). Not checked whether that is intended (staff check-in as an implicit override) or an access-rule gap | S05 |
+
+## Staff console
+
+Found by the P08 test pass (26 Nov) and still open. File and line are as of that pass.
+
+| # | Severity | Where | What | Owner |
+|---|---|---|---|---|
+| K-20 | Medium | `settings/BranchPane.tsx` ~307, ~400, ~541 | Saving hours, holidays or overrides clears the draft before the server answers; a failed save loses the edit without a message, and a failed room add is silent | S12 |
+| K-21 | Medium | `TrainingBuilder.tsx` ~85 (and `mutate` ~42) | Errors from adding a day or an exercise appear in the banner behind the dialog; `DayForm` never shows a pending state | S07, S12 |
+| K-22 | Low | `schedule/Series.tsx` ~109 | `?create=1` is read once from `window.location`; the palette's "Create class" does nothing when the Recurring tab is already open | S07 |
+| K-23 | Low | `schedule/Series.tsx` ~145, ~196 | A failed rooms or trainers read shows no error; "New recurring class" turns into Close with no form | S07 |
+| K-24 | Low | `members/BulkActions.tsx` ~283 | "Could not load trainers." has no retry | S12 |
+| K-25 | Low | `Billing.tsx` ~774 | A failed dunning read makes the section disappear without a word | S04 |
+| K-26 | Low | `Billing.tsx` ~165, `Schedule.tsx` ~362, `CommandCenter.tsx` ~103 | Error copy always says "The API did not answer", even when the server gave a reason (a 403, for example) | S12 |
+| K-27 | Low | `TrainingBuilder.tsx` ~75 | "1 exercises" (now straightforward with an ICU plural in the catalogue) | S07 |
+| K-28 | Low (a11y) | `Schedule.tsx` ~416 | Day buttons are announced as "Thu26" | S12 |
+| K-29 | Low (a11y) | `CommandCenter.tsx` ~149 | A button inside a link | S12 |
+| K-30 | Low (a11y) | `ui/console.tsx` `Tabs`, loading placeholders (~523; `settings/Branches.tsx` ~54, `Privacy.tsx` ~68/219/350, `Setup.tsx` ~27, `staff/Commission.tsx` ~198) | `aria-controls` points at panels that are never rendered; loading placeholders are `aria-hidden` with no label | S12 |
+
+## Tests and tooling
+
+| # | Severity | Where | What | Owner |
+|---|---|---|---|---|
+| K-40 | Low | `e2e` (Playwright) | Console specs sign the owner in through the UI and each sign-in needs its own 30-second TOTP step, so two workers signing in at once wait for each other; under load `console-step-up`, `reception-scan` and `pwa/apps-and-scopes` have each needed their one CI retry. A saved, shared console session would remove the wait | S11 |
+| K-41 | Low | `apps/admin-web` `ui/__tests__/CommandPalette.test.tsx` ~131 | Races the palette's real search debounce; has failed once in a full run | S12 |
+| K-42 | Low | `e2e/specs` | No Playwright spec covers class booking, waitlist offers, membership freeze or plan purchase end to end (they are covered by API integration tests and component tests) | S04, S07 |
+| K-43 | Low | `docs/PERFORMANCE-BASELINE.md` | The committed p50/p95 numbers were measured on 27 Aug 2026 and were not re-run on this branch | S11 |

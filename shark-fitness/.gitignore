@@ -20,8 +20,9 @@ test-results/
 scripts/postman/out/
 e2e/.state/
 
-# Request log of a route-coverage run (apps/api test:route-coverage)
-data/route-coverage.ndjson
+# Request log and per-route detail of a route-coverage run (apps/api test:route-coverage)
+**/data/route-coverage.ndjson
+**/data/route-coverage-detail.json
 
 # Playwright reports (accessibility scan, JSON results)
 e2e/reports/

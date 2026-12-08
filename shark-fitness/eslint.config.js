@@ -119,6 +119,27 @@ export default tseslint.config(
     },
   },
 
+  // Module boundaries (ENGINEERING-STANDARDS §6): apps depend on packages,
+  // never the reverse, and the shared packages stay free of UI, HTTP and
+  // database libraries so the rules in them run anywhere and test without a
+  // browser or a server.
+  {
+    files: ['packages/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/apps/**', '@shark/api', '@shark/api/*', '@shark/member-pwa', '@shark/admin-web', '@shark/website', '@shark/e2e'], message: 'A package must not import from an app.' },
+            { group: ['react', 'react/*', 'react-dom', 'react-dom/*', '@tanstack/*', 'zustand', 'zustand/*'], message: 'Shared packages have no UI library imports.' },
+            { group: ['hono', 'hono/*', '@hono/*'], message: 'Shared packages have no HTTP framework imports.' },
+            { group: ['better-sqlite3', 'drizzle-orm', 'drizzle-orm/*', 'pg', 'postgres'], message: 'Database access lives in apps/api, not in a shared package.' },
+          ],
+        },
+      ],
+    },
+  },
+
   // The i18n ratchet (see I18N_CONVERTED above).
   {
     files: I18N_CONVERTED,

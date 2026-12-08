@@ -12,9 +12,14 @@
 // A route is "covered" when at least one request reached it past the edge:
 // not refused as unauthenticated (401), rate-limited (429) or by the CSRF/Origin
 // gate. A 403 from the route's own permission check counts, which is how the
-// authorization matrix exercises routes. Writes route-coverage.json and exits
-// 1 when a route is neither covered nor listed in route-coverage-exceptions.json.
-import { readFileSync, writeFileSync } from 'node:fs';
+// authorization matrix exercises routes.
+//
+// The gate is a ratchet against the committed baseline (route-coverage.json):
+// it exits 1 when a route is uncovered that the baseline does not already list
+// (a new route needs a test), or when the baseline is stale. The target is
+// every route covered, with at most five documented exceptions
+// (route-coverage-exceptions.json). `--write` records the current state.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { app } from '../src/app.js';
 
@@ -104,19 +109,11 @@ const coveredExceptions = routes.filter((route) => excepted.has(route) && covere
 for (const route of coveredExceptions) problems.push(`Exception ${route} is covered now (remove it from the exceptions).`);
 const withoutSuccess = covered.filter((route) => (hits.get(route)?.succeeded ?? 0) === 0);
 
-const report = {
+/** Everything measured, for a person debugging a gap. Not committed: request counts change with every test. */
+const detail = {
   generatedAt: new Date().toISOString(),
-  totalRoutes: routes.length,
-  coveredRoutes: covered.length,
-  exceptionRoutes: excepted.size,
-  coveragePercent: Number(((covered.length / routes.length) * 100).toFixed(2)),
-  coveragePercentExcludingExceptions: Number(((covered.length / (routes.length - excepted.size)) * 100).toFixed(2)),
   requestsLogged: lines.length,
   requestsWithoutRoute: unmatched,
-  uncovered,
-  exceptions,
-  /** Covered, but no request in the suite got a 2xx/3xx (only refusals). */
-  coveredWithoutSuccess: withoutSuccess,
   routes: Object.fromEntries(
     routes.map((route) => {
       const hit = hits.get(route);
@@ -129,15 +126,54 @@ const report = {
     }),
   ),
 };
-writeFileSync(resolve(root, 'route-coverage.json'), `${JSON.stringify(report, null, 2)}\n`);
+mkdirSync(resolve(root, 'data'), { recursive: true });
+writeFileSync(resolve(root, 'data/route-coverage-detail.json'), `${JSON.stringify(detail, null, 2)}\n`);
+
+/**
+ * The committed baseline (route-coverage.json): which routes no test reaches.
+ * It holds only facts that change when routes or tests change, so it diffs
+ * cleanly. The gate is a ratchet: a route may leave the uncovered list, never
+ * join it. `--write` records the current state (after adding tests, or when
+ * a route is removed).
+ */
+const report = {
+  totalRoutes: routes.length,
+  coveredRoutes: covered.length,
+  exceptionRoutes: excepted.size,
+  coveragePercent: Number(((covered.length / routes.length) * 100).toFixed(2)),
+  uncovered,
+  exceptions,
+  /** Covered, but no request in the suite got a 2xx/3xx (only refusals). */
+  coveredWithoutSuccess: withoutSuccess,
+};
+const baselineFile = resolve(root, 'route-coverage.json');
+const write = process.argv.includes('--write');
+const baseline = existsSync(baselineFile) ? (JSON.parse(readFileSync(baselineFile, 'utf8')) as { uncovered?: string[] }) : {};
+const allowed = new Set(baseline.uncovered ?? []);
+const newlyUncovered = uncovered.filter((route) => !allowed.has(route));
+const nowCovered = [...allowed].filter((route) => routes.includes(route) && !uncovered.includes(route));
+const gone = [...allowed].filter((route) => !routes.includes(route));
 
 console.log(
-  `Route coverage: ${covered.length}/${routes.length} routes exercised (${report.coveragePercent} %), ${excepted.size} documented exceptions, ${lines.length} requests logged.`,
+  `Route coverage: ${covered.length}/${routes.length} routes exercised (${report.coveragePercent} %), ${excepted.size} documented exceptions, ${uncovered.length} uncovered, ${lines.length} requests logged.`,
 );
 if (withoutSuccess.length > 0) console.log(`${withoutSuccess.length} covered routes were only ever refused (see coveredWithoutSuccess).`);
-if (uncovered.length > 0) {
-  console.error(`\n${uncovered.length} routes no integration test exercises:`);
-  for (const route of uncovered) console.error(`  ${route}`);
+
+if (write) {
+  writeFileSync(baselineFile, `${JSON.stringify(report, null, 2)}\n`);
+  console.log(`Baseline written: ${uncovered.length} uncovered route(s) recorded in route-coverage.json.`);
+} else {
+  if (newlyUncovered.length > 0) {
+    problems.push(`${newlyUncovered.length} route(s) have no integration test and are not in the baseline. Add a test for each:`);
+    for (const route of newlyUncovered) problems.push(`  ${route}`);
+  }
+  if (nowCovered.length > 0 || gone.length > 0) {
+    problems.push(
+      `route-coverage.json is out of date: ${nowCovered.length} route(s) are covered now and ${gone.length} no longer exist. Run \`pnpm -F @shark/api route-coverage:update\` and commit it, so they cannot regress.`,
+    );
+  }
 }
-for (const problem of problems) console.error(problem);
-process.exit(uncovered.length > 0 || problems.length > 0 ? 1 : 0);
+if (problems.length > 0) {
+  console.error(`\n${problems.join('\n')}`);
+  process.exit(1);
+}

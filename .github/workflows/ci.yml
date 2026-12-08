@@ -1,5 +1,8 @@
 name: CI
 
+# The gates of docs/platform/ENGINEERING-STANDARDS.md that a machine can check,
+# on every pull request. Nothing here deploys, publishes or sends anything: the
+# jobs build, test and inspect, then throw the result away.
 on:
   push:
     branches: [main, 'agent/**', 'chore/**', 'feat/**', 'fix/**', 'codex/**']
@@ -31,7 +34,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          # The whole history: the commit-subject check below reads every
+          # commit of the pull request, not just its tip.
+          fetch-depth: 0
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -53,6 +58,40 @@ jobs:
         run: |
           git diff --check HEAD^ HEAD
           ! rg -n '^(<<<<<<<|=======|>>>>>>>)' --glob '!*.md' .
+
+      # ENGINEERING-STANDARDS §6: secrets never in git. The same patterns the
+      # phase gate uses: live payment keys, provider tokens, cloud keys and
+      # private key blocks. Placeholders in .env.example do not match.
+      - name: Scan tracked files for secrets
+        working-directory: .
+        run: |
+          set -euo pipefail
+          found="$(git ls-files -z | xargs -0 grep -nIE '(rzp_live_[A-Za-z0-9]{8,}|sk-ant-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' || true)"
+          if [ -n "$found" ]; then
+            # File and line only: never echo the secret itself into the log.
+            echo "$found" | cut -d: -f1,2
+            echo 'Secrets found in tracked files (file:line above).'
+            exit 1
+          fi
+
+      # ENGINEERING-STANDARDS §6: Conventional Commits. Merge and revert
+      # commits keep the subject git gives them.
+      - name: Check commit subjects of this pull request
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          bad="$(git log --no-merges --format='%h %s' "$BASE_SHA..$HEAD_SHA" \
+            | grep -vE '^[0-9a-f]+ (feat|fix|test|docs|chore|refactor|perf|build|ci|style|wip)(\([A-Za-z0-9 ,/_.-]+\))?!?: .+' \
+            | grep -vE '^[0-9a-f]+ (Revert|Merge) ' || true)"
+          if [ -n "$bad" ]; then
+            echo "$bad"
+            echo 'Commit subjects must follow Conventional Commits: type(scope): summary.'
+            exit 1
+          fi
 
       - name: Prove a fresh database migrates and seeds
         run: |
@@ -77,8 +116,37 @@ jobs:
       - name: Type-check all packages
         run: pnpm typecheck
 
-      - name: Run domain and API integration tests
+      # ENGINEERING-STANDARDS §5. One command runs every unit and integration
+      # suite: domain rules (injected clock), contracts, the i18n engine and
+      # both catalogues, component tests, the API over HTTP (auth, RBAC matrix
+      # over every admin route, cross-tenant 404s, CSRF and rate limits on
+      # every mutating route, closed-allowlist request bodies, idempotency),
+      # the audit harness's own logic and the custom lint rules. The API suite
+      # also logs which routes it reached, for the coverage gate below.
+      - name: Run unit and integration tests
+        env:
+          SHARK_ROUTE_COVERAGE_LOG: ${{ runner.temp }}/route-coverage.ndjson
         run: pnpm test
+
+      # No new API route without an integration test: a route may leave the
+      # uncovered baseline (apps/api/route-coverage.json), never join it.
+      - name: Route coverage ratchet
+        env:
+          SHARK_ROUTE_COVERAGE_LOG: ${{ runner.temp }}/route-coverage.ndjson
+        run: pnpm -F @shark/api route-coverage:check
+
+      # ENGINEERING-STANDARDS §8: every screen has loading, empty, error and
+      # no-permission states. A screen no component test imports has none of
+      # them proven.
+      - name: Every screen has a component test
+        run: pnpm screens:untested
+
+      # ENGINEERING-STANDARDS §8 (EN + HI): catalogue keys, ICU syntax and
+      # argument parity between English and Hindi, and the rule that keeps
+      # hard-coded copy out of converted screens. Part of `pnpm test` already;
+      # run by name so a catalogue mistake is easy to find in the log.
+      - name: Check i18n catalogues
+        run: pnpm i18n:check
 
       - name: Build applications
         run: pnpm build
@@ -220,10 +288,13 @@ jobs:
 
   # Playwright against the production single-origin build: a temporary,
   # seeded SQLite database and the API serving both apps (e2e/README.md).
+  # ENGINEERING-STANDARDS §5 and §8: the top task of each role at 1440, 768 and
+  # phone widths (five projects, two workers), with an axe scan of every page
+  # a spec leaves open.
   e2e:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: shark-fitness
@@ -270,6 +341,17 @@ jobs:
 
       - name: Run end-to-end tests
         run: pnpm e2e
+
+      # The axe results of every page the specs left open (support/a11y.ts) and
+      # the JSON test results, kept whether the run passed or not.
+      - name: Upload the accessibility scan and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: shark-fitness/e2e/reports
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload the report and traces
         if: failure()
