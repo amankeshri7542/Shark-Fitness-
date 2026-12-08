@@ -1,0 +1,859 @@
+# admin /admin/billing (UX-A07) at 1440x900, dark theme
+- navigation "Modules":
+  - text: Shark Shark Ops Ops
+  - link "Command":
+    - /url: /admin/
+  - link "Tasks":
+    - /url: /admin/tasks
+  - link "Inbox":
+    - /url: /admin/inbox
+  - link "Leads":
+    - /url: /admin/leads
+  - link "Members":
+    - /url: /admin/members
+  - link "Plans":
+    - /url: /admin/plans
+  - link "Billing":
+    - /url: /admin/billing
+  - link "Floor":
+    - /url: /admin/floor
+  - link "Schedule":
+    - /url: /admin/schedule
+  - link "Training":
+    - /url: /admin/training
+  - link "Nutrition & Habits":
+    - /url: /admin/coaching
+  - link "Community":
+    - /url: /admin/community
+  - link "Staff":
+    - /url: /admin/staff
+  - link "Store":
+    - /url: /admin/store
+  - link "Equipment":
+    - /url: /admin/equipment
+  - link "Marketing":
+    - /url: /admin/marketing
+  - link "Automations":
+    - /url: /admin/automations
+  - link "Reports":
+    - /url: /admin/reports
+  - link "Support":
+    - /url: /admin/support
+  - link "Settings":
+    - /url: /admin/settings
+- banner:
+  - text: Branch
+  - combobox "Active branch":
+    - option "All branches (3)" [selected]
+    - option "HSR Trench"
+    - option "Indiranagar Reef"
+    - option "Koramangala Depot"
+  - button "Search ⌘K"
+  - 'link "My tasks: 0 open"':
+    - /url: /admin/tasks?view=mine
+    - text: My tasks 0
+  - text: Live
+  - button "Switch to compact density": Comfy
+  - button "Switch to light theme": Dark
+  - link "Your account (Vikas Menon)":
+    - /url: /admin/account
+    - text: VM Vikas Menon owner
+  - button "Sign out"
+- text: 95 invoices
+- heading "Billing" [level=1]
+- text: Revenue this month ₹36,563.48 Outstanding ₹17,692.92 Overdue 2 Failed payments (30d) 3
+- region "Dunning queue · 3":
+  - heading "Dunning queue · 3" [level=3]
+  - list:
+    - listitem:
+      - button "Rohit Bhaskar · SF-2026-00090"
+      - text: ₹3,538.82 · attempt 3 (scheduled)
+    - listitem:
+      - button "Gaurav Thakur · SF-2026-00094"
+      - text: ₹2,358.82 · attempt 3 (scheduled)
+    - listitem:
+      - button "Shruti Kulkarni · SF-2026-00092"
+      - text: ₹2,358.82 · attempt 3 (sent)
+- region "Reconciliation":
+  - heading "Reconciliation" [level=3]
+  - paragraph: Nothing to reconcile. Every payment Razorpay reported matched an invoice.
+- text: State
+- button "all" [pressed]
+- button "outstanding"
+- button "open"
+- button "partially_paid"
+- button "overdue"
+- button "paid"
+- button "void"
+- button "partially_refunded"
+- button "refunded"
+- table:
+  - rowgroup:
+    - row "Invoice Member State Issued Total Due":
+      - columnheader "Invoice"
+      - columnheader "Member"
+      - columnheader "State"
+      - columnheader "Issued"
+      - columnheader "Total"
+      - columnheader "Due"
+  - rowgroup:
+    - row "SF-2026-00079 Priya Iyer · SF-40230 paid 2026-11-25 ₹2,358.82 ₹0":
+      - cell "SF-2026-00079":
+        - button "SF-2026-00079"
+      - cell "Priya Iyer · SF-40230"
+      - cell "paid"
+      - cell "2026-11-25"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00090 Rohit Bhaskar · SF-40188 open 2026-11-21 ₹3,538.82 ₹3,538.82":
+      - cell "SF-2026-00090":
+        - button "SF-2026-00090"
+      - cell "Rohit Bhaskar · SF-40188"
+      - cell "open"
+      - cell "2026-11-21"
+      - cell "₹3,538.82"
+      - cell "₹3,538.82"
+    - row "SF-2026-00094 Gaurav Thakur · SF-40248 open 2026-11-21 ₹2,358.82 ₹2,358.82":
+      - cell "SF-2026-00094":
+        - button "SF-2026-00094"
+      - cell "Gaurav Thakur · SF-40248"
+      - cell "open"
+      - cell "2026-11-21"
+      - cell "₹2,358.82"
+      - cell "₹2,358.82"
+    - row "SF-2026-00089 Nikita Bhat · SF-40222 paid 2026-11-20 ₹3,538.82 ₹0":
+      - cell "SF-2026-00089":
+        - button "SF-2026-00089"
+      - cell "Nikita Bhat · SF-40222"
+      - cell "paid"
+      - cell "2026-11-20"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00093 Arjun Nair · SF-40227 open 2026-11-19 ₹3,538.82 ₹3,538.82":
+      - cell "SF-2026-00093":
+        - button "SF-2026-00093"
+      - cell "Arjun Nair · SF-40227"
+      - cell "open"
+      - cell "2026-11-19"
+      - cell "₹3,538.82"
+      - cell "₹3,538.82"
+    - row "SF-2026-00095 Farhan Qureshi · SF-40237 open 2026-11-19 ₹2,358.82 ₹2,358.82":
+      - cell "SF-2026-00095":
+        - button "SF-2026-00095"
+      - cell "Farhan Qureshi · SF-40237"
+      - cell "open"
+      - cell "2026-11-19"
+      - cell "₹2,358.82"
+      - cell "₹2,358.82"
+    - row "SF-2026-00080 Vikram Chawla · SF-40231 paid 2026-11-17 ₹3,538.82 ₹0":
+      - cell "SF-2026-00080":
+        - button "SF-2026-00080"
+      - cell "Vikram Chawla · SF-40231"
+      - cell "paid"
+      - cell "2026-11-17"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00078 Gaurav Thakur · SF-40248 paid 2026-11-16 ₹2,358.82 ₹0":
+      - cell "SF-2026-00078":
+        - button "SF-2026-00078"
+      - cell "Gaurav Thakur · SF-40248"
+      - cell "paid"
+      - cell "2026-11-16"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00087 Varun Malhotra · SF-40246 paid 2026-11-16 ₹1,178.82 ₹0":
+      - cell "SF-2026-00087":
+        - button "SF-2026-00087"
+      - cell "Varun Malhotra · SF-40246"
+      - cell "paid"
+      - cell "2026-11-16"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00092 Shruti Kulkarni · SF-40242 overdue 2026-11-15 ₹2,358.82 ₹2,358.82":
+      - cell "SF-2026-00092":
+        - button "SF-2026-00092"
+      - cell "Shruti Kulkarni · SF-40242"
+      - cell "overdue"
+      - cell "2026-11-15"
+      - cell "₹2,358.82"
+      - cell "₹2,358.82"
+    - row "SF-2026-00085 Devraj Rao · SF-40223 paid 2026-11-14 ₹3,538.82 ₹0":
+      - cell "SF-2026-00085":
+        - button "SF-2026-00085"
+      - cell "Devraj Rao · SF-40223"
+      - cell "paid"
+      - cell "2026-11-14"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00086 Ishita Banerjee · SF-40245 paid 2026-11-13 ₹3,538.82 ₹0":
+      - cell "SF-2026-00086":
+        - button "SF-2026-00086"
+      - cell "Ishita Banerjee · SF-40245"
+      - cell "paid"
+      - cell "2026-11-13"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00091 Karthik Subramanian · SF-40233 overdue 2026-11-12 ₹3,538.82 ₹3,538.82":
+      - cell "SF-2026-00091":
+        - button "SF-2026-00091"
+      - cell "Karthik Subramanian · SF-40233"
+      - cell "overdue"
+      - cell "2026-11-12"
+      - cell "₹3,538.82"
+      - cell "₹3,538.82"
+    - row "SF-2026-00084 Arjun Nair · SF-40227 paid 2026-11-12 ₹3,538.82 ₹0":
+      - cell "SF-2026-00084":
+        - button "SF-2026-00084"
+      - cell "Arjun Nair · SF-40227"
+      - cell "paid"
+      - cell "2026-11-12"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00081 Kavya Reddy · SF-40228 paid 2026-11-11 ₹3,538.82 ₹0":
+      - cell "SF-2026-00081":
+        - button "SF-2026-00081"
+      - cell "Kavya Reddy · SF-40228"
+      - cell "paid"
+      - cell "2026-11-11"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00076 Farhan Qureshi · SF-40237 paid 2026-11-09 ₹2,358.82 ₹0":
+      - cell "SF-2026-00076":
+        - button "SF-2026-00076"
+      - cell "Farhan Qureshi · SF-40237"
+      - cell "paid"
+      - cell "2026-11-09"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00083 Anjali Prasad · SF-40249 paid 2026-11-08 ₹2,358.82 ₹0":
+      - cell "SF-2026-00083":
+        - button "SF-2026-00083"
+      - cell "Anjali Prasad · SF-40249"
+      - cell "paid"
+      - cell "2026-11-08"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00082 Shruti Kulkarni · SF-40242 paid 2026-11-03 ₹2,358.82 ₹0":
+      - cell "SF-2026-00082":
+        - button "SF-2026-00082"
+      - cell "Shruti Kulkarni · SF-40242"
+      - cell "paid"
+      - cell "2026-11-03"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00088 Lakshmi Menon · SF-40238 paid 2026-11-03 ₹1,178.82 ₹0":
+      - cell "SF-2026-00088":
+        - button "SF-2026-00088"
+      - cell "Lakshmi Menon · SF-40238"
+      - cell "paid"
+      - cell "2026-11-03"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00077 Aditya Shetty · SF-40239 paid 2026-11-01 ₹1,178.82 ₹0":
+      - cell "SF-2026-00077":
+        - button "SF-2026-00077"
+      - cell "Aditya Shetty · SF-40239"
+      - cell "paid"
+      - cell "2026-11-01"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00009 Nikita Bhat · SF-40222 paid 2026-10-27 ₹3,538.82 ₹0":
+      - cell "SF-2026-00009":
+        - button "SF-2026-00009"
+      - cell "Nikita Bhat · SF-40222"
+      - cell "paid"
+      - cell "2026-10-27"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00030 Karthik Subramanian · SF-40233 paid 2026-10-27 ₹3,538.82 ₹0":
+      - cell "SF-2026-00030":
+        - button "SF-2026-00030"
+      - cell "Karthik Subramanian · SF-40233"
+      - cell "paid"
+      - cell "2026-10-27"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00064 Anjali Prasad · SF-40249 paid 2026-10-27 ₹2,358.82 ₹0":
+      - cell "SF-2026-00064":
+        - button "SF-2026-00064"
+      - cell "Anjali Prasad · SF-40249"
+      - cell "paid"
+      - cell "2026-10-27"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00011 Devraj Rao · SF-40223 paid 2026-10-26 ₹3,538.82 ₹0":
+      - cell "SF-2026-00011":
+        - button "SF-2026-00011"
+      - cell "Devraj Rao · SF-40223"
+      - cell "paid"
+      - cell "2026-10-26"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00034 Rahul Mehta · SF-40235 paid 2026-10-26 ₹2,358.82 ₹0":
+      - cell "SF-2026-00034":
+        - button "SF-2026-00034"
+      - cell "Rahul Mehta · SF-40235"
+      - cell "paid"
+      - cell "2026-10-26"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00058 Ishita Banerjee · SF-40245 paid 2026-10-26 ₹3,538.82 ₹0":
+      - cell "SF-2026-00058":
+        - button "SF-2026-00058"
+      - cell "Ishita Banerjee · SF-40245"
+      - cell "paid"
+      - cell "2026-10-26"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00067 Aisha Khan · SF-40253 paid 2026-10-26 ₹2,358.82 ₹0":
+      - cell "SF-2026-00067":
+        - button "SF-2026-00067"
+      - cell "Aisha Khan · SF-40253"
+      - cell "paid"
+      - cell "2026-10-26"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00070 Harsh Vora · SF-40254 paid 2026-10-26 ₹2,358.82 ₹0":
+      - cell "SF-2026-00070":
+        - button "SF-2026-00070"
+      - cell "Harsh Vora · SF-40254"
+      - cell "paid"
+      - cell "2026-10-26"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00005 Rohit Bhaskar · SF-40188 paid 2026-10-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00005":
+        - button "SF-2026-00005"
+      - cell "Rohit Bhaskar · SF-40188"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00019 Arjun Nair · SF-40227 paid 2026-10-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00019":
+        - button "SF-2026-00019"
+      - cell "Arjun Nair · SF-40227"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00020 Kavya Reddy · SF-40228 paid 2026-10-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00020":
+        - button "SF-2026-00020"
+      - cell "Kavya Reddy · SF-40228"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00037 Divya Krishnan · SF-40236 paid 2026-10-25 ₹1,178.82 ₹0":
+      - cell "SF-2026-00037":
+        - button "SF-2026-00037"
+      - cell "Divya Krishnan · SF-40236"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00045 Aditya Shetty · SF-40239 paid 2026-10-25 ₹1,178.82 ₹0":
+      - cell "SF-2026-00045":
+        - button "SF-2026-00045"
+      - cell "Aditya Shetty · SF-40239"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00047 Nikhil Verma · SF-40241 paid 2026-10-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00047":
+        - button "SF-2026-00047"
+      - cell "Nikhil Verma · SF-40241"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00054 Manish Gupta · SF-40244 paid 2026-10-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00054":
+        - button "SF-2026-00054"
+      - cell "Manish Gupta · SF-40244"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00059 Varun Malhotra · SF-40246 paid 2026-10-25 ₹1,178.82 ₹0":
+      - cell "SF-2026-00059":
+        - button "SF-2026-00059"
+      - cell "Varun Malhotra · SF-40246"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00063 Gaurav Thakur · SF-40248 paid 2026-10-25 ₹2,358.82 ₹0":
+      - cell "SF-2026-00063":
+        - button "SF-2026-00063"
+      - cell "Gaurav Thakur · SF-40248"
+      - cell "paid"
+      - cell "2026-10-25"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00024 Priya Iyer · SF-40230 paid 2026-10-24 ₹2,358.82 ₹0":
+      - cell "SF-2026-00024":
+        - button "SF-2026-00024"
+      - cell "Priya Iyer · SF-40230"
+      - cell "paid"
+      - cell "2026-10-24"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00072 Trisha Dutta · SF-40255 paid 2026-10-24 ₹1,178.82 ₹0":
+      - cell "SF-2026-00072":
+        - button "SF-2026-00072"
+      - cell "Trisha Dutta · SF-40255"
+      - cell "paid"
+      - cell "2026-10-24"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00015 Tanvi Desai · SF-40226 paid 2026-10-23 ₹1,178.82 ₹0":
+      - cell "SF-2026-00015":
+        - button "SF-2026-00015"
+      - cell "Tanvi Desai · SF-40226"
+      - cell "paid"
+      - cell "2026-10-23"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00041 Farhan Qureshi · SF-40237 paid 2026-10-23 ₹2,358.82 ₹0":
+      - cell "SF-2026-00041":
+        - button "SF-2026-00041"
+      - cell "Farhan Qureshi · SF-40237"
+      - cell "paid"
+      - cell "2026-10-23"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00044 Lakshmi Menon · SF-40238 paid 2026-10-23 ₹1,178.82 ₹0":
+      - cell "SF-2026-00044":
+        - button "SF-2026-00044"
+      - cell "Lakshmi Menon · SF-40238"
+      - cell "paid"
+      - cell "2026-10-23"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00075 Nandini Raghavan · SF-40257 paid 2026-10-23 ₹1,178.82 ₹0":
+      - cell "SF-2026-00075":
+        - button "SF-2026-00075"
+      - cell "Nandini Raghavan · SF-40257"
+      - cell "paid"
+      - cell "2026-10-23"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00023 Imran Sheikh · SF-40229 paid 2026-10-22 ₹3,538.82 ₹0":
+      - cell "SF-2026-00023":
+        - button "SF-2026-00023"
+      - cell "Imran Sheikh · SF-40229"
+      - cell "paid"
+      - cell "2026-10-22"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00025 Vikram Chawla · SF-40231 paid 2026-10-22 ₹3,538.82 ₹0":
+      - cell "SF-2026-00025":
+        - button "SF-2026-00025"
+      - cell "Vikram Chawla · SF-40231"
+      - cell "paid"
+      - cell "2026-10-22"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00048 Shruti Kulkarni · SF-40242 paid 2026-10-22 ₹2,358.82 ₹0":
+      - cell "SF-2026-00048":
+        - button "SF-2026-00048"
+      - cell "Shruti Kulkarni · SF-40242"
+      - cell "paid"
+      - cell "2026-10-22"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00051 Zoya Ansari · SF-40243 paid 2026-10-22 ₹3,538.82 ₹0":
+      - cell "SF-2026-00051":
+        - button "SF-2026-00051"
+      - cell "Zoya Ansari · SF-40243"
+      - cell "paid"
+      - cell "2026-10-22"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00001 Aman Mehra · SF-40219 paid 2026-10-02 ₹29,498.82 ₹0":
+      - cell "SF-2026-00001":
+        - button "SF-2026-00001"
+      - cell "Aman Mehra · SF-40219"
+      - cell "paid"
+      - cell "2026-10-02"
+      - cell "₹29,498.82"
+      - cell "₹0"
+    - row "SF-2026-00010 Devraj Rao · SF-40223 paid 2026-09-27 ₹3,538.82 ₹0":
+      - cell "SF-2026-00010":
+        - button "SF-2026-00010"
+      - cell "Devraj Rao · SF-40223"
+      - cell "paid"
+      - cell "2026-09-27"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00029 Karthik Subramanian · SF-40233 paid 2026-09-27 ₹3,538.82 ₹0":
+      - cell "SF-2026-00029":
+        - button "SF-2026-00029"
+      - cell "Karthik Subramanian · SF-40233"
+      - cell "paid"
+      - cell "2026-09-27"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00053 Manish Gupta · SF-40244 paid 2026-09-27 ₹3,538.82 ₹0":
+      - cell "SF-2026-00053":
+        - button "SF-2026-00053"
+      - cell "Manish Gupta · SF-40244"
+      - cell "paid"
+      - cell "2026-09-27"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00062 Gaurav Thakur · SF-40248 paid 2026-09-27 ₹2,358.82 ₹0":
+      - cell "SF-2026-00062":
+        - button "SF-2026-00062"
+      - cell "Gaurav Thakur · SF-40248"
+      - cell "paid"
+      - cell "2026-09-27"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00066 Aisha Khan · SF-40253 paid 2026-09-27 ₹2,358.82 ₹0":
+      - cell "SF-2026-00066":
+        - button "SF-2026-00066"
+      - cell "Aisha Khan · SF-40253"
+      - cell "paid"
+      - cell "2026-09-27"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00036 Divya Krishnan · SF-40236 paid 2026-09-26 ₹1,178.82 ₹0":
+      - cell "SF-2026-00036":
+        - button "SF-2026-00036"
+      - cell "Divya Krishnan · SF-40236"
+      - cell "paid"
+      - cell "2026-09-26"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00014 Tanvi Desai · SF-40226 paid 2026-09-25 ₹1,178.82 ₹0":
+      - cell "SF-2026-00014":
+        - button "SF-2026-00014"
+      - cell "Tanvi Desai · SF-40226"
+      - cell "paid"
+      - cell "2026-09-25"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00018 Arjun Nair · SF-40227 paid 2026-09-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00018":
+        - button "SF-2026-00018"
+      - cell "Arjun Nair · SF-40227"
+      - cell "paid"
+      - cell "2026-09-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00074 Nandini Raghavan · SF-40257 paid 2026-09-25 ₹1,178.82 ₹0":
+      - cell "SF-2026-00074":
+        - button "SF-2026-00074"
+      - cell "Nandini Raghavan · SF-40257"
+      - cell "paid"
+      - cell "2026-09-25"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00033 Rahul Mehta · SF-40235 paid 2026-09-24 ₹2,358.82 ₹0":
+      - cell "SF-2026-00033":
+        - button "SF-2026-00033"
+      - cell "Rahul Mehta · SF-40235"
+      - cell "paid"
+      - cell "2026-09-24"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00043 Lakshmi Menon · SF-40238 paid 2026-09-24 ₹1,178.82 ₹0":
+      - cell "SF-2026-00043":
+        - button "SF-2026-00043"
+      - cell "Lakshmi Menon · SF-40238"
+      - cell "paid"
+      - cell "2026-09-24"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00057 Ishita Banerjee · SF-40245 paid 2026-09-24 ₹3,538.82 ₹0":
+      - cell "SF-2026-00057":
+        - button "SF-2026-00057"
+      - cell "Ishita Banerjee · SF-40245"
+      - cell "paid"
+      - cell "2026-09-24"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00008 Nikita Bhat · SF-40222 paid 2026-09-23 ₹3,538.82 ₹0":
+      - cell "SF-2026-00008":
+        - button "SF-2026-00008"
+      - cell "Nikita Bhat · SF-40222"
+      - cell "paid"
+      - cell "2026-09-23"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00022 Imran Sheikh · SF-40229 paid 2026-09-23 ₹3,538.82 ₹0":
+      - cell "SF-2026-00022":
+        - button "SF-2026-00022"
+      - cell "Imran Sheikh · SF-40229"
+      - cell "paid"
+      - cell "2026-09-23"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00040 Farhan Qureshi · SF-40237 paid 2026-09-23 ₹2,358.82 ₹0":
+      - cell "SF-2026-00040":
+        - button "SF-2026-00040"
+      - cell "Farhan Qureshi · SF-40237"
+      - cell "paid"
+      - cell "2026-09-23"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00050 Zoya Ansari · SF-40243 paid 2026-09-23 ₹3,538.82 ₹0":
+      - cell "SF-2026-00050":
+        - button "SF-2026-00050"
+      - cell "Zoya Ansari · SF-40243"
+      - cell "paid"
+      - cell "2026-09-23"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00069 Harsh Vora · SF-40254 paid 2026-09-23 ₹2,358.82 ₹0":
+      - cell "SF-2026-00069":
+        - button "SF-2026-00069"
+      - cell "Harsh Vora · SF-40254"
+      - cell "paid"
+      - cell "2026-09-23"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00071 Trisha Dutta · SF-40255 paid 2026-09-23 ₹1,178.82 ₹0":
+      - cell "SF-2026-00071":
+        - button "SF-2026-00071"
+      - cell "Trisha Dutta · SF-40255"
+      - cell "paid"
+      - cell "2026-09-23"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00004 Rohit Bhaskar · SF-40188 paid 2026-09-22 ₹3,538.82 ₹0":
+      - cell "SF-2026-00004":
+        - button "SF-2026-00004"
+      - cell "Rohit Bhaskar · SF-40188"
+      - cell "paid"
+      - cell "2026-09-22"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00013 Tanvi Desai · SF-40226 paid 2026-08-28 ₹1,178.82 ₹0":
+      - cell "SF-2026-00013":
+        - button "SF-2026-00013"
+      - cell "Tanvi Desai · SF-40226"
+      - cell "paid"
+      - cell "2026-08-28"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00017 Arjun Nair · SF-40227 paid 2026-08-28 ₹3,538.82 ₹0":
+      - cell "SF-2026-00017":
+        - button "SF-2026-00017"
+      - cell "Arjun Nair · SF-40227"
+      - cell "paid"
+      - cell "2026-08-28"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00028 Karthik Subramanian · SF-40233 paid 2026-08-27 ₹3,538.82 ₹0":
+      - cell "SF-2026-00028":
+        - button "SF-2026-00028"
+      - cell "Karthik Subramanian · SF-40233"
+      - cell "paid"
+      - cell "2026-08-27"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00032 Rahul Mehta · SF-40235 paid 2026-08-27 ₹2,358.82 ₹0":
+      - cell "SF-2026-00032":
+        - button "SF-2026-00032"
+      - cell "Rahul Mehta · SF-40235"
+      - cell "paid"
+      - cell "2026-08-27"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00003 Rohit Bhaskar · SF-40188 paid 2026-08-26 ₹3,538.82 ₹0":
+      - cell "SF-2026-00003":
+        - button "SF-2026-00003"
+      - cell "Rohit Bhaskar · SF-40188"
+      - cell "paid"
+      - cell "2026-08-26"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00039 Farhan Qureshi · SF-40237 paid 2026-08-26 ₹2,358.82 ₹0":
+      - cell "SF-2026-00039":
+        - button "SF-2026-00039"
+      - cell "Farhan Qureshi · SF-40237"
+      - cell "paid"
+      - cell "2026-08-26"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00052 Manish Gupta · SF-40244 paid 2026-08-26 ₹3,538.82 ₹0":
+      - cell "SF-2026-00052":
+        - button "SF-2026-00052"
+      - cell "Manish Gupta · SF-40244"
+      - cell "paid"
+      - cell "2026-08-26"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00065 Aisha Khan · SF-40253 paid 2026-08-26 ₹2,358.82 ₹0":
+      - cell "SF-2026-00065":
+        - button "SF-2026-00065"
+      - cell "Aisha Khan · SF-40253"
+      - cell "paid"
+      - cell "2026-08-26"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00068 Harsh Vora · SF-40254 paid 2026-08-26 ₹2,358.82 ₹0":
+      - cell "SF-2026-00068":
+        - button "SF-2026-00068"
+      - cell "Harsh Vora · SF-40254"
+      - cell "paid"
+      - cell "2026-08-26"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00021 Imran Sheikh · SF-40229 paid 2026-08-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00021":
+        - button "SF-2026-00021"
+      - cell "Imran Sheikh · SF-40229"
+      - cell "paid"
+      - cell "2026-08-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00035 Divya Krishnan · SF-40236 paid 2026-08-24 ₹1,178.82 ₹0":
+      - cell "SF-2026-00035":
+        - button "SF-2026-00035"
+      - cell "Divya Krishnan · SF-40236"
+      - cell "paid"
+      - cell "2026-08-24"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00049 Zoya Ansari · SF-40243 paid 2026-08-24 ₹3,538.82 ₹0":
+      - cell "SF-2026-00049":
+        - button "SF-2026-00049"
+      - cell "Zoya Ansari · SF-40243"
+      - cell "paid"
+      - cell "2026-08-24"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00061 Gaurav Thakur · SF-40248 paid 2026-08-24 ₹2,358.82 ₹0":
+      - cell "SF-2026-00061":
+        - button "SF-2026-00061"
+      - cell "Gaurav Thakur · SF-40248"
+      - cell "paid"
+      - cell "2026-08-24"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00042 Lakshmi Menon · SF-40238 paid 2026-08-23 ₹1,178.82 ₹0":
+      - cell "SF-2026-00042":
+        - button "SF-2026-00042"
+      - cell "Lakshmi Menon · SF-40238"
+      - cell "paid"
+      - cell "2026-08-23"
+      - cell "₹1,178.82"
+      - cell "₹0"
+    - row "SF-2026-00056 Ishita Banerjee · SF-40245 paid 2026-08-23 ₹3,538.82 ₹0":
+      - cell "SF-2026-00056":
+        - button "SF-2026-00056"
+      - cell "Ishita Banerjee · SF-40245"
+      - cell "paid"
+      - cell "2026-08-23"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00031 Sneha Pillai · SF-40234 paid 2026-08-08 ₹29,498.82 ₹0":
+      - cell "SF-2026-00031":
+        - button "SF-2026-00031"
+      - cell "Sneha Pillai · SF-40234"
+      - cell "paid"
+      - cell "2026-08-08"
+      - cell "₹29,498.82"
+      - cell "₹0"
+    - row "SF-2026-00002 Rohit Bhaskar · SF-40188 paid 2026-07-27 ₹3,538.82 ₹0":
+      - cell "SF-2026-00002":
+        - button "SF-2026-00002"
+      - cell "Rohit Bhaskar · SF-40188"
+      - cell "paid"
+      - cell "2026-07-27"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00016 Arjun Nair · SF-40227 paid 2026-07-27 ₹3,538.82 ₹0":
+      - cell "SF-2026-00016":
+        - button "SF-2026-00016"
+      - cell "Arjun Nair · SF-40227"
+      - cell "paid"
+      - cell "2026-07-27"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00027 Karthik Subramanian · SF-40233 paid 2026-07-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00027":
+        - button "SF-2026-00027"
+      - cell "Karthik Subramanian · SF-40233"
+      - cell "paid"
+      - cell "2026-07-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00038 Farhan Qureshi · SF-40237 paid 2026-07-25 ₹2,358.82 ₹0":
+      - cell "SF-2026-00038":
+        - button "SF-2026-00038"
+      - cell "Farhan Qureshi · SF-40237"
+      - cell "paid"
+      - cell "2026-07-25"
+      - cell "₹2,358.82"
+      - cell "₹0"
+    - row "SF-2026-00055 Ishita Banerjee · SF-40245 paid 2026-07-25 ₹3,538.82 ₹0":
+      - cell "SF-2026-00055":
+        - button "SF-2026-00055"
+      - cell "Ishita Banerjee · SF-40245"
+      - cell "paid"
+      - cell "2026-07-25"
+      - cell "₹3,538.82"
+      - cell "₹0"
+    - row "SF-2026-00012 Meera Joshi · SF-40224 paid 2026-07-07 ₹29,498.82 ₹0":
+      - cell "SF-2026-00012":
+        - button "SF-2026-00012"
+      - cell "Meera Joshi · SF-40224"
+      - cell "paid"
+      - cell "2026-07-07"
+      - cell "₹29,498.82"
+      - cell "₹0"
+    - row "SF-2026-00046 Pooja Agarwal · SF-40240 paid 2026-04-03 ₹29,498.82 ₹0":
+      - cell "SF-2026-00046":
+        - button "SF-2026-00046"
+      - cell "Pooja Agarwal · SF-40240"
+      - cell "paid"
+      - cell "2026-04-03"
+      - cell "₹29,498.82"
+      - cell "₹0"
+    - row "SF-2026-00026 Ananya Ghosh · SF-40232 paid 2026-04-02 ₹29,498.82 ₹0":
+      - cell "SF-2026-00026":
+        - button "SF-2026-00026"
+      - cell "Ananya Ghosh · SF-40232"
+      - cell "paid"
+      - cell "2026-04-02"
+      - cell "₹29,498.82"
+      - cell "₹0"
+    - row "SF-2026-00060 Neha Sinha · SF-40247 paid 2026-02-03 ₹29,498.82 ₹0":
+      - cell "SF-2026-00060":
+        - button "SF-2026-00060"
+      - cell "Neha Sinha · SF-40247"
+      - cell "paid"
+      - cell "2026-02-03"
+      - cell "₹29,498.82"
+      - cell "₹0"
+    - row "SF-2026-00006 Rhea Kapoor · SF-40220 paid 2026-01-18 ₹29,498.82 ₹0":
+      - cell "SF-2026-00006":
+        - button "SF-2026-00006"
+      - cell "Rhea Kapoor · SF-40220"
+      - cell "paid"
+      - cell "2026-01-18"
+      - cell "₹29,498.82"
+      - cell "₹0"
+    - row "SF-2026-00073 Omkar Deshpande · SF-40256 paid 2025-12-24 ₹29,498.82 ₹0":
+      - cell "SF-2026-00073":
+        - button "SF-2026-00073"
+      - cell "Omkar Deshpande · SF-40256"
+      - cell "paid"
+      - cell "2025-12-24"
+      - cell "₹29,498.82"
+      - cell "₹0"
+    - row "SF-2026-00007 Siddharth Venkatesh · SF-40221 paid 2025-12-17 ₹29,498.82 ₹0":
+      - cell "SF-2026-00007":
+        - button "SF-2026-00007"
+      - cell "Siddharth Venkatesh · SF-40221"
+      - cell "paid"
+      - cell "2025-12-17"
+      - cell "₹29,498.82"
+      - cell "₹0"

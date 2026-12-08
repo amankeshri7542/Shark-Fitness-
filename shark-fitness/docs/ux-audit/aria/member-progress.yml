@@ -1,0 +1,67 @@
+# member /app/progress (UX-M08) at 390x844, dark theme
+- banner:
+  - text: Shark Koramangala Depot Live
+  - link "Notifications, 2 unread":
+    - /url: /app/notifications
+    - text: "2"
+  - link "Your profile and settings":
+    - /url: /app/profile
+    - text: AM
+- main:
+  - text: Depth chart · 12 weeks
+  - heading "Deeper every week" [level=1]
+  - text: 7 Sep 14 Sep 21 Sep 28 Sep 5 Oct 12 Oct 19 Oct 26 Oct 2 Nov 9 Nov 16 Nov 23 Nov +27% Tonnage 81% Adherence 3 New PRs Recovery map
+  - paragraph: Tap a region. Filled means still recovering.
+  - button "Front delt, 100% recovered"
+  - button "Side delt, 100% recovered"
+  - button "Chest, 100% recovered" [pressed]
+  - button "Biceps, 100% recovered"
+  - button "Forearms, 100% recovered"
+  - button "Core, 100% recovered"
+  - button "Quads, 100% recovered"
+  - button "Calves, 100% recovered"
+  - text: front
+  - button "Traps, 100% recovered"
+  - button "Lats, 100% recovered"
+  - button "Triceps, 100% recovered"
+  - button "Upper back, 100% recovered"
+  - button "Glutes, 71% recovered"
+  - button "Hamstrings, 64% recovered"
+  - button "Lower back, 100% recovered"
+  - text: back Chest 100% recovered
+  - progressbar
+  - paragraph: Recovered. 10 sets in the last seven days.
+  - paragraph: Last worked 3 days ago
+  - paragraph: An estimate from logged sets and days since. Not a medical measure.
+  - text: Personal records · bite force Conventional Deadlift 182.5 kg +7.5 kg Barbell Back Squat 145 kg +5 kg Barbell Bench Press 102.5 kg +2.5 kg Rowing Machine 7:12 / 2 km 18s faster Attendance · last 12 weeks
+  - paragraph: Averaging 2.9 sessions a week against a target of 4. Dashed weeks are when the gym was shut — those do not count against you.
+  - text: Body composition · 2026-11-26 Weight 78.4 kg
+  - paragraph: −1.2 kg
+  - text: Body fat 14.1 %
+  - paragraph: −1.5 %
+  - text: Lean mass 67.3 kg
+  - paragraph: +0.8 kg
+  - paragraph: Trainer-only fields stay private. Photos are below, private unless you share them.
+  - text: Progress photos Before you add photos
+  - paragraph: Shark Fitness stores the progress photos you upload so you can compare them over time. They are private to you unless you share one with your assigned coach. You can delete any photo, or withdraw this consent, at any time; withdrawn photos are hidden from your coach straight away and deleted after the retention period.
+  - paragraph: "Retention after withdrawal: 30 days. Consent version 2.0."
+  - button "I agree, store my photos"
+  - text: Goals Bench press 110 kg Behind 70 of 110 kg · by 2027-01-20
+  - progressbar
+  - paragraph: That is a fast rate of strength gain to plan for. It may happen, but the date is optimistic.
+  - text: Reach 77 kg On track 78.4 of 77 kg · by 2027-02-04
+  - progressbar
+  - text: Four sessions a week Behind 3.3 of 4 sessions/week · by 2026-12-26
+  - progressbar
+  - paragraph: Tonnage, adherence and body composition come from what you logged. They are a record of your input, not a measurement of your body.
+- navigation "Main":
+  - link "Hunt":
+    - /url: /app/
+  - link "Pass":
+    - /url: /app/pass
+  - link "Strike":
+    - /url: /app/train
+  - link "Depth":
+    - /url: /app/progress
+  - link "Pack":
+    - /url: /app/pack

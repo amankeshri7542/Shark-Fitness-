@@ -1,0 +1,202 @@
+# admin /admin/leads (UX-A02) at 1440x900, dark theme
+- navigation "Modules":
+  - text: Shark Shark Ops Ops
+  - link "Command":
+    - /url: /admin/
+  - link "Tasks":
+    - /url: /admin/tasks
+  - link "Inbox":
+    - /url: /admin/inbox
+  - link "Leads":
+    - /url: /admin/leads
+  - link "Members":
+    - /url: /admin/members
+  - link "Plans":
+    - /url: /admin/plans
+  - link "Billing":
+    - /url: /admin/billing
+  - link "Floor":
+    - /url: /admin/floor
+  - link "Schedule":
+    - /url: /admin/schedule
+  - link "Training":
+    - /url: /admin/training
+  - link "Nutrition & Habits":
+    - /url: /admin/coaching
+  - link "Community":
+    - /url: /admin/community
+  - link "Staff":
+    - /url: /admin/staff
+  - link "Store":
+    - /url: /admin/store
+  - link "Equipment":
+    - /url: /admin/equipment
+  - link "Marketing":
+    - /url: /admin/marketing
+  - link "Automations":
+    - /url: /admin/automations
+  - link "Reports":
+    - /url: /admin/reports
+  - link "Support":
+    - /url: /admin/support
+  - link "Settings":
+    - /url: /admin/settings
+- banner:
+  - text: Branch
+  - combobox "Active branch":
+    - option "All branches (3)" [selected]
+    - option "HSR Trench"
+    - option "Indiranagar Reef"
+    - option "Koramangala Depot"
+  - button "Search ⌘K"
+  - 'link "My tasks: 0 open"':
+    - /url: /admin/tasks?view=mine
+    - text: My tasks 0
+  - text: Live
+  - button "Switch to compact density": Comfy
+  - button "Switch to light theme": Dark
+  - link "Your account (Vikas Menon)":
+    - /url: /admin/account
+    - text: VM Vikas Menon owner
+  - button "Sign out"
+- text: 34 in view
+- heading "Leads" [level=1]
+- text: 13 overdue
+- button "New lead"
+- text: Search
+- textbox "Search":
+  - /placeholder: Name, phone or email
+- text: Source
+- group "Lead source":
+  - button "All sources" [pressed]
+  - button "Website"
+- region "new · 2":
+  - heading "new · 2" [level=3]
+  - list:
+    - listitem:
+      - link "Diya Bose Koramangala Depot · Trial Book a tour":
+        - /url: /admin/leads/led_0mwx57jvpqkbtes
+    - listitem:
+      - link "Anika Bose overdue Indiranagar Reef · Web form Book a tour":
+        - /url: /admin/leads/led_0mwx57jvogaa44i
+- region "contacted · 2":
+  - heading "contacted · 2" [level=3]
+  - list:
+    - listitem:
+      - link "Reyansh Bose overdue HSR Trench · Trial Send plan options":
+        - /url: /admin/leads/led_0mwx57jvwqgwm6m
+    - listitem:
+      - 'link "Saanvi Nair Indiranagar Reef · Referral Campaign: aug-transformation Follow up on trial"':
+        - /url: /admin/leads/led_0mwx57jvodtwm9f
+- region "qualified · 4":
+  - heading "qualified · 4" [level=3]
+  - list:
+    - listitem:
+      - 'link "Advik Sharma overdue Koramangala Depot · Referral Campaign: google-search Send plan options"':
+        - /url: /admin/leads/led_0mwx57jvwp05kdp
+    - listitem:
+      - link "Isha Rao overdue Koramangala Depot · Web form Send plan options":
+        - /url: /admin/leads/led_0mwx57jvwqb1v3e
+    - listitem:
+      - 'link "Anika Jain overdue Koramangala Depot · Call Campaign: insta-reels Follow up on trial"':
+        - /url: /admin/leads/led_0mwx57jvqru2j83
+    - listitem:
+      - link "Vivaan Bose HSR Trench · Trial Follow up on trial":
+        - /url: /admin/leads/led_0mwx57jvwxuk2pz
+- region "trial booked · 9":
+  - heading "trial booked · 9" [level=3]
+  - list:
+    - listitem:
+      - link "Saanvi Jain Indiranagar Reef · Campaign Book a tour":
+        - /url: /admin/leads/led_0mwx57jvo9xqppw
+    - listitem:
+      - link "Advik Sharma overdue HSR Trench · Trial Follow up on trial":
+        - /url: /admin/leads/led_0mwx57jvpzpz2u4
+    - listitem:
+      - link "Kabir Jain overdue Koramangala Depot · Campaign Follow up on trial":
+        - /url: /admin/leads/led_0mwx57jvqouh2rj
+    - listitem:
+      - 'link "Diya Khanna overdue Koramangala Depot · Call Campaign: google-search Call back"':
+        - /url: /admin/leads/led_0mwx57jvny6yp07
+    - listitem:
+      - link "Isha Khanna HSR Trench · Walk-in Follow up on trial":
+        - /url: /admin/leads/led_0mwx57jvxcdrwla
+    - listitem:
+      - link "Isha Bose overdue Koramangala Depot · Referral Book a tour":
+        - /url: /admin/leads/led_0mwx57jvxnvo5kt
+    - listitem:
+      - link "Anika Rao Koramangala Depot · Trial Call back":
+        - /url: /admin/leads/led_0mwx57jvo592kg5
+    - listitem:
+      - 'link "Kabir Patel HSR Trench · Walk-in Campaign: insta-reels Book a tour"':
+        - /url: /admin/leads/led_0mwx57jvp242r4v
+    - listitem:
+      - 'link "Anika Nair Koramangala Depot · Referral Campaign: google-search Call back"':
+        - /url: /admin/leads/led_0mwx57jvw08k06f
+- region "trial completed · 2":
+  - heading "trial completed · 2" [level=3]
+  - list:
+    - listitem:
+      - link "Aarav Rao overdue Koramangala Depot · Campaign Follow up on trial":
+        - /url: /admin/leads/led_0mwx57jvx2js4k5
+    - listitem:
+      - link "Vivaan Khanna overdue HSR Trench · Walk-in Book a tour":
+        - /url: /admin/leads/led_0mwx57jvx5c3yr1
+- region "nurture · 5":
+  - heading "nurture · 5" [level=3]
+  - list:
+    - listitem:
+      - link "Anika Bose overdue Indiranagar Reef · Campaign Send plan options":
+        - /url: /admin/leads/led_0mwx57jvwk0nmmy
+    - listitem:
+      - link "Diya Sharma Koramangala Depot · Call Follow up on trial":
+        - /url: /admin/leads/led_0mwx57jvxphysh9
+    - listitem:
+      - 'link "Reyansh Rao Indiranagar Reef · Campaign Campaign: google-search Follow up on trial"':
+        - /url: /admin/leads/led_0mwx57jvodpfyhh
+    - listitem:
+      - link "Aarav Khanna overdue Koramangala Depot · Walk-in Book a tour":
+        - /url: /admin/leads/led_0mwx57jvq4g3c14
+    - listitem:
+      - 'link "Reyansh Bose Indiranagar Reef · Walk-in Campaign: insta-reels Follow up on trial"':
+        - /url: /admin/leads/led_0mwx57jvo0emtte
+- region "won · 6":
+  - heading "won · 6" [level=3]
+  - list:
+    - listitem:
+      - link "Kabir Jain Koramangala Depot · Campaign":
+        - /url: /admin/leads/led_0mwx57jvq90u0fm
+    - listitem:
+      - link "Diya Rao Koramangala Depot · Web form":
+        - /url: /admin/leads/led_0mwx57jvpgdehrf
+    - listitem:
+      - link "Kabir Sharma HSR Trench · Campaign":
+        - /url: /admin/leads/led_0mwx57jvp8qcpb1
+    - listitem:
+      - link "Aarav Patel Indiranagar Reef · Trial":
+        - /url: /admin/leads/led_0mwx57jvxw8xlqx
+    - listitem:
+      - 'link "Diya Bose Koramangala Depot · Referral Campaign: google-search"':
+        - /url: /admin/leads/led_0mwx57jvpqtzhmn
+    - listitem:
+      - link "Diya Jain Koramangala Depot · Call":
+        - /url: /admin/leads/led_0mwx57jvqeu2d4t
+- region "lost · 4":
+  - heading "lost · 4" [level=3]
+  - list:
+    - listitem:
+      - 'link "Myra Jain Koramangala Depot · Call Campaign: aug-transformation"':
+        - /url: /admin/leads/led_0mwx57jvpwnoewa
+    - listitem:
+      - 'link "Vivaan Jain Koramangala Depot · Campaign Campaign: insta-reels"':
+        - /url: /admin/leads/led_0mwx57jvns3d0pg
+    - listitem:
+      - link "Vivaan Rao HSR Trench · Trial":
+        - /url: /admin/leads/led_0mwx57jvxmvz579
+    - listitem:
+      - 'link "Reyansh Rao HSR Trench · Web form Campaign: aug-transformation"':
+        - /url: /admin/leads/led_0mwx57jvocwc1e1
+- region "disqualified · 0":
+  - heading "disqualified · 0" [level=3]
+  - list:
+    - listitem: Empty

@@ -1,0 +1,63 @@
+# member /app/ (UX-M02) at 390x844, dark theme
+- banner:
+  - text: Shark Koramangala Depot Live
+  - link "Notifications, 2 unread":
+    - /url: /app/notifications
+    - text: "2"
+  - link "Your profile and settings":
+    - /url: /app/profile
+    - text: AM
+- main:
+  - text: Depth 3 · apex zone
+  - heading "Keep moving" [level=1]
+  - text: 3 Day hunt streak 127.8 t Volume / mo A8 Apex tier 12:00 Today
+  - paragraph: Deep Mobility
+  - paragraph: Priya Sharma · Studio 2 · seat 8 of 18
+  - link "Open your bookings":
+    - /url: /app/book
+  - text: Today's set Block A · Week 3
+  - heading "Push · Chest & Shoulders" [level=2]
+  - text: 5 exercises ~48 min Rehan Ahmed
+  - button "Strike now"
+  - button "Plan"
+  - text: Your plan changed
+  - paragraph: Bench top set moved 62.5 → 65 kg
+  - paragraph: Two sessions at RPE 7 or lower with every set completed, and you hit the top of the rep range both times. One step up.
+  - paragraph: Rules v4.2 · reviewed by Rehan Ahmed. Estimates only — tell your coach if anything hurts.
+  - button "See the change"
+  - text: Day hunt streak 3 days
+  - paragraph: 1 of 4 this week
+  - text: Apex tier 8 Great White
+  - progressbar
+  - paragraph: 1,200 / 2,800 to Megalodon
+  - text: Floor occupancy quiet 16 / 120 now
+  - progressbar
+  - text: QUIET PEAK 7PM
+  - 'link "Deep Water Challenge 4 days left #4 Ranked on sessions attended. Volume lifted is never ranked."':
+    - /url: /app/pack/challenge/chl_0mwx57jtznu62t8
+    - text: "Deep Water Challenge 4 days left #4"
+    - paragraph: Ranked on sessions attended. Volume lifted is never ranked.
+  - text: Quick actions
+  - link "Entry code":
+    - /url: /app/pass
+    - button "Entry code"
+  - link "Book a class":
+    - /url: /app/book
+    - button "Book a class"
+  - link "Daily habits":
+    - /url: /app/habits
+    - button "Daily habits"
+  - link "Message coach":
+    - /url: /app/messages
+    - button "Message coach"
+- navigation "Main":
+  - link "Hunt":
+    - /url: /app/
+  - link "Pass":
+    - /url: /app/pass
+  - link "Strike":
+    - /url: /app/train
+  - link "Depth":
+    - /url: /app/progress
+  - link "Pack":
+    - /url: /app/pack

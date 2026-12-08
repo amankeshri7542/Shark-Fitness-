@@ -1,0 +1,239 @@
+# website / (WEB) at 390x844, dark theme
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Shark Fitness home":
+    - /url: /
+    - text: Shark Fitness
+  - navigation "Main"
+  - link "Free trial":
+    - /url: /free-trial
+  - group
+- main:
+  - paragraph: Bengaluru · 3 gyms · open every day
+  - heading "Train where someone notices." [level=1]
+  - paragraph: Three gyms in south-east Bengaluru, coached classes every day, and a free first week to see if it fits. Coaches learn your name in the first week, and the floor is never so full that you wait for a rack.
+  - link "Book a free trial":
+    - /url: /free-trial
+  - link "See plans and prices":
+    - /url: /plans
+  - term: Branches
+  - definition:
+    - strong: "3"
+  - term: Open weekdays
+  - definition:
+    - strong: 5 am–11 pm
+  - term: Classes a week, each gym
+  - definition:
+    - strong: 56+
+  - term: First week
+  - definition:
+    - strong: Free
+  - region "How the free week works":
+    - heading "How the free week works" [level=2]
+    - paragraph: No card, no contract, and no sales pitch at the door.
+    - heading "Tell us when" [level=3]
+    - paragraph: Pick a class from the timetable or a time that suits you. It takes a minute.
+    - heading "We call to confirm" [level=3]
+    - paragraph: Someone from your branch calls, usually within a few hours of opening, and books you in.
+    - heading "Train for seven days" [level=3]
+    - paragraph: A coach shows you round, then the floor is yours for a week. Decide after, or don’t.
+  - region "Plans, with GST included":
+    - heading "Plans, with GST included" [level=2]
+    - paragraph: The price you see is the price you pay. Every payment comes with a GST invoice.
+    - article:
+      - paragraph: HSR Layout and Koramangala
+      - heading "Off-Peak Monthly" [level=3]
+      - strong: ₹2,358.82
+      - text: / month
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: Flexible days and a quieter floor.
+      - list:
+        - listitem: Weekdays, 10 am to 4 pm
+        - listitem: Koramangala and HSR Layout
+        - listitem: 7 days’ notice to cancel
+      - 'link "Start with a free week : Off-Peak Monthly"':
+        - /url: /free-trial?plan=prd_offpeak
+      - 'link "Already a member? Buy or renew in the app : Off-Peak Monthly"':
+        - /url: /app/billing?plan=prd_offpeak
+    - article:
+      - paragraph: Koramangala
+      - heading "Depot Monthly" [level=3]
+      - strong: ₹3,538.82
+      - text: / month
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: One home gym and the freedom to stop after any month.
+      - list:
+        - listitem: Gym floor at Koramangala
+        - listitem: Classes booked separately
+        - listitem: Freeze up to 14 days
+        - listitem: 7 days’ notice to cancel
+      - 'link "Start with a free week : Depot Monthly"':
+        - /url: /free-trial?plan=prd_monthly
+      - 'link "Already a member? Buy or renew in the app : Depot Monthly"':
+        - /url: /app/billing?plan=prd_monthly
+    - article:
+      - paragraph: Most chosen
+      - heading "Elite Annual" [level=3]
+      - strong: ₹29,498.82
+      - text: / year
+      - paragraph: incl. 18% GST · GST on an invoice for every payment
+      - paragraph: Training four or more times a week, at more than one branch.
+      - list:
+        - listitem: Every branch, every day
+        - listitem: All classes included
+        - listitem: Priority class booking
+        - listitem: Two guest passes a month
+        - listitem: Freeze up to 60 days
+      - 'link "Start with a free week : Elite Annual"':
+        - /url: /free-trial?plan=prd_elite_annual
+      - 'link "Already a member? Buy or renew in the app : Elite Annual"':
+        - /url: /app/billing?plan=prd_elite_annual
+    - paragraph:
+      - link "All plans, class packs and passes":
+        - /url: /plans
+  - region "Classes every day":
+    - heading "Classes every day" [level=2]
+    - paragraph: Small groups, real coaching. From your first squat to sprint intervals.
+    - paragraph: Easy-going
+    - heading "Foundations" [level=3]
+    - paragraph: Squat, hinge, push and pull, taught slowly in a small group.
+    - paragraph: Steady
+    - heading "Strength Clinic" [level=3]
+    - paragraph: "Coached barbell technique: one lift per session, worked in small groups."
+    - paragraph: Hard
+    - heading "Apex HIIT" [level=3]
+    - paragraph: Interval conditioning in blocks of four, scaled to where you are today.
+    - paragraph: Hard
+    - heading "Spin Sprint" [level=3]
+    - paragraph: Sprint intervals on the bikes, with music loud enough to help.
+    - paragraph: Hard
+    - heading "Cage Boxing" [level=3]
+    - paragraph: Pad work, footwork and combinations. Gloves and wraps provided.
+    - paragraph: Easy-going
+    - heading "Deep Mobility" [level=3]
+    - paragraph: Thirty minutes on hips, upper back and ankles. Bring socks.
+    - paragraph: Easy-going
+    - heading "Reef Yoga" [level=3]
+    - paragraph: A slow flow that ends with a long hold.
+    - paragraph: Steady
+    - heading "Open Water Swim" [level=3]
+    - paragraph: Technique and endurance sets in the pool at Indiranagar.
+    - paragraph:
+      - link "This week’s timetable":
+        - /url: /classes
+  - region "Three gyms, one membership":
+    - heading "Three gyms, one membership" [level=2]
+    - paragraph: Elite Annual works at all of them. Monthly plans have a home branch.
+    - article:
+      - paragraph: Koramangala Depot
+      - heading "Koramangala" [level=3]:
+        - link "Koramangala":
+          - /url: /locations/koramangala
+      - paragraph: 80 Feet Road, 5th Block, Bengaluru 560095
+      - term: Mon–Fri
+      - definition: 5 am–11 pm
+      - term: Sat–Sun
+      - definition: 6 am–10 pm
+      - paragraph:
+        - link "Opening hours, directions and facilities for Koramangala":
+          - /url: /locations/koramangala
+    - article:
+      - paragraph: HSR Trench
+      - heading "HSR Layout" [level=3]:
+        - link "HSR Layout":
+          - /url: /locations/hsr
+      - paragraph: 27th Main, Sector 2, Bengaluru 560102
+      - term: Mon–Fri
+      - definition: 5 am–11 pm
+      - term: Sat–Sun
+      - definition: 6 am–10 pm
+      - paragraph:
+        - link "Opening hours, directions and facilities for HSR Layout":
+          - /url: /locations/hsr
+    - article:
+      - paragraph: Indiranagar Reef
+      - heading "Indiranagar" [level=3]:
+        - link "Indiranagar":
+          - /url: /locations/indiranagar
+      - paragraph: 12th Main, HAL 2nd Stage, Bengaluru 560008
+      - term: Mon–Fri
+      - definition: 5 am–11 pm
+      - term: Sat–Sun
+      - definition: 6 am–10 pm
+      - paragraph:
+        - link "Opening hours, directions and facilities for Indiranagar":
+          - /url: /locations/indiranagar
+  - region "The people on the floor":
+    - heading "The people on the floor" [level=2]
+    - paragraph: Head of strength
+    - heading "Rehan Ahmed" [level=3]
+    - paragraph: Strength · Powerlifting · Muscle gain
+    - paragraph: Conditioning coach
+    - heading "Nikhil Rao" [level=3]
+    - paragraph: HIIT · Conditioning · Fat loss
+    - paragraph: Mobility and beginners coach
+    - heading "Priya Sharma" [level=3]
+    - paragraph: Mobility · Beginners · Pre- and post-natal
+    - paragraph:
+      - link "Meet the coaches":
+        - /url: /coaches
+  - region "Try it free for a week":
+    - heading "Try it free for a week" [level=2]
+    - paragraph: Seven days on the floor and one coached class. Tell us when suits you and the team will call to set it up. No card, no contract.
+    - link "Book a free trial":
+      - /url: /free-trial
+    - link "Ask a question":
+      - /url: /contact
+- contentinfo:
+  - link "Shark Fitness home":
+    - /url: /
+    - text: Shark Fitness
+  - paragraph: Three gyms in south-east Bengaluru, coached classes every day, and a free first week to see if it fits.
+  - heading "Branches" [level=2]
+  - list:
+    - listitem:
+      - link "Koramangala":
+        - /url: /locations/koramangala
+    - listitem:
+      - link "HSR Layout":
+        - /url: /locations/hsr
+    - listitem:
+      - link "Indiranagar":
+        - /url: /locations/indiranagar
+  - paragraph: Mon–Fri 5 am–11 pm · Sat–Sun 6 am–10 pm
+  - heading "Visit" [level=2]
+  - list:
+    - listitem:
+      - link "Free trial":
+        - /url: /free-trial
+    - listitem:
+      - link "Plans and prices":
+        - /url: /plans
+    - listitem:
+      - link "Class timetable":
+        - /url: /classes
+    - listitem:
+      - link "Coaches":
+        - /url: /coaches
+    - listitem:
+      - link "Contact":
+        - /url: /contact
+  - heading "Members" [level=2]
+  - list:
+    - listitem:
+      - link "Member app sign in":
+        - /url: /app/
+    - listitem:
+      - link "FAQ":
+        - /url: /faq
+    - listitem:
+      - link "Privacy notice":
+        - /url: /privacy
+    - listitem:
+      - link "Terms":
+        - /url: /terms
+    - listitem:
+      - link "+91 80 4000 1000":
+        - /url: tel:+918040001000
+  - paragraph: © 2026 Shark Fitness Private Limited, Bengaluru. Prices include 18% GST. This site sets no cookies and loads no trackers.

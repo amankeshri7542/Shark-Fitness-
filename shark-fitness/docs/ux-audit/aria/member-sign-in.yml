@@ -1,0 +1,12 @@
+# member /app/sign-in (UX-M01) at 390x844, dark theme
+- text: Shark
+- heading "Down where it counts" [level=1]
+- paragraph: Your membership, your plan and your gym.
+- text: Gym code
+- textbox "Gym code"
+- text: Email
+- textbox "Email"
+- text: Password
+- textbox "Password"
+- button "Sign in" [disabled]
+- button "Use a one-time code instead"
