@@ -14,6 +14,8 @@ process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS ??= '1';
 /** The console on a laptop and on a tablet (PRD 03 "Responsive"). */
 const DESKTOP = { width: 1440, height: 900 };
 const TABLET = { width: 768, height: 1024 };
+/** Folders with their own projects below. */
+const SEPARATE = ['mobile/**', 'pwa/**', 'exclusive/**'];
 
 export default defineConfig({
   testDir: './specs',
@@ -48,25 +50,41 @@ export default defineConfig({
   // Specs are tagged by the app they drive: @admin (console), @member (member
   // app), @website (public site). Untagged specs (headers, the responsive
   // sweep, errors) run once, on the desktop.
+  //
+  // @single marks a spec that uses up seeded state that exists once per
+  // database (an owner who has not enrolled in two-step sign-in yet). It
+  // proves server behaviour, not layout, so it runs on the first project of
+  // its pair only.
   projects: [
     // Console and website on a laptop.
-    { name: 'desktop-1440', testIgnore: ['mobile/**', 'pwa/**'], grepInvert: /@member/, use: { ...devices['Desktop Chrome'], viewport: DESKTOP } },
+    { name: 'desktop-1440', testIgnore: SEPARATE, grepInvert: /@member/, use: { ...devices['Desktop Chrome'], viewport: DESKTOP } },
     // The console on a tablet in portrait: the rail, tables and drawers at 768 px.
-    { name: 'tablet-768', testIgnore: ['mobile/**', 'pwa/**'], grep: /@admin/, use: { ...devices['Desktop Chrome'], viewport: TABLET, hasTouch: true } },
+    { name: 'tablet-768', testIgnore: SEPARATE, grep: /@admin/, grepInvert: /@single/, use: { ...devices['Desktop Chrome'], viewport: TABLET, hasTouch: true } },
     // The member app and the website on phones. Full Chromium in new headless
     // mode (`channel: 'chromium'`): the headless shell refuses notification
     // permission, which push needs. WebKit cannot be installed on this build
     // machine, and iOS PWA behaviour cannot be emulated anyway, so iphone13
     // proves layout and flows at iPhone size with an iOS user agent, nothing more.
-    { name: 'pixel7', testIgnore: ['pwa/**'], grep: /@member|@website/, use: { ...devices['Pixel 7'], channel: 'chromium' } },
+    { name: 'pixel7', testIgnore: ['pwa/**', 'exclusive/**'], grep: /@member|@website/, use: { ...devices['Pixel 7'], channel: 'chromium' } },
     {
       name: 'iphone13',
-      testIgnore: ['pwa/**'],
+      testIgnore: ['pwa/**', 'exclusive/**'],
       grep: /@member|@website/,
+      grepInvert: /@single/,
       use: { ...devices['iPhone 13'], browserName: 'chromium', channel: 'chromium' },
     },
     // The installable apps with their service workers live (PWA, offline,
     // updates, scope separation) on a desktop browser.
     { name: 'pwa-desktop', testMatch: 'pwa/**/*.spec.ts', use: { ...devices['Desktop Chrome'], channel: 'chromium', serviceWorkers: 'allow' } },
+    // Specs that change something every browser in the run would see (the
+    // deployed service worker script). They run alone: only after every other
+    // project has finished, one at a time, on a phone.
+    {
+      name: 'exclusive',
+      testMatch: 'exclusive/**/*.spec.ts',
+      dependencies: ['desktop-1440', 'tablet-768', 'pixel7', 'iphone13', 'pwa-desktop'],
+      fullyParallel: false,
+      use: { ...devices['Pixel 7'], channel: 'chromium', serviceWorkers: 'allow' },
+    },
   ],
 });

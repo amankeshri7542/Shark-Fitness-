@@ -2,6 +2,7 @@ import { expect, request, type APIRequestContext, type Page } from '@playwright/
 import { DEMO } from './demo';
 import { completeApiTwoStep } from './totp';
 import { OWNER_STATE } from './paths';
+import { describeSessions } from './db';
 
 /** The CSRF token the API set as a cookie for this context's session. */
 export async function csrfOf(api: APIRequestContext): Promise<string> {
@@ -18,6 +19,10 @@ export async function apiAs(email: string, password = 'shark1234'): Promise<{ ap
   if (email === DEMO.owner.email) {
     // The owner's session global setup saved: no TOTP step spent per call.
     const api = await request.newContext({ baseURL, storageState: OWNER_STATE, extraHTTPHeaders: { origin: baseURL, 'x-forwarded-for': address } });
+    const probe = await api.get('/v1/me');
+    if (probe.status() !== 200) {
+      throw new Error(`The owner session saved by global setup was refused (${probe.status()} ${await probe.text()}).\n${describeSessions(email)}`);
+    }
     return { api, csrf: await csrfOf(api) };
   }
   const api = await request.newContext({ baseURL, extraHTTPHeaders: { origin: baseURL, 'x-forwarded-for': address } });

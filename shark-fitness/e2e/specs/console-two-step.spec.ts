@@ -8,7 +8,8 @@ import { submitSignIn } from '../support/demo';
  * signs in with a code from then on. Reef Athletic's owner is seeded without
  * it — exactly the state the demo owners are in on a fresh deployment.
  */
-test('an owner without MFA is gated to enrolment, enrols, and is asked for a code next time @admin', async ({ page }) => {
+// @single: Reef's owner can enrol only once per database, so this runs on one project (playwright.config.ts).
+test('an owner without MFA is gated to enrolment, enrols, and is asked for a code next time @admin @single', async ({ page }) => {
   await page.goto('/admin/');
   await page.getByLabel('Gym code').fill('reef');
   await page.getByLabel('Work email').fill('owner@reefathletic.in');

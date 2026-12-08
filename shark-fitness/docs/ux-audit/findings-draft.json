@@ -1,0 +1,176 @@
+[
+  {
+    "id": "UX-MEM-001",
+    "app": "member",
+    "route": "billing",
+    "screen": "n/a",
+    "title": "Page structure: 0 h1 headings (expected 1) on 5 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "1.3.1",
+      "2.4.6"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: billing, library, messages, notifications, profile.",
+    "evidence": {
+      "screenshot": "screens/member/billing/390x844-dark.png",
+      "measurement": "0 h1 headings (expected 1) on billing; 5 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-MEM-002",
+    "app": "member",
+    "route": "exercise",
+    "screen": "n/a",
+    "title": "Page structure: 0 main landmarks (expected 1) on 3 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "1.3.1",
+      "2.4.6"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: exercise, pass, sign-in.",
+    "evidence": {
+      "screenshot": "screens/member/exercise/390x844-dark.png",
+      "measurement": "0 main landmarks (expected 1) on exercise; 3 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-MEM-003",
+    "app": "member",
+    "route": "billing",
+    "screen": "n/a",
+    "title": "Page structure: no skip link as the first link on 21 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "2.4.1"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: billing, book, challenge, conversation, exercise, habits and 15 more.",
+    "evidence": {
+      "screenshot": "screens/member/billing/390x844-dark.png",
+      "measurement": "no skip link as the first link on billing; 21 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-MEM-004",
+    "app": "member",
+    "route": "/app/",
+    "screen": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "title": "Keyboard only, step 18.0: Skip to content / first stop",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: The first Tab stop is a skip link or the first control of the screen",
+    "evidence": {
+      "screenshot": "phases/P10-screens/keyboard/scenario-18/18.0.png",
+      "measurement": "Keys: Tab. Observed: First Tab stop: a \"Notifications\""
+    }
+  },
+  {
+    "id": "UX-MEM-005",
+    "app": "member",
+    "route": "/app/",
+    "screen": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "title": "Keyboard only, step 18.6: Finish the session",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: Finish is reachable; the confirmation sheet takes focus and keeps it; Save session opens the summary",
+    "evidence": {
+      "screenshot": "phases/P10-screens/keyboard/scenario-18/18.6.png",
+      "measurement": "Keys: Shift+Tab×8, Enter, Tab×41, Enter. Observed: Finish reached; confirmation sheet shown, focus stayed on the Finish button behind it; 41 Tab presses (through the workout behind the scrim) to reach its Save button; summary opened"
+    }
+  },
+  {
+    "id": "UX-ADM-001",
+    "app": "admin",
+    "route": "account",
+    "screen": "n/a",
+    "title": "Page structure: 0 main landmarks (expected 1) on 49 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "1.3.1",
+      "2.4.6"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: account, automations, automations-runs, automations-templates, billing, coaching and 43 more.",
+    "evidence": {
+      "screenshot": "screens/admin/account/1440x900-dark.png",
+      "measurement": "0 main landmarks (expected 1) on account; 49 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-ADM-002",
+    "app": "admin",
+    "route": "account",
+    "screen": "n/a",
+    "title": "Page structure: no skip link as the first link on 49 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "2.4.1"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: account, automations, automations-runs, automations-templates, billing, coaching and 43 more.",
+    "evidence": {
+      "screenshot": "screens/admin/account/1440x900-dark.png",
+      "measurement": "no skip link as the first link on account; 49 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-ADM-003",
+    "app": "admin",
+    "route": "/admin/",
+    "screen": "PRD 01 scenario 17 (console, keyboard only)",
+    "title": "Keyboard only, step 17.2: Skip to content",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: The first Tab stop is a \"Skip to content\" link (WCAG 2.4.1); content is reachable without walking the whole rail",
+    "evidence": {
+      "screenshot": "phases/P10-screens/keyboard/scenario-17/17.2.png",
+      "measurement": "Keys: Tab, Tab×27. Observed: First Tab stop: a \"Command\". Reaching the first Command Center action took 28 Tab presses."
+    }
+  },
+  {
+    "id": "UX-ADM-004",
+    "app": "admin",
+    "route": "/admin/",
+    "screen": "PRD 01 scenario 17 (console, keyboard only)",
+    "title": "Keyboard only, step 17.6: Book a member onto a class from Schedule",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: Open a class with the keyboard, find the member by name or member number, book a seat",
+    "evidence": {
+      "screenshot": "phases/P10-screens/keyboard/scenario-17/17.6.png",
+      "measurement": "Keys: Tab×9, Enter, Tab×51, Enter, Tab×11, type \"SF-40229\", Tab×1, Enter, Shift+Tab×1, Control+a, type \"mbr_0mwx5kope6t9le1\", Tab×1, Enter. Observed: Typed the member number SF-40229 into \"Book a member on\" (placeholder \"Member ID\") → \"That member could not be found.\" shown in a panel at the top of the screen, out of view; live region: none. Retried with the internal record id mbr_0mwx5kope6t9le1 (shown nowhere in the console except a Member 360 URL) → \"That member could not be found.\"."
+    }
+  }
+]

@@ -1,5 +1,6 @@
 import { expect, test } from '../support/fixtures';
-import { DEMO, signInToMemberApp } from '../support/demo';
+import { memberFor } from '../support/accounts';
+import { signInToMemberApp } from '../support/demo';
 import { razorpay, stubCheckout } from '../support/razorpay';
 
 /**
@@ -11,9 +12,10 @@ import { razorpay, stubCheckout } from '../support/razorpay';
  * Razorpay's signed payment.captured webhook is what settles the invoice,
  * and the app shows Paid with a receipt when the server says so.
  */
-test('a member pays an open invoice through Razorpay Checkout and sees Paid with a receipt @member', async ({ page, request, baseURL }) => {
+test('a member pays an open invoice through Razorpay Checkout and sees Paid with a receipt @member', async ({ page, request, baseURL }, testInfo) => {
   const toRazorpay = await stubCheckout(page);
-  await signInToMemberApp(page, DEMO.graceMember);
+  // A seeded member with an open invoice, one per project: an invoice can be paid once.
+  await signInToMemberApp(page, memberFor('payments', testInfo));
   await page.goto('/app/billing');
 
   await expect(page.getByText('Online payments use Razorpay test mode. No real money moves.')).toBeVisible();

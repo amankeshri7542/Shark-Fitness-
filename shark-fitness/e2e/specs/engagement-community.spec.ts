@@ -1,5 +1,5 @@
 import { expect, test } from '../support/fixtures';
-import { memberFor } from '../support/accounts';
+import { memberFor, poolIndex } from '../support/accounts';
 import { STAFF, signInToConsoleAs, signInToMemberApp } from '../support/demo';
 
 /** Report in the member feed → staff removes it from the Community queue (P07 AC3/AC9). */
@@ -7,7 +7,8 @@ test('a reported post reaches the moderation queue and a manager removes it with
   const account = memberFor('community', testInfo);
   await signInToMemberApp(page, account);
   await page.goto('/app/pack');
-  const post = page.getByRole('article').filter({ has: page.getByRole('button', { name: 'Report' }) }).first();
+  // A different post per project: the projects run side by side and a post is removed once.
+  const post = page.getByRole('article').filter({ has: page.getByRole('button', { name: 'Report' }) }).nth(poolIndex(testInfo));
   await expect(post).toBeVisible();
   const body = (await post.locator('p').nth(0).textContent())?.trim() ?? '';
   await post.getByRole('button', { name: 'Report' }).first().click();

@@ -35,7 +35,8 @@ const POOLS = [
     spare: 'aisha.khan@example.com',
   },
   {
-    payments: 'trisha.dutta@example.com',
+    // Seeded with an open invoice, like Rohit in the first pool.
+    payments: 'gaurav.thakur@example.com',
     workout: 'ishita.banerjee@example.com',
     offline: 'varun.malhotra@example.com',
     session: 'sameer.fernandes@example.com',
@@ -50,7 +51,8 @@ const POOLS = [
     notifications: 'neha.sinha@example.com',
     reducedMotion: 'priya.iyer@example.com',
     deskMessages: 'omkar.deshpande@example.com',
-    community: 'gaurav.thakur@example.com',
+    // Koramangala, where the seeded feed posts are.
+    community: 'harsh.vora@example.com',
     signOut: 'anjali.prasad@example.com',
     spare: 'ritika.chandra@example.com',
   },
@@ -61,7 +63,27 @@ export type MemberRole = keyof (typeof POOLS)[0];
 /** Projects that run the same specs side by side take different pools. */
 const SECOND_POOL = new Set(['iphone13', 'tablet-768']);
 
-export function memberFor(role: MemberRole, testInfo: TestInfo): { email: string; password: string } {
-  const pool = POOLS[SECOND_POOL.has(testInfo.project.name) ? 1 : 0];
-  return { email: pool[role], password: DEMO.member.password };
+/** 0 or 1: which pool this project uses. Also for picking different shared records (a feed post, a coach's member). */
+export function poolIndex(testInfo: TestInfo): 0 | 1 {
+  return SECOND_POOL.has(testInfo.project.name) ? 1 : 0;
+}
+
+/** The seeded demo accounts that are not `first.last@example.com`. */
+const NAMES: Record<string, string> = { 'rohit@sharkfitness.in': 'Rohit Bhaskar', 'aman@sharkfitness.in': 'Aman Mehra' };
+
+/** "Shruti Kulkarni" for shruti.kulkarni@example.com: the name staff screens list the member under. */
+function displayName(email: string): string {
+  return (
+    NAMES[email] ??
+    email
+      .split('@')[0]!
+      .split('.')
+      .map((part) => part[0]!.toUpperCase() + part.slice(1))
+      .join(' ')
+  );
+}
+
+export function memberFor(role: MemberRole, testInfo: TestInfo): { email: string; password: string; name: string } {
+  const email = POOLS[poolIndex(testInfo)][role];
+  return { email, password: DEMO.member.password, name: displayName(email) };
 }

@@ -24,7 +24,7 @@ test('a member writes to the front desk, reception replies from the Inbox, the m
   await context.clearCookies();
   await signInToConsoleAs(page, STAFF.reception, '/admin/inbox');
   await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
-  await page.getByRole('region', { name: 'Conversations' }).getByRole('button', { name: /Aman Mehra/ }).first().click();
+  await page.getByRole('region', { name: 'Conversations' }).getByRole('button', { name: new RegExp(account.name) }).first().click();
   await expect(page.getByRole('list', { name: 'Messages' }).getByText(words)).toBeVisible();
   await page.getByLabel('Add a note').fill('Regular Sunday visitor');
   await page.getByRole('button', { name: 'Save note' }).click();

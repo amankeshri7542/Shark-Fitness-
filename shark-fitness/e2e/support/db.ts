@@ -21,3 +21,32 @@ export function ageReauthentication(email: string, minutes = 6): void {
     db.close();
   }
 }
+
+/**
+ * What the server knows about one person's sessions, for the message of a
+ * failed set-up step (a saved session the server refused). Read-only.
+ */
+export function describeSessions(email: string): string {
+  type Reader = { prepare: (sql: string) => { all: (...params: unknown[]) => unknown[] }; close: () => void };
+  const db = new (open as unknown as new (path: string) => Reader)(process.env.SHARK_E2E_DATABASE!);
+  try {
+    const now = Date.now();
+    const age = (value: unknown): string => (typeof value === 'number' ? `${Math.round((now - value) / 1000)}s ago` : String(value));
+    const sessions = db
+      .prepare(
+        `select s.id, s.created_at, s.last_seen_at, s.last_active_at, s.reauthenticated_at, s.revoked_at, s.expires_at, s.mfa_state
+         from sessions s join users u on u.id = s.user_id where u.email = ? order by s.created_at`,
+      )
+      .all(email) as Array<Record<string, unknown>>;
+    const policy = db.prepare(`select t.policy from tenants t join users u on u.tenant_id = t.id where u.email = ?`).all(email) as Array<{ policy: string }>;
+    return [
+      `tenant policy: ${policy[0]?.policy ?? '(none)'}`,
+      ...sessions.map(
+        (s) =>
+          `session ${String(s.id).slice(-6)}: created ${age(s.created_at)}, seen ${age(s.last_seen_at)}, active ${age(s.last_active_at)}, reauth ${age(s.reauthenticated_at)}, revoked ${age(s.revoked_at)}, expires ${age(s.expires_at)}, mfa ${String(s.mfa_state)}`,
+      ),
+    ].join('\n');
+  } finally {
+    db.close();
+  }
+}

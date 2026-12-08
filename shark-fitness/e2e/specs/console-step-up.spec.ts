@@ -35,19 +35,21 @@ test('an export after five minutes asks to confirm it’s you, then completes @a
   expect(exportRequests[1]).toBe(exportRequests[0]);
 });
 
-test('an owner adds a webhook endpoint and sees its signing secret once @admin', async ({ page }) => {
+test('an owner adds a webhook endpoint and sees its signing secret once @admin', async ({ page }, testInfo) => {
+  // Its own endpoint per project and attempt: the list is shared by every spec in the run.
+  const endpoint = `https://crm.example.com/hooks/shark-${testInfo.project.name}-${testInfo.retry}`;
   await signInToConsole(page);
   await page.goto('/admin/settings?tab=integrations');
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
   await page.getByRole('button', { name: 'Add endpoint' }).first().click();
   const form = page.getByRole('dialog', { name: 'Add endpoint' });
-  await form.getByLabel('Endpoint URL').fill('https://crm.example.com/hooks/shark');
+  await form.getByLabel('Endpoint URL').fill(endpoint);
   await form.getByLabel(/Lead created/).check();
   await form.getByLabel(/Payment received/).check();
   await form.getByRole('button', { name: 'Add endpoint' }).click();
   await expect(page.getByTestId('webhook-secret')).toHaveText(/^whsec_/);
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByText('https://crm.example.com/hooks/shark')).toBeVisible();
+  await expect(page.getByText(endpoint, { exact: true })).toBeVisible();
 
   // A private address is refused with a plain reason.
   await page.getByRole('button', { name: 'Add endpoint' }).first().click();
