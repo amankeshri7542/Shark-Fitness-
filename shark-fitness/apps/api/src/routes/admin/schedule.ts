@@ -31,6 +31,7 @@ import {
   listSeries,
   seriesDetail,
 } from '../../services/schedule-series.js';
+import { formatCalendarDate } from '@shark/domain';
 
 /**
  * Calendar and class operations — UX-A09, PF-SCH.
@@ -165,18 +166,13 @@ scheduleRoutes.get('/', validate('query', DayQuery), (c) => {
     date,
     today: isoDate(atMs, tz),
     timezone: tz,
-    dateLabel: new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'UTC',
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }).format(Date.parse(`${date}T12:00:00Z`)),
+    dateLabel: formatCalendarDate(date, 'dayLong'),
     days: Array.from({ length: 7 }, (_, offset) => {
       const dayMs = Date.parse(`${isoDate(atMs, tz)}T12:00:00Z`) + offset * DAY;
       const dayDate = new Date(dayMs).toISOString().slice(0, 10);
       return {
         date: dayDate,
-        weekday: new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short' }).format(dayMs),
+        weekday: formatCalendarDate(dayDate, 'dayOfWeek'),
         dayNo: Number(dayDate.slice(8, 10)),
         isToday: dayDate === isoDate(atMs, tz),
       };

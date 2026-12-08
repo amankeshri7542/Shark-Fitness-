@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
-import { usePermission } from '../../lib/store';
+import { useBranchTimeZone, usePermission } from '../../lib/store';
 import { Button, Chip, ErrorState, Label, Panel, Skeleton } from '../../ui/console';
 import { ConfirmDialog } from '../../ui/overlay';
 
@@ -36,6 +37,7 @@ export const RECONCILIATION_KEY = ['billing-reconciliation'] as const;
  */
 export function ReconciliationPanel({ onOpenInvoice }: { onOpenInvoice: (invoiceId: string) => void }) {
   const canResolve = usePermission('billing.refund');
+  const timeZone = useBranchTimeZone();
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: RECONCILIATION_KEY, queryFn: () => api<ReconciliationPayload>('/admin/billing/reconciliation') });
   const [closing, setClosing] = useState<{ item: ReconciliationItem; action: 'resolve' | 'ignore' } | null>(null);
@@ -99,7 +101,7 @@ export function ReconciliationPanel({ onOpenInvoice }: { onOpenInvoice: (invoice
                   {item.receivedLabel ? <div className="flex gap-1"><dt>Received</dt><dd className="tabular-nums text-foam">{item.receivedLabel}</dd></div> : null}
                   {item.providerPaymentId ? <div className="flex gap-1"><dt>Razorpay payment</dt><dd className="select-all text-foam">{item.providerPaymentId}</dd></div> : null}
                   {item.providerRefundId ? <div className="flex gap-1"><dt>Refund</dt><dd className="select-all text-foam">{item.providerRefundId}</dd></div> : null}
-                  <div className="flex gap-1"><dt>Seen</dt><dd>{new Date(item.createdAt).toLocaleString('en-IN')}</dd></div>
+                  <div className="flex gap-1"><dt>Seen</dt><dd>{formatDateTime(item.createdAt, timeZone)}</dd></div>
                 </dl>
               </div>
               {canResolve ? (

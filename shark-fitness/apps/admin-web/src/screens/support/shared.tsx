@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { SlaState, TicketPriority, TicketState } from '@shark/contracts';
+import { formatDate, formatDateTime } from '@shark/domain/format';
 import { Chip, type Tone } from '../../ui/console';
 
 /* ============================================================================
@@ -12,20 +13,9 @@ import { Chip, type Tone } from '../../ui/console';
    overdue" are the whole register.
    ========================================================================= */
 
-export const money = (minor: number): string =>
-  `₹${(minor / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const dateTime = (iso: string, timeZone: string): string => formatDateTime(iso, timeZone, 'short');
 
-export const dateTime = (iso: string, timeZone: string): string =>
-  new Date(iso).toLocaleString('en-IN', {
-    timeZone,
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
-export const dayMonth = (iso: string, timeZone: string): string =>
-  new Date(iso).toLocaleDateString('en-IN', { timeZone, day: '2-digit', month: 'short' });
+export const dayMonth = (iso: string, timeZone: string): string => formatDate(iso, timeZone, 'short');
 
 /** "2h ago" — for a timeline where the exact stamp is noise. */
 export function since(iso: string, nowMs = Date.now()): string {

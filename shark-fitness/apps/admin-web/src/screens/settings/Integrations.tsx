@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { WEBHOOK_EVENT_TYPES, type WebhookDelivery, type WebhookEndpoint, type WebhookEventType } from '@shark/contracts';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, OfflineError, api } from '../../lib/api';
 import { useBranchTimeZone } from '../../lib/store';
 import {
@@ -342,7 +343,7 @@ function EndpointCard({ endpoint, onSecret }: { endpoint: WebhookEndpoint; onSec
             <dt className="text-foam-45">Last delivery</dt>
             <dd>
               {endpoint.lastDelivery
-                ? `${endpoint.lastDelivery.ok ? 'Delivered' : 'Failed'}${endpoint.lastDelivery.statusCode ? ` (${endpoint.lastDelivery.statusCode})` : ''} · ${new Date(endpoint.lastDelivery.at).toLocaleString('en-IN', { timeZone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+                ? `${endpoint.lastDelivery.ok ? 'Delivered' : 'Failed'}${endpoint.lastDelivery.statusCode ? ` (${endpoint.lastDelivery.statusCode})` : ''} · ${formatDateTime(endpoint.lastDelivery.at, timeZone, 'short')}`
                 : 'Nothing sent yet'}
             </dd>
           </div>
@@ -350,7 +351,7 @@ function EndpointCard({ endpoint, onSecret }: { endpoint: WebhookEndpoint; onSec
             <dt className="text-foam-45">Signing secret</dt>
             <dd>
               ••••{endpoint.secretHint}
-              {endpoint.previousSecretExpiresAt ? ` · old secret also signs until ${new Date(endpoint.previousSecretExpiresAt).toLocaleString('en-IN', { timeZone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}
+              {endpoint.previousSecretExpiresAt ? ` · old secret also signs until ${formatDateTime(endpoint.previousSecretExpiresAt, timeZone, 'short')}` : ''}
             </dd>
           </div>
         </dl>
@@ -442,7 +443,7 @@ function DeliveryLog({ endpointId }: { endpointId: string }) {
     mutationFn: (deliveryId: string) => api(`/admin/integrations/webhooks/deliveries/${deliveryId}/replay`, { method: 'POST' }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['integrations', 'deliveries', endpointId] }),
   });
-  const time = (iso: string) => new Date(iso).toLocaleString('en-IN', { timeZone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const time = (iso: string) => formatDateTime(iso, timeZone, 'short');
 
   if (deliveries.isPending) return <Skeleton className="m-4 h-20" />;
   if (deliveries.isError) return <ErrorState title="Could not load deliveries" body={messageOf(deliveries.error)} onRetry={() => void deliveries.refetch()} />;

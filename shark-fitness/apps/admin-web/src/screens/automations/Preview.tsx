@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatMoney } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
 import { Button, Chip, Label, Skeleton, cx } from '../../ui/console';
 
@@ -77,7 +78,7 @@ export default function Preview({ automationId }: { automationId: string }) {
         </span>
         {metered && wouldSend > 0 ? (
           // PF-COMM-006: the cost is stated before the send, not after it.
-          <Chip tone="warn">about ₹{(estimatedCostMinor / 100).toFixed(2)}</Chip>
+          <Chip tone="warn">about {formatMoney(estimatedCostMinor)}</Chip>
         ) : null}
         <span className="flex-1" />
         <Button

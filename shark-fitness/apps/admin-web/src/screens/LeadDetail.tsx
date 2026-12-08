@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDateTime, formatMoney } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
-import { usePermission } from '../lib/store';
+import { useBranchTimeZone, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
 import { Button, Chip, ErrorState, Field, Label, Panel, PermissionState, Seam, SelectField, Skeleton, type Tone } from '../ui/console';
 import { SOURCE_LABEL } from './lead-source';
@@ -70,6 +71,7 @@ export default function LeadDetailScreen() {
   const canView = usePermission('lead.view');
   const canManage = usePermission('lead.manage');
   const canTask = usePermission('task.view');
+  const timeZone = useBranchTimeZone();
   const [taskOpen, setTaskOpen] = useState(false);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -218,7 +220,7 @@ export default function LeadDetailScreen() {
             </div>
             <div>
               <Label>Expected value</Label>
-              <div className="mt-1">₹{(lead.expectedValueMinor / 100).toLocaleString('en-IN')}</div>
+              <div className="mt-1">{formatMoney(lead.expectedValueMinor)}</div>
             </div>
           </div>
           {lead.lossReason ? (
@@ -296,7 +298,7 @@ export default function LeadDetailScreen() {
                     <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.1em] text-foam-45">
                       {a.kind.replace(/_/g, ' ')}
                     </span>
-                    <span className="text-[11px] text-foam-35">{new Date(a.at).toLocaleString('en-GB')}</span>
+                    <span className="text-[11px] text-foam-35">{formatDateTime(a.at, timeZone)}</span>
                   </div>
                   <p className="mt-1 text-[13px] leading-relaxed">{a.body}</p>
                   <p className="mt-1 text-[11px] text-foam-45">{a.actorName}</p>
@@ -359,11 +361,9 @@ function LossSheet({
   );
 }
 
-const formatWhen = (iso: string): string =>
-  new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-
 /** What the person told the website, where they came from, and what they agreed to (PF-CRM-005, ENT-PRIV-003). */
 function EnquiryPanel({ lead }: { lead: Detail['lead'] }) {
+  const timeZone = useBranchTimeZone();
   const utm = lead.utm;
   const campaign = utm ? [utm.source, utm.medium, utm.campaign].filter(Boolean).join(' · ') : lead.campaign;
   const rows: Array<[string, string]> = [];
@@ -400,7 +400,7 @@ function EnquiryPanel({ lead }: { lead: Detail['lead'] }) {
                 {c.purpose === 'processing' ? 'Use these details to handle the enquiry' : c.purpose === 'marketing' ? 'Offers and news' : c.purpose}
                 <span className="text-foam-50">
                   {' '}
-                  · notice {c.noticeVersion} · {formatWhen(c.capturedAt)}
+                  · notice {c.noticeVersion} · {formatDateTime(c.capturedAt, timeZone, 'short')}
                 </span>
               </li>
             ))}
@@ -443,6 +443,7 @@ function TrialPanel({
   onConfirmed: () => void;
 }) {
   const canConfirm = canManage && TRIAL_CONFIRMABLE.includes(stage);
+  const timeZone = useBranchTimeZone();
   const [sessionId, setSessionId] = useState('');
   const [note, setNote] = useState('');
   const options = useQuery({
@@ -477,7 +478,7 @@ function TrialPanel({
           <dt>
             <Label>Requested</Label>
           </dt>
-          <dd className="mt-1">{trial.requestedAt ? formatWhen(trial.requestedAt) : '—'}</dd>
+          <dd className="mt-1">{trial.requestedAt ? formatDateTime(trial.requestedAt, timeZone, 'short') : '—'}</dd>
         </div>
         {trial.confirmedAt ? (
           <div className="col-span-2">

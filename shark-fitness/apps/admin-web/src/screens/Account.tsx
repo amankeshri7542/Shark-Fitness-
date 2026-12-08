@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { DeviceSession, MfaStatus } from '@shark/contracts';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { useAdmin, useBranchTimeZone } from '../lib/store';
 import { Page } from '../ui/shell';
@@ -24,7 +25,7 @@ function messageOf(error: unknown): string {
 }
 
 function when(iso: string, timeZone: string): string {
-  return new Date(iso).toLocaleString('en-IN', { timeZone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return formatDateTime(iso, timeZone, 'short');
 }
 
 export default function AccountScreen() {

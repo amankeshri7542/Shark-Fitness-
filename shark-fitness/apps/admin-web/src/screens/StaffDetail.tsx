@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDate, formatDateTime, formatTime } from '@shark/domain/format';
 import { ApiError, OfflineError, api } from '../lib/api';
-import { useAdmin, useBranchScope, usePermission } from '../lib/store';
+import { useAdmin, useBranchScope, useBranchTimeZone, usePermission } from '../lib/store';
 import { useOnline } from '../lib/realtime';
 import { Page } from '../ui/shell';
 import {
@@ -191,6 +192,7 @@ function CertificationPanel({ certifications, canManage, onSave, isPending }: { 
 }
 
 function ShiftPanel({ staffId, shifts, branchNames, canManage, onChanged }: { staffId: string; shifts: StaffDetailPayload['shifts']; branchNames: Map<string, string>; canManage: boolean; onChanged: () => void }) {
+  const timeZone = useBranchTimeZone();
   const [branchId, setBranchId] = useState('');
   const [startsAt, setStartsAt] = useState('');
   const [endsAt, setEndsAt] = useState('');
@@ -206,7 +208,7 @@ function ShiftPanel({ staffId, shifts, branchNames, canManage, onChanged }: { st
     onSuccess: () => { attempt.retire(); setError(null); setStartsAt(''); setEndsAt(''); onChanged(); },
     onError: (reason) => setError(reason instanceof ApiError ? reason.message : 'That shift could not be saved.'),
   });
-  return <Panel title="Shifts and availability"><div className="divide-y divide-line">{shifts.length === 0 ? <EmptyState title="No shifts in this window" body="Add a planned shift to make availability visible to the team." /> : shifts.map((shift) => <div key={shift.id} className="flex items-center gap-3 px-3.5 py-2.5"><div className="min-w-0 flex-1"><div className="text-[12px]">{new Date(shift.startsAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} – {new Date(shift.endsAt).toLocaleTimeString('en-IN', { timeStyle: 'short' })}</div><div className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">{branchNames.get(shift.branchId) ?? shift.branchId} · {shift.role}</div></div><Chip tone={shift.conflict ? 'bad' : shift.state === 'completed' ? 'good' : 'neutral'}>{shift.conflict ? 'overlap' : shift.state.replace(/_/g, ' ')}</Chip></div>)}</div>{canManage ? <div className="grid grid-cols-1 gap-2 border-t border-line p-3.5 sm:grid-cols-2"><SelectField label="Branch" value={branchId} onChange={setBranchId} options={[['', 'Choose branch'], ...branches.map((branch) => [branch.id, branch.name] as [string, string])]} /><Field label="Shift role" value={role} onChange={(event) => setRole(event.target.value)} /><Field label="Starts" type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} /><Field label="Ends" type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} /><div className="sm:col-span-2">{error ? <p className="mb-2 text-[11px] text-chum">{error}</p> : null}<Button variant="outline" disabled={create.isPending || !branchId || !startsAt || !endsAt} onClick={() => create.mutate()}>{create.isPending ? 'Adding…' : 'Add shift'}</Button></div></div> : null}</Panel>;
+  return <Panel title="Shifts and availability"><div className="divide-y divide-line">{shifts.length === 0 ? <EmptyState title="No shifts in this window" body="Add a planned shift to make availability visible to the team." /> : shifts.map((shift) => <div key={shift.id} className="flex items-center gap-3 px-3.5 py-2.5"><div className="min-w-0 flex-1"><div className="text-[12px]">{formatDateTime(shift.startsAt, timeZone)} – {formatTime(shift.endsAt, timeZone)}</div><div className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">{branchNames.get(shift.branchId) ?? shift.branchId} · {shift.role}</div></div><Chip tone={shift.conflict ? 'bad' : shift.state === 'completed' ? 'good' : 'neutral'}>{shift.conflict ? 'overlap' : shift.state.replace(/_/g, ' ')}</Chip></div>)}</div>{canManage ? <div className="grid grid-cols-1 gap-2 border-t border-line p-3.5 sm:grid-cols-2"><SelectField label="Branch" value={branchId} onChange={setBranchId} options={[['', 'Choose branch'], ...branches.map((branch) => [branch.id, branch.name] as [string, string])]} /><Field label="Shift role" value={role} onChange={(event) => setRole(event.target.value)} /><Field label="Starts" type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} /><Field label="Ends" type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} /><div className="sm:col-span-2">{error ? <p className="mb-2 text-[11px] text-chum">{error}</p> : null}<Button variant="outline" disabled={create.isPending || !branchId || !startsAt || !endsAt} onClick={() => create.mutate()}>{create.isPending ? 'Adding…' : 'Add shift'}</Button></div></div> : null}</Panel>;
 }
 
 function ConfirmDialog({ staff, isPending, onClose, onConfirm }: { staff: StaffDetailPayload['staff']; isPending: boolean; onClose: () => void; onConfirm: () => void }) {
@@ -313,6 +315,7 @@ function CoveragePanel({
 }) {
   const queryClient = useQueryClient();
   const { branchId } = useBranchScope();
+  const timeZone = useBranchTimeZone();
   const [adding, setAdding] = useState(false);
   const [from, setFrom] = useState(() => new Date().toISOString().slice(0, 10));
   const [to, setTo] = useState(() => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
@@ -447,7 +450,7 @@ function CoveragePanel({
             <div key={row.id} className="flex flex-wrap items-center gap-3 px-3.5 py-2.5">
               <Chip tone="warn">{REASON_LABEL[row.reason] ?? row.reason}</Chip>
               <div className="min-w-0 flex-1 text-[12px]">
-                {new Date(row.startsAt).toLocaleDateString()} → {new Date(row.endsAt).toLocaleDateString()}
+                {formatDate(row.startsAt, timeZone)} → {formatDate(row.endsAt, timeZone)}
                 {row.note ? <span className="text-foam-45"> · {row.note}</span> : null}
               </div>
               {canManage ? (
@@ -519,7 +522,7 @@ function CoveragePanel({
                   {row.memberName} <span className="text-foam-45">· {row.kind.replace(/_/g, ' ')}</span>
                 </div>
                 <div className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
-                  {new Date(row.startsAt).toLocaleString()}
+                  {formatDateTime(row.startsAt, timeZone)}
                 </div>
               </div>
               <Chip tone="warn">Needs a conversation</Chip>

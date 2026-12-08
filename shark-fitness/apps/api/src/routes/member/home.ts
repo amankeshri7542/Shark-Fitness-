@@ -1,10 +1,10 @@
 import { reconcileMembershipDates } from '../../services/membership-dates.js';
 import { Hono } from 'hono';
 import { and, desc, eq, gt, gte, isNull, lt, sql } from 'drizzle-orm';
-import { computeStreak, isEntitled, levelFor, occupancyLabel } from '@shark/domain';
+import { computeStreak, isEntitled, levelFor, occupancyLabel, formatDate } from '@shark/domain';
 import { db, schema } from '../../db/client.js';
 import { ctxOf } from '../../middleware/index.js';
-import { DAY, HOUR, daysBetween, isoDate, localDayIndex, localDayRange, localTime, now, relativeTime } from '../../lib/time.js';
+import { DAY, HOUR, daysBetween, isoDate, localDayIndex, localDayRange, localTime, now, relativeTime, localHour } from '../../lib/time.js';
 import { notFound } from '../../lib/errors.js';
 
 export const homeRoutes = new Hono();
@@ -373,12 +373,7 @@ homeRoutes.get('/', (c) => {
     },
     today: {
       date: today,
-      label: new Intl.DateTimeFormat('en-GB', {
-        timeZone: tz,
-        weekday: 'long',
-        day: 'numeric',
-        month: 'short',
-      }).format(atMs),
+      label: formatDate(atMs, tz, 'weekdayLong'),
     },
     order,
     membership: membership
@@ -510,11 +505,7 @@ homeRoutes.get('/occupancy/:branchId', (c) => {
 
   const hourly = Array.from({ length: 24 }, () => 0);
   for (const row of rows) {
-    const hour = Number(
-      new Intl.DateTimeFormat('en-GB', { timeZone: branch.timezone, hour: '2-digit', hour12: false }).format(
-        row.enteredAt,
-      ),
-    );
+    const hour = localHour(row.enteredAt, branch.timezone);
     if (hour >= 0 && hour < 24) hourly[hour] = (hourly[hour] ?? 0) + 1;
   }
 
@@ -527,9 +518,7 @@ homeRoutes.get('/occupancy/:branchId', (c) => {
     label: occupancyLabel(insideNow, branch.capacity),
     at: new Date(atMs).toISOString(),
     hourly,
-    currentHour: Number(
-      new Intl.DateTimeFormat('en-GB', { timeZone: branch.timezone, hour: '2-digit', hour12: false }).format(atMs),
-    ),
+    currentHour: localHour(atMs, branch.timezone),
     areas: [
       { name: 'Free weights', busy: insideNow > branch.capacity * 0.6 ? 'busy' : 'steady', free: null },
       { name: 'Platform', busy: 'steady', free: 2 },

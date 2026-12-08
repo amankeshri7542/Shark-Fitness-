@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, api, idempotencyKey } from '../../lib/api';
-import { useAdmin } from '../../lib/store';
+import { useAdmin, useBranchTimeZone } from '../../lib/store';
 import {
   Button,
   Chip,
@@ -95,6 +96,7 @@ function standing(row: AutomationRow): { label: string; tone: Tone } {
 export default function Rules() {
   const queryClient = useQueryClient();
   const branches = useAdmin((state) => state.branches);
+  const timeZone = useBranchTimeZone();
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -183,7 +185,7 @@ export default function Rules() {
                     <TD numeric>{row.runsLast30}</TD>
                     <TD>
                       {row.lastRunAt
-                        ? new Date(row.lastRunAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+                        ? formatDateTime(row.lastRunAt, timeZone)
                         : '—'}
                     </TD>
                   </TR>

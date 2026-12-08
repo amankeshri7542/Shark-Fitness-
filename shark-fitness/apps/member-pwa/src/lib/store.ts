@@ -214,6 +214,21 @@ export function useActiveBranch(): Branch | null {
 }
 
 /**
+ * The zone the member's times are read in: their home branch's, from the
+ * `/me/branches` list the session already holds (and restores offline).
+ * Before that list arrives, or for a member with no branch on it, the tenant
+ * default zone stands in, `Asia/Kolkata`, the same fallback the API uses
+ * when a branch has no zone.
+ */
+export function useMemberTimeZone(): string {
+  return useSession((s) => {
+    const homeId = s.viewer?.homeBranchId ?? s.activeBranchId;
+    const home = s.branches.find((b) => b.id === homeId) ?? s.branches[0];
+    return home?.timezone ?? 'Asia/Kolkata';
+  });
+}
+
+/**
  * Copy in the member's chosen register.
  *
  * Pass a `surface` when the screen is money-, safety- or privacy-related and

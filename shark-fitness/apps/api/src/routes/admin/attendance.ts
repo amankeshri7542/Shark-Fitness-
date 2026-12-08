@@ -5,7 +5,7 @@ import { validate } from '../../middleware/validate.js';
 import { db, schema } from '../../db/client.js';
 import { ctxOf, rateLimit } from '../../middleware/index.js';
 import { branchScope, requireAssignedMember, requirePermission } from '../../lib/context.js';
-import { DAY, isoDate, now } from '../../lib/time.js';
+import { DAY, isoDate, now, localHour } from '../../lib/time.js';
 import {
   closeAllVisits,
   hourlyArrivals,
@@ -138,7 +138,7 @@ attendanceRoutes.get('/occupancy', (c) => {
     totals,
     branches,
     hourly: hourlyArrivals(ctx.tenantId, scope, atMs, tz),
-    currentHour: Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(atMs)),
+    currentHour: localHour(atMs, tz),
     // The Occupancy contract carries an `areas` breakdown, but no zone or area
     // table exists in the schema. Rooms are booking resources, not floor zones,
     // so this stays empty rather than inventing a number the desk would trust.

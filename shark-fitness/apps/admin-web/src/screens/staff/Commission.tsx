@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatMoney } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
 import { useBranchScope, usePermission } from '../../lib/store';
 import {
@@ -75,17 +76,6 @@ interface Rules {
   tenantRates: Array<{ kind: string; ratePct: number; version: string; effectiveFrom: string }>;
   unsourcedKinds: string[];
   canApprove: boolean;
-}
-
-/** Integer minor units in, a readable amount out — and never a float in
- *  between, because the ledger is integers on purpose. */
-function money(minor: number, currency: string): string {
-  const sign = minor < 0 ? '-' : '';
-  const abs = Math.abs(minor);
-  return `${sign}${currency === 'INR' ? '₹' : ''}${(abs / 100).toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
 }
 
 function monthStart(): string {
@@ -244,15 +234,15 @@ export default function CommissionSurface() {
         <div className="flex flex-wrap gap-8 p-3.5">
           <div>
             <Label>Pending</Label>
-            <div className="mt-1 font-display text-[20px]">{money(data.totals.pendingMinor, data.currency)}</div>
+            <div className="mt-1 font-display text-[20px]">{formatMoney(data.totals.pendingMinor, data.currency)}</div>
           </div>
           <div>
             <Label>Approved</Label>
-            <div className="mt-1 font-display text-[20px]">{money(data.totals.approvedMinor, data.currency)}</div>
+            <div className="mt-1 font-display text-[20px]">{formatMoney(data.totals.approvedMinor, data.currency)}</div>
           </div>
           <div>
             <Label>Paid</Label>
-            <div className="mt-1 font-display text-[20px]">{money(data.totals.paidMinor, data.currency)}</div>
+            <div className="mt-1 font-display text-[20px]">{formatMoney(data.totals.paidMinor, data.currency)}</div>
           </div>
         </div>
         <p className="border-t border-line px-3.5 py-2.5 text-[11px] leading-relaxed text-foam-45">
@@ -300,10 +290,10 @@ export default function CommissionSurface() {
                 {data.staff.map((entry) => (
                   <TR key={entry.staffId}>
                     <TD>{entry.name}</TD>
-                    <TD numeric>{money(entry.pendingMinor, data.currency)}</TD>
-                    <TD numeric>{money(entry.approvedMinor, data.currency)}</TD>
-                    <TD numeric>{money(entry.paidMinor, data.currency)}</TD>
-                    <TD numeric>{money(entry.totalMinor, data.currency)}</TD>
+                    <TD numeric>{formatMoney(entry.pendingMinor, data.currency)}</TD>
+                    <TD numeric>{formatMoney(entry.approvedMinor, data.currency)}</TD>
+                    <TD numeric>{formatMoney(entry.paidMinor, data.currency)}</TD>
+                    <TD numeric>{formatMoney(entry.totalMinor, data.currency)}</TD>
                     <TD>
                       <Button
                         variant="ghost"
@@ -416,9 +406,9 @@ function StaffLines({
                   {line.kind}
                   {line.correctionOfLineId ? <span className="text-foam-45"> · correction</span> : null}
                 </TD>
-                <TD numeric>{money(line.basisMinor, currency)}</TD>
+                <TD numeric>{formatMoney(line.basisMinor, currency)}</TD>
                 <TD numeric>{line.ratePct}%</TD>
-                <TD numeric>{money(line.amountMinor, currency)}</TD>
+                <TD numeric>{formatMoney(line.amountMinor, currency)}</TD>
                 <TD>
                   <Chip
                     tone={
@@ -485,7 +475,7 @@ function CorrectionForm({
       }),
     onSuccess: (result) =>
       onDone(
-        `Correction of ${money(
+        `Correction of ${formatMoney(
           result.amountMinor,
           currency,
         )} raised. The original line is unchanged and still shows what it accrued.`,
@@ -496,7 +486,7 @@ function CorrectionForm({
   return (
     <Panel title="Correct a commission line" tone="bad">
       <p className="border-b border-line px-3.5 py-2.5 text-[11px] leading-relaxed text-foam-45">
-        This raises a compensating entry of {money(-line.amountMinor, currency)} against the original. The original
+        This raises a compensating entry of {formatMoney(-line.amountMinor, currency)} against the original. The original
         keeps its amount, its rate and — if it was paid — the payroll run it was settled under. Nothing is rewritten.
       </p>
       <div className="grid grid-cols-1 gap-3 p-3.5 sm:grid-cols-2">
@@ -513,7 +503,7 @@ function CorrectionForm({
           step="0.01"
           value={partial}
           onChange={(e) => setPartial(e.target.value)}
-          hint={`Leave blank to reverse the whole ${money(line.amountMinor, currency)}.`}
+          hint={`Leave blank to reverse the whole ${formatMoney(line.amountMinor, currency)}.`}
         />
       </div>
       <Toolbar className="border-t">

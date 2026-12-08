@@ -4,7 +4,7 @@ import { formatMoney, occupancyLabel } from '@shark/domain';
 import { db, schema } from '../../db/client.js';
 import { ctxOf } from '../../middleware/index.js';
 import { branchScope, isAllBranches, requirePermission } from '../../lib/context.js';
-import { addDays, DAY, HOUR, isoDate, localDayRange, now, relativeTime, startOfLocalDay } from '../../lib/time.js';
+import { addDays, DAY, HOUR, isoDate, localDayRange, now, relativeTime, startOfLocalDay, localHour, localTime } from '../../lib/time.js';
 import { branchTimeZone } from '../../lib/branch-time.js';
 import { disabledEndpointCount } from '../../services/webhooks.js';
 
@@ -80,9 +80,7 @@ dashboardRoutes.get('/', (c) => {
 
   const hourly = Array.from({ length: 24 }, () => 0);
   for (const row of todayCheckIns) {
-    const hour = Number(
-      new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(row.enteredAt),
-    );
+    const hour = localHour(row.enteredAt, tz);
     if (hour >= 0 && hour < 24) hourly[hour] = (hourly[hour] ?? 0) + 1;
   }
 
@@ -598,9 +596,7 @@ dashboardRoutes.get('/', (c) => {
       capacity,
       label: occupancyLabel(inside, capacity),
       hourly,
-      currentHour: Number(
-        new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(now()),
-      ),
+      currentHour: localHour(now(), tz),
       byBranch: branches.map((b) => ({
         id: b.id,
         name: b.name,
@@ -623,12 +619,7 @@ dashboardRoutes.get('/', (c) => {
     classes: upcoming.map((s) => ({
       id: s.id,
       name: s.name,
-      localTime: new Intl.DateTimeFormat('en-GB', {
-        timeZone: branches.find((branch) => branch.id === s.branchId)?.timezone ?? tz,
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }).format(s.startsAt),
+      localTime: localTime(s.startsAt, branches.find((branch) => branch.id === s.branchId)?.timezone ?? tz),
       roomName: s.roomName ?? '',
       trainerName: s.trainerName ?? 'Unassigned',
       booked: s.booked,

@@ -27,7 +27,7 @@ import { requireBranch, type RequestContext } from '../../lib/context.js';
 import { audit } from '../../lib/audit.js';
 import { emit } from '../../lib/events.js';
 import { id as newId } from '../../lib/ids.js';
-import { DAY, HOUR, addDays, isoDate, now, relativeTime, startOfWeek } from '../../lib/time.js';
+import { DAY, HOUR, addDays, isoDate, now, relativeTime, startOfWeek, localDayIndex } from '../../lib/time.js';
 import { conflict, forbidden, notFound, precondition } from '../../lib/errors.js';
 import { emitIntegrationEvent } from '../../services/integration-events.js';
 
@@ -402,9 +402,7 @@ trainingRoutes.get('/plan', (c) => {
   const assignment = activeAssignment(scope);
 
   const weekStart = startOfWeek(scope.today);
-  const todayIndex = Math.max(0, DAY_NAMES.indexOf(
-    new Intl.DateTimeFormat('en-GB', { timeZone: scope.timezone, weekday: 'short' }).format(now()) as 'Mon',
-  ));
+  const todayIndex = localDayIndex(now(), scope.timezone);
 
   /* Completed sessions this week, so the day strip shows what actually
      happened rather than what was scheduled. */
@@ -851,9 +849,7 @@ trainingRoutes.get('/exercise/:exerciseId', (c) => {
         ? row.item.sets.map((s) => (s.isWarmup ? s : { ...s, targetWeightKg: override.loadKg }))
         : row.item.sets;
       const targetKg = targetKgOf(sets);
-      const todayIndex = Math.max(0, DAY_NAMES.indexOf(
-        new Intl.DateTimeFormat('en-GB', { timeZone: scope.timezone, weekday: 'short' }).format(now()) as 'Mon',
-      ));
+      const todayIndex = localDayIndex(now(), scope.timezone);
       prescription = {
         programItemId: row.item.id,
         programDayId: row.day.id,

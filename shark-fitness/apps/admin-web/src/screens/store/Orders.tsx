@@ -22,8 +22,9 @@ import {
   Toolbar,
 } from '../../ui/console';
 import { ConfirmDialog, Drawer } from '../../ui/overlay';
-import { Money, OrderStateChip, TENDER_LABEL, dateTime, money, time } from './shared';
+import { Money, OrderStateChip, TENDER_LABEL, dateTime, time } from './shared';
 import { useIdempotentAttempt } from '../../lib/idempotent-attempt';
+import { formatMoney } from '@shark/domain/format';
 
 /* ============================================================================
    Sales history, returns and voids (PF-POS-002).
@@ -142,7 +143,7 @@ export default function Orders({
                       <OrderStateChip state={order.state} kind={order.kind} />
                     </TD>
                     <TD numeric className={order.totalMinor < 0 ? 'text-chum' : undefined}>
-                      {money(order.totalMinor)}
+                      {formatMoney(order.totalMinor)}
                     </TD>
                   </TR>
                 ))}
@@ -286,7 +287,7 @@ function OrderDrawer({
                     disabled={picked === 0 || reason.trim().length < 4 || refund.isPending}
                     onClick={() => refund.mutate()}
                   >
-                    {refund.isPending ? 'Refunding…' : `Refund ${money(refundMinor)}`}
+                    {refund.isPending ? 'Refunding…' : `Refund ${formatMoney(refundMinor)}`}
                   </Button>
                 </>
               ) : (
@@ -326,7 +327,7 @@ function OrderDrawer({
                 {order.branchName} · {order.staffName} · {time(order.createdAt, timeZone)}
               </span>
               <span className="flex-1" />
-              <span className="text-[15px] tabular-nums">{money(order.totalMinor)}</span>
+              <span className="text-[15px] tabular-nums">{formatMoney(order.totalMinor)}</span>
             </div>
 
             {order.memberName ? (
@@ -371,12 +372,12 @@ function OrderDrawer({
                       </TD>
                       <TD numeric>{line.quantity}</TD>
                       <TD numeric className="text-foam-65">
-                        {money(line.unitMinor)}
+                        {formatMoney(line.unitMinor)}
                       </TD>
                       <TD numeric className="text-foam-65">
-                        {money(line.taxMinor)}
+                        {formatMoney(line.taxMinor)}
                       </TD>
-                      <TD numeric>{money(line.totalMinor)}</TD>
+                      <TD numeric>{formatMoney(line.totalMinor)}</TD>
                       {returning ? (
                         <TD align="right">
                           {line.quantityReturnable > 0 ? (
@@ -403,10 +404,10 @@ function OrderDrawer({
             </TableScroll>
 
             <dl className="border-t border-line px-3 py-2 text-[13px]">
-              <Line label="Subtotal" value={money(order.subtotalMinor)} />
-              {order.discountMinor !== 0 ? <Line label="Discount" value={money(-order.discountMinor)} /> : null}
-              <Line label="Tax" value={money(order.taxMinor)} />
-              <Line label="Total" value={money(order.totalMinor)} strong />
+              <Line label="Subtotal" value={formatMoney(order.subtotalMinor)} />
+              {order.discountMinor !== 0 ? <Line label="Discount" value={formatMoney(-order.discountMinor)} /> : null}
+              <Line label="Tax" value={formatMoney(order.taxMinor)} />
+              <Line label="Total" value={formatMoney(order.totalMinor)} strong />
             </dl>
 
             <section className="border-t border-line">
@@ -423,7 +424,7 @@ function OrderDrawer({
                       {TENDER_LABEL[tender.method] ?? tender.method}
                     </Chip>
                     <span className="flex-1 truncate text-foam-45">{tender.reference || '—'}</span>
-                    <span className="tabular-nums">{money(tender.amountMinor)}</span>
+                    <span className="tabular-nums">{formatMoney(tender.amountMinor)}</span>
                   </li>
                 ))}
               </ul>
@@ -458,7 +459,7 @@ function OrderDrawer({
                 <p className="mt-1.5 text-[12px] text-foam-80">
                   {picked === 0
                     ? 'Pick how many of each item are coming back.'
-                    : `${picked} item${picked === 1 ? '' : 's'} back on the shelf, ${money(refundMinor)} refunded. The original sale is not edited — this writes a separate refund against it.`}
+                    : `${picked} item${picked === 1 ? '' : 's'} back on the shelf, ${formatMoney(refundMinor)} refunded. The original sale is not edited — this writes a separate refund against it.`}
                 </p>
               </section>
             ) : null}
@@ -483,7 +484,7 @@ function OrderDrawer({
         onClose={() => setVoidOpen(false)}
         onConfirm={() => voidSale.mutate()}
         title={`Void ${order?.reference ?? 'this sale'}?`}
-        consequence={`The whole sale is cancelled and ${money(Math.abs(order?.totalMinor ?? 0))} comes out of today's takings. Every unsold unit goes back on the shelf. The sale stays in the history marked voided, with your reason against it — it is not deleted, and it cannot be undone.`}
+        consequence={`The whole sale is cancelled and ${formatMoney(Math.abs(order?.totalMinor ?? 0))} comes out of today's takings. Every unsold unit goes back on the shelf. The sale stays in the history marked voided, with your reason against it — it is not deleted, and it cannot be undone.`}
         confirmLabel="Void the sale"
         reasonLabel="Reason"
         reason={voidReason}

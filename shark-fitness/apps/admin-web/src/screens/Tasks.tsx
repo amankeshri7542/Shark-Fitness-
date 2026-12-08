@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { useBranchScope, useBranchTimeZone, usePermission } from '../lib/store';
 import { useOnline } from '../lib/realtime';
@@ -90,8 +91,7 @@ export default function TasksScreen() {
     );
   }
 
-  const fmt = (iso: string) =>
-    new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone }).format(new Date(iso));
+  const fmt = (iso: string) => formatDateTime(iso, timeZone, 'short');
 
   const tabs = [
     { key: 'mine', label: 'Mine' },

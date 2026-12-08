@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
+import { useBranchTimeZone } from '../../lib/store';
 import {
   Chip,
   EmptyState,
@@ -58,6 +60,7 @@ interface RunRow {
 
 export default function Runs() {
   const [outcome, setOutcome] = useState<Outcome>('all');
+  const timeZone = useBranchTimeZone();
 
   const runs = useQuery({
     queryKey: ['automations', 'runs', outcome],
@@ -116,7 +119,7 @@ export default function Runs() {
             <tbody>
               {runs.data.items.map((row) => (
                 <TR key={row.id}>
-                  <TD>{new Date(row.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</TD>
+                  <TD>{formatDateTime(row.at, timeZone)}</TD>
                   <TD>{row.automationName}</TD>
                   <TD>{row.memberName ?? '—'}</TD>
                   <TD className="capitalize">{row.channel.replace(/_/g, '-')}</TD>
@@ -127,7 +130,7 @@ export default function Runs() {
                     {row.reason || '—'}
                     {row.dueAt && row.outcome === 'queued' ? (
                       <span className="block text-[10px] text-foam-35">
-                        Due {new Date(row.dueAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                        Due {formatDateTime(row.dueAt, timeZone)}
                       </span>
                     ) : null}
                     {row.attempts > 0 ? <span className="block text-[10px] text-foam-35">{row.attempts} attempt{row.attempts === 1 ? '' : 's'}</span> : null}

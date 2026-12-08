@@ -42,7 +42,7 @@ describe('payment links', () => {
     const response = await createLink(invoiceId);
     expect(response.status).toBe(201);
     const link = (await response.json()) as { intentId: string; url: string; expiresAt: string; state: string; amountLabel: string };
-    expect(link).toMatchObject({ state: 'active', amountLabel: '₹295' });
+    expect(link).toMatchObject({ state: 'active', amountLabel: '₹295.00' });
     expect(link.url).toMatch(/^https:\/\/rzp\.io\/i\//);
 
     const call = harness.fake.requests.find((entry) => entry.path === '/v1/payment_links')!;
