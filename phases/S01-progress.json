@@ -17,20 +17,20 @@
   {
    "id": 3,
    "text": "P08 WIP: each half-done piece finished or dropped deliberately, documented",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "P08: Playwright projects finished (per-project pools, @single, exclusive project, self-healing owner session, own-session targeting; commits bc5fb0e, 1a89477); route coverage finished as ratchet (391/400 routes, baseline apps/api/route-coverage.json, recorder fixed e5f8df1); untested-screens in CI (92/92 screens). Dropped with owner: TEST-STRATEGY.md, perf:concurrency, coverage thresholds -> S11 (PHASE-NOTES, KNOWN-ISSUES)"
   },
   {
    "id": 4,
    "text": "P09 WIP: one formatting module finished (member app + lint rule); enumeration/allowlist tests pass; dropped pieces documented",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "P09: member app moved to @shark/domain/format (11 call sites) + lint rule 'one formatting module' (01e44c7); route enumeration + closed-allowlist suites pass in pnpm test (api 1419/1419). Dropped -> S11: review report/ASVS, bundle budgets, query-plan tests, gitleaks"
   },
   {
    "id": 5,
    "text": "P10 WIP: audit harness finished (report.mjs, unit tests, README), audit run, findings report committed in docs/ux-audit/",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "P10: report.mjs + lib/report.mjs, 34 node:test unit tests, README, scope knobs (2d97736 and later); full audit run 8-9 Dec: 1,095 screenshots, 249 axe scans, 7,880 targets, 85 routes adaptation, 62 routes forced states, 2 keyboard walkthroughs, 19 Lighthouse; docs/ux-audit/UX-AUDIT.md + findings.json (41 findings: 0 blocker, 22 major, 16 minor, 3 polish); `node e2e/audit/validate-findings.mjs docs/ux-audit/findings.json` -> 'Schema valid; counts match UX-AUDIT.md'. Not measured (stated in report): console reduced motion 43/49 routes, console forced states 6/48 routes"
   },
   {
    "id": 6,
@@ -65,8 +65,8 @@
   {
    "id": 11,
    "text": "GAP-ANALYSIS.md verified row by row against the code, with evidence",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "docs/platform/GAP-ANALYSIS.md rewritten from the code (subagent read, main agent spot-checked 7 claims: 124 tables, 0 FKs, feature_flags unenforced, prorate unused, /v1/auth/tenants, global idempotency key, no problem+json); evidence column, corrections section, commands (commit 788708c); Hindi row updated for S01"
   },
   {
    "id": 12,
@@ -89,8 +89,8 @@
   {
    "id": 15,
    "text": "UX walkthrough screenshots at 360 px and 1440 px in phases/S01-screens/",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "/workspace/shark-fitness-orchestration/phases/S01-screens/: 20 PNGs (member/owner/reception x screens x 360/1440, English + Hindi preview) + walkthrough.json; 0 px overflow on all; issue found (Devanagari letter-spaced) fixed in theme.css and re-shot 9 Dec 02:40"
   },
   {
    "id": 16,

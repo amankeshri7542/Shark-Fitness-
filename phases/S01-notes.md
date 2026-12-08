@@ -136,3 +136,20 @@ only when a second locale is `ready`.
 - `@single` tag for the one spec that uses up once-per-database seed state.
 - i18n: see docs/adr/0005-i18n-foundation.md. No language picker component yet (it would render nothing: one ready
   language); S08 builds it with the server-side preference.
+- 19:06–20:24 Route coverage run: 391/400 routes; 6 test failures only under SHARK_ROUTE_COVERAGE_LOG (the recorder
+  imported the app before the authorization matrix installed its lenient validator). Fixed: recorder attaches in
+  beforeAll. Baseline written.
+- 20:24 `pnpm -F @shark/e2e audit` runs pnpm's own dependency audit. The command is `pnpm -F @shark/e2e run audit`; docs
+  fixed. Audit run 20:28 → 01:52 (stopped by me after the console forced-state pass stalled on route 42 of 48 when the
+  box was suspended); all other passes complete. Audit guard added: a screen that bounced to sign-in is an error for that
+  route, never measured; the run's gym gets a 4-hour staff idle timeout.
+- Report fixes with tests: screen-reader-only spans (1×1 clipped by design) are not "clipped text"; Lighthouse SEO not
+  judged on a noindex build or the private apps.
+- 01:55 findings curated (41), UX-AUDIT.md written, validator passes.
+- 02:25 Runner restarted on Opus 5.5 (orchestrator saved the uncommitted audit work as 6ce0e38). Attribution from here:
+  Opus 5.5.
+- 02:30 Adversarial subagent started on S01's new code (i18n, lint rule, e2e fixture, route coverage, audit validator,
+  CI steps). Confirmed an existing access gap (K-11: floor access ignores plan branch rules; Digital Only admitted) and
+  left it to S05.
+- 02:40 Devanagari letter-spacing fix verified in a rebuilt app; new e2e spec member-hindi-preview passes on both phones;
+  walkthrough re-shot.
