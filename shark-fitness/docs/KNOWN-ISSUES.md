@@ -21,7 +21,7 @@ has an easy way round.
 | K-08 | Low | `packages/contracts/src/envelope.ts` `PageQuery` / `pageOf` | The cursor pagination contract exists but every list route uses offset pagination | S09, S11 |
 | K-09 | Low | Error responses | A custom envelope (`{ error: { code, message, details, requestId } }`), not `application/problem+json` | S11 |
 | K-10 | Low | `apps/api/route-coverage.json` | Some API routes are not reached by any integration test (the file lists them). The gate stops the list growing; it does not shrink it | every phase that touches a listed route |
-| K-11 | To verify | Desk check-in of a "Digital Only" member | The seeded Digital Only plan has no branch access (`access.branchIds: []`), yet a desk check-in of such a member at her home branch is admitted (seen in `e2e/specs/mobile/preferences.spec.ts`, second pool). Not checked whether that is intended (staff check-in as an implicit override) or an access-rule gap | S05 |
+| K-11 | Medium | `apps/api/src/services/access.ts:112-118`, `apps/api/src/services/members.ts:13 memberBranchIds` | Floor access ignores the plan's own branch rules. A check-in (pass scan or desk) permits the member's home branch plus `member_branches`, and never reads the membership's `access.allBranches` / `access.branchIds`. So a **Digital Only** member (`access.branchIds: []`, no floor access) is admitted at their home branch, and an all-branch plan does not open other branches unless staff add them. Booking does read the plan (`services/booking.ts:158`). Confirmed in S01 from the e2e haptics spec (a Digital Only SAMPLE member was admitted at Indiranagar) and the code; not changed in S01 because access rules are S05's scope and the fix needs its own tests | S05 |
 
 ## Staff console
 

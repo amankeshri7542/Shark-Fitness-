@@ -28,11 +28,11 @@ two e2e retries in CI because owner sign-ins depend on 30-second TOTP steps.
 | ENGINEERING-STANDARDS item | Evidence |
 |---|---|
 | §5 unit, deterministic domain | `pnpm test`: @@UNIT@@ |
-| §5 integration over HTTP (auth, RBAC matrix, isolation, CSRF, rate limits, closed bodies) | API suite in `pnpm test`; route coverage @@ROUTES@@ |
+| §5 integration over HTTP (auth, RBAC matrix, isolation, CSRF, rate limits, closed bodies) | API suite in `pnpm test`; route coverage 391 of 400 routes reached; the 9 left are the committed baseline |
 | §5 e2e per role at phone, tablet, desktop; no arbitrary reliance on one-time state | `pnpm e2e`: @@E2E@@ |
 | §6 strict TS, lint `--max-warnings=0`, module boundaries, Conventional Commits, ADRs, secrets | `pnpm typecheck`, `pnpm lint` (new rules: one formatting module, package boundaries, literal copy), CI steps |
 | §8 EN + HI catalogue, `Intl` formatting | `pnpm i18n:check`; e2e `member-hindi-preview`; format module lint rule |
-| §8 states, 360 px, WCAG 2.2 AA | Measured, not yet met: `docs/ux-audit/UX-AUDIT.md` (@@AUDIT@@) |
+| §8 states, 360 px, WCAG 2.2 AA | Measured, not yet met: `docs/ux-audit/UX-AUDIT.md` (41 findings: 0 blocker, 22 major, 16 minor, 3 polish) |
 | §9 Sonar kept; SAMPLE data | No visual change in English; walkthrough screenshots; seed untouched |
 
 Not touched by this phase (unchanged, see GAP-ANALYSIS): §1 problem+json, cursor pagination; §2 tenant keys and RLS;
@@ -45,13 +45,15 @@ no staff flow; S05 owns them.
 
 ## UX walkthrough
 20 screenshots in `phases/S01-screens/` (member, owner, reception; 360 and 1440 px; English and the Hindi preview).
-No sideways overflow on any. Found and fixed: tracked uppercase label styles pulled Devanagari apart ("औ र").
+No sideways overflow on any. Found and fixed: tracked uppercase label styles pulled Devanagari apart ("औ र"); Hindi
+documents are now set without letter-spacing (re-shot). Side effect, accepted: untranslated English labels on a Hindi
+preview screen lose their tracking too.
 Observed, not changed (S12, S05): at 360 px the console's module rail is an icon-only strip and the status strip wraps
 to three rows; the member header truncates the branch name; display type (Anton) has no Devanagari.
 
 ## Known gaps
 `docs/KNOWN-ISSUES.md` (API and data K-01…K-11, console K-20…K-30, tooling K-40…K-43) and
-`docs/ux-audit/findings.json`. Hindi strings are unreviewed drafts. @@ROUTESGAP@@
+`docs/ux-audit/findings.json`. Hindi strings are unreviewed drafts. Floor access ignores the plan's branch rules (K-11, S05). Audit not measured: console reduced motion on 43 routes, console forced states on 6 routes.
 
 ## Open decisions for Aman
 1. PostgreSQL + RLS in S02, or stay on SQLite (PRD-v3 §13.1): needed before S02 starts.
