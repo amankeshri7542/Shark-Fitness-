@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -13,13 +12,22 @@ export const DATA_DIR = resolve(DOCS_DIR, 'data');
 
 /**
  * Screenshots and raw tool output are not committed (PNG and full axe /
- * Lighthouse reports are large). They go to the orchestration folder the
- * phase plan names when it exists on this machine, otherwise beside the
- * tooling (git-ignored). SHARK_AUDIT_SCREENS_DIR overrides both.
+ * Lighthouse reports are large). They go beside the tooling in
+ * `e2e/audit/.out/screens` (git-ignored) unless SHARK_AUDIT_SCREENS_DIR names
+ * another folder.
  */
-const ORCHESTRATION_SCREENS = '/workspace/shark-fitness-orchestration/phases/P10-screens';
 export const SCREENS_DIR = process.env.SHARK_AUDIT_SCREENS_DIR
   ? resolve(process.env.SHARK_AUDIT_SCREENS_DIR)
-  : existsSync(dirname(ORCHESTRATION_SCREENS))
-    ? ORCHESTRATION_SCREENS
-    : resolve(AUDIT_ROOT, '.out/screens');
+  : resolve(AUDIT_ROOT, '.out/screens');
+
+/**
+ * How a screenshot is cited in the data files, the report and findings.json:
+ * `screens/<path under SCREENS_DIR>`, so a citation means the same file on any
+ * machine, wherever its screens folder is.
+ */
+export const SCREENS_PREFIX = 'screens/';
+
+/** `screens/member/home/390x844-dark.png` → the file on this machine. */
+export function screenshotFile(cited) {
+  return resolve(SCREENS_DIR, String(cited).slice(SCREENS_PREFIX.length));
+}

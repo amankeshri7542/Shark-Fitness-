@@ -28,7 +28,7 @@ export interface AdaptRouteResult {
 
 type Pass = 'reflow320' | 'zoom200' | 'textSpacing' | 'motionNormal' | 'motionReduced' | 'motionPreference';
 
-async function pass(browser: Browser, app: App, routes: AuditRoute[], kind: Pass, results: Map<string, AdaptRouteResult>): Promise<void> {
+async function pass(browser: Browser, app: App, routes: AuditRoute[], kind: Pass, results: Map<string, AdaptRouteResult>, flush: () => void): Promise<void> {
   const ids = readIds();
   const base: BrowserContextOptions = { baseURL: process.env.SHARK_E2E_BASE_URL, colorScheme: 'dark', serviceWorkers: 'block' };
   const shape: BrowserContextOptions =
@@ -89,6 +89,7 @@ async function pass(browser: Browser, app: App, routes: AuditRoute[], kind: Pass
       } catch (error) {
         result.errors.push(`${kind}: ${String(error).slice(0, 200)}`);
       }
+      flush();
     }
     await context.close();
   }
@@ -107,7 +108,9 @@ for (const [app, routes] of APPS) {
     const results = new Map<string, AdaptRouteResult>();
     const kinds: Pass[] = ['reflow320', 'zoom200', 'textSpacing', 'motionNormal', 'motionReduced'];
     if (app === 'member') kinds.push('motionPreference');
-    for (const kind of kinds) await pass(browser, app, routes, kind, results);
-    writeData(`adapt-${app}`, [...results.values()]);
+    // Written after every route, so an interrupted run still leaves what it measured.
+    const flush = () => writeData(`adapt-${app}`, [...results.values()]);
+    for (const kind of kinds) await pass(browser, app, routes, kind, results, flush);
+    flush();
   });
 }

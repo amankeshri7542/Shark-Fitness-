@@ -20,7 +20,8 @@ export default defineConfig({
   fullyParallel: false,
   retries: 0,
   // A spec walks every route of an app; each test bounds its own steps.
-  timeout: 45 * 60_000,
+  // SHARK_AUDIT_TEST_TIMEOUT_MIN raises the ceiling on a slow or shared machine.
+  timeout: Number(process.env.SHARK_AUDIT_TEST_TIMEOUT_MIN ?? 45) * 60_000,
   expect: { timeout: 10_000 },
   reporter: [['list']],
   outputDir: './.out/test-results',

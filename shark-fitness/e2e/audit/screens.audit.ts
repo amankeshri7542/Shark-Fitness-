@@ -1,5 +1,5 @@
 import { test, type Browser } from '@playwright/test';
-import { ADMIN_ROUTES, MEMBER_ROUTES, THEMES, VIEWPORTS, WEBSITE_ROUTES, type AuditRoute, type Theme } from './routes';
+import { ADMIN_ROUTES, AUDIT_THEMES, MEMBER_ROUTES, SCREENSHOT_VIEWPORTS, VIEWPORTS, WEBSITE_ROUTES, type AuditRoute, type Theme } from './routes';
 import { citeScreenshot, screenshotPath, writeData } from './lib/out';
 import { applyTheme, readIds, resolvePath, settle, storageStateFor, type Density } from './lib/session';
 import { measureStructure } from './lib/measure';
@@ -28,7 +28,7 @@ export interface CoverageEntry {
   error?: string;
 }
 
-async function capture(browser: Browser, routes: AuditRoute[], theme: Theme, density: Density, coverage: CoverageEntry[]): Promise<void> {
+async function capture(browser: Browser, routes: AuditRoute[], theme: Theme, density: Density, coverage: CoverageEntry[], flush: () => void): Promise<void> {
   const ids = readIds();
   const variant = density === 'compact' ? `${theme}-compact` : theme;
   for (const signedIn of [false, true]) {
@@ -74,7 +74,7 @@ async function capture(browser: Browser, routes: AuditRoute[], theme: Theme, den
         entry.documentTitle = structure.title;
         entry.mains = structure.mains;
         entry.skipLink = structure.skipLink;
-        for (const viewport of VIEWPORTS) {
+        for (const viewport of SCREENSHOT_VIEWPORTS) {
           await page.setViewportSize({ width: viewport.width, height: viewport.height });
           await page.waitForTimeout(350);
           const file = screenshotPath(route.app, route.slug, `${viewport.name}-${variant}.png`);
@@ -86,6 +86,8 @@ async function capture(browser: Browser, routes: AuditRoute[], theme: Theme, den
       }
       page.off('console', onConsole);
       coverage.push(entry);
+      // After every route, so an interrupted run still leaves what it measured.
+      flush();
     }
     await context.close();
   }
@@ -95,19 +97,22 @@ test.describe.configure({ mode: 'serial' });
 
 test('website: every page, five viewports, both themes', async ({ browser }) => {
   const coverage: CoverageEntry[] = [];
-  for (const theme of THEMES) await capture(browser, WEBSITE_ROUTES, theme, 'comfortable', coverage);
-  writeData('coverage-website', coverage);
+  const flush = () => writeData('coverage-website', coverage);
+  for (const theme of AUDIT_THEMES) await capture(browser, WEBSITE_ROUTES, theme, 'comfortable', coverage, flush);
+  flush();
 });
 
 test('member app: every route, five viewports, both themes', async ({ browser }) => {
   const coverage: CoverageEntry[] = [];
-  for (const theme of THEMES) await capture(browser, MEMBER_ROUTES, theme, 'comfortable', coverage);
-  writeData('coverage-member', coverage);
+  const flush = () => writeData('coverage-member', coverage);
+  for (const theme of AUDIT_THEMES) await capture(browser, MEMBER_ROUTES, theme, 'comfortable', coverage, flush);
+  flush();
 });
 
 test('console: every route, five viewports, both themes and compact density', async ({ browser }) => {
   const coverage: CoverageEntry[] = [];
-  for (const theme of THEMES) await capture(browser, ADMIN_ROUTES, theme, 'comfortable', coverage);
-  await capture(browser, ADMIN_ROUTES, 'dark', 'compact', coverage);
-  writeData('coverage-admin', coverage);
+  const flush = () => writeData('coverage-admin', coverage);
+  for (const theme of AUDIT_THEMES) await capture(browser, ADMIN_ROUTES, theme, 'comfortable', coverage, flush);
+  if (AUDIT_THEMES.includes('dark')) await capture(browser, ADMIN_ROUTES, 'dark', 'compact', coverage, flush);
+  flush();
 });

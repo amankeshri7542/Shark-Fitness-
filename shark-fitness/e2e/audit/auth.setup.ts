@@ -6,6 +6,8 @@ import { test } from '../support/fixtures';
 import { API_ROOT } from '../support/paths';
 import { signInToConsole, signInToMemberApp } from '../support/demo';
 import { IDS_FILE, MEMBER_STATE, OWNER_STATE, type Ids } from './lib/session';
+import { writeData } from './lib/out';
+import { ALL_ROUTES, AUDIT_THEMES, SCREENSHOT_VIEWPORTS } from './routes';
 
 /**
  * Signs the demo owner (with two-step sign-in) and the demo member in once and
@@ -72,6 +74,11 @@ test('resolve record ids for detail routes', async ({ browser }) => {
   }
 
   writeFileSync(IDS_FILE, JSON.stringify(ids, null, 2));
+  // The catalogue and the scope of this run, for report.mjs (which is plain Node and cannot import routes.ts).
+  writeData('routes', {
+    scope: { viewports: SCREENSHOT_VIEWPORTS.map((v) => v.name), themes: AUDIT_THEMES },
+    routes: ALL_ROUTES.map((route) => ({ app: route.app, slug: route.slug, path: route.path, title: route.title, screen: route.screen, key: Boolean(route.key), public: Boolean(route.public) })),
+  });
   await owner.close();
   await member.close();
 });

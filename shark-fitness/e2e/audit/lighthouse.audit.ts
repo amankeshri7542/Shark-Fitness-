@@ -54,6 +54,11 @@ test('Lighthouse: website pages, member Home/Book/Workout, console sign-in and C
   const baseURL = process.env.SHARK_E2E_BASE_URL!;
   const ids = readIds();
   const results: LighthouseResult[] = [];
+  if (process.env.SHARK_AUDIT_LIGHTHOUSE === 'off') {
+    // Recorded, so the report says "not run" instead of showing stale scores.
+    writeData('lighthouse', TARGETS.map(({ route, preset }) => ({ app: route.app, slug: route.slug, url: route.path, preset, skipped: 'switched off (SHARK_AUDIT_LIGHTHOUSE=off)' })));
+    return;
+  }
   const env = { ...process.env, CHROME_PATH: chromium.executablePath() };
   for (const { route, preset } of TARGETS) {
     const url = `${baseURL}${resolvePath(route, ids)}`;
@@ -108,6 +113,7 @@ test('Lighthouse: website pages, member Home/Book/Workout, console sign-in and C
       .filter((a) => a.scoreDisplayMode === 'binary' && a.score === 0)
       .map((a) => ({ id: a.id, title: a.title, score: a.score }));
     results.push(result);
+    writeData('lighthouse', results);
   }
   writeData('lighthouse', results);
 });

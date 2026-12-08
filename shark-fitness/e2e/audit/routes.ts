@@ -175,3 +175,24 @@ export const PRIMARY_VIEWPORT: Record<App, Viewport> = {
   member: VIEWPORTS[3]!,
   admin: VIEWPORTS[0]!,
 };
+
+/**
+ * Scope knobs for a slow or shared machine (README "Running part of the
+ * audit"). Unset, the audit covers everything; set, the data files say which
+ * viewports and themes were measured, and the report shows exactly that.
+ * - SHARK_AUDIT_VIEWPORTS: screenshot viewports by name or width, e.g. `1440,360` or `1440x900,360x800`;
+ * - SHARK_AUDIT_THEMES: `dark`, `light` or `dark,light`.
+ * The per-route checks (axe, targets, states, reflow) keep their fixed
+ * viewports whatever is chosen here: those are measurements, not pictures.
+ */
+function chosen<T>(all: T[], value: string | undefined, variable: string, matches: (item: T, wanted: string) => boolean): T[] {
+  if (value === undefined || value.trim() === '') return all;
+  const wanted = value.split(',').map((part) => part.trim()).filter(Boolean);
+  const picked = all.filter((item) => wanted.some((w) => matches(item, w)));
+  const unknown = wanted.filter((w) => !all.some((item) => matches(item, w)));
+  if (unknown.length > 0 || picked.length === 0) throw new Error(`${variable}: unknown value(s) ${unknown.join(', ') || value}`);
+  return picked;
+}
+
+export const SCREENSHOT_VIEWPORTS: Viewport[] = chosen(VIEWPORTS, process.env.SHARK_AUDIT_VIEWPORTS, 'SHARK_AUDIT_VIEWPORTS', (v, w) => v.name === w || String(v.width) === w);
+export const AUDIT_THEMES: Theme[] = chosen(THEMES, process.env.SHARK_AUDIT_THEMES, 'SHARK_AUDIT_THEMES', (t, w) => t === w);

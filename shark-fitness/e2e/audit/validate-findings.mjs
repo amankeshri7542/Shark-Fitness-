@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import console from 'node:console';
 import process from 'node:process';
-import { SCREENS_DIR } from './lib/paths.mjs';
+import { SCREENS_DIR, screenshotFile } from './lib/paths.mjs';
 import { compareCounts, countFindings, formatCounts, parseReportCounts, validateFindings } from './lib/findings.mjs';
 
 const [jsonArg, reportArg] = process.argv.slice(2);
@@ -19,8 +19,7 @@ const reportPath = resolve(reportArg ?? resolve(dirname(jsonPath), 'UX-AUDIT.md'
 const findings = JSON.parse(readFileSync(jsonPath, 'utf8'));
 
 // Screenshots are not committed. When this machine has them, every cited one must exist.
-const screensRoot = dirname(dirname(SCREENS_DIR)); // …/shark-fitness-orchestration
-const screenshotExists = existsSync(SCREENS_DIR) ? (cited) => existsSync(resolve(screensRoot, cited)) : undefined;
+const screenshotExists = existsSync(SCREENS_DIR) ? (cited) => existsSync(screenshotFile(cited)) : undefined;
 
 const errors = validateFindings(findings, { screenshotExists });
 const counts = countFindings(Array.isArray(findings) ? findings : []);

@@ -8,7 +8,7 @@
     "e2e:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit && tsc --noEmit -p audit",
     "store-screenshots": "playwright test --config playwright.capture.config.ts",
-    "test": "node --test audit/test/",
+    "test": "node --test \"audit/test/*.test.mjs\"",
     "audit": "node audit/run.mjs"
   },
   "devDependencies": {

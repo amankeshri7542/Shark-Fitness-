@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, type Browser } from '@playwright/test';
-import { ADMIN_ROUTES, MEMBER_ROUTES, PRIMARY_VIEWPORT, THEMES, VIEWPORTS, WEBSITE_ROUTES, type App, type AuditRoute, type Theme, type Viewport } from './routes';
+import { ADMIN_ROUTES, AUDIT_THEMES, MEMBER_ROUTES, PRIMARY_VIEWPORT, VIEWPORTS, WEBSITE_ROUTES, type App, type AuditRoute, type Theme, type Viewport } from './routes';
 import { writeData, writeRaw } from './lib/out';
 import { applyTheme, readIds, resolvePath, settle, storageStateFor, type Density } from './lib/session';
 import { measureTargets, type TargetMeasurement } from './lib/measure';
@@ -63,7 +63,7 @@ async function scan(
   viewport: Viewport,
   density: Density,
   options: { axe: boolean; targets: boolean },
-  out: { axe: AxeRouteResult[]; targets: TargetRouteResult[] },
+  out: { axe: AxeRouteResult[]; targets: TargetRouteResult[]; flush: () => void },
 ): Promise<void> {
   const ids = readIds();
   const variant = density === 'compact' ? `${theme}-compact` : theme;
@@ -129,39 +129,53 @@ async function scan(
           out.axe.push({ app, slug: route.slug, screen: route.screen, theme, viewport: viewport.name, variant, violations: [], incomplete: [], passes: 0, error: String(error).slice(0, 300) });
         }
       }
+      // After every route, so an interrupted run still leaves what it measured.
+      out.flush();
     }
     await context.close();
   }
 }
 
+function collector(app: App): { axe: AxeRouteResult[]; targets: TargetRouteResult[]; flush: () => void } {
+  const axe: AxeRouteResult[] = [];
+  const targets: TargetRouteResult[] = [];
+  return {
+    axe,
+    targets,
+    flush: () => {
+      writeData(`axe-${app}`, axe);
+      writeData(`targets-${app}`, targets);
+    },
+  };
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test('website: axe in both themes at phone and desktop width, target sizes', async ({ browser }) => {
-  const out = { axe: [] as AxeRouteResult[], targets: [] as TargetRouteResult[] };
-  for (const theme of THEMES) {
-    await scan(browser, 'website', WEBSITE_ROUTES, theme, PRIMARY_VIEWPORT.website, 'comfortable', { axe: true, targets: theme === 'dark' }, out);
+  const out = collector('website');
+  for (const theme of AUDIT_THEMES) {
+    await scan(browser, 'website', WEBSITE_ROUTES, theme, PRIMARY_VIEWPORT.website, 'comfortable', { axe: true, targets: theme === AUDIT_THEMES[0] }, out);
     await scan(browser, 'website', WEBSITE_ROUTES, theme, VIEWPORTS[0]!, 'comfortable', { axe: true, targets: false }, out);
   }
-  writeData('axe-website', out.axe);
-  writeData('targets-website', out.targets);
+  out.flush();
 });
 
 test('member app: axe in both themes, target sizes', async ({ browser }) => {
-  const out = { axe: [] as AxeRouteResult[], targets: [] as TargetRouteResult[] };
-  for (const theme of THEMES) {
-    await scan(browser, 'member', MEMBER_ROUTES, theme, PRIMARY_VIEWPORT.member, 'comfortable', { axe: true, targets: theme === 'dark' }, out);
+  const out = collector('member');
+  for (const theme of AUDIT_THEMES) {
+    await scan(browser, 'member', MEMBER_ROUTES, theme, PRIMARY_VIEWPORT.member, 'comfortable', { axe: true, targets: theme === AUDIT_THEMES[0] }, out);
   }
-  writeData('axe-member', out.axe);
-  writeData('targets-member', out.targets);
+  out.flush();
 });
 
 test('console: axe in both themes and compact, target sizes at desktop, compact and tablet', async ({ browser }) => {
-  const out = { axe: [] as AxeRouteResult[], targets: [] as TargetRouteResult[] };
-  for (const theme of THEMES) {
-    await scan(browser, 'admin', ADMIN_ROUTES, theme, PRIMARY_VIEWPORT.admin, 'comfortable', { axe: true, targets: theme === 'dark' }, out);
+  const out = collector('admin');
+  for (const theme of AUDIT_THEMES) {
+    await scan(browser, 'admin', ADMIN_ROUTES, theme, PRIMARY_VIEWPORT.admin, 'comfortable', { axe: true, targets: theme === AUDIT_THEMES[0] }, out);
   }
-  await scan(browser, 'admin', ADMIN_ROUTES, 'dark', PRIMARY_VIEWPORT.admin, 'compact', { axe: true, targets: true }, out);
-  await scan(browser, 'admin', ADMIN_ROUTES, 'dark', VIEWPORTS[2]!, 'comfortable', { axe: false, targets: true }, out);
-  writeData('axe-admin', out.axe);
-  writeData('targets-admin', out.targets);
+  if (AUDIT_THEMES.includes('dark')) {
+    await scan(browser, 'admin', ADMIN_ROUTES, 'dark', PRIMARY_VIEWPORT.admin, 'compact', { axe: true, targets: true }, out);
+    await scan(browser, 'admin', ADMIN_ROUTES, 'dark', VIEWPORTS[2]!, 'comfortable', { axe: false, targets: true }, out);
+  }
+  out.flush();
 });

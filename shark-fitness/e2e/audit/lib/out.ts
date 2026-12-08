@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
-import { AUDIT_ROOT, DATA_DIR, SCREENS_DIR } from './paths.mjs';
+import { dirname, relative, resolve, sep } from 'node:path';
+import { AUDIT_ROOT, DATA_DIR, SCREENS_DIR, SCREENS_PREFIX } from './paths.mjs';
 
 export { AUDIT_ROOT, DATA_DIR, SCREENS_DIR };
 
@@ -13,7 +13,7 @@ export function screenshotPath(...parts: string[]): string {
 
 /** How a screenshot is cited in the report and findings.json. */
 export function citeScreenshot(file: string): string {
-  return `phases/P10-screens/${relative(SCREENS_DIR, file)}`;
+  return `${SCREENS_PREFIX}${relative(SCREENS_DIR, file).split(sep).join('/')}`;
 }
 
 /** Compact, reviewable results committed under docs/ux-audit/data/. */

@@ -102,7 +102,7 @@ async function observe(page: import('@playwright/test').Page): Promise<Omit<Stat
   });
 }
 
-async function walk(browser: Browser, app: App, routes: AuditRoute[], results: StateRouteResult[]): Promise<void> {
+async function walk(browser: Browser, app: App, routes: AuditRoute[], results: StateRouteResult[], flush: () => void): Promise<void> {
   const ids = readIds();
   const viewport = PRIMARY_VIEWPORT[app];
   const signedIn = routes.filter((r) => storageStateFor(r));
@@ -170,6 +170,8 @@ async function walk(browser: Browser, app: App, routes: AuditRoute[], results: S
       await context.close().catch(() => undefined);
     }
     results.push(result);
+    // After every route, so an interrupted run still leaves what it measured.
+    flush();
   }
 }
 
@@ -177,12 +179,10 @@ test.describe.configure({ mode: 'serial' });
 
 test('member app: forced loading, empty, error, permission and offline states', async ({ browser }) => {
   const results: StateRouteResult[] = [];
-  await walk(browser, 'member', MEMBER_ROUTES, results);
-  writeData('states-member', results);
+  await walk(browser, 'member', MEMBER_ROUTES, results, () => writeData('states-member', results));
 });
 
 test('console: forced loading, empty, error, permission and offline states', async ({ browser }) => {
   const results: StateRouteResult[] = [];
-  await walk(browser, 'admin', ADMIN_ROUTES, results);
-  writeData('states-admin', results);
+  await walk(browser, 'admin', ADMIN_ROUTES, results, () => writeData('states-admin', results));
 });

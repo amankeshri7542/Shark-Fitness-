@@ -10,7 +10,9 @@ export const STATUSES = ['open', 'fixed', 'wontfix'];
 
 const ID = /^UX-(ADM|MEM|WEB)-(\d{3})$/;
 const WCAG = /^[1-4]\.\d{1,2}\.\d{1,2}$/;
-const PRD = /PRD|UX-[AM]\d{2}|DESIGN\.md|PF-|§/;
+const PRD = /PRD|UX-[AM]\d{2}|DESIGN\.md|ENGINEERING-STANDARDS|PF-|§/;
+/** `screens/<app>/<slug>/<file>.png`, as lib/out.ts cites them. */
+const SCREENSHOT = /^screens\/[\w.-]+(\/[\w.-]+)*\.png$/;
 
 const nonEmpty = (v) => typeof v === 'string' && v.trim().length > 0;
 
@@ -48,7 +50,7 @@ export function validateFindings(findings, { screenshotExists } = {}) {
     if (!ev || typeof ev !== 'object') errors.push(`${at}: evidence is required`);
     else {
       if (!nonEmpty(ev.screenshot)) errors.push(`${at}: evidence.screenshot is required`);
-      else if (!/^phases\/P1\d-screens\/.+\.png$/.test(ev.screenshot)) errors.push(`${at}: evidence.screenshot must be a phases/P10-screens/….png path`);
+      else if (!SCREENSHOT.test(ev.screenshot) || ev.screenshot.includes('..')) errors.push(`${at}: evidence.screenshot must be a screens/….png path (relative to the audit's screens folder)`);
       else if (screenshotExists && !screenshotExists(ev.screenshot)) errors.push(`${at}: evidence.screenshot ${ev.screenshot} does not exist`);
       if (!nonEmpty(ev.selector) && !nonEmpty(ev.measurement)) errors.push(`${at}: evidence needs a selector or a measurement`);
     }
