@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Shark Fitness v2 phase runner (amankeshri7542/Shark-Fitness-). Orchestration only: all product code is written by
-Claude Code (claude-fable-5-2, --effort xhigh, headless -p). Ported from indians-gym-orchestration/runner.py (8 Dec 2026)
+Claude Code (claude-opus-5-5, --effort xhigh, headless -p). Ported from indians-gym-orchestration/runner.py (8 Dec 2026)
 with: git/gh network calls under `timeout`, phase 'base' and extra 'merge' refs, Shark ports/env, per-process model pins.
 
 Usage: runner.py | runner.py --sync-state [msg] | runner.py --push-phase | runner.py --status
@@ -18,7 +18,7 @@ REPO = pathlib.Path("/workspace/shark-fitness-repo")
 WT_ROOT = pathlib.Path("/workspace/sf-wt")
 LOGS = ORCH / "logs"; PHASES = ORCH / "phases"; PR = ORCH / "pr"
 STATE = ORCH / "state.json"
-MODEL = "claude-fable-5-2"   # `--model fable` resolves to this id (checked 8 Dec 2026 via modelUsage)
+MODEL = "claude-opus-5-5"   # Aman, 9 Dec 2026 02:24 IST: both builds on Opus 5.5, no Fable
 EFFORT = "xhigh"   # Claude Code effort level "Extra high" (levels: low, medium, high, xhigh, max); also exported as CLAUDE_CODE_EFFORT_LEVEL so subagents inherit it
 FIRST_BASE = "integration/features"
 STATE_BRANCH = "orchestration/state"
@@ -40,7 +40,7 @@ ENV = dict(os.environ, COREPACK_HOME="/home/box/.corepack", CI="1", TZ="Asia/Kol
            PATH=f"{NODE_DIR}/bin:/home/box/.local/bin:" + os.environ.get("PATH", ""))
 for k in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY"): ENV.pop(k, None)   # no paid API calls from tests
 
-for k in ("CLAUDE_CODE_SUBAGENT_MODEL","ANTHROPIC_DEFAULT_SONNET_MODEL","ANTHROPIC_DEFAULT_HAIKU_MODEL","ANTHROPIC_DEFAULT_OPUS_MODEL","ANTHROPIC_SMALL_FAST_MODEL","ANTHROPIC_MODEL"): ENV[k] = MODEL   # Fable only, incl. subagents/background tasks (per process; ~/.claude/settings.json untouched)
+for k in ("CLAUDE_CODE_SUBAGENT_MODEL","ANTHROPIC_DEFAULT_SONNET_MODEL","ANTHROPIC_DEFAULT_HAIKU_MODEL","ANTHROPIC_DEFAULT_OPUS_MODEL","ANTHROPIC_SMALL_FAST_MODEL","ANTHROPIC_MODEL"): ENV[k] = MODEL   # Opus only, incl. subagents/background tasks (per process; ~/.claude/settings.json untouched)
 ENV["CLAUDE_CODE_EFFORT_LEVEL"] = EFFORT
 LIMIT_RE = re.compile(r"usage limit|hit your [\w -]*limit|limit reached|limit .{0,3}resets|resets \d|5-hour|weekly limit|rate[ _-]?limit|429|overloaded|quota", re.I)
 SYNC_GLOBS = ["runner.py", "start-runner.sh", "checks.sh", "phases.json", "state.json", "STATUS.md", "PHASE-PLAN.md", "DECISIONS.md",
