@@ -16,6 +16,7 @@ export default defineConfig({
       { find: /^@shark\/contracts$/, replacement: fileURLToPath(new URL('../../packages/contracts/src/index.ts', import.meta.url)) },
       { find: /^@shark\/domain$/, replacement: fileURLToPath(new URL('../../packages/domain/src/index.ts', import.meta.url)) },
       { find: /^@shark\/design-tokens$/, replacement: fileURLToPath(new URL('../../packages/design-tokens/src/index.ts', import.meta.url)) },
+      { find: /^@shark\/i18n$/, replacement: fileURLToPath(new URL('../../packages/i18n/src/index.ts', import.meta.url)) },
     ],
     dedupe: ['react', 'react-dom'],
   },

@@ -3,6 +3,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import astro from 'eslint-plugin-astro';
+import noLiteralCopy from './eslint-rules/no-literal-copy.js';
 
 /**
  * One flat config for the whole workspace. `pnpm lint` runs it from the
@@ -10,6 +11,21 @@ import astro from 'eslint-plugin-astro';
  * fails the build exactly like an error does. Rules are chosen for
  * correctness, not style — formatting is not enforced.
  */
+/**
+ * Files whose user-facing strings have moved to the i18n catalogue
+ * (`src/i18n/en.ts`, rendered with `t()`; docs/adr/0005-i18n-foundation.md).
+ * In these files hard-coded copy in JSX is an error. The list only grows:
+ * add a file in the same change that converts it.
+ */
+const I18N_CONVERTED = [
+  'apps/member-pwa/src/main.tsx',
+  'apps/member-pwa/src/ui/shell.tsx',
+  'apps/member-pwa/src/ui/MoreMenu.tsx',
+  'apps/member-pwa/src/ui/OfflineBanner.tsx',
+  'apps/member-pwa/src/ui/UpdateBar.tsx',
+  'apps/admin-web/src/ui/shell.tsx',
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -103,6 +119,13 @@ export default tseslint.config(
     },
   },
 
+  // The i18n ratchet (see I18N_CONVERTED above).
+  {
+    files: I18N_CONVERTED,
+    plugins: { shark: { rules: { 'no-literal-copy': noLiteralCopy } } },
+    rules: { 'shark/no-literal-copy': 'error' },
+  },
+
   // The public website (Astro): .astro components are linted by the Astro
   // plugin; the browser scripts they ship run in the browser.
   ...astro.configs.recommended,
@@ -125,6 +148,7 @@ export default tseslint.config(
       'apps/api/**/*.ts',
       'packages/**/*.ts',
       'scripts/**/*.{js,mjs}',
+      'eslint-rules/**/*.{js,mjs}',
       'apps/api/scripts/**/*.mjs',
       'apps/*/scripts/**/*.mjs',
       '*.config.{js,ts}',

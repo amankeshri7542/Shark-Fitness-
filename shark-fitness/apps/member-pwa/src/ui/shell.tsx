@@ -8,6 +8,7 @@ import { useCopy, useViewer } from '../lib/store';
 import { useConnection } from '../lib/realtime';
 import { useOutboxCount } from '../lib/outbox';
 import { appPath } from '../lib/paths';
+import { useT, type MessageKey } from '../lib/i18n';
 
 /* The five nav marks from the prototype, kept as clip-paths so they stay
    crisp at any density and tint with a single colour. */
@@ -16,7 +17,7 @@ const NAV = [
   {
     to: '/pass',
     key: null,
-    label: 'Pass',
+    label: 'shell.nav.pass' satisfies MessageKey,
     clip:
       'polygon(0 0,12% 0,12% 100%,0 100%,0 0,24% 0,36% 0,36% 100%,24% 100%,24% 0,48% 0,60% 0,60% 100%,48% 100%,48% 0,72% 0,88% 0,88% 100%,72% 100%,72% 0,100% 0,100% 100%,94% 100%,94% 0)',
   },
@@ -27,18 +28,19 @@ const NAV = [
 
 export function BottomNav() {
   const copy = useCopy('shell');
+  const t = useT();
   const pathname = appPath(useRouterState({ select: (s) => s.location.pathname }));
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t('shell.nav.label')}
       className="sf-safe-bottom sf-inset-x relative flex-none border-t border-line bg-hull"
     >
       <div className="sf-column flex">
       {NAV.map((item) => {
         const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
         const colour = active ? 'var(--sf-sonar)' : 'var(--sf-foam-45)';
-        const label = 'key' in item && item.key ? copy(item.key) : (item as { label: string }).label;
+        const label = 'key' in item && item.key ? copy(item.key) : t((item as { label: MessageKey }).label);
 
         return (
           <Link
@@ -85,20 +87,21 @@ export function AppHeader({ branchName }: { branchName: string }) {
   const viewer = useViewer();
   const connection = useConnection();
   const queued = useOutboxCount();
+  const t = useT();
 
   const status =
     queued > 0
-      ? { tone: 'warn' as const, label: `${queued} queued` }
+      ? { tone: 'warn' as const, label: t('shell.status.queued', { count: queued }) }
       : connection === 'open'
-        ? { tone: 'accent' as const, label: 'Live' }
+        ? { tone: 'accent' as const, label: t('shell.status.live') }
         : connection === 'connecting'
-          ? { tone: 'neutral' as const, label: 'Syncing' }
-          : { tone: 'warn' as const, label: 'Offline' };
+          ? { tone: 'neutral' as const, label: t('shell.status.syncing') }
+          : { tone: 'warn' as const, label: t('shell.status.offline') };
 
   return (
     <header className="sf-safe-top sf-safe-x relative flex-none border-b border-line">
       <div className="sf-column flex items-center gap-2.5 pb-2 pt-2.5">
-      <span className="font-display text-[22px] uppercase leading-none tracking-[0.06em]">Shark</span>
+      <span className="font-display text-[22px] uppercase leading-none tracking-[0.06em]">{t('shell.brand')}</span>
       <span
         aria-hidden="true"
         className="h-1.5 w-[22px]"
@@ -116,7 +119,7 @@ export function AppHeader({ branchName }: { branchName: string }) {
       <NotificationBell />
       <Link
         to="/profile"
-        aria-label="Your profile and settings"
+        aria-label={t('shell.profile.link')}
         className="grid h-11 w-11 flex-none place-items-center border border-line-strong font-utility text-[12px] font-semibold tracking-[0.04em] hover:border-sonar hover:text-sonar"
       >
         {viewer?.initials ?? '··'}
@@ -138,6 +141,7 @@ function NotificationBell() {
     staleTime: 60_000,
   });
   const unread = data?.unread ?? 0;
+  const t = useT();
 
   useEffect(() => {
     const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
@@ -145,7 +149,7 @@ function NotificationBell() {
     else void nav.clearAppBadge?.().catch(() => undefined);
   }, [unread]);
 
-  const label = unread > 0 ? `Notifications, ${unread} unread` : 'Notifications';
+  const label = unread > 0 ? t('shell.notifications.unread', { count: unread }) : t('shell.notifications.link');
   return (
     <Link
       to="/notifications"
@@ -166,7 +170,7 @@ function NotificationBell() {
           data-testid="unread-badge"
           className="absolute -right-px -top-px min-w-[18px] bg-sonar px-1 text-center font-utility text-[10px] font-semibold leading-[18px] text-on-accent"
         >
-          {unread > 99 ? '99+' : unread}
+          {unread > 99 ? t('shell.notifications.overflow') : unread}
         </span>
       ) : null}
     </Link>

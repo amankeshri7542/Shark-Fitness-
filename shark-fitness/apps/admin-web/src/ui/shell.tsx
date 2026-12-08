@@ -6,6 +6,7 @@ import { formatTime } from '@shark/domain/format';
 import { Button, Chip, LiveDot, cx } from './console';
 import { useAdmin, useBranchTimeZone, usePermission, useViewer } from '../lib/store';
 import { useConnection, useOnline } from '../lib/realtime';
+import { navLabel, useT } from '../lib/i18n';
 
 /* Each module gets a mark rather than an icon font — a clip-path shape in the
    same vocabulary as the member app's nav, so the two products read as one. */
@@ -37,10 +38,11 @@ export function Rail() {
   const viewer = useViewer();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const modules = viewer ? navFor(viewer.role) : [];
+  const t = useT();
 
   return (
     <nav
-      aria-label="Modules"
+      aria-label={t('shell.rail.label')}
       className="bridge-rail row-span-2 flex flex-col overflow-y-auto border-r border-line bg-hull"
     >
       {/* Below 1100px the rail is 60px of icons. The wordmark is wider than
@@ -50,15 +52,15 @@ export function Rail() {
           accessibility tree so the landmark is still called something. */}
       <div className="bridge-rail-brand flex flex-none items-center gap-2 border-b border-line px-3.5 py-3">
         <span className="bridge-rail-label font-display text-[18px] uppercase leading-none tracking-[0.06em]">
-          Shark
+          {t('shell.brand')}
         </span>
-        <span className="sr-only">Shark Ops</span>
+        <span className="sr-only">{t('shell.brandFull')}</span>
         <span
           aria-hidden="true"
           className="h-1 w-4 flex-none"
           style={{ background: 'repeating-linear-gradient(90deg, var(--sf-sonar) 0 2px, transparent 2px 6px)' }}
         />
-        <span className="bridge-rail-label font-utility text-[9px] uppercase tracking-[0.16em] text-foam-35">Ops</span>
+        <span className="bridge-rail-label font-utility text-[9px] uppercase tracking-[0.16em] text-foam-35">{t('shell.brandSuffix')}</span>
       </div>
 
       <div className="bridge-rail-modules flex flex-1 flex-col">
@@ -69,7 +71,7 @@ export function Rail() {
             <Link
               key={module.key}
               to={module.to}
-              aria-label={module.label}
+              aria-label={navLabel(t, module)}
               aria-current={active ? 'page' : undefined}
               className={cx(
                 'bridge-rail-item relative flex min-h-11 flex-none items-center gap-2.5 border-b border-line-10 px-3.5 py-2.5 transition-colors',
@@ -86,7 +88,7 @@ export function Rail() {
                 style={{ background: colour, clipPath: MARKS[module.key] ?? MARKS.home }}
               />
               <span className="bridge-rail-label font-utility text-[11px] font-semibold uppercase tracking-[0.12em]">
-                {module.label}
+                {navLabel(t, module)}
               </span>
             </Link>
           );
@@ -130,6 +132,7 @@ export function StatusStrip({ alertCount = 0, myTasks = null }: {
   const setDensity = useAdmin((s) => s.setDensity);
   const signOut = useAdmin((s) => s.signOut);
   const navigate = useNavigate();
+  const t = useT();
 
   return (
     <header className="bridge-strip col-start-2 flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-hull px-3.5 py-2">
@@ -142,21 +145,21 @@ export function StatusStrip({ alertCount = 0, myTasks = null }: {
           that cannot do anything and reads as broken. Say nothing instead. */}
       {branches.length === 0 ? null : branches.length === 1 ? (
         <span className="flex items-center gap-2">
-          <span className="font-utility text-[9px] uppercase tracking-[0.16em] text-foam-35">Branch</span>
+          <span className="font-utility text-[9px] uppercase tracking-[0.16em] text-foam-35">{t('shell.branch.label')}</span>
           <span className="font-utility text-[11px] font-semibold uppercase tracking-[0.1em] text-foam">
             {branches[0]?.name}
           </span>
         </span>
       ) : (
         <label className="flex items-center gap-2">
-          <span className="font-utility text-[9px] uppercase tracking-[0.16em] text-foam-35">Branch</span>
+          <span className="font-utility text-[9px] uppercase tracking-[0.16em] text-foam-35">{t('shell.branch.label')}</span>
           <select
-            aria-label="Active branch"
+            aria-label={t('shell.branch.select')}
             className="min-h-8 border border-line bg-panel px-2 py-1 font-utility text-[11px] font-semibold uppercase tracking-[0.1em] text-foam"
             value={activeBranchId ?? ''}
             onChange={(e) => setActiveBranch(e.target.value || null)}
           >
-            <option value="">All branches ({branches.length})</option>
+            <option value="">{t('shell.branch.all', { count: branches.length })}</option>
             {branches.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -171,21 +174,20 @@ export function StatusStrip({ alertCount = 0, myTasks = null }: {
       <span className="flex-1" />
 
       <Button variant="outline" onClick={() => togglePalette(true)} aria-keyshortcuts="Meta+K">
-        Search <span className="ml-1 text-foam-35">⌘K</span>
+        {t('shell.search.open')} <span className="ml-1 text-foam-35">{t('shell.search.shortcut')}</span>
       </Button>
 
       {myTasks ? (
-        <Link to="/tasks" search={{ view: 'mine' }} aria-label={`My tasks: ${myTasks.open} open${myTasks.overdue ? `, ${myTasks.overdue} overdue` : ''}`}>
+        <Link to="/tasks" search={{ view: 'mine' }} aria-label={t('shell.tasks.link', { open: myTasks.open, overdue: myTasks.overdue })}>
           <Chip tone={myTasks.overdue > 0 ? 'bad' : myTasks.open > 0 ? 'accent' : 'neutral'}>
-            My tasks {myTasks.open}
-            {myTasks.overdue > 0 ? ` · ${myTasks.overdue} late` : ''}
+            {t('shell.tasks.chip', { open: myTasks.open, overdue: myTasks.overdue })}
           </Chip>
         </Link>
       ) : null}
 
       {alertCount > 0 ? (
         <Link to="/tasks" search={{ view: 'open' }}>
-          <Chip tone="warn">{alertCount} to act on</Chip>
+          <Chip tone="warn">{t('shell.alerts.toActOn', { count: alertCount })}</Chip>
         </Link>
       ) : null}
       <ConnectionBadge />
@@ -194,18 +196,18 @@ export function StatusStrip({ alertCount = 0, myTasks = null }: {
         type="button"
         onClick={() => setDensity(density === 'compact' ? 'comfortable' : 'compact')}
         className="min-h-8 border border-line-strong px-2 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50 hover:border-sonar hover:text-sonar"
-        aria-label={`Switch to ${density === 'compact' ? 'comfortable' : 'compact'} density`}
+        aria-label={density === 'compact' ? t('shell.density.toComfortable') : t('shell.density.toCompact')}
       >
-        {density === 'compact' ? 'Compact' : 'Comfy'}
+        {density === 'compact' ? t('shell.density.compact') : t('shell.density.comfortable')}
       </button>
 
       <button
         type="button"
         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         className="min-h-8 border border-line-strong px-2 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50 hover:border-sonar hover:text-sonar"
-        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+        aria-label={theme === 'dark' ? t('shell.theme.toLight') : t('shell.theme.toDark')}
       >
-        {theme === 'dark' ? 'Dark' : 'Light'}
+        {theme === 'dark' ? t('shell.theme.dark') : t('shell.theme.light')}
       </button>
 
       {viewer?.userId && viewer.role !== 'owner' ? null : null}
@@ -214,7 +216,7 @@ export function StatusStrip({ alertCount = 0, myTasks = null }: {
         {/* Your account: two-step sign-in and devices, for every role. */}
         <Link
           to="/account"
-          aria-label={`Your account${viewer?.name ? ` (${viewer.name})` : ''}`}
+          aria-label={viewer?.name ? t('shell.account.linkNamed', { name: viewer.name }) : t('shell.account.link')}
           className="flex min-h-8 items-center gap-2 hover:text-sonar"
         >
           <span className="grid h-7 w-7 place-items-center border border-line-strong font-utility text-[10px] font-semibold">
@@ -233,7 +235,7 @@ export function StatusStrip({ alertCount = 0, myTasks = null }: {
             void signOut().then(() => navigate({ to: '/sign-in' }));
           }}
         >
-          Sign out
+          {t('shell.signOut')}
         </Button>
       </div>
     </header>
@@ -248,15 +250,16 @@ export function StatusStrip({ alertCount = 0, myTasks = null }: {
 function ConnectionBadge() {
   const connection = useConnection();
   const online = useOnline();
+  const t = useT();
 
   if (!online) {
-    return <Chip tone="bad">Offline</Chip>;
+    return <Chip tone="bad">{t('shell.connection.offline')}</Chip>;
   }
   if (connection === 'open') {
     return (
       <span className="inline-flex items-center gap-1.5 font-utility text-[9px] uppercase tracking-[0.12em] text-foam-35">
         <LiveDot tone="accent" />
-        Live
+        {t('shell.connection.live')}
       </span>
     );
   }
@@ -264,26 +267,27 @@ function ConnectionBadge() {
     return (
       <span className="inline-flex items-center gap-1.5 font-utility text-[9px] uppercase tracking-[0.12em] text-foam-35">
         <LiveDot tone="neutral" />
-        Reconnecting
+        {t('shell.connection.reconnecting')}
       </span>
     );
   }
-  return <Chip tone="warn">Not live</Chip>;
+  return <Chip tone="warn">{t('shell.connection.notLive')}</Chip>;
 }
 
 /** Impersonation is never quiet — a support session says so, loudly (PF-PLAT-004). */
 export function ImpersonationBanner({ actor, expiresAt }: { actor: string; expiresAt: string }) {
   const timeZone = useBranchTimeZone();
+  const t = useT();
   return (
     <div className="col-span-2 flex items-center gap-3 border-b border-flare bg-wash-flare px-3.5 py-2">
       <span aria-hidden="true" className="text-flare">
         !
       </span>
       <span className="font-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-flare">
-        Support access — {actor} is acting as this account
+        {t('shell.support.acting', { actor })}
       </span>
       <span className="text-[12px] text-foam-65">
-        Every action is audited. Access ends at {formatTime(expiresAt, timeZone)}.
+        {t('shell.support.audited', { time: formatTime(expiresAt, timeZone) })}
       </span>
     </div>
   );

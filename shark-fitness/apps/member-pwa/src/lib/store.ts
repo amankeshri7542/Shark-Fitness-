@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { Branch, Viewer } from '@shark/contracts';
 import { forgetPassCards } from './pass';
-import { PREDATOR_COPY, type CopyKey, type CopySurface, type Register, registerFor } from '@shark/design-tokens';
+import { type CopyKey, type CopySurface, type Register, registerFor } from '@shark/design-tokens';
+import { PREDATOR_VOICE_LOCALES, translatorFor, useT, type T } from './i18n';
 import { ApiError, OfflineError, api, auth, onSessionExpired } from './api';
 import { queryClient } from './query-client';
 import {
@@ -237,13 +238,14 @@ export function useMemberTimeZone(): string {
  */
 export function useCopy(surface: CopySurface): (key: CopyKey) => string {
   const preference = (useSession((s) => s.viewer?.preferences.register) ?? 'predator') as Register;
-  return copyFor(preference, surface);
+  return copyFor(preference, surface, useT());
 }
 
 /** The pure half of `useCopy`, so the plain-only rule is testable without React. */
-export function copyFor(preference: Register, surface: CopySurface): (key: CopyKey) => string {
-  const register = registerFor(preference, surface);
-  return (key: CopyKey) => PREDATOR_COPY[key][register];
+export function copyFor(preference: Register, surface: CopySurface, t: T = translatorFor('en')): (key: CopyKey) => string {
+  // The predator voice exists only in the languages it has been written for.
+  const register = PREDATOR_VOICE_LOCALES.includes(t.locale) ? registerFor(preference, surface) : 'plain';
+  return (key: CopyKey) => t(`tone.${key}.${register}`);
 }
 
 /* — Active workout. Lives here rather than in server cache because it must

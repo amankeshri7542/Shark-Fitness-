@@ -20,11 +20,12 @@
     "perf:baseline": "node scripts/performance-baseline.mjs",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && pnpm test:lint-rules",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "e2e": "pnpm -F @shark/e2e e2e",
-    "e2e:ui": "pnpm -F @shark/e2e e2e:ui"
+    "e2e:ui": "pnpm -F @shark/e2e e2e:ui",
+    "test:lint-rules": "node --test \"eslint-rules/*.test.mjs\""
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
