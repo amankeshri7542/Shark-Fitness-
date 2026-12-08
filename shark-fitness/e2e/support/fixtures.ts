@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Page, type TestInfo } from '@playwright/test';
 import { scanA11y } from './a11y';
 
 export { expect };
@@ -8,6 +8,11 @@ export function clientAddress(seed: string): string {
   let hash = 0;
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return `10.${(hash >>> 16) & 0xff}.${(hash >>> 8) & 0xff}.${(hash & 0xfe) + 1}`;
+}
+
+/** The address this test's own browser context presents (see `extraHTTPHeaders` below). */
+export function testAddress(testInfo: TestInfo): string {
+  return clientAddress(`${testInfo.project.name}:${testInfo.titlePath.join('/')}:${testInfo.retry}`);
 }
 
 /**
@@ -27,7 +32,7 @@ export function clientAddress(seed: string): string {
  */
 export const test = base.extend<{ cspViolations: string[]; a11yScan: void }>({
   extraHTTPHeaders: async ({ extraHTTPHeaders }, use, testInfo) => {
-    await use({ ...extraHTTPHeaders, 'x-forwarded-for': clientAddress(`${testInfo.project.name}:${testInfo.titlePath.join('/')}:${testInfo.retry}`) });
+    await use({ ...extraHTTPHeaders, 'x-forwarded-for': testAddress(testInfo) });
   },
   cspViolations: [
     async ({ context }, use) => {

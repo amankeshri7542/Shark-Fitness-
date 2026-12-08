@@ -29,7 +29,10 @@ export default defineConfig({
   workers: Number(process.env.SHARK_E2E_WORKERS ?? (process.env.CI ? 2 : 4)),
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  // Two retries in CI: owner sign-ins depend on 30-second TOTP steps and a
+  // five-minute challenge, which a paused or overloaded runner can outlast
+  // (docs/KNOWN-ISSUES.md K-40). A spec that needed one is reported as flaky.
+  retries: process.env.CI ? 2 : 0,
   // An owner sign-in may wait up to one 30-second TOTP step for a code the
   // server has not seen yet (support/totp.ts), so a spec gets 60 s.
   timeout: 60_000,

@@ -50,7 +50,13 @@ export async function completeConsoleSignIn(page: Page): Promise<void> {
   await page.getByLabel('Password').fill(DEMO.owner.password);
   await submitSignIn(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Enter your code' })).toBeVisible();
-  await page.getByLabel('Authenticator code').fill(await nextOwnerCode());
+  // The server takes each 30-second code once, so with two workers signing the
+  // owner in, one waits for the next step. That wait is the harness's, not the
+  // product's: give the spec the time back (as submitSignIn does for a 429).
+  const asked = Date.now();
+  const code = await nextOwnerCode();
+  test.info().setTimeout(test.info().timeout + (Date.now() - asked));
+  await page.getByLabel('Authenticator code').fill(code);
   await page.getByRole('button', { name: 'Verify' }).click();
 }
 

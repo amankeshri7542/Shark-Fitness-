@@ -7,9 +7,10 @@
     "e2e": "node run.mjs",
     "e2e:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit && tsc --noEmit -p audit",
-    "store-screenshots": "playwright test --config playwright.capture.config.ts",
+    "store-screenshots": "playwright test --config playwright.capture.config.ts store-screenshots",
     "test": "node --test \"audit/test/*.test.mjs\"",
-    "audit": "node audit/run.mjs"
+    "audit": "node audit/run.mjs",
+    "walkthrough": "playwright test --config playwright.capture.config.ts ux-walkthrough"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

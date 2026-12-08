@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../support/fixtures';
+import { expect, test, testAddress } from '../support/fixtures';
 import { DEMO, submitSignIn } from '../support/demo';
 
 /** The Koramangala branch manager: no two-step sign-in required, so no code to wait for. */
@@ -23,7 +23,7 @@ async function signIn(page: Page): Promise<void> {
  * that session's next request is refused, and its console shows "Session
  * expired" and comes back to the same page after signing in again.
  */
-test('revoking a device ends that session, which returns to the same page after signing in @admin', async ({ browser, page }) => {
+test('revoking a device ends that session, which returns to the same page after signing in @admin', async ({ browser, page }, testInfo) => {
   // The device that will be signed out: deep in the console, with filters in the URL.
   await signIn(page);
   await page.goto('/admin/reports?tab=attendance&from=2026-05-21&to=2026-06-18');
@@ -36,12 +36,15 @@ test('revoking a device ends that session, which returns to the same page after 
   await laptop.getByRole('link', { name: /Your account/ }).click();
   const devices = laptop.getByRole('table', { name: 'Devices signed in as you' });
   await expect(devices.getByText('This device')).toBeVisible();
-  const signOutButtons = devices.getByRole('button', { name: /^Sign out / });
-  await expect(signOutButtons.first()).toBeVisible();
-  const before = await signOutButtons.count();
-  await signOutButtons.first().click();
+  // The first device's own row: the only other session at the address this
+  // test alone presents. The manager has more sessions in a parallel run (the
+  // other project, other specs); signing one of those out would break a spec
+  // that is not this one.
+  const firstDevice = devices.getByRole('row').filter({ hasText: testAddress(testInfo) }).filter({ hasNotText: 'This device' });
+  await expect(firstDevice).toHaveCount(1);
+  await firstDevice.getByRole('button', { name: /^Sign out / }).click();
   await laptop.getByRole('alertdialog').getByRole('button', { name: 'Sign out' }).click();
-  await expect(signOutButtons).toHaveCount(before - 1);
+  await expect(firstDevice).toHaveCount(0);
   await other.close();
 
   // The revoked session is refused by the server…
