@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, api, API_ORIGIN } from '../lib/api';
-import { usePermission } from '../lib/store';
+import { useBranchTimeZone, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
 import { Button, Checkbox, Chip, EmptyState, ErrorState, Field, Label, Metric, Panel, PermissionState, RowOpen, Seam, SelectField, Skeleton, Table, TableScroll, type Tone } from '../ui/console';
 import { ConfirmDialog, Drawer, Modal } from '../ui/overlay';
@@ -696,7 +697,8 @@ function OnlineAttempts({ attempts, events, reconciliation }: {
   events: NonNullable<InvoiceDetail['events']>;
   reconciliation: NonNullable<InvoiceDetail['reconciliation']>;
 }) {
-  const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const timeZone = useBranchTimeZone();
+  const when = (iso: string) => formatDateTime(iso, timeZone, 'short');
   return (
     <Panel title="Online payment attempts">
       <ol className="divide-y divide-line">
@@ -765,6 +767,7 @@ interface DunningView {
 }
 
 function DunningPanel({ invoiceId }: { invoiceId: string }) {
+  const timeZone = useBranchTimeZone();
   const view = useQuery({
     queryKey: ['invoice', invoiceId, 'dunning'],
     queryFn: () => api<DunningView>(`/admin/billing/invoices/${invoiceId}/dunning`),
@@ -788,8 +791,8 @@ function DunningPanel({ invoiceId }: { invoiceId: string }) {
               Attempt {row.attempt} of {data.totalSteps} · {row.channel}
               <span className="block font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
                 {row.sentAt
-                  ? `Told the member ${new Date(row.sentAt).toLocaleString()}`
-                  : `Due ${new Date(row.scheduledFor).toLocaleString()}`}
+                  ? `Told the member ${formatDateTime(row.sentAt, timeZone)}`
+                  : `Due ${formatDateTime(row.scheduledFor, timeZone)}`}
                 {/* The honest bit: what, if anything, was actually submitted. */}
                 {row.retrySubmitted ? ' · charge submitted' : row.retryOutcome ? ' · no charge submitted' : ''}
                 {row.stopReason ? ` · ${row.stopReason.replace(/_/g, ' ')}` : ''}
@@ -813,7 +816,7 @@ function DunningPanel({ invoiceId }: { invoiceId: string }) {
       </ul>
       {data.nextAttemptAt ? (
         <p className="border-t border-line px-3.5 py-2.5 text-[11px] text-foam-45">
-          Next reminder {new Date(data.nextAttemptAt).toLocaleString()}.
+          Next reminder {formatDateTime(data.nextAttemptAt, timeZone)}.
         </p>
       ) : data.escalated ? (
         <p className="border-t border-line px-3.5 py-2.5 text-[11px] text-signal-warn">

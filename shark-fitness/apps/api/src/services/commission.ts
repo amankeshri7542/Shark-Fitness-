@@ -4,7 +4,7 @@ import { branchScope, requirePermission, type RequestContext } from '../lib/cont
 import { audit } from '../lib/audit.js';
 import { invalid, notFound, precondition } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
-import { isoDate, now } from '../lib/time.js';
+import { isoDate, localDayRange, now } from '../lib/time.js';
 import { branchTimeZone } from '../lib/branch-time.js';
 import { loadStaffInScope } from './staff.js';
 
@@ -299,8 +299,10 @@ export function calculateCommission(
   // first in-scope branch's zone keeps a single-branch run exact, and a
   // multi-branch run consistent with how Reports already bound a period.
   const tz = branchTimeZone(ctx.tenantId, scope[0] ?? null);
-  const from = Date.parse(`${input.periodStart}T00:00:00Z`) - tzOffsetMs(input.periodStart, tz);
-  const to = Date.parse(`${input.periodEnd}T23:59:59.999Z`) - tzOffsetMs(input.periodEnd, tz);
+  // Inclusive bounds: the first and last millisecond of the local period.
+  const period = localDayRange(input.periodStart, input.periodEnd, tz);
+  const from = period.from;
+  const to = period.to - 1;
 
   const events = [
     ...posEarnings(ctx.tenantId, from, to, scope),
@@ -416,18 +418,6 @@ export function calculateCommission(
   return result;
 }
 
-/** The UTC offset of a zone on a given local date, in milliseconds. */
-function tzOffsetMs(isoDay: string, timeZone: string): number {
-  const probe = Date.parse(`${isoDay}T12:00:00Z`);
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit',
-    hour12: false,
-  }).formatToParts(probe);
-  const at = (type: string): number => Number(parts.find((part) => part.type === type)?.value ?? 0);
-  return Date.UTC(at('year'), at('month') - 1, at('day'), at('hour') % 24, at('minute'), at('second')) - probe;
-}
 
 /* ============================================================================
    Approval and payment

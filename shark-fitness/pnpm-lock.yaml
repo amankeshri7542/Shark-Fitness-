@@ -277,6 +277,10 @@ importers:
         version: 7.4.1
 
   apps/website:
+    dependencies:
+      '@shark/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12

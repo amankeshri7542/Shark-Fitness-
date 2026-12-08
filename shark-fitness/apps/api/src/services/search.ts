@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
-import { formatMoney } from '@shark/domain';
+import { formatMoney, formatDateTime } from '@shark/domain';
 import { db, schema } from '../db/client.js';
 import { branchTimeZone } from '../lib/branch-time.js';
 import { branchScope, type RequestContext } from '../lib/context.js';
@@ -157,7 +157,7 @@ export function consoleSearch(ctx: RequestContext, rawQuery: string, types: Sear
       .all()) {
       const branch = branchNames.get(row.session.branchId) ?? '';
       const timeZone = branchTimeZone(ctx.tenantId, row.session.branchId);
-      const when = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone }).format(row.session.startsAt);
+      const when = formatDateTime(row.session.startsAt, timeZone, 'weekday', '12h');
       results.push({
         type: 'class',
         id: row.session.id,

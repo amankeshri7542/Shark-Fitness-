@@ -1,4 +1,5 @@
 import type { PublicBranch, PublicPlan, PublicSite, PublicWeekday } from '@shark/contracts';
+import { formatClock } from '@shark/domain/format';
 import snapshotJson from './snapshot.json';
 
 /**
@@ -321,16 +322,12 @@ export const WEEKDAY_LABEL: Record<PublicWeekday, string> = {
 };
 export const WEEKDAYS: PublicWeekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
-/** "05:00" → "5 am", "18:30" → "6:30 pm". */
+/** "05:00" → "5:00 am", "18:30" → "6:30 pm"; a missing time is blank. */
 export function clock12(time: string | null): string {
-  if (!time) return '';
-  const [h = 0, m = 0] = time.split(':').map(Number);
-  const suffix = h >= 12 && h < 24 ? 'pm' : 'am';
-  const hour = h % 12 === 0 ? 12 : h % 12;
-  return m === 0 ? `${hour} ${suffix}` : `${hour}:${String(m).padStart(2, '0')} ${suffix}`;
+  return time ? formatClock(time, '12h') : '';
 }
 
-/** Collapses identical days: "Mon–Fri 5 am–11 pm", "Sat–Sun 6 am–10 pm". */
+/** Collapses identical days: "Mon–Fri 5:00 am–11:00 pm", "Sat–Sun 6:00 am–10:00 pm". */
 export function hoursSummary(branch: PublicBranch): Array<{ days: string; hours: string }> {
   const short: Record<PublicWeekday, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
   const rows: Array<{ from: PublicWeekday; to: PublicWeekday; hours: string }> = [];
@@ -342,11 +339,6 @@ export function hoursSummary(branch: PublicBranch): Array<{ days: string; hours:
     else rows.push({ from: day, to: day, hours: label });
   }
   return rows.map((r) => ({ days: r.from === r.to ? short[r.from] : `${short[r.from]}–${short[r.to]}`, hours: r.hours }));
-}
-
-/** "15 Aug 2026". */
-export function dayLabel(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 export function branchBySlug(slug: string): PublicBranch | undefined {

@@ -1,5 +1,6 @@
 import type { PublicClasses } from '@shark/contracts';
-import { SPOTS_LABEL, clock12, getJson, publicUrl, shortDay } from './api';
+import { formatCalendarDate, formatClock } from '@shark/domain/format';
+import { SPOTS_LABEL, getJson, publicUrl } from './api';
 import { fieldErrorsFrom, firstInvalid, payload, summary, validate, type Attribution, type FieldErrors, type FormValues } from './form-logic';
 
 /**
@@ -135,7 +136,7 @@ export function mountLeadForm(root: HTMLElement): void {
       none.querySelector('input')!.checked = true;
       classList.append(none);
       for (const item of items) {
-        const label = `${shortDay(item.date)}, ${clock12(item.startTime)}: ${item.name}`;
+        const label = `${formatCalendarDate(item.date, 'weekday')}, ${formatClock(item.startTime, '12h')}: ${item.name}`;
         const detail = item.coach ? `with ${item.coach}` : '';
         classList.append(choice(item.id, label, detail, item.spots, item.spots === 'full'));
       }

@@ -28,7 +28,8 @@ import {
   Toolbar,
 } from '../../ui/console';
 import { Drawer } from '../../ui/overlay';
-import { MOVEMENT_LABEL, Money, StockChip, dateTime, money } from './shared';
+import { MOVEMENT_LABEL, Money, StockChip, dateTime } from './shared';
+import { formatBasisPoints, formatMoney } from '@shark/domain/format';
 
 /* ============================================================================
    Inventory (PF-POS-001, PF-POS-003).
@@ -196,7 +197,7 @@ export default function Inventory({
                     <TD numeric className="text-foam-45">
                       {product.reorderAt}
                     </TD>
-                    <TD numeric>{money(product.priceMinor)}</TD>
+                    <TD numeric>{formatMoney(product.priceMinor)}</TD>
                     <TD numeric className="text-foam-65">
                       <Money minor={product.costMinor} />
                     </TD>
@@ -315,12 +316,12 @@ function ProductDrawer({
       <dl className="grid grid-cols-2 gap-px bg-line">
         <Fact label="On hand" value={String(product.onHand)} />
         <Fact label="Reorder at" value={String(product.reorderAt)} />
-        <Fact label="Price" value={money(product.priceMinor)} />
-        <Fact label="Tax" value={`${(product.taxRateBp / 100).toFixed(0)}%`} />
-        <Fact label="Cost" value={product.costMinor === null ? null : money(product.costMinor)} />
+        <Fact label="Price" value={formatMoney(product.priceMinor)} />
+        <Fact label="Tax" value={formatBasisPoints(product.taxRateBp, 0)} />
+        <Fact label="Cost" value={product.costMinor === null ? null : formatMoney(product.costMinor)} />
         <Fact
           label="Stock value"
-          value={product.valuationMinor === null ? null : money(product.valuationMinor)}
+          value={product.valuationMinor === null ? null : formatMoney(product.valuationMinor)}
         />
         <Fact label="Supplier" value={product.supplierName ?? '—'} />
         <Fact label="Barcode" value={product.barcode ?? '—'} />
@@ -460,7 +461,7 @@ function ProductDrawer({
                         {row.unitCostMinor === null ? (
                           <span className="text-foam-35">—</span>
                         ) : (
-                          money(row.unitCostMinor)
+                          formatMoney(row.unitCostMinor)
                         )}
                       </TD>
                     ) : null}

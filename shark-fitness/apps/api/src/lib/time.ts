@@ -3,6 +3,8 @@
  * user-facing date is computed in the *branch's* timezone, never the server's.
  */
 
+import { formatDate } from '@shark/domain';
+
 export const now = (): number => Date.now();
 
 export const iso = (ms: number): string => new Date(ms).toISOString();
@@ -179,15 +181,17 @@ export function startOfWeek(isoDay: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** "2h ago", "yesterday" — used wherever the exact stamp is noise. */
-export function relativeTime(ms: number, from = Date.now()): string {
+/** "2h ago", "yesterday" — used wherever the exact stamp is noise. Past a
+ *  week it is a date, in `timeZone` (the branch's where the caller knows it;
+ *  UTC — the server's zone in every deployment — otherwise). */
+export function relativeTime(ms: number, from = Date.now(), timeZone = 'UTC'): string {
   const delta = from - ms;
   if (delta < MINUTE) return 'just now';
   if (delta < HOUR) return `${Math.floor(delta / MINUTE)}m ago`;
   if (delta < DAY) return `${Math.floor(delta / HOUR)}h ago`;
   if (delta < 2 * DAY) return 'yesterday';
   if (delta < 7 * DAY) return `${Math.floor(delta / DAY)} days ago`;
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(ms);
+  return formatDate(ms, timeZone, 'short');
 }
 
 export function durationLabel(sec: number): string {

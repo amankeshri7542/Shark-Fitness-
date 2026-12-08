@@ -123,7 +123,8 @@ export function publicSite(tenant: PublicTenant): PublicSite {
       totalMinor,
       taxRatePercent: ratePercent(product.taxRateBp),
       taxLabel,
-      priceLabel: formatMoney(totalMinor, product.currency),
+      // A price tag on the website's plan card: ₹2,999, not ₹2,999.00.
+      priceLabel: formatMoney(totalMinor, product.currency, { dropZeroDecimals: true }),
       taxNote: product.taxRateBp > 0 ? `incl. ${ratePercent(product.taxRateBp)} ${taxLabel}` : `no ${taxLabel}`,
       cadenceLabel: cadenceLabel(product.cadence, product.durationDays),
       allBranches: soldAt.length === branchIds.length && (product.access.allBranches || product.access.branchIds.length === 0),

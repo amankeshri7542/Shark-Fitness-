@@ -11,6 +11,7 @@ import type {
   RevenueReport,
   TrainerReport,
 } from '@shark/contracts';
+import { formatDate, formatNumber } from '@shark/domain/format';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { useBranchTimeZone, usePermission, useAdmin } from '../lib/store';
 import { useOnline } from '../lib/realtime';
@@ -67,13 +68,17 @@ const PRESETS = [
   { key: '365', label: 'Last 12 months', days: 365 },
 ];
 
-export const isoDayInZone = (atMs: number, timeZone: string): string =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(atMs);
+/**
+ * The calendar day `atMs` falls on in `timeZone`, as YYYY-MM-DD. That day is
+ * the UTC day or one either side of it, and three consecutive days never share
+ * a day of the month, so the zone's day of the month (read through the one
+ * formatting module) picks the right one.
+ */
+export const isoDayInZone = (atMs: number, timeZone: string): string => {
+  const dayOfMonth = Number.parseInt(formatDate(atMs, timeZone, 'short'), 10);
+  const utcDay = new Date(atMs).toISOString().slice(0, 10);
+  return [0, -1, 1].map((days) => addCalendarDays(utcDay, days)).find((day) => Number(day.slice(8)) === dayOfMonth) ?? utcDay;
+};
 
 const addCalendarDays = (isoDay: string, days: number): string => {
   const date = new Date(`${isoDay}T00:00:00Z`);
@@ -295,7 +300,7 @@ export default function ReportsScreen() {
           open
           onClose={() => setExported(null)}
           title="Export ready"
-          kicker={`${exported.rows.toLocaleString('en-IN')} rows`}
+          kicker={`${formatNumber(exported.rows)} rows`}
           footer={
             <>
               <Button variant="ghost" onClick={() => setExported(null)}>
@@ -321,7 +326,7 @@ export default function ReportsScreen() {
         >
           <div className="flex flex-col gap-3 p-4">
             <p className="text-[13px] leading-relaxed text-foam-80">
-              {exported.rows.toLocaleString('en-IN')} rows for {from} to {to}. This is the complete filtered set, not
+              {formatNumber(exported.rows)} rows for {from} to {to}. This is the complete filtered set, not
               the page on screen.
             </p>
             <p className="text-[11px] leading-relaxed text-foam-45">

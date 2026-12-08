@@ -3,7 +3,7 @@ import { and, asc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { channels } from '@shark/contracts';
-import { classifyCancellation, evaluateEligibility } from '@shark/domain';
+import { classifyCancellation, evaluateEligibility, formatCalendarDate, formatDate, formatMoney } from '@shark/domain';
 import { db, schema, transact } from '../../db/client.js';
 import { ctxOf } from '../../middleware/index.js';
 import { requireBranch } from '../../lib/context.js';
@@ -228,9 +228,9 @@ scheduleRoutes.get('/', validate('query', ListQuery), (c) => {
     const dayDate = new Date(dayMs).toISOString().slice(0, 10);
     return {
       date: dayDate,
-      weekday: new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short' }).format(dayMs),
+      weekday: formatCalendarDate(dayDate, 'dayOfWeek'),
       dayNo: Number(dayDate.slice(8, 10)),
-      monthLabel: new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short' }).format(dayMs),
+      monthLabel: formatCalendarDate(dayDate, 'monthShort'),
       isToday: dayDate === today,
       sessionCount: stripCounts.get(dayDate) ?? 0,
     };
@@ -363,7 +363,7 @@ scheduleRoutes.get('/', validate('query', ListQuery), (c) => {
           name: session.name,
           trainerName: session.trainerName ?? 'Coach',
           localDate: isoDate(session.startsAt, offerTz),
-          dateLabel: new Intl.DateTimeFormat('en-GB', { timeZone: offerTz, weekday: 'long', day: 'numeric', month: 'long' }).format(session.startsAt),
+          dateLabel: formatDate(session.startsAt, offerTz, 'dayLong'),
           localTime: localTime(session.startsAt, offerTz),
           offerExpiresAt: new Date(entry.offerExpiresAt!).toISOString(),
           creditsRequired: payingCash ? 0 : session.creditsRequired,
@@ -384,12 +384,7 @@ scheduleRoutes.get('/', validate('query', ListQuery), (c) => {
       .filter((b) => ctx.branchIds.includes(b.id)),
     date,
     today,
-    dateLabel: new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'UTC',
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }).format(Date.parse(`${date}T12:00:00Z`)),
+    dateLabel: formatCalendarDate(date, 'dayLong'),
     days,
     category: query.category ?? 'all',
     categories: [
@@ -593,7 +588,7 @@ scheduleRoutes.delete('/booking/:id', (c) => {
       message:
         outcome.state === 'late_cancelled'
           ? feeMinor > 0
-            ? `Cancelled after the deadline, so the class credit is used and a late cancellation fee of ₹${(feeMinor / 100).toLocaleString('en-IN')} applies.`
+            ? `Cancelled after the deadline, so the class credit is used and a late cancellation fee of ${formatMoney(feeMinor, 'INR', { dropZeroDecimals: true })} applies.`
             : 'Cancelled after the deadline, so the class credit is used. There is no fee this time.'
           : booking.creditsUsed > 0
             ? 'Cancelled in time. Your class credit is back.'

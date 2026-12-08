@@ -265,10 +265,10 @@ export function taxInvoiceFilename(title: string, number: string): string {
   return `${title === 'Tax invoice' ? 'tax-invoice' : 'invoice'}-${number.replace(/[^a-zA-Z0-9_-]/g, '')}.txt`;
 }
 
-/** Rupees always to the paisa on a tax invoice: "₹24,999.00", never "₹24,999". */
+/** Rupees always to the paisa on a tax invoice: "₹24,999.00", never "₹24,999"
+ *  (formatMoney's default, the same rule every amount on every surface uses). */
 function money(minor: number, currency: string): string {
-  if (currency !== 'INR') return formatMoney(minor, currency);
-  return `₹${(minor / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return formatMoney(minor, currency);
 }
 
 const clean = (value: string) => value.replace(/[\r\n\t]/g, ' ');

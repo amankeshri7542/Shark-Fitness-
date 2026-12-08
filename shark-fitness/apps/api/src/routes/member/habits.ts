@@ -3,14 +3,7 @@ import { and, desc, eq, gte, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { channels } from '@shark/contracts';
-import {
-  blocksAutomation,
-  computeStreak,
-  nutritionSafety,
-  scanForSafety,
-  type SafetyCategory,
-  type SafetySignal,
-} from '@shark/domain';
+import { blocksAutomation, computeStreak, nutritionSafety, scanForSafety, type SafetyCategory, type SafetySignal, formatCalendarDate, formatDate } from '@shark/domain';
 import { db, schema, transact } from '../../db/client.js';
 import { queueNotification } from '../../services/notifications/service.js';
 import { ctxOf } from '../../middleware/index.js';
@@ -396,12 +389,7 @@ habitsRoutes.get('/', (c) => {
     today: {
       date: scope.today,
       weekStart,
-      label: new Intl.DateTimeFormat('en-GB', {
-        timeZone: scope.tz,
-        weekday: 'long',
-        day: 'numeric',
-        month: 'short',
-      }).format(now()),
+      label: formatDate(now(), scope.tz, 'weekdayLong'),
     },
     optedOut,
     module: {
@@ -734,9 +722,7 @@ habitsRoutes.get('/check-in', (c) => {
 });
 
 function formatDay(isoDay: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    Date.parse(`${isoDay}T00:00:00Z`),
-  );
+  return formatCalendarDate(isoDay, 'short');
 }
 
 /* ————————————————————————————————————————————————————————————

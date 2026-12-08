@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { AppError } from '../lib/errors.js';
 import { clientIp } from '../middleware/index.js';
 import { handleRazorpayWebhook, WEBHOOK_MAX_BYTES } from '../services/payments/webhooks.js';
@@ -10,13 +11,19 @@ import { handleRazorpayWebhook, WEBHOOK_MAX_BYTES } from '../services/payments/w
  */
 export const webhookRoutes = new Hono();
 
-webhookRoutes.post('/razorpay', async (c) => {
-  const declared = Number(c.req.header('content-length') ?? '0');
-  if (declared > WEBHOOK_MAX_BYTES) throw new AppError('PAYLOAD_TOO_LARGE', 'That webhook body is too large.');
+// Counted as the body streams in: a chunked request without Content-Length is
+// refused at the limit instead of being buffered whole first (P09-SEC-02).
+const webhookBodyLimit = bodyLimit({
+  maxSize: WEBHOOK_MAX_BYTES,
+  onError: () => {
+    throw new AppError('PAYLOAD_TOO_LARGE', 'That webhook body is too large.');
+  },
+});
+
+webhookRoutes.post('/razorpay', webhookBodyLimit, async (c) => {
   // The signature covers the exact bytes Razorpay sent: read them raw, before
   // anything parses or re-serialises the body.
   const rawBody = await c.req.text();
-  if (Buffer.byteLength(rawBody) > WEBHOOK_MAX_BYTES) throw new AppError('PAYLOAD_TOO_LARGE', 'That webhook body is too large.');
   const outcome = await handleRazorpayWebhook({
     rawBody,
     signature: c.req.header('x-razorpay-signature'),

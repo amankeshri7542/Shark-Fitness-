@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { api } from '../lib/api';
 import { navFor } from '@shark/domain';
+import { formatTime } from '@shark/domain/format';
 import { Button, Chip, LiveDot, cx } from './console';
-import { useAdmin, usePermission, useViewer } from '../lib/store';
+import { useAdmin, useBranchTimeZone, usePermission, useViewer } from '../lib/store';
 import { useConnection, useOnline } from '../lib/realtime';
 
 /* Each module gets a mark rather than an icon font — a clip-path shape in the
@@ -272,6 +273,7 @@ function ConnectionBadge() {
 
 /** Impersonation is never quiet — a support session says so, loudly (PF-PLAT-004). */
 export function ImpersonationBanner({ actor, expiresAt }: { actor: string; expiresAt: string }) {
+  const timeZone = useBranchTimeZone();
   return (
     <div className="col-span-2 flex items-center gap-3 border-b border-flare bg-wash-flare px-3.5 py-2">
       <span aria-hidden="true" className="text-flare">
@@ -281,7 +283,7 @@ export function ImpersonationBanner({ actor, expiresAt }: { actor: string; expir
         Support access — {actor} is acting as this account
       </span>
       <span className="text-[12px] text-foam-65">
-        Every action is audited. Access ends at {new Date(expiresAt).toLocaleTimeString('en-GB')}.
+        Every action is audited. Access ends at {formatTime(expiresAt, timeZone)}.
       </span>
     </div>
   );

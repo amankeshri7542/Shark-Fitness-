@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import type { Compared, ReportKind, ReportMeta } from '@shark/contracts';
+import { formatBasisPoints, formatMoney, formatNumber } from '@shark/domain/format';
 import { Chip, Freshness, Label, cx } from '../../ui/console';
 
 /* ============================================================================
@@ -14,18 +15,17 @@ import { Chip, Freshness, Label, cx } from '../../ui/console';
 /** Integer minor units to a readable amount. Money never becomes a float. */
 export function money(minor: number | null | undefined, currency = 'INR'): string {
   if (minor === null || minor === undefined) return '—';
-  const symbol = currency === 'INR' ? '₹' : `${currency} `;
-  return `${symbol}${(minor / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return formatMoney(minor, currency);
 }
 
 /** Basis points to a percentage. Null stays absent rather than becoming 0%. */
 export function pct(bp: number | null | undefined, digits = 1): string {
   if (bp === null || bp === undefined) return '—';
-  return `${(bp / 100).toFixed(digits)}%`;
+  return formatBasisPoints(bp, digits);
 }
 
 export const count = (n: number | null | undefined): string =>
-  n === null || n === undefined ? '—' : n.toLocaleString('en-IN');
+  n === null || n === undefined ? '—' : formatNumber(n);
 
 /**
  * A figure's movement against the period before it.
@@ -41,7 +41,7 @@ export function Delta({ of, invert = false }: { of: Compared; invert?: boolean }
   if (of.changeBp === null) {
     return (
       <span className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
-        was {of.previous.toLocaleString('en-IN')}
+        was {formatNumber(of.previous)}
       </span>
     );
   }

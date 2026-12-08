@@ -1,9 +1,11 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { runtimeConfig } from './lib/config.js';
 import { readinessCheck } from './lib/readiness.js';
 import { authenticate, errorHandler, logger, memberOnly, rateLimit, requestId, staffOnly } from './middleware/index.js';
 import { allowedOrigins, csrfProtection, securityHeaders } from './lib/security.js';
+import { AppError } from './lib/errors.js';
 
 import { accountRecoveryRoutes } from './routes/account-recovery.js';
 import { clientErrorRoutes } from './routes/client-errors.js';
@@ -109,6 +111,23 @@ app.use(
   }),
 );
 app.use('/v1/*', csrfProtection);
+
+/**
+ * Every request body is capped while it streams in, before any handler reads
+ * it (P09-SEC-02). Without this a chunked request with no Content-Length made
+ * `c.req.text()`/`json()` buffer whatever it was sent — on routes reachable
+ * without signing in. The largest JSON body (a roster import) is ~300 KB; the
+ * two file-upload routes carry their own 10 MB limit and are skipped here.
+ */
+export const DEFAULT_BODY_LIMIT_BYTES = 1024 * 1024;
+const UPLOAD_PATHS = [/^\/v1\/member\/media\/uploads\/?$/, /^\/v1\/member\/messages\/[^/]+\/attachments\/?$/];
+const defaultBodyLimit = bodyLimit({
+  maxSize: DEFAULT_BODY_LIMIT_BYTES,
+  onError: () => {
+    throw new AppError('PAYLOAD_TOO_LARGE', 'That request is too large.');
+  },
+});
+app.use('/v1/*', (c, next) => (UPLOAD_PATHS.some((path) => path.test(c.req.path)) ? next() : defaultBodyLimit(c, next)));
 
 app.onError(errorHandler);
 app.notFound((c) =>

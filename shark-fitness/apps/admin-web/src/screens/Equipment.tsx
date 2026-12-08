@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatCalendarDate, formatDate, formatMoney } from '@shark/domain/format';
 import { ApiError, OfflineError, api } from '../lib/api';
-import { useAdmin, useBranchScope, usePermission } from '../lib/store';
+import { useAdmin, useBranchScope, useBranchTimeZone, usePermission } from '../lib/store';
 import { useOnline } from '../lib/realtime';
 import { Page } from '../ui/shell';
 import { Button, Chip, EmptyState, ErrorState, Field, Label, Metric, Panel, PermissionState, Seam, SelectField as ConsoleSelectField, Skeleton, Table, TableScroll, Toolbar, type Tone } from '../ui/console';
@@ -221,7 +222,7 @@ export default function EquipmentScreen() {
         <MetricCell label="Open work" value={data.metrics.openWorkOrders} detail={`${data.metrics.safetyIssues} safety`} tone={data.metrics.safetyIssues > 0 ? 'bad' : 'warn'} />
         <MetricCell label="Overdue service" value={data.metrics.overdueMaintenance} detail="Due date passed" tone={data.metrics.overdueMaintenance > 0 ? 'warn' : 'good'} />
         <MetricCell label="Downtime · 30 days" value={data.metrics.downtimeDays30} detail="Equipment days" tone={data.metrics.downtimeDays30 > 0 ? 'warn' : 'good'} />
-        <MetricCell label="Maintenance cost" value={formatMinor(data.metrics.maintenanceCost30dMinor)} detail="Opened in 30 days" tone="default" />
+        <MetricCell label="Maintenance cost" value={formatMoney(data.metrics.maintenanceCost30dMinor)} detail="Opened in 30 days" tone="default" />
         <MetricCell label="Task completion" value={`${data.metrics.taskCompletionPct}%`} detail={`${data.metrics.completedTasks}/${data.metrics.totalTasks} tasks`} tone={data.metrics.taskCompletionPct >= 80 ? 'good' : 'warn'} />
       </Seam>
 
@@ -249,7 +250,7 @@ export default function EquipmentScreen() {
                       </td>
                       <td><div className="text-[12px]">{item.area}</div><div className="text-[11px] text-foam-35">{item.branchName}</div></td>
                       <td>
-                        <div className="text-[11px] text-foam-65">{item.nextServiceDue ? `Due ${dateLabel(item.nextServiceDue)}` : 'No date recorded'}</div>
+                        <div className="text-[11px] text-foam-65">{item.nextServiceDue ? `Due ${formatCalendarDate(item.nextServiceDue)}` : 'No date recorded'}</div>
                         {item.overdue ? <Chip tone="warn" className="mt-1">overdue</Chip> : <Chip tone="good" className="mt-1">on schedule</Chip>}
                       </td>
                       <td className="font-display text-[16px] tabular-nums">{item.openWorkOrders}</td>
@@ -298,6 +299,7 @@ function MetricCell({ label, value, detail, tone }: { label: string; value: Reac
 
 function WorkOrderCard({ order, canManage, online, isPending, onComplete }: { order: WorkOrderRow; canManage: boolean; online: boolean; isPending: boolean; onComplete: (resolutionNote: string) => void }) {
   const [resolutionNote, setResolutionNote] = useState('');
+  const timeZone = useBranchTimeZone();
   return (
     <article className="p-3.5">
       <div className="flex items-start gap-2">
@@ -305,7 +307,7 @@ function WorkOrderCard({ order, canManage, online, isPending, onComplete }: { or
         <Chip tone={SEVERITY_TONE[order.severity] ?? 'neutral'}>{order.severity}</Chip>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5"><Chip tone={STATE_TONE[order.state] ?? 'neutral'}>{order.state.replace(/_/g, ' ')}</Chip>{order.overdue ? <Chip tone="bad">overdue</Chip> : null}{order.needsReassignment ? <Chip tone="warn">needs reassignment</Chip> : null}{order.duplicateOfId ? <Chip tone="warn">possible duplicate</Chip> : null}{order.restricted ? <Chip tone="bad">restricted details</Chip> : null}</div>
-      <div className="mt-2 text-[11px] text-foam-45">Reported by {order.reportedByName} · {order.assigneeName ? `assigned to ${order.assigneeName}` : 'unassigned'} · opened {dateLabel(order.openedAt)}</div>
+      <div className="mt-2 text-[11px] text-foam-45">Reported by {order.reportedByName} · {order.assigneeName ? `assigned to ${order.assigneeName}` : 'unassigned'} · opened {formatDate(order.openedAt, timeZone)}</div>
       {order.description ? <p className="mt-2 border-t border-line pt-2 text-[11px] leading-relaxed text-foam-65">{order.description}</p> : null}
       {canManage && order.state !== 'done' && order.state !== 'cancelled' ? <div className="mt-3 flex items-end gap-2"><Field label="Resolution note" value={resolutionNote} onChange={(event) => setResolutionNote(event.target.value)} placeholder="What was fixed and verified?" className="min-w-0 flex-1" /><Button variant="outline" onClick={() => onComplete(resolutionNote.trim())} disabled={!online || isPending || !resolutionNote.trim()}>{isPending ? 'Closing…' : 'Close work order'}</Button></div> : null}
     </article>
@@ -313,10 +315,11 @@ function WorkOrderCard({ order, canManage, online, isPending, onComplete }: { or
 }
 
 function TaskCard({ task, canManage, online, isPending, onComplete }: { task: FacilityTaskRow; canManage: boolean; online: boolean; isPending: boolean; onComplete: () => void }) {
+  const timeZone = useBranchTimeZone();
   return (
     <article className="bg-hull p-3.5">
       <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><div className="text-[13px]">{task.title}</div><div className="mt-1 font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">{task.branchName} · {task.cadence}</div></div><Chip tone={STATE_TONE[task.state] ?? 'neutral'}>{task.state}</Chip></div>
-      <div className="mt-2 text-[11px] text-foam-45">Due {dateLabel(task.nextDueAt)} · {task.assigneeName ? task.assigneeName : 'unassigned'}</div>
+      <div className="mt-2 text-[11px] text-foam-45">Due {formatDate(task.nextDueAt, timeZone)} · {task.assigneeName ? task.assigneeName : 'unassigned'}</div>
       {task.branchState === 'temporarily_closed' ? <Chip tone="neutral" className="mt-2">branch temporarily closed</Chip> : null}
       {task.overdue ? <Chip tone="warn" className="mt-2">overdue</Chip> : null}
       <ul className="mt-2 space-y-1 text-[11px] text-foam-65">{task.checklist.slice(0, 4).map((item) => <li key={item}><span aria-hidden="true" className="mr-1 text-sonar">□</span>{item}</li>)}{task.checklist.length > 4 ? <li className="text-foam-35">+{task.checklist.length - 4} more checks</li> : null}</ul>
@@ -456,14 +459,6 @@ function SelectField({ label, value, onChange, options }: { label: string; value
       options={options.map(([optionValue, optionLabel]) => ({ value: optionValue, label: optionLabel }))}
     />
   );
-}
-
-function dateLabel(value: string): string {
-  return new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-function formatMinor(value: number): string {
-  return `₹${Math.round(value / 100).toLocaleString('en-IN')}`;
 }
 
 function toLocalInput(value: number): string {

@@ -1,12 +1,13 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import type { PublicBranch } from '@shark/contracts';
+import { formatCalendarDate } from '@shark/domain/format';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import PlanCard from '../../components/PlanCard.astro';
 import WeeklyTimetable from '../../components/WeeklyTimetable.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { branches, branchExtra, dayLabel, hoursSummary, plansAt, WEEKDAY_LABEL, WEEKDAYS, clock12 } from '../../content/site';
+import { branches, branchExtra, hoursSummary, plansAt, WEEKDAY_LABEL, WEEKDAYS, clock12 } from '../../content/site';
 import { breadcrumbs, exerciseGym } from '../../lib/schema';
 
 export const getStaticPaths = (() => branches.map((branch) => ({ params: { slug: branch.slug }, props: { branch } }))) satisfies GetStaticPaths;
@@ -72,7 +73,7 @@ const branchPlans = plansAt(branch.id).filter((p) => p.kind === 'membership');
           </table>
           {
             branch.holidays.length > 0 ? (
-              <p class="muted">Closed on {branch.holidays.map(dayLabel).join(', ')}.</p>
+              <p class="muted">Closed on {branch.holidays.map((day) => formatCalendarDate(day)).join(', ')}.</p>
             ) : null
           }
         </div>

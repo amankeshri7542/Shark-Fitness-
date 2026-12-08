@@ -19,17 +19,4 @@ export async function getJson<T>(path: string, timeoutMs = 6_000): Promise<T> {
   }
 }
 
-/** "Thu 26 Nov". */
-export function shortDay(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-}
-
-/** "18:30" → "6:30 pm". */
-export function clock12(time: string): string {
-  const [h = 0, m = 0] = time.split(':').map(Number);
-  const suffix = h >= 12 ? 'pm' : 'am';
-  const hour = h % 12 === 0 ? 12 : h % 12;
-  return m === 0 ? `${hour} ${suffix}` : `${hour}:${String(m).padStart(2, '0')} ${suffix}`;
-}
-
 export const SPOTS_LABEL: Record<string, string> = { available: 'Spaces', few_left: 'Few left', full: 'Full' };

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatNumber } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
 import { usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
@@ -319,7 +320,7 @@ export default function MemberDetailScreen() {
                     <tr key={w.id}>
                       <td className="text-[13px]">{w.title}</td>
                       <td className="text-[12px] text-foam-45">{w.relativeTime}</td>
-                      <td data-numeric>{w.volumeKg.toLocaleString('en-IN')} kg</td>
+                      <td data-numeric>{formatNumber(w.volumeKg)} kg</td>
                       <td data-numeric>{w.sets}</td>
                       <td data-numeric>{w.minutes}m</td>
                     </tr>

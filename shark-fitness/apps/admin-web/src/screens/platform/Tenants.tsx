@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TenantDetail, TenantMeter, TenantStatus, TenantSummary } from '@shark/contracts';
+import { formatDateTime, formatNumber } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
+import { useBranchTimeZone } from '../../lib/store';
 import {
   Button,
   Chip,
@@ -140,6 +142,8 @@ export default function Tenants({ canAdminister }: { canAdminister: boolean }) {
 
 function TenantDialog({ tenantId, canAdminister, onClose }: { tenantId: string; canAdminister: boolean; onClose: () => void }) {
   const queryClient = useQueryClient();
+  // Cross-tenant operator tooling: read in the operator's own tenant default zone.
+  const timeZone = useBranchTimeZone();
   const [status, setStatus] = useState<TenantStatus | ''>('');
   const [reason, setReason] = useState('');
   const [approvedBy, setApprovedBy] = useState('');
@@ -204,8 +208,8 @@ function TenantDialog({ tenantId, canAdminister, onClose }: { tenantId: string; 
                   <li key={m.meter} className="flex items-center gap-3 py-2">
                     <span className="min-w-0 flex-1 truncate text-[13px] capitalize">{m.meter.replace(/_/g, ' ')}</span>
                     <span className="font-utility text-[11px] tabular-nums text-foam-45">
-                      {m.used.toLocaleString('en-IN')}
-                      {m.limit > 0 ? ` / ${m.limit.toLocaleString('en-IN')}` : ''}
+                      {formatNumber(m.used)}
+                      {m.limit > 0 ? ` / ${formatNumber(m.limit)}` : ''}
                     </span>
                     <Chip tone={METER_TONE[m.health]}>
                       {m.health === 'unmetered' ? 'not sold' : m.percent !== null ? `${m.percent}%` : m.health}
@@ -312,7 +316,7 @@ function TenantDialog({ tenantId, canAdminister, onClose }: { tenantId: string; 
                   <li key={`${entry.at}-${i}`} className="py-2">
                     <div className="flex flex-wrap items-baseline gap-2">
                       <span className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
-                        {new Date(entry.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                        {formatDateTime(entry.at, timeZone)}
                       </span>
                       <span className="text-[12px]">{entry.action.replace(/[._]/g, ' ')}</span>
                       <span className="text-[11px] text-foam-45">{entry.actorName}</span>
@@ -337,7 +341,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div>
       <dt className="font-utility text-[9px] uppercase tracking-[0.14em] text-foam-35">{label}</dt>
-      <dd className="mt-0.5 font-display text-[16px] leading-none tabular-nums">{value.toLocaleString('en-IN')}</dd>
+      <dd className="mt-0.5 font-display text-[16px] leading-none tabular-nums">{formatNumber(value)}</dd>
     </div>
   );
 }

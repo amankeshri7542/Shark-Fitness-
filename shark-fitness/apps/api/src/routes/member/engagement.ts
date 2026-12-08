@@ -16,7 +16,7 @@ import { ctxOf } from '../../middleware/index.js';
 import { audit } from '../../lib/audit.js';
 import { emit } from '../../lib/events.js';
 import { id } from '../../lib/ids.js';
-import { DAY, HOUR, MINUTE, daysBetween, isoDate, now, relativeTime } from '../../lib/time.js';
+import { DAY, HOUR, MINUTE, daysBetween, isoDate, now, relativeTime, localHour } from '../../lib/time.js';
 import { conflict, forbidden, invalid, notFound, rateLimited } from '../../lib/errors.js';
 import { requireBranch, type RequestContext } from '../../lib/context.js';
 import { engagementSettings } from '../../services/engagement-settings.js';
@@ -858,7 +858,7 @@ engagementRoutes.get('/', (c) => {
     .from(schema.workouts)
     .where(and(eq(schema.workouts.memberId, ctx.memberId!), eq(schema.workouts.state, 'completed')))
     .all()
-    .filter((r) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: scope.tz, hour: '2-digit', hour12: false }).format(r.startedAt)) < 7).length;
+    .filter((r) => localHour(r.startedAt, scope.tz) < 7).length;
 
   const PROGRESS: Record<string, { have: number; need: number }> = {
     first_session: { have: sessionCount, need: 1 },

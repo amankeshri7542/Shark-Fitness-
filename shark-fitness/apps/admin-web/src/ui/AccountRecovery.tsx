@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
-import { useAdmin } from '../lib/store';
+import { useAdmin, useBranchTimeZone } from '../lib/store';
 import { Button, Field, Panel } from './console';
 
 interface Recovery { recoveryId: string; token: string; expiresAt: string; tenantSlug: string; email: string }
 
 export function AccountRecovery({ memberId, staffId }: { memberId?: string; staffId?: string }) {
   const owner = useAdmin((state) => state.viewer?.role === 'owner');
+  const timeZone = useBranchTimeZone();
   const [currentPassword, setCurrentPassword] = useState('');
   const [reason, setReason] = useState('');
   const [identityVerified, setIdentityVerified] = useState(false);
@@ -35,7 +37,7 @@ export function AccountRecovery({ memberId, staffId }: { memberId?: string; staf
       {error ? <p role="alert" className="text-[12px] text-chum">{error}</p> : null}
       {result ? <>
         <Field label="Private recovery link" value={link} readOnly onFocus={(event) => event.currentTarget.select()} />
-        <p className="text-[12px] text-foam-65">For {result.email}. Expires {new Date(result.expiresAt).toLocaleString()}. A replacement invalidates older links. The recipient privately chooses their password; completion signs out every previous session. Roles, disabled states and membership access do not change.</p>
+        <p className="text-[12px] text-foam-65">For {result.email}. Expires {formatDateTime(result.expiresAt, timeZone)}. A replacement invalidates older links. The recipient privately chooses their password; completion signs out every previous session. Roles, disabled states and membership access do not change.</p>
         <Button variant="ghost" onClick={() => setResult(null)}>Hide recovery link</Button>
       </> : null}
     </div>

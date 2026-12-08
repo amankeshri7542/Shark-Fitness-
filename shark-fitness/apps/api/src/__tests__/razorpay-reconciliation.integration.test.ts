@@ -103,7 +103,7 @@ describe('reconcile-payments', () => {
       items: Array<{ id: string; title: string; invoiceNumber: string; expectedLabel: string; receivedLabel: string; providerPaymentId: string }>;
     };
     const item = list.items.find((entry) => entry.id === exception!.id)!;
-    expect(item).toMatchObject({ title: 'Amount does not match', expectedLabel: '₹295', receivedLabel: '₹1', providerPaymentId: mismatched.payment.id });
+    expect(item).toMatchObject({ title: 'Amount does not match', expectedLabel: '₹295.00', receivedLabel: '₹1.00', providerPaymentId: mismatched.payment.id });
     expect(item.invoiceNumber).toBe(invoiceRow(mismatched.invoiceId).number);
 
     const resolve = (body: unknown, session = owner) => request('POST', `/admin/billing/reconciliation/${exception!.id}/resolve`, session, body);
