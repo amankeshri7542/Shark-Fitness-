@@ -211,6 +211,12 @@ def _track_session(tag, base, cwd, proc, started):
         except Exception: pass
         time.sleep(20)
 
+def wall_sleep(sec):
+    """Sleep by wall clock so box suspends don't stretch the wait."""
+    end = time.time() + sec
+    while time.time() < end:
+        time.sleep(min(30, max(1, end - time.time())))
+
 def run_claude(prompt, tag, cwd, resume=None, max_turns=400, push=None):
     attempt = 0
     base = re.sub(r"-cont\d+$", "", tag); rec = _sess_load(tag)
@@ -260,11 +266,11 @@ def run_claude(prompt, tag, cwd, resume=None, max_turns=400, push=None):
             add_blocker(msg); log(msg)
             sid = res.get("session_id") or latest_session(cwd, started)
             if sid: resume = sid; prompt = "You were interrupted by a usage limit. Continue the task from where you stopped; check your progress file first."
-            time.sleep(1800); drop_blocker(msg)
+            wall_sleep(1800); drop_blocker(msg)
             continue
         if res.get("is_error") and (res.get("num_turns") or 0) <= 1 and not w.killed:
             msg = f"{now()}: {tag} ended at once with an error ({str(res.get('result',''))[:120]}); waiting 10 min then retrying"
-            add_blocker(msg); log(msg); time.sleep(600); drop_blocker(msg)
+            add_blocker(msg); log(msg); wall_sleep(600); drop_blocker(msg)
             continue
         if not res and attempt < 6:
             log(f"claude run {tag} produced no JSON (rc={rc}); retry in 2 min"); time.sleep(120)
