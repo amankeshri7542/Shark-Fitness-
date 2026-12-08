@@ -4,7 +4,7 @@ import { DEMO } from './demo';
 /**
  * Seeded members for specs that change member data (bookings, waitlist,
  * credits, photos, payments, sessions, preferences), so specs running in
- * parallel workers never act as the same person (support/seed-accounts.ts gives
+ * parallel workers never act as the same person (apps/api/src/db/e2e-accounts.ts gives
  * these accounts the demo password).
  *
  * Two pools: the same spec runs on two projects at once (pixel7 and iphone13

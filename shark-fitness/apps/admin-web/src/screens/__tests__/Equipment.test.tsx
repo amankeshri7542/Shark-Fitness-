@@ -188,7 +188,7 @@ describe('Equipment', () => {
     expect(within(registry).getByText('Technogym Run 700 · TG-77812')).toBeInTheDocument();
     expect(within(registry).getByText('out of service')).toBeInTheDocument();
     expect(within(registry).getByRole('button', { name: 'Return to service' })).toBeEnabled();
-    expect(screen.getByText('₹2,500')).toBeInTheDocument();
+    expect(screen.getByText('₹2,500.00')).toBeInTheDocument();
     expect(screen.getByText('3/4 tasks')).toBeInTheDocument();
 
     const orders = screen.getByRole('region', { name: 'Work orders · 1' });

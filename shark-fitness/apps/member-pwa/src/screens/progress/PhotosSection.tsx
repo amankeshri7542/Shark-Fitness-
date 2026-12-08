@@ -1,5 +1,6 @@
 import { useId, useMemo, useState, type ChangeEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatCalendarDate } from '@shark/domain/format';
 import { ApiError, API_ORIGIN, OfflineError, api } from '../../lib/api';
 import { PhotoPreparationError, prepareUpload } from '../../lib/photo';
 import { useOnline } from '../../lib/realtime';
@@ -41,7 +42,7 @@ const POSES = [
 ] as const;
 
 function dateLabel(iso: string): string {
-  return new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return formatCalendarDate(iso);
 }
 
 const src = (photo: PhotoView): string | undefined => (photo.url ? `${API_ORIGIN}${photo.url}` : undefined);

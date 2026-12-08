@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { request, type APIRequestContext } from '@playwright/test';
-import { A11Y_DIR, API_ROOT, E2E_ROOT, OWNER_STATE, STATE_DIR, STATE_FILE, WORKSPACE_ROOT, type RunState } from './support/paths';
+import { A11Y_DIR, API_ROOT, OWNER_STATE, STATE_DIR, STATE_FILE, WORKSPACE_ROOT, type RunState } from './support/paths';
 import { startFakeRazorpay, type FakeRazorpay } from '../apps/api/src/testing/razorpay-fake';
 import { startFakePushService, vapidKeys } from './support/fake-push';
 import { DEMO, E2E_ANDROID } from './support/demo';
@@ -88,7 +88,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       ['src/db/seed.ts'],
       ['src/db/mfa-fixture.ts', '--secret', ownerTotpSecret, '--email', 'owner@sharkfitness.in'],
       // Every seeded member can sign in, so each mutating spec has its own (support/accounts.ts).
-      [resolve(E2E_ROOT, 'support/seed-accounts.ts'), DEMO.member.password],
+      ['src/db/e2e-accounts.ts', DEMO.member.password],
     ];
     for (const [script, ...args] of scripts) {
       const result = spawnSync(process.execPath, ['--import', 'tsx', script!, ...args], { cwd: API_ROOT, env, encoding: 'utf8' });

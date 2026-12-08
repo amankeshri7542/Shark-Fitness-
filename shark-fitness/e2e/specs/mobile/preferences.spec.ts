@@ -24,6 +24,8 @@ async function resetPreferences(email: string): Promise<void> {
   await api.dispose();
 }
 
+// Playwright reads the fixtures a hook wants from the destructuring pattern, so it must be `{}`.
+// eslint-disable-next-line no-empty-pattern
 test.afterEach(async ({}, testInfo) => resetPreferences(memberFor('preferences', testInfo).email));
 
 test('theme switches at once and the next load paints it before the app starts @member', async ({ page }, testInfo) => {

@@ -215,7 +215,8 @@ describe('Commission', () => {
     await userEvent.click(within(lines).getAllByRole('button', { name: 'Correct' })[0]!);
 
     const form = screen.getByRole('region', { name: 'Correct a commission line' });
-    expect(within(form).getByText(/compensating entry of -₹1,200.00/)).toBeInTheDocument();
+    // A negative amount is written with U+2212 before the symbol (@shark/domain/format).
+    expect(within(form).getByText(/compensating entry of −₹1,200\.00/)).toBeInTheDocument();
     const raise = within(form).getByRole('button', { name: 'Raise correction' });
     expect(raise).toBeDisabled();
     await userEvent.type(within(form).getByLabelText('Reason'), 'Member refunded the plan');

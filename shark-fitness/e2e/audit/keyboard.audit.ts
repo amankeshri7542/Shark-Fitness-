@@ -213,7 +213,6 @@ test('scenario 17: keyboard-only admin tasks (find member, record payment, book 
   const dialogOpen = await visible(page, '[aria-label="Record payment"][aria-modal="true"]', 8_000);
   const focusInDialog = dialogOpen && (await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))));
   await walk.record('17.5a', 'Record payment: palette action, then the invoice', 'The palette asks for the invoice, Enter opens the Record payment dialog with focus inside it', invoiceMode && dialogOpen && focusInDialog, `${invoiceMode ? 'Palette switched to "Find the invoice"' : 'Palette did not ask for the invoice'}; dialog ${dialogOpen ? 'open' : 'not open'}; focus ${focusInDialog ? 'inside' : 'outside'} the dialog`);
-  let recorded = false;
   if (dialogOpen) {
     const amount = await page.getByLabel(/amount/i).first().inputValue().catch(() => '');
     if (!amount) {
@@ -225,7 +224,7 @@ test('scenario 17: keyboard-only admin tasks (find member, record payment, book 
     if (box) await walk.press('Space');
     const submit = box && (await walk.tabTo({ name: /^record payment$/i, role: /button/, inside: modal }, 6));
     if (submit) await walk.press('Enter');
-    recorded = submit && (await page.locator(modal).waitFor({ state: 'detached', timeout: 8_000 }).then(() => true).catch(() => false));
+    const recorded = submit && (await page.locator(modal).waitFor({ state: 'detached', timeout: 8_000 }).then(() => true).catch(() => false));
     const after = await text(page, '[role="status"], [role="alert"]');
     await walk.record('17.5b', 'Record payment: amount, method, verification, submit', 'Every field and the confirmation checkbox are reachable in order; Enter on "Record payment" records it, the dialog closes and the result is announced', recorded, `${recorded ? 'Recorded; dialog closed' : 'Not recorded'}${after ? `; live region: "${after}"` : '; no status/alert text announced after recording'}`);
   }

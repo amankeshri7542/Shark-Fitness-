@@ -275,14 +275,22 @@ describe('POST /v1/member/messages/:conversationId/read and /mute', () => {
   });
 
   it('marks the staff replies read without touching the member’s own message', async () => {
+    const aliceUserId = alice.userId!;
+    const messages = () => db.select().from(schema.messages).where(eq(schema.messages.conversationId, conversationId)).all();
+    // The desk's reply already marked Alice's message read (services/inbox.ts
+    // replyInInbox: "the member sees read on their own messages"). Her own
+    // read receipt must leave that row exactly as the desk left it.
+    const ownBefore = messages().find((m) => m.senderUserId === aliceUserId)!;
+    expect(ownBefore.readAt).not.toBeNull();
+    expect(messages().filter((m) => m.senderUserId !== aliceUserId).every((m) => m.readAt === null)).toBe(true);
+
     const response = await call(aliceSession, 'POST', `/v1/member/messages/${conversationId}/read`);
     expect(response.status).toBe(200);
     expect(await json(response)).toEqual({ ok: true, marked: 2, unread: 0 });
 
-    const rows = db.select().from(schema.messages).where(eq(schema.messages.conversationId, conversationId)).all();
-    const aliceUserId = alice.userId!;
+    const rows = messages();
     expect(rows.filter((m) => m.senderUserId !== aliceUserId).every((m) => m.readAt !== null && m.state === 'read')).toBe(true);
-    expect(rows.find((m) => m.senderUserId === aliceUserId)?.readAt).toBeNull();
+    expect(rows.find((m) => m.senderUserId === aliceUserId)).toEqual(ownBefore);
 
     expect(await json(await call(aliceSession, 'POST', `/v1/member/messages/${conversationId}/read`))).toMatchObject({ marked: 0 });
   });

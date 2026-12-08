@@ -1,6 +1,6 @@
 import { expect, test } from '../../support/fixtures';
 import { memberFor } from '../../support/accounts';
-import { DEMO, signInToMemberApp } from '../../support/demo';
+import { signInToMemberApp } from '../../support/demo';
 import { apiAs, waitForMemberWorker } from '../../support/member';
 import { fakeSubscription, type Received } from '../../support/fake-push';
 import { stubPushManager } from '../../support/push-stub';

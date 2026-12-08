@@ -12,7 +12,7 @@ vi.mock('../../lib/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/api')>();
   return { ...actual, api };
 });
-vi.mock('../../lib/store', () => ({ usePermission: () => true }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', usePermission: () => true }));
 vi.mock('../../lib/realtime', () => ({ useOnline: () => true }));
 vi.mock('../../ui/shell', () => ({ Page: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 

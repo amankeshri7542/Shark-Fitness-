@@ -113,7 +113,8 @@ describe('Home', () => {
     expect(screen.getByText('Your day')).toBeInTheDocument();
     // Membership issue first, with the amount and the way to pay.
     expect(screen.getByText('Payment overdue')).toBeInTheDocument();
-    expect(screen.getByText('₹2,950')).toBeInTheDocument();
+    // An amount owed always shows its paise (@shark/domain/format).
+    expect(screen.getByText('₹2,950.00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pay now' }).closest('a')).toHaveAttribute('href', '/billing');
     // Next class, today's session, stats, the coach's note and the challenge.
     expect(screen.getByText('Engine Room')).toBeInTheDocument();

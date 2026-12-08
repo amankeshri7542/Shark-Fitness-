@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock('../../lib/api', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../lib/api')>()), api }));
-vi.mock('../../lib/store', () => ({ useAdmin: (select: (state: Record<string, unknown>) => unknown) => select({ signOut: vi.fn() }) }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', useAdmin: (select: (state: Record<string, unknown>) => unknown) => select({ signOut: vi.fn() }) }));
 
 import { ApiError } from '../../lib/api';
 import { MfaChallengeForm, MfaEnrolmentFlow, QrCode, TwoStepGate, groupKey } from '../TwoStep';

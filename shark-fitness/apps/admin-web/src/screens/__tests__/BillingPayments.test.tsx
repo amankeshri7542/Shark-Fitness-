@@ -10,7 +10,7 @@ vi.mock('../../lib/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/api')>();
   return { ...actual, api: apiMock };
 });
-vi.mock('../../lib/store', () => ({ usePermission: (permission: string) => permissions.granted.has(permission) }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', usePermission: (permission: string) => permissions.granted.has(permission) }));
 
 import { ApiError } from '../../lib/api';
 import { PaymentLinkSection, type PaymentLinkView } from '../billing/PaymentLinkSection';

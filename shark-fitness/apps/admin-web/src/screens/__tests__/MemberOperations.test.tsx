@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 const state = vi.hoisted(() => ({ viewer: { role: 'reception' }, branches: [{ id: 'main', name: 'Main' }], activeBranchId: 'main', allowed: true }));
-vi.mock('../../lib/store', () => ({ usePermission: () => state.allowed, useAdmin: (select: (s: typeof state) => unknown) => select(state) }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', usePermission: () => state.allowed, useAdmin: (select: (s: typeof state) => unknown) => select(state) }));
 vi.mock('../../lib/api', async (original) => ({ ...await original<typeof import('../../lib/api')>(), api: vi.fn() }));
 import { api } from '../../lib/api';
 import { MemberEditor } from '../MemberEditor';

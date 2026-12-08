@@ -16,6 +16,7 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 vi.mock('../../lib/store', () => ({
+  useBranchTimeZone: () => 'Asia/Kolkata',
   useViewer: () => viewerMock() as Viewer | null,
   useAdmin: (selector: (s: unknown) => unknown) =>
     selector({ density: 'comfortable', theme: 'dark', paletteOpen: false }),

@@ -79,6 +79,30 @@ export default tseslint.config(
     },
   },
 
+  // One formatting module (P09, finished in S01): money, numbers and dates
+  // become text only in @shark/domain/format, so every surface writes
+  // `₹1,23,456.00`, `−₹50.00` and `26 Nov 2026` the same way and a locale can
+  // be added in one place (docs/adr/0005-i18n-foundation.md). The API's zone
+  // arithmetic (lib/time.ts) reads Intl parts, it does not format for people.
+  {
+    files: ['apps/*/src/**/*.{ts,tsx,astro}'],
+    // Tests may build an expected value with Intl as an independent oracle.
+    ignores: ['apps/api/src/lib/time.ts', '**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]',
+          message: 'Format money, numbers and dates with @shark/domain/format (formatMoney, formatNumber, formatDate, formatTime, formatCalendarDate), not toLocale*String.',
+        },
+        {
+          selector: ':matches(NewExpression, CallExpression)[callee.object.name="Intl"][callee.property.name=/Format$/]',
+          message: 'Format money, numbers and dates with @shark/domain/format, not a new Intl formatter.',
+        },
+      ],
+    },
+  },
+
   // The public website (Astro): .astro components are linted by the Astro
   // plugin; the browser scripts they ship run in the browser.
   ...astro.configs.recommended,

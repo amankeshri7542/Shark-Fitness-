@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreditAccount, CreditPackOffer } from '@shark/contracts';
+import { formatCalendarDate } from '@shark/domain/format';
 import { api, ApiError, idempotencyKey } from '../../lib/api';
 import type { CheckoutTarget } from '../../lib/checkout';
 import { Sheet } from '../../ui/Sheet';
@@ -25,7 +26,7 @@ const PACK_STATE: Record<string, { label: string; tone: Tone }> = {
 };
 
 function dateLabel(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return formatCalendarDate(iso);
 }
 
 interface PurchaseResult {

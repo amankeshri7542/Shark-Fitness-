@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { MuscleGroup } from '@shark/contracts';
 import { MUSCLE_LABEL, muscleShare, platesPerSide, sessionVolumeKg } from '@shark/domain';
+import { formatNumber } from '@shark/domain/format';
 import { api } from '../lib/api';
 import { enqueue, useOutboxCount } from '../lib/outbox';
 import { useOnline } from '../lib/realtime';
@@ -1233,16 +1234,16 @@ export default function WorkoutScreen() {
                 </div>
                 <div className="flex-1 px-3 py-2.5">
                   <Metric
-                    value={units
-                      .value(
+                    value={formatNumber(
+                      units.value(
                         sessionVolumeKg(
                           active.sets
                             .filter((s) => s.done)
                             .map((s) => ({ weightKg: s.weightKg, reps: s.reps, isWarmup: warmupOf(s) })),
                         ),
                         0,
-                      )
-                      .toLocaleString('en-IN')}
+                      ),
+                    )}
                     unit={units.unit}
                     size="md"
                   />

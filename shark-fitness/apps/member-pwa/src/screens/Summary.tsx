@@ -2,7 +2,8 @@ import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
-import { useCopy } from '../lib/store';
+import { formatDate } from '@shark/domain/format';
+import { useCopy, useMemberTimeZone } from '../lib/store';
 import { haptic, useUnits, type Units } from '../lib/preferences';
 import { readDoneSnapshot, type DoneSnapshot } from './Workout';
 import { ScreenBody, Stack } from '../ui/shell';
@@ -74,6 +75,7 @@ function minutes(sec: number): string {
 }
 
 export default function SummaryScreen() {
+  const timeZone = useMemberTimeZone();
   const { workoutId } = useParams({ from: '/bare/workout/summary/$workoutId' });
   const copy = useCopy('workout');
   const units = useUnits();
@@ -127,7 +129,7 @@ export default function SummaryScreen() {
           </Panel>
 
           <div>
-            <Label>{new Date(snapshot.finishedAt).toLocaleDateString('en-GB')}</Label>
+            <Label>{formatDate(snapshot.finishedAt, timeZone)}</Label>
             <Display size="md" as="h1" className="mt-1">
               {snapshot.title}
             </Display>
@@ -198,7 +200,7 @@ export default function SummaryScreen() {
     <Frame share={shareText(s.title, s.volumeKg, s.durationSec, units)}>
       <Stack>
         <div>
-          <Label>{s.finishedAt ? new Date(s.finishedAt).toLocaleDateString('en-GB') : 'In progress'}</Label>
+          <Label>{s.finishedAt ? formatDate(s.finishedAt, timeZone) : 'In progress'}</Label>
           <Display size="md" as="h1" className="mt-1">
             {s.title}
           </Display>

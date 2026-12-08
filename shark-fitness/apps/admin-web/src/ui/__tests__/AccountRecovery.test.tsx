@@ -5,7 +5,7 @@ import { AccountRecovery } from '../AccountRecovery';
 const apiMock = vi.hoisted(() => vi.fn());
 const actor = vi.hoisted(() => ({ owner: true }));
 vi.mock('../../lib/api', async (original) => ({ ...await original<typeof import('../../lib/api')>(), api: apiMock }));
-vi.mock('../../lib/store', () => ({ useAdmin: () => actor.owner }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', useAdmin: () => actor.owner }));
 beforeEach(() => { apiMock.mockReset(); actor.owner = true; });
 
 it('does not offer recovery authorization to reception or another non-owner', () => {

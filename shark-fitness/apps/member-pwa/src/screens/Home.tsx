@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { formatMoney, formatNumber } from '@shark/domain/format';
 import { useCopy } from '../lib/store';
 import { useUnits } from '../lib/preferences';
 import { InstallBanner } from '../ui/Install';
@@ -84,7 +85,6 @@ interface HomePayload {
   challenge: { id: string; name: string; daysLeft: number; rank: number; score: number; metricLabel: string } | null;
 }
 
-const rupees = (minor: number): string => `₹${(minor / 100).toLocaleString('en-IN')}`;
 
 export default function HomeScreen() {
   const copy = useCopy('home');
@@ -138,7 +138,7 @@ export default function HomeScreen() {
         </div>
         <p className="text-[13px] leading-relaxed text-foam-80">{data.membershipIssue.body}</p>
         {data.outstanding.totalMinor > 0 ? (
-          <p className="font-display text-[22px] leading-none">{rupees(data.outstanding.totalMinor)}</p>
+          <p className="font-display text-[22px] leading-none">{formatMoney(data.outstanding.totalMinor)}</p>
         ) : null}
         <Link to={data.membershipIssue.action.to}>
           <Button variant="cta" size="sm">
@@ -283,7 +283,7 @@ export default function HomeScreen() {
           <Bar className="mt-2.5" value={level.progressPct} height="h-[3px]" />
           <p className="mt-1.5 text-[11px] text-foam-50">
             {level.nextName
-              ? `${level.xpIntoLevel.toLocaleString('en-IN')} / ${level.xpForNextLevel.toLocaleString('en-IN')} to ${level.nextName}`
+              ? `${formatNumber(level.xpIntoLevel)} / ${formatNumber(level.xpForNextLevel)} to ${level.nextName}`
               : 'Top tier reached'}
           </p>
         </SeamCell>
