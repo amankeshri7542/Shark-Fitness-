@@ -1,0 +1,108 @@
+{
+ "phase": "S01",
+ "status": "in_progress",
+ "items": [
+  {
+   "id": 1,
+   "text": "Merge origin/phase/P09-code-review (P08 + P10 already in the branch); conflicts resolved keeping both sides",
+   "status": "done",
+   "evidence": "git merge --no-edit origin/phase/P09-code-review -> 1 conflict (admin-web Equipment.tsx imports), resolved keeping both; merge commit cd9dc8a"
+  },
+  {
+   "id": 2,
+   "text": "Platform docs (PRD-v3, GAP-ANALYSIS, ENGINEERING-STANDARDS, platform-competitors, PHASE-PLAN) present on the branch",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 3,
+   "text": "P08 WIP: each half-done piece finished or dropped deliberately, documented",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 4,
+   "text": "P09 WIP: one formatting module finished (member app + lint rule); enumeration/allowlist tests pass; dropped pieces documented",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 5,
+   "text": "P10 WIP: audit harness finished (report.mjs, unit tests, README), audit run, findings report committed in docs/ux-audit/",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 6,
+   "text": "pnpm typecheck green",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 7,
+   "text": "pnpm lint green",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 8,
+   "text": "pnpm test green (per-package counts)",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 9,
+   "text": "pnpm build green",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 10,
+   "text": "pnpm e2e green without weakening tests",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 11,
+   "text": "GAP-ANALYSIS.md verified row by row against the code, with evidence",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 12,
+   "text": "i18n foundation: @shark/i18n core, EN catalogues + HI scaffolding, t() in member PWA and staff console, lint ratchet, tests",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 13,
+   "text": "CI: ENGINEERING-STANDARDS checks in .github/workflows, no deploy steps",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 14,
+   "text": "Adversarial pass on what S01 built; a regression test for each break",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 15,
+   "text": "UX walkthrough screenshots at 360 px and 1440 px in phases/S01-screens/",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 16,
+   "text": "Docs: docs/phases/S01/PHASE-NOTES.md, ADR, KNOWN-ISSUES.md, pr/S01.md",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 17,
+   "text": "checks.sh prints pass/skip for every step; working tree clean",
+   "status": "todo",
+   "evidence": ""
+  }
+ ]
+}
