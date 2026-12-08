@@ -8,7 +8,7 @@ Last pushes: {}
 
 | Phase | Title | Depends | State | Branch | PR | Checks (runner-verified) | Notes |
 |---|---|---|---|---|---|---|---|
-| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | pending | `phase/S01-integrate-baseline` |  |  |  |
+| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | implementing | `phase/S01-integrate-baseline` |  |  |  |
 | S02 | PostgreSQL 17 + row-level security data layer, tenant-scoped repositories, two-tenant isolation tests | S01 | pending | `phase/S02-postgres-rls` |  |  |  |
 | S03 | SaaS platform: module licences, usage metering, tenant onboarding wizard, regions and franchise hierarchy | S02 | pending | `phase/S03-saas-licences-onboarding` |  |  |  |
 | S04 | Memberships and billing v2: pause-days wallet, transfers, up/downgrade proration, family plans, dunning, UPI autopay (mock) | S03 | pending | `phase/S04-memberships-billing-v2` |  |  |  |
