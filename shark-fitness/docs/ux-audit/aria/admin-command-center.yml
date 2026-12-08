@@ -61,12 +61,12 @@
   - button "Sign out"
 - text: All branches · 3
 - heading "Command" [level=1]
-- text: Live · 11:30 3 payments failed Members in grace lose access when it runs out. Clearing these first is worth more than any renewal call.
+- text: Live · 21:16 3 payments failed Members in grace lose access when it runs out. Clearing these first is worth more than any renewal call.
 - button "Create task"
 - link "Open billing":
   - /url: /admin/billing
   - button "Open billing"
-- text: 2 entry denials in 24 hours Someone was turned away at the door. Worth a look before they stop coming.
+- text: 3 entry denials in 24 hours Someone was turned away at the door. Worth a look before they stop coming.
 - button "Create task"
 - link "Open floor":
   - /url: /admin/floor?filter=denied
@@ -86,33 +86,33 @@
 - link "Open members":
   - /url: /admin/members?risk=high
   - button "Open members"
-- text: Inside now 24 / 285 Floor quiet Busiest hour 09:00 17 arrivals
-- img "Occupancy through the day. 24 of 285 inside now, quiet. Busiest hour 09:00 with 17 arrivals."
+- text: Inside now 25 / 285 Floor quiet Busiest hour 18:00 14 arrivals
+- img "Occupancy through the day. 25 of 285 inside now, quiet. Busiest hour 18:00 with 14 arrivals."
 - text: 00:00 06:00 12:00 18:00 23:00
-- 'link "Active members Definition: Members whose lifecycle is active, trial or corporate, at the branches in scope. 33 Near real-time · 11:30"':
+- 'link "Active members Definition: Members whose lifecycle is active, trial or corporate, at the branches in scope. 33 Near real-time · 21:16"':
   - /url: /admin/members?lifecycle=engaged
-  - text: Active members ⓘ 33 Near real-time · 11:30
-- 'link "Inside now Definition: Open check-in sessions that have not been checked out, within the last six hours. 24 / 285 Live · 11:30"':
+  - text: Active members ⓘ 33 Near real-time · 21:16
+- 'link "Inside now Definition: Open check-in sessions that have not been checked out, within the last six hours. 25 / 285 Live · 21:16"':
   - /url: /admin/floor
-  - text: Inside now ⓘ 24 / 285 Live · 11:30
-- 'link "Joined this month Definition: Members whose join date falls in the current calendar month. 2 Batch · 11:30"':
+  - text: Inside now ⓘ 25 / 285 Live · 21:16
+- 'link "Joined this month Definition: Members whose join date falls in the current calendar month. 0 Batch · 21:16"':
   - /url: /admin/members?joined=this_month
-  - text: Joined this month ⓘ 2 Batch · 11:30
-- 'link "Collected this month Definition: Succeeded payments recorded in the current calendar month, at the branches in scope. ₹36,563.48 63.1% Near real-time · 11:30"':
+  - text: Joined this month ⓘ 0 Batch · 21:16
+- 'link "Collected this month Definition: Succeeded payments recorded in the current calendar month, at the branches in scope. ₹36,563.48 47.5% Near real-time · 21:16"':
   - /url: /admin/billing?state=paid
-  - text: Collected this month ⓘ ₹36,563.48 63.1% Near real-time · 11:30
-- 'link "Outstanding Definition: Invoice totals minus amounts paid, for invoices that are open, part-paid or overdue. ₹17,692.92 Near real-time · 11:30"':
+  - text: Collected this month ⓘ ₹36,563.48 47.5% Near real-time · 21:16
+- 'link "Outstanding Definition: Invoice totals minus amounts paid, for invoices that are open, part-paid or overdue. ₹17,692.92 Near real-time · 21:16"':
   - /url: /admin/billing?state=outstanding
-  - text: Outstanding ⓘ ₹17,692.92 Near real-time · 11:30
-- 'link "Today''s fill rate Definition: Seats booked divided by seats offered across today’s non-cancelled classes. 33% Live · 11:30"':
+  - text: Outstanding ⓘ ₹17,692.92 Near real-time · 21:16
+- 'link "Today''s fill rate Definition: Seats booked divided by seats offered across today’s non-cancelled classes. 33% Live · 21:16"':
   - /url: /admin/schedule
-  - text: Today's fill rate ⓘ 33% Live · 11:30
-- 'link "Open leads Definition: Leads not yet won, lost or disqualified. 24 Near real-time · 11:30"':
+  - text: Today's fill rate ⓘ 33% Live · 21:16
+- 'link "Open leads Definition: Leads not yet won, lost or disqualified. 31 Near real-time · 21:16"':
   - /url: /admin/leads
-  - text: Open leads ⓘ 24 Near real-time · 11:30
-- 'link "Expiring, no renew Definition: Active memberships ending within 30 days with auto-renew switched off. 6 Batch · 11:30"':
+  - text: Open leads ⓘ 31 Near real-time · 21:16
+- 'link "Expiring, no renew Definition: Active memberships ending within 30 days with auto-renew switched off. 6 Batch · 21:16"':
   - /url: /admin/members?expiring=30
-  - text: Expiring, no renew ⓘ 6 Batch · 11:30
+  - text: Expiring, no renew ⓘ 6 Batch · 21:16
 - region "Today's classes":
   - heading "Today's classes" [level=3]
   - table:
@@ -125,77 +125,42 @@
         - columnheader "Fill"
         - columnheader
     - rowgroup:
-      - row "12:00 Deep Mobility HSR Trench Priya Sharma Studio 2 4/18":
-        - cell "12:00"
-        - cell "Deep Mobility HSR Trench"
+      - row "21:00 Reef Yoga HSR Trench Priya Sharma Studio 2 4/18":
+        - cell "21:00"
+        - cell "Reef Yoga HSR Trench"
         - cell "Priya Sharma"
         - cell "Studio 2"
         - cell "4/18"
         - cell
-      - row "12:00 Deep Mobility Indiranagar Reef Priya Sharma Studio 2 7/18":
-        - cell "12:00"
-        - cell "Deep Mobility Indiranagar Reef"
+      - row "21:00 Reef Yoga Indiranagar Reef Priya Sharma Studio 2 7/18":
+        - cell "21:00"
+        - cell "Reef Yoga Indiranagar Reef"
         - cell "Priya Sharma"
         - cell "Studio 2"
         - cell "7/18"
         - cell
-      - row "12:00 Deep Mobility Koramangala Depot Priya Sharma Studio 2 17/18":
-        - cell "12:00"
-        - cell "Deep Mobility Koramangala Depot"
+      - row "21:00 Reef Yoga Koramangala Depot Priya Sharma Studio 2 8/18":
+        - cell "21:00"
+        - cell "Reef Yoga Koramangala Depot"
         - cell "Priya Sharma"
         - cell "Studio 2"
-        - cell "17/18"
-        - cell
-      - row "18:15 Strength Clinic HSR Trench Rehan Ahmed Studio 1 4/24":
-        - cell "18:15"
-        - cell "Strength Clinic HSR Trench"
-        - cell "Rehan Ahmed"
-        - cell "Studio 1"
-        - cell "4/24"
-        - cell
-      - row "18:15 Strength Clinic Indiranagar Reef Rehan Ahmed Studio 1 7/24":
-        - cell "18:15"
-        - cell "Strength Clinic Indiranagar Reef"
-        - cell "Rehan Ahmed"
-        - cell "Studio 1"
-        - cell "7/24"
-        - cell
-      - row "18:15 Strength Clinic Koramangala Depot Rehan Ahmed Studio 1 23/24":
-        - cell "18:15"
-        - cell "Strength Clinic Koramangala Depot"
-        - cell "Rehan Ahmed"
-        - cell "Studio 1"
-        - cell "23/24"
-        - cell
-      - row "19:00 Apex HIIT HSR Trench Nikhil Rao Studio 2 0/18":
-        - cell "19:00"
-        - cell "Apex HIIT HSR Trench"
-        - cell "Nikhil Rao"
-        - cell "Studio 2"
-        - cell "0/18"
-        - cell
-      - row "19:00 Apex HIIT Indiranagar Reef Nikhil Rao Studio 2 0/18":
-        - cell "19:00"
-        - cell "Apex HIIT Indiranagar Reef"
-        - cell "Nikhil Rao"
-        - cell "Studio 2"
-        - cell "0/18"
+        - cell "8/18"
         - cell
 - region "Live door":
   - heading "Live door" [level=3]
   - list:
-    - listitem: Imran Sheikh SF-40229 · Koramangala Depot 14m ago
-    - listitem: Ishita Banerjee SF-40245 · Koramangala Depot 20m ago
-    - listitem: Rhea Kapoor SF-40220 · Koramangala Depot 22m ago
-    - listitem: Arjun Nair SF-40227 · Koramangala Depot 23m ago
-    - listitem: Sneha Pillai SF-40234 · Indiranagar Reef 27m ago
-    - listitem: Yash Patil SF-40252 · Koramangala Depot 34m ago
-    - listitem: Priya Iyer SF-40230 · HSR Trench 52m ago
-    - listitem: Ananya Ghosh SF-40232 · Indiranagar Reef 56m ago
-    - listitem: Neha Sinha SF-40247 · Indiranagar Reef 57m ago
-    - listitem: Tanvi Desai SF-40226 · Indiranagar Reef 1h ago
+    - listitem: Meera Joshi SF-40224 · Koramangala Depot 57m ago
+    - listitem: Nikhil Verma SF-40241 · Koramangala Depot 59m ago
+    - listitem: Imran Sheikh SF-40229 · Koramangala Depot 1h ago
+    - listitem: Neha Sinha SF-40247 · Indiranagar Reef 1h ago
+    - listitem: Karthik Subramanian SF-40233 · Koramangala Depot 1h ago
+    - listitem: Arjun Nair SF-40227 · Koramangala Depot 1h ago
+    - listitem: Ananya Ghosh SF-40232 · Indiranagar Reef 1h ago
+    - listitem: Vikram Chawla SF-40231 · Koramangala Depot 1h ago
     - listitem: Rahul Mehta SF-40235 · HSR Trench 1h ago
-    - listitem: Anjali Prasad SF-40249 · HSR Trench 1h ago
+    - listitem: Yash Patil SF-40252 · Koramangala Depot 1h ago
+    - listitem: Priya Iyer SF-40230 · HSR Trench 1h ago
+    - listitem: Yash Patil SF-40252 · Koramangala Depot 1h ago
 - region "Occupancy by branch":
   - heading "Occupancy by branch" [level=3]
-  - text: HSR Trench 4 / 75 Indiranagar Reef 4 / 90 Koramangala Depot 16 / 120
+  - text: HSR Trench 4 / 75 Indiranagar Reef 4 / 90 Koramangala Depot 17 / 120

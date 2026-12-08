@@ -145,7 +145,14 @@ export function summariseTargets(results) {
 /* ------------------------------------------------------------------------ */
 
 const overflowFails = (m) => Boolean(m) && (m.pageScrollWidth > m.viewportWidth + 1 || (m.offenders ?? []).length > 0);
-const clippedFails = (m) => Boolean(m) && (m.clipped ?? []).length > 0;
+/**
+ * Text cut off by its own box, without the visually-hidden helper text: a
+ * screen-reader-only span is a 1 × 1 px clipped box by design, not lost content.
+ */
+export const realClipped = (m) => (m?.clipped ?? []).filter((c) => !/^[01]×[01]$/.test(c.client ?? ''));
+const clippedFails = (m) => realClipped(m).length > 0;
+/** The measurement with the helper text taken out of `clipped`. */
+const cleaned = (m) => ({ ...m, clipped: realClipped(m) });
 
 /** One row per route with a verdict per adaptation check. */
 export function summariseAdapt(results) {
@@ -153,9 +160,9 @@ export function summariseAdapt(results) {
   const rows = results
     .map((r) => ({
       slug: r.slug,
-      reflow320: r.reflow320 ? { fail: overflowFails(r.reflow320), ...r.reflow320 } : null,
-      zoom200: r.zoom200 ? { fail: overflowFails(r.zoom200), ...r.zoom200 } : null,
-      textSpacing: r.textSpacing ? { fail: overflowFails(r.textSpacing) || clippedFails(r.textSpacing), ...r.textSpacing } : null,
+      reflow320: r.reflow320 ? { fail: overflowFails(r.reflow320), ...cleaned(r.reflow320) } : null,
+      zoom200: r.zoom200 ? { fail: overflowFails(r.zoom200), ...cleaned(r.zoom200) } : null,
+      textSpacing: r.textSpacing ? { fail: overflowFails(r.textSpacing) || clippedFails(r.textSpacing), ...cleaned(r.textSpacing) } : null,
       motion: r.motion
         ? {
             normal: r.motion.normal.running.length,
@@ -271,15 +278,36 @@ export function summariseKeyboard(steps) {
 
 export const LIGHTHOUSE_FLOOR = { performance: 90, accessibility: 100, 'best-practices': 90, seo: 90 };
 
+/**
+ * Is this category judged for this target? SEO is for the public website
+ * only (the member app and the console are private and rightly `noindex`),
+ * and not for a build that is deliberately kept out of search engines: there
+ * the score is capped by the `is-crawlable` audit and says nothing else.
+ */
+export function lighthouseJudged(result, category) {
+  if (category !== 'seo') return true;
+  if (result.app !== 'website') return false;
+  return !(result.failedAudits ?? []).some((audit) => audit.id === 'is-crawlable');
+}
+
 export function summariseLighthouse(results) {
   if (!Array.isArray(results)) return null;
   const ran = results.filter((r) => !r.skipped && r.scores);
   const below = ran.flatMap((r) =>
     Object.entries(LIGHTHOUSE_FLOOR)
-      .filter(([category, floor]) => typeof r.scores[category] === 'number' && r.scores[category] < floor)
+      .filter(([category, floor]) => lighthouseJudged(r, category) && typeof r.scores[category] === 'number' && r.scores[category] < floor)
       .map(([category, floor]) => ({ app: r.app, slug: r.slug, preset: r.preset, category, score: r.scores[category], floor })),
   );
-  return { targets: results.length, ran: ran.length, skipped: results.filter((r) => r.skipped).map((r) => ({ app: r.app, slug: r.slug, reason: r.skipped })), below, rows: [...results].sort(by('app', 'slug')) };
+  const noindex = ran.filter((r) => r.app === 'website' && !lighthouseJudged(r, 'seo')).length;
+  return {
+    targets: results.length,
+    ran: ran.length,
+    skipped: results.filter((r) => r.skipped).map((r) => ({ app: r.app, slug: r.slug, reason: r.skipped })),
+    below,
+    /** Website pages whose SEO score was not judged because the build is `noindex`. */
+    noindex,
+    rows: [...results].sort(by('app', 'slug')),
+  };
 }
 
 /* ------------------------------------------------------------------------ */
@@ -403,7 +431,8 @@ export function renderAutomatedChecks(data) {
   if (!lighthouse) lines.push(NOT_RUN, '');
   else if (lighthouse.ran === 0) lines.push(`_Not run: ${cell(lighthouse.skipped[0]?.reason ?? 'no target ran', 200)}._`, '');
   else {
-    lines.push(`${lighthouse.ran} of ${lighthouse.targets} targets ran. Floors: performance ${LIGHTHOUSE_FLOOR.performance}, accessibility ${LIGHTHOUSE_FLOOR.accessibility}, best practices ${LIGHTHOUSE_FLOOR['best-practices']}, SEO ${LIGHTHOUSE_FLOOR.seo}. Lab numbers from the build machine; they rank screens against each other, they are not field data.`, '');
+    lines.push(`${lighthouse.ran} of ${lighthouse.targets} targets ran. Floors: performance ${LIGHTHOUSE_FLOOR.performance}, accessibility ${LIGHTHOUSE_FLOOR.accessibility}, best practices ${LIGHTHOUSE_FLOOR['best-practices']}, SEO ${LIGHTHOUSE_FLOOR.seo} (website only). Lab numbers from the build machine; they rank screens against each other, they are not field data.`, '');
+    if (lighthouse.noindex > 0) lines.push(`SEO is shown but not judged on ${lighthouse.noindex} website page(s): this build is deliberately \`noindex\` (Lighthouse's \`is-crawlable\` audit fails by design and caps the score). The member app and the console are private, so SEO does not apply to them.`, '');
     lines.push('| App | Route | Preset | Perf | A11y | Best practices | SEO | LCP ms | TBT ms | CLS |', '|---|---|---|---:|---:|---:|---:|---:|---:|---:|');
     for (const r of lighthouse.rows) {
       if (r.skipped || !r.scores) {

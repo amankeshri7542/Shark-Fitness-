@@ -102,13 +102,12 @@
       "h3: HSR Layout",
       "h3: Indiranagar",
       "h2: This week, with spaces",
-      "h3: Thu, 26 Nov",
-      "h3: Fri, 27 Nov",
-      "h3: Sat, 28 Nov",
-      "h3: Sun, 29 Nov",
-      "h3: Mon, 30 Nov",
-      "h3: Tue, 1 Dec",
-      "h3: Wed, 2 Dec",
+      "h3: Wed, 9 Dec",
+      "h3: Thu, 10 Dec",
+      "h3: Fri, 11 Dec",
+      "h3: Sat, 12 Dec",
+      "h3: Sun, 13 Dec",
+      "h3: Mon, 14 Dec",
       "h2: Try a class free",
       "h2: Branches",
       "h2: Visit",
@@ -436,7 +435,7 @@
     "skipLink": false,
     "headingOrder": [
       "h1: Keepmoving",
-      "h2: Push · Chest & Shoulders"
+      "h2: Lower · Squat focus"
     ]
   },
   {
@@ -480,11 +479,11 @@
     "mains": 1,
     "navs": 0,
     "h1": [
-      "Barbell Bench Press"
+      "Barbell Back Squat"
     ],
     "skipLink": false,
     "headingOrder": [
-      "h1: Barbell Bench Press"
+      "h1: Barbell Back Squat"
     ]
   },
   {
@@ -541,14 +540,14 @@
     "screen": "UX-M07",
     "title": "Shark Fitness",
     "lang": "en-IN",
-    "mains": 0,
+    "mains": 1,
     "navs": 1,
     "h1": [
-      "Something went wrong."
+      "Barbell Back Squat"
     ],
     "skipLink": false,
     "headingOrder": [
-      "h1: Something went wrong."
+      "h1: Barbell Back Squat"
     ]
   },
   {
@@ -576,11 +575,11 @@
     "mains": 1,
     "navs": 1,
     "h1": [
-      "1 of 5 done"
+      "5 of 5 done"
     ],
     "skipLink": false,
     "headingOrder": [
-      "h1: 1 of 5 done",
+      "h1: 5 of 5 done",
       "h3: Protein target",
       "h3: Water",
       "h3: Sleep 7h+",
@@ -700,14 +699,14 @@
     "h1": [],
     "skipLink": false,
     "headingOrder": [
-      "h3: Hip Mobility for Squatters",
-      "h3: Reef Flow — Evening Yoga",
-      "h3: Ten Minute Cool Down",
-      "h3: Twenty Minute Full Body",
       "h3: Rowing Technique Clinic",
       "h3: Deep Water Conditioning",
+      "h3: Hip Mobility for Squatters",
+      "h3: Deadlift: Bracing and Setup",
+      "h3: Twenty Minute Full Body",
       "h3: Bench Press Setup, Properly",
-      "h3: Deadlift: Bracing and Setup"
+      "h3: Reef Flow — Evening Yoga",
+      "h3: Ten Minute Cool Down"
     ]
   },
   {
@@ -759,7 +758,7 @@
     "slug": "sign-in",
     "screen": "Console auth",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 0,
     "h1": [
@@ -775,7 +774,7 @@
     "slug": "command-center",
     "screen": "UX-A01",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -794,7 +793,7 @@
     "slug": "leads",
     "screen": "UX-A02",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -803,14 +802,14 @@
     "skipLink": false,
     "headingOrder": [
       "h1: Leads",
-      "h3: new · 2",
-      "h3: contacted · 2",
-      "h3: qualified · 4",
-      "h3: trial booked · 9",
-      "h3: trial completed · 2",
-      "h3: nurture · 5",
-      "h3: won · 6",
-      "h3: lost · 4",
+      "h3: new · 7",
+      "h3: contacted · 9",
+      "h3: qualified · 3",
+      "h3: trial booked · 5",
+      "h3: trial completed · 4",
+      "h3: nurture · 3",
+      "h3: won · 0",
+      "h3: lost · 3",
       "h3: disqualified · 0"
     ]
   },
@@ -819,16 +818,17 @@
     "slug": "lead-detail",
     "screen": "UX-A03",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
-      "Saanvi Jain"
+      "Advik Rao"
     ],
     "skipLink": false,
     "headingOrder": [
-      "h1: Saanvi Jain",
+      "h1: Advik Rao",
       "h3: Contact",
+      "h3: Enquiry",
       "h3: Actions",
       "h3: Timeline"
     ]
@@ -838,7 +838,7 @@
     "slug": "members",
     "screen": "UX-A04",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 2,
     "h1": [
@@ -855,15 +855,15 @@
     "slug": "member-detail",
     "screen": "UX-A05",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
-      "Aman Mehra"
+      "Karthik Subramanian"
     ],
     "skipLink": false,
     "headingOrder": [
-      "h1: Aman Mehra",
+      "h1: Karthik Subramanian",
       "h3: Account activation",
       "h2: Member details",
       "h3: Existing account recovery",
@@ -886,7 +886,7 @@
     "slug": "plans",
     "screen": "UX-A06",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -918,7 +918,7 @@
     "slug": "billing",
     "screen": "UX-A07",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -936,7 +936,7 @@
     "slug": "floor",
     "screen": "UX-A08",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -948,7 +948,7 @@
       "h3: Scan pass",
       "h3: Check in by name or number",
       "h3: In the building",
-      "h3: Inside now · 24",
+      "h3: Inside now · 25",
       "h3: Today at the door",
       "h3: Scanning"
     ]
@@ -958,7 +958,7 @@
     "slug": "schedule",
     "screen": "UX-A09",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -974,7 +974,7 @@
     "slug": "schedule-series",
     "screen": "UX-A09",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -991,7 +991,7 @@
     "slug": "staff",
     "screen": "UX-A10",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1007,7 +1007,7 @@
     "slug": "staff-commission",
     "screen": "UX-A10",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1024,7 +1024,7 @@
     "slug": "staff-detail",
     "screen": "UX-A10",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1050,7 +1050,7 @@
     "slug": "training",
     "screen": "UX-A11",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1068,7 +1068,7 @@
     "slug": "training-builder",
     "screen": "UX-A11",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1087,7 +1087,7 @@
     "slug": "automations",
     "screen": "UX-A12",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1103,7 +1103,7 @@
     "slug": "automations-templates",
     "screen": "UX-A12",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1124,7 +1124,7 @@
     "slug": "automations-runs",
     "screen": "UX-A12",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1141,7 +1141,7 @@
     "slug": "reports-revenue",
     "screen": "UX-A13",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1161,7 +1161,7 @@
     "slug": "reports-membership",
     "screen": "UX-A13",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1179,7 +1179,7 @@
     "slug": "reports-attendance",
     "screen": "UX-A13",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1198,7 +1198,7 @@
     "slug": "reports-trainer",
     "screen": "UX-A13",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1215,7 +1215,7 @@
     "slug": "reports-retention",
     "screen": "UX-A13",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1232,7 +1232,7 @@
     "slug": "store-register",
     "screen": "UX-A14",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1249,7 +1249,7 @@
     "slug": "store-inventory",
     "screen": "UX-A14",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1265,7 +1265,7 @@
     "slug": "store-orders",
     "screen": "UX-A14",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1281,7 +1281,7 @@
     "slug": "store-transfers",
     "screen": "UX-A14",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1297,7 +1297,7 @@
     "slug": "store-insights",
     "screen": "UX-A14",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1307,7 +1307,7 @@
     "headingOrder": [
       "h1: Store",
       "h3: Needs reordering · 6",
-      "h3: Top sellers · 7",
+      "h3: Top sellers · 9",
       "h3: Margin"
     ]
   },
@@ -1316,7 +1316,7 @@
     "slug": "equipment",
     "screen": "UX-A14",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1335,7 +1335,7 @@
     "slug": "settings-business",
     "screen": "UX-A15",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1353,7 +1353,7 @@
     "slug": "settings-branches",
     "screen": "UX-A15",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 2,
     "h1": [
@@ -1375,7 +1375,7 @@
     "slug": "settings-privacy",
     "screen": "UX-A15",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1394,7 +1394,7 @@
     "slug": "settings-security",
     "screen": "UX-A15",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1412,7 +1412,7 @@
     "slug": "settings-integrations",
     "screen": "UX-A15",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1429,7 +1429,7 @@
     "slug": "settings-setup",
     "screen": "UX-A15",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1447,7 +1447,7 @@
     "slug": "platform-tenants",
     "screen": "UX-A15",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1463,7 +1463,7 @@
     "slug": "platform-health",
     "screen": "UX-A15",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1479,7 +1479,7 @@
     "slug": "support-queue",
     "screen": "PRD 01 §4.20 Support",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1495,7 +1495,7 @@
     "slug": "support-feedback",
     "screen": "PRD 01 §4.20 Support",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1513,7 +1513,7 @@
     "slug": "support-retention",
     "screen": "PRD 01 §4.20 Support",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1532,7 +1532,7 @@
     "slug": "inbox",
     "screen": "PRD 01 §4.15 Communication",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1549,7 +1549,7 @@
     "slug": "tasks",
     "screen": "PRD 01 §3.1 Tasks",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1566,7 +1566,7 @@
     "slug": "tasks-open",
     "screen": "PRD 01 §3.1 Tasks",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1583,7 +1583,7 @@
     "slug": "tasks-done",
     "screen": "PRD 01 §3.1 Tasks",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1600,7 +1600,7 @@
     "slug": "coaching",
     "screen": "PRD 01 §3.1 Nutrition & Habits",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1617,7 +1617,7 @@
     "slug": "marketing",
     "screen": "PRD 01 §3.1 Marketing",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1634,7 +1634,7 @@
     "slug": "community",
     "screen": "PRD 01 §3.1 Community",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1651,7 +1651,7 @@
     "slug": "account",
     "screen": "UX-A15 (own security)",
     "title": "Shark Fitness — Operations",
-    "lang": "en",
+    "lang": "en-IN",
     "mains": 0,
     "navs": 1,
     "h1": [
@@ -1661,8 +1661,7 @@
     "headingOrder": [
       "h1: Your account",
       "h3: Two-step sign-in",
-      "h3: Your devices",
-      "h3: Only this device"
+      "h3: Your devices"
     ]
   }
 ]

@@ -59,8 +59,8 @@
     - /url: /admin/account
     - text: VM Vikas Menon owner
   - button "Sign out"
-- text: SF-40219 · Koramangala Depot
-- heading "Aman Mehra" [level=1]
+- text: SF-40233 · Koramangala Depot
+- heading "Karthik Subramanian" [level=1]
 - link "← Directory":
   - /url: /admin/members
   - button "← Directory"
@@ -72,7 +72,7 @@
   - paragraph: For a new account without a password. Verify identity in person, then privately hand over the one-time link. No email or SMS is sent.
   - button "Create activation link"
 - heading "Member details" [level=2]
-- paragraph: "Login email: aman@sharkfitness.in · Phone: +91 9438661762. Only the owner can verify and change login identity."
+- paragraph: "Login email: karthik.subramanian@example.com · Phone: +91 9439277470. Only the owner can verify and change login identity."
 - button "Correct details"
 - button "Correct login identity"
 - region "Existing account recovery":
@@ -91,26 +91,26 @@
   - button "Review renewal"
 - region "Credits":
   - heading "Credits" [level=3]
-  - text: Class credits 4
-  - paragraph: 4 expire 2027-03-26
-  - text: PT sessions 6
-  - paragraph: 6 expire 2027-02-04
+  - text: Class credits 0
+  - paragraph: None usable
+  - text: PT sessions 0
+  - paragraph: None usable
   - button "Sell a pack"
-  - button "Record a PT session"
+  - button "Record a PT session" [disabled]
   - button "Show ledger"
   - heading "No packs yet" [level=3]
   - paragraph: Packs sold here or bought in the app appear with their balance, expiry and refund terms.
 - region "Progress photos":
   - heading "Progress photos" [level=3]
   - paragraph: Progress photos are shared only with the member’s assigned coach.
-- text: Status active Elite Annual
-- paragraph: Joined 2025-10-02
-- text: Last seen 4h ago
-- paragraph: Coach Rehan Ahmed
-- text: Outstanding ₹0 Tier 8 Great White
+- text: Status active Depot Monthly
+- paragraph: Joined 2026-10-30
+- text: Last seen 1h ago
+- paragraph: Coach Priya Sharma
+- text: Outstanding ₹3,538.82 Tier 3 Blacktip
 - region "Membership":
   - heading "Membership" [level=3]
-  - text: Plan Elite Annual Term 2025-10-02 → 2027-10-02 Price ₹24,999 Renewal Manual at reception Freeze used 0 / 60 days
+  - text: Plan Depot Monthly Term 2026-10-30 → 2026-12-29 Price ₹2,999.00 Renewal Manual at reception Freeze used 0 / 14 days
   - paragraph: Cancel any time with 30 days notice. The remaining term stays usable.
 - region "Recent training":
   - heading "Recent training" [level=3]
@@ -123,75 +123,69 @@
         - columnheader "Sets"
         - columnheader "Time"
     - rowgroup:
-      - row "Lower · Hinge focus yesterday 8,640 kg 16 62m":
+      - row "Lower · Hinge focus 2 days ago 7,978 kg 16 55m":
         - cell "Lower · Hinge focus"
-        - cell "yesterday"
-        - cell "8,640 kg"
+        - cell "2 days ago"
+        - cell "7,978 kg"
         - cell "16"
-        - cell "62m"
-      - row "Push · Chest & Shoulders 3 days ago 5,800 kg 16 44m":
-        - cell "Push · Chest & Shoulders"
-        - cell "3 days ago"
-        - cell "5,800 kg"
-        - cell "16"
-        - cell "44m"
-      - row "Lower · Squat focus 5 days ago 16,940 kg 17 50m":
+        - cell "55m"
+      - row "Lower · Squat focus 6 days ago 15,383 kg 17 68m":
         - cell "Lower · Squat focus"
-        - cell "5 days ago"
-        - cell "16,940 kg"
-        - cell "17"
-        - cell "50m"
-      - row "Pull · Back & Biceps 6 days ago 6,620 kg 17 53m":
-        - cell "Pull · Back & Biceps"
         - cell "6 days ago"
-        - cell "6,620 kg"
+        - cell "15,383 kg"
         - cell "17"
-        - cell "53m"
-      - row "Push · Chest & Shoulders 16 Nov 6,090 kg 16 43m":
-        - cell "Push · Chest & Shoulders"
-        - cell "16 Nov"
-        - cell "6,090 kg"
-        - cell "16"
-        - cell "43m"
-      - row "Lower · Squat focus 13 Nov 16,545 kg 17 58m":
-        - cell "Lower · Squat focus"
-        - cell "13 Nov"
-        - cell "16,545 kg"
-        - cell "17"
-        - cell "58m"
-      - row "Pull · Back & Biceps 12 Nov 6,300 kg 17 46m":
+        - cell "68m"
+      - row "Pull · Back & Biceps 1 Dec 6,383 kg 17 46m":
         - cell "Pull · Back & Biceps"
-        - cell "12 Nov"
-        - cell "6,300 kg"
+        - cell "1 Dec"
+        - cell "6,383 kg"
         - cell "17"
         - cell "46m"
-      - row "Lower · Hinge focus 10 Nov 8,633 kg 16 48m":
+      - row "Lower · Hinge focus 29 Nov 7,793 kg 16 51m":
         - cell "Lower · Hinge focus"
-        - cell "10 Nov"
-        - cell "8,633 kg"
+        - cell "29 Nov"
+        - cell "7,793 kg"
         - cell "16"
-        - cell "48m"
-      - row "Lower · Squat focus 6 Nov 16,665 kg 17 52m":
-        - cell "Lower · Squat focus"
-        - cell "6 Nov"
-        - cell "16,665 kg"
-        - cell "17"
-        - cell "52m"
-      - row "Pull · Back & Biceps 6 Nov 6,560 kg 17 63m":
+        - cell "51m"
+      - row "Push · Chest & Shoulders 27 Nov 5,288 kg 16 64m":
+        - cell "Push · Chest & Shoulders"
+        - cell "27 Nov"
+        - cell "5,288 kg"
+        - cell "16"
+        - cell "64m"
+      - row "Pull · Back & Biceps 24 Nov 6,045 kg 17 67m":
         - cell "Pull · Back & Biceps"
-        - cell "6 Nov"
-        - cell "6,560 kg"
+        - cell "24 Nov"
+        - cell "6,045 kg"
         - cell "17"
-        - cell "63m"
+        - cell "67m"
+      - row "Push · Chest & Shoulders 20 Nov 5,293 kg 16 60m":
+        - cell "Push · Chest & Shoulders"
+        - cell "20 Nov"
+        - cell "5,293 kg"
+        - cell "16"
+        - cell "60m"
+      - row "Lower · Squat focus 18 Nov 14,880 kg 17 53m":
+        - cell "Lower · Squat focus"
+        - cell "18 Nov"
+        - cell "14,880 kg"
+        - cell "17"
+        - cell "53m"
+      - row "Pull · Back & Biceps 17 Nov 5,745 kg 17 44m":
+        - cell "Pull · Back & Biceps"
+        - cell "17 Nov"
+        - cell "5,745 kg"
+        - cell "17"
+        - cell "44m"
 - region "Training plan":
   - heading "Training plan" [level=3]
   - button "Replace plan"
   - text: Program
   - paragraph: Apex Hypertrophy · v4
   - text: Progress
-  - paragraph: Week 3 of 6 · Block A
+  - paragraph: Week 5 of 6 · Block B
   - text: Trainer
-  - paragraph: Rehan Ahmed
+  - paragraph: Priya Sharma
   - text: active
 - region "Invoices":
   - heading "Invoices" [level=3]
@@ -206,40 +200,72 @@
         - columnheader "Outstanding"
         - columnheader "Actions"
     - rowgroup:
-      - row "SF-2026-00001 2026-10-02 2026-10-09 paid ₹29,498.82 —":
-        - cell "SF-2026-00001"
-        - cell "2026-10-02"
-        - cell "2026-10-09"
+      - row "SF-2026-00091 2026-11-24 2026-12-01 overdue ₹3,538.82 ₹3,538.82 Collect":
+        - cell "SF-2026-00091"
+        - cell "2026-11-24"
+        - cell "2026-12-01"
+        - cell "overdue"
+        - cell "₹3,538.82"
+        - cell "₹3,538.82"
+        - cell "Collect":
+          - button "Collect"
+      - row "SF-2026-00030 2026-11-08 2026-11-15 paid ₹3,538.82 —":
+        - cell "SF-2026-00030"
+        - cell "2026-11-08"
+        - cell "2026-11-15"
         - cell "paid"
-        - cell "₹29,498.82"
+        - cell "₹3,538.82"
+        - cell "—"
+        - cell
+      - row "SF-2026-00029 2026-10-09 2026-10-16 paid ₹3,538.82 —":
+        - cell "SF-2026-00029"
+        - cell "2026-10-09"
+        - cell "2026-10-16"
+        - cell "paid"
+        - cell "₹3,538.82"
+        - cell "—"
+        - cell
+      - row "SF-2026-00028 2026-09-08 2026-09-15 paid ₹3,538.82 —":
+        - cell "SF-2026-00028"
+        - cell "2026-09-08"
+        - cell "2026-09-15"
+        - cell "paid"
+        - cell "₹3,538.82"
+        - cell "—"
+        - cell
+      - row "SF-2026-00027 2026-08-06 2026-08-13 paid ₹3,538.82 —":
+        - cell "SF-2026-00027"
+        - cell "2026-08-06"
+        - cell "2026-08-13"
+        - cell "paid"
+        - cell "₹3,538.82"
         - cell "—"
         - cell
 - region "Contact":
   - heading "Contact" [level=3]
   - term: Email
-  - definition: aman@sharkfitness.in
+  - definition: karthik.subramanian@example.com
   - term: Phone
-  - definition: +91 9438661762
+  - definition: +91 9439277470
   - term: Born
-  - definition: 1997-06-28
+  - definition: 1990-05-21
   - term: Emergency
-  - definition: Emergency contact · +91 9766919378 Spouse
-  - text: referred
+  - definition: Emergency contact · +91 9568560989 Sibling
 - region "Private staff notes":
   - heading "Private staff notes" [level=3]
   - paragraph: Nothing recorded. These are never shown to the member.
 - region "Membership timeline":
   - heading "Membership timeline" [level=3]
   - list:
-    - listitem: pending_paymentactive Payment received System · 2 Oct
+    - listitem: pending_paymentactive Payment received System · 30 Oct
 - region "Door history":
   - heading "Door history" [level=3]
   - list:
-    - listitem: 3h ago 70m
-    - listitem: 4h ago 62m
-    - listitem: 4h ago 86m
-    - listitem: 13h ago 85m
-    - listitem: 15h ago 87m
-    - listitem: 4 days ago 77m
-    - listitem: 4 days ago 47m
-    - listitem: 18 Nov 65m
+    - listitem: 1h ago inside
+    - listitem: 5h ago 83m
+    - listitem: 30 Nov 53m
+    - listitem: 26 Nov 77m
+    - listitem: 19 Nov 45m
+    - listitem: 18 Nov 50m
+    - listitem: 17 Nov 68m
+    - listitem: 8 Nov 92m

@@ -61,7 +61,7 @@
   - button "Sign out"
 - text: All branches (3)
 - heading "Floor" [level=1]
-- text: Live · 11:30
+- text: Live · 21:16
 - region "Scan pass":
   - heading "Scan pass" [level=3]
   - text: Scanning at
@@ -83,149 +83,152 @@
   - paragraph: For a member without their phone. Their member number works too.
 - region "In the building":
   - heading "In the building" [level=3]
-  - text: Currently inside 24 of 285 HSR Trench 4 / 75 quiet Indiranagar Reef 4 / 90 quiet Koramangala Depot 16 / 120 quiet
-- region "Inside now · 24":
-  - heading "Inside now · 24" [level=3]
+  - text: Currently inside 25 of 285 HSR Trench 4 / 75 quiet Indiranagar Reef 4 / 90 quiet Koramangala Depot 17 / 120 quiet
+- region "Inside now · 25":
+  - heading "Inside now · 25" [level=3]
   - list:
     - listitem:
-      - text: IS Imran Sheikh SF-40229 · in at 11:16 · 14 min qr
+      - text: MJ Meera Joshi SF-40224 · in at 20:18 · 58 min qr
       - button "Check out"
     - listitem:
-      - text: IB Ishita Banerjee SF-40245 · in at 11:10 · 20 min qr
+      - text: NV Nikhil Verma SF-40241 · in at 20:16 · 60 min staff
       - button "Check out"
     - listitem:
-      - text: RK Rhea Kapoor SF-40220 · in at 11:08 · 22 min qr
+      - text: IS Imran Sheikh SF-40229 · in at 20:10 · 66 min qr
       - button "Check out"
     - listitem:
-      - text: AN Arjun Nair SF-40227 · in at 11:07 · 23 min qr
+      - text: NS Neha Sinha SF-40247 · in at 20:09 · 67 min staff
       - button "Check out"
     - listitem:
-      - text: SP Sneha Pillai SF-40234 · in at 11:03 · 27 min qr
+      - text: KS Karthik Subramanian SF-40233 · in at 20:07 · 69 min qr
       - button "Check out"
     - listitem:
-      - text: YP Yash Patil SF-40252 · in at 10:56 · 34 min qr
+      - text: AN Arjun Nair SF-40227 · in at 19:57 · 79 min qr
       - button "Check out"
     - listitem:
-      - text: PI Priya Iyer SF-40230 · in at 10:38 · 52 min staff
+      - text: AG Ananya Ghosh SF-40232 · in at 19:54 · 82 min qr
       - button "Check out"
     - listitem:
-      - text: AG Ananya Ghosh SF-40232 · in at 10:34 · 56 min qr
+      - text: VC Vikram Chawla SF-40231 · in at 19:45 · 91 min qr
       - button "Check out"
     - listitem:
-      - text: NS Neha Sinha SF-40247 · in at 10:33 · 57 min qr
+      - text: RM Rahul Mehta SF-40235 · in at 19:40 · 96 min qr
       - button "Check out"
     - listitem:
-      - text: TD Tanvi Desai SF-40226 · in at 10:23 · 67 min staff
+      - text: YP Yash Patil SF-40252 · in at 19:38 · 98 min qr
       - button "Check out"
     - listitem:
-      - text: RM Rahul Mehta SF-40235 · in at 10:01 · 89 min qr
+      - text: PI Priya Iyer SF-40230 · in at 19:30 · 106 min qr
       - button "Check out"
     - listitem:
-      - text: AP Anjali Prasad SF-40249 · in at 10:00 · 90 min staff
+      - text: YP Yash Patil SF-40252 · in at 19:30 · 106 min staff
       - button "Check out"
     - listitem:
-      - text: MJ Meera Joshi SF-40224 · in at 10:00 · 90 min qr
+      - text: GT Gaurav Thakur SF-40248 · in at 19:28 · 108 min staff
       - button "Check out"
     - listitem:
-      - text: DR Devraj Rao SF-40223 · in at 09:51 · 99 min staff
+      - text: SF Sameer Fernandes SF-40250 · in at 19:23 · 113 min qr
       - button "Check out"
     - listitem:
-      - text: GT Gaurav Thakur SF-40248 · in at 09:50 · 100 min staff
+      - text: RC Ritika Chandra SF-40251 · in at 19:15 · 121 min qr
       - button "Check out"
     - listitem:
-      - text: LM Lakshmi Menon SF-40238 · in at 09:46 · 104 min staff
+      - text: SP Sneha Pillai SF-40234 · in at 19:06 · 130 min qr
       - button "Check out"
     - listitem:
-      - text: FQ Farhan Qureshi SF-40237 · in at 09:38 · 112 min staff
+      - text: IB Ishita Banerjee SF-40245 · in at 19:00 · 136 min qr
       - button "Check out"
     - listitem:
-      - text: NV Nikhil Verma SF-40241 · in at 09:38 · 112 min staff
+      - text: AP Anjali Prasad SF-40249 · in at 18:53 · 143 min qr
       - button "Check out"
     - listitem:
-      - text: SV Siddharth Venkatesh SF-40221 · in at 09:31 · 119 min qr
+      - text: AM Aman Mehra SF-40219 · in at 18:52 · 144 min qr
       - button "Check out"
     - listitem:
-      - text: RC Ritika Chandra SF-40251 · in at 09:26 · 124 min staff
+      - text: DR Devraj Rao SF-40223 · in at 18:50 · 146 min staff
       - button "Check out"
     - listitem:
-      - text: ZA Zoya Ansari SF-40243 · in at 09:23 · 127 min staff
+      - text: MG Manish Gupta SF-40244 · in at 18:49 · 147 min qr
       - button "Check out"
     - listitem:
-      - text: NB Nikita Bhat SF-40222 · in at 09:19 · 131 min qr
+      - text: TD Tanvi Desai SF-40226 · in at 18:27 · 169 min qr
       - button "Check out"
     - listitem:
-      - text: SK Shruti Kulkarni SF-40242 · in at 09:11 · 139 min qr
+      - text: LM Lakshmi Menon SF-40238 · in at 18:26 · 170 min staff
       - button "Check out"
     - listitem:
-      - text: MG Manish Gupta SF-40244 · in at 09:07 · 143 min qr
+      - text: FQ Farhan Qureshi SF-40237 · in at 18:10 · 186 min staff Stale
+      - button "Check out"
+    - listitem:
+      - text: VM Varun Malhotra SF-40246 · in at 18:02 · 194 min qr Stale
       - button "Check out"
 - region "Today at the door":
   - heading "Today at the door" [level=3]
-  - button "all70" [pressed]
-  - button "denied1"
-  - button "granted69"
-  - button "overridden0"
+  - button "all80" [pressed]
+  - button "denied3"
+  - button "granted77"
+  - button "overridden1"
   - list:
-    - listitem: 11:16 Imran Sheikh SF-40229 · qr Allowed Inside
-    - listitem: 11:10 Ishita Banerjee SF-40245 · qr Allowed Inside
-    - listitem: 11:08 Rhea Kapoor SF-40220 · qr Allowed Inside
-    - listitem: 11:07 Arjun Nair SF-40227 · qr Allowed Inside
-    - listitem: 11:03 Sneha Pillai SF-40234 · qr Allowed Inside
-    - listitem: 10:56 Yash Patil SF-40252 · qr Allowed Inside
-    - listitem: 10:38 Priya Iyer SF-40230 · staff Allowed Inside
-    - listitem: 10:34 Ananya Ghosh SF-40232 · qr Allowed Inside
-    - listitem: 10:33 Neha Sinha SF-40247 · qr Allowed Inside
-    - listitem: 10:23 Tanvi Desai SF-40226 · staff Allowed Inside
-    - listitem: 10:01 Rahul Mehta SF-40235 · qr Allowed Inside
-    - listitem: 10:00 Anjali Prasad SF-40249 · staff Allowed Inside
-    - listitem: 10:00 Meera Joshi SF-40224 · qr Allowed Inside
-    - listitem: 09:51 Devraj Rao SF-40223 · staff Allowed Inside
-    - listitem: 09:50 Gaurav Thakur SF-40248 · staff Allowed Inside
-    - listitem: 09:46 Lakshmi Menon SF-40238 · staff Allowed Inside
-    - listitem: 09:38 Farhan Qureshi SF-40237 · staff Allowed Inside
-    - listitem: 09:38 Nikhil Verma SF-40241 · staff Allowed Inside
-    - listitem: 09:31 Siddharth Venkatesh SF-40221 · qr Allowed Inside
-    - listitem: 09:26 Ritika Chandra SF-40251 · staff Allowed Inside
-    - listitem: 09:24 Sneha Pillai SF-40234 · qr · 51 min Allowed
-    - listitem: 09:23 Zoya Ansari SF-40243 · staff Allowed Inside
-    - listitem: 09:21 Siddharth Venkatesh SF-40221 · qr · 43 min Allowed
-    - listitem: 09:19 Nikita Bhat SF-40222 · qr Allowed Inside
-    - listitem: 09:11 Shruti Kulkarni SF-40242 · qr Allowed Inside
-    - listitem: 09:08 Neha Sinha SF-40247 · qr · 71 min Allowed
-    - listitem: 09:08 Manish Gupta SF-40244 · staff · 66 min Allowed
-    - listitem: 09:07 Manish Gupta SF-40244 · qr Allowed Inside
-    - listitem: 09:06 Nikhil Verma SF-40241 · qr · 69 min Allowed
-    - listitem: 09:01 Divya Krishnan SF-40236 · qr · 55 min Allowed
-    - listitem: 08:58 Neha Sinha SF-40247 · kiosk · 51 min Allowed
-    - listitem: 08:55 Ishita Banerjee SF-40245 · kiosk · 82 min Allowed
-    - listitem: 08:50 Nikhil Verma SF-40241 · staff · 84 min Allowed
-    - listitem: 08:34 Sameer Fernandes SF-40250 · qr · 92 min Allowed
-    - listitem: 08:28 Aman Mehra SF-40219 · staff · 70 min Allowed
-    - listitem: 08:23 Farhan Qureshi SF-40237 · qr · 58 min Allowed
-    - listitem: 08:21 Farhan Qureshi SF-40237 · qr · 69 min Allowed
-    - listitem: 08:15 Sneha Pillai SF-40234 · qr · 65 min Allowed
-    - listitem: 08:14 Rahul Mehta SF-40235 · qr · 80 min Allowed
-    - listitem: 08:13 Sameer Fernandes SF-40250 · staff · 92 min Allowed
-    - listitem: 08:11 Arjun Nair SF-40227 · qr · 64 min Allowed
-    - listitem: 07:59 Siddharth Venkatesh SF-40221 · qr · 44 min Allowed
-    - listitem: 07:59 Ishita Banerjee SF-40245 · staff · 80 min Allowed
-    - listitem: 07:50 Imran Sheikh SF-40229 · qr · 89 min Allowed
-    - listitem: 07:41 Pooja Agarwal SF-40240 · staff · 83 min Allowed
-    - listitem: 07:29 Gaurav Thakur SF-40248 · staff · 91 min Allowed
-    - listitem: 07:27 Rohit Bhaskar SF-40188 · qr · 43 min Allowed
-    - listitem: 07:23 Varun Malhotra SF-40246 · qr · 80 min Allowed
-    - listitem: 07:22 Priya Iyer SF-40230 · qr · 62 min Allowed
-    - listitem: 07:22 Pooja Agarwal SF-40240 · qr · 54 min Allowed
-    - listitem: 07:17 Karthik Subramanian SF-40233 · kiosk · 60 min Allowed
-    - listitem: 06:52 Zoya Ansari SF-40243 · qr · 84 min Allowed
-    - listitem: 06:46 Aman Mehra SF-40219 · staff · 62 min Allowed
-    - listitem: 06:38 Aman Mehra SF-40219 · qr · 86 min Allowed
-    - listitem: 06:35 Sneha Pillai SF-40234 · qr · 59 min Allowed
-    - listitem: 06:16 Lakshmi Menon SF-40238 · qr · 76 min Allowed
-    - listitem: 06:03 Nikhil Verma SF-40241 · qr · 40 min Allowed
-    - listitem: 05:57 Pooja Agarwal SF-40240 · kiosk · 42 min Allowed
-    - listitem: 05:56 Imran Sheikh SF-40229 · qr · 83 min Allowed
-    - listitem: 05:51 Karthik Subramanian SF-40233 · staff · 81 min Allowed
-  - paragraph: Showing 60 of 70. Narrow the filter to see the rest.
+    - listitem: 20:18 Meera Joshi SF-40224 · qr Allowed Inside
+    - listitem: 20:16 Nikhil Verma SF-40241 · staff Allowed Inside
+    - listitem: 20:10 Imran Sheikh SF-40229 · qr Allowed Inside
+    - listitem: 20:09 Neha Sinha SF-40247 · staff Allowed Inside
+    - listitem: 20:07 Karthik Subramanian SF-40233 · qr Allowed Inside
+    - listitem: 19:57 Arjun Nair SF-40227 · qr Allowed Inside
+    - listitem: 19:54 Ananya Ghosh SF-40232 · qr Allowed Inside
+    - listitem: 19:45 Vikram Chawla SF-40231 · qr Allowed Inside
+    - listitem: 19:40 Rahul Mehta SF-40235 · qr Allowed Inside
+    - listitem: 19:38 Yash Patil SF-40252 · qr Allowed Inside
+    - listitem: 19:30 Priya Iyer SF-40230 · qr Allowed Inside
+    - listitem: 19:30 Yash Patil SF-40252 · staff Allowed Inside
+    - listitem: 19:28 Gaurav Thakur SF-40248 · staff Allowed Inside
+    - listitem: 19:23 Sameer Fernandes SF-40250 · qr Allowed Inside
+    - listitem: 19:15 Ritika Chandra SF-40251 · qr Allowed Inside
+    - listitem: 19:06 Sneha Pillai SF-40234 · qr Allowed Inside
+    - listitem: 19:00 Ishita Banerjee SF-40245 · qr Allowed Inside
+    - listitem: 18:53 Anjali Prasad SF-40249 · qr Allowed Inside
+    - listitem: 18:52 Aman Mehra SF-40219 · qr Allowed Inside
+    - listitem: 18:50 Devraj Rao SF-40223 · staff Allowed Inside
+    - listitem: 18:49 Manish Gupta SF-40244 · qr Allowed Inside
+    - listitem: 18:27 Tanvi Desai SF-40226 · qr Allowed Inside
+    - listitem: 18:26 Lakshmi Menon SF-40238 · staff Allowed Inside
+    - listitem: 18:23 Neha Sinha SF-40247 · kiosk · 88 min Allowed
+    - listitem: 18:18 Rahul Mehta SF-40235 · qr · 56 min Allowed
+    - listitem: 18:18 Rhea Kapoor SF-40220 · qr · 50 min Allowed
+    - listitem: 18:10 Farhan Qureshi SF-40237 · staff Allowed Inside
+    - listitem: 18:07 Shruti Kulkarni SF-40242 · qr · 81 min Allowed
+    - listitem: 18:04 Anjali Prasad SF-40249 · qr · 89 min Allowed
+    - listitem: 18:02 Aditya Shetty SF-40239 · staff · 84 min Allowed
+    - listitem: 18:02 Varun Malhotra SF-40246 · qr Allowed Inside
+    - listitem: 17:56 Kavya Reddy SF-40228 · staff · 92 min Allowed
+    - listitem: 17:53 Priya Iyer SF-40230 · staff · 64 min Allowed
+    - listitem: 17:51 Ishita Banerjee SF-40245 · qr · 47 min Allowed
+    - listitem: "17:28 Aisha Khan SF-40253 · qr Let in by Deepa Kumar: “Member paying at the desk now — receipt SF-2026-00291” Membership inactive"
+    - listitem: 17:27 Rahul Mehta SF-40235 · qr · 81 min Allowed
+    - listitem: 17:19 Arjun Nair SF-40227 · qr · 57 min Allowed
+    - listitem: 17:19 Varun Malhotra SF-40246 · qr · 67 min Allowed
+    - listitem: 17:01 Vikram Chawla SF-40231 · staff · 53 min Allowed
+    - listitem: 16:41 Vikram Chawla SF-40231 · staff · 84 min Allowed
+    - listitem: 16:40 Sneha Pillai SF-40234 · qr · 89 min Allowed
+    - listitem: 16:36 Divya Krishnan SF-40236 · qr · 57 min Allowed
+    - listitem: 16:34 Manish Gupta SF-40244 · staff · 44 min Allowed
+    - listitem: 16:16 Pooja Agarwal SF-40240 · qr · 82 min Allowed
+    - listitem: 16:12 Devraj Rao SF-40223 · kiosk · 68 min Allowed
+    - listitem: 16:12 Imran Sheikh SF-40229 · kiosk · 66 min Allowed
+    - listitem: 16:06 Siddharth Venkatesh SF-40221 · kiosk · 72 min Allowed
+    - listitem: 16:01 Aditya Shetty SF-40239 · qr · 83 min Allowed
+    - listitem: 16:00 Manish Gupta SF-40244 · qr · 38 min Allowed
+    - listitem: 15:51 Nikhil Verma SF-40241 · qr · 68 min Allowed
+    - listitem: 15:37 Aditya Shetty SF-40239 · qr · 74 min Allowed
+    - listitem: 15:28 Karthik Subramanian SF-40233 · kiosk · 83 min Allowed
+    - listitem: 15:27 Ananya Ghosh SF-40232 · kiosk · 77 min Allowed
+    - listitem: 15:09 Devraj Rao SF-40223 · qr · 73 min Allowed
+    - listitem: 14:53 Lakshmi Menon SF-40238 · qr · 83 min Allowed
+    - listitem: 12:27 Nikhil Verma SF-40241 · kiosk Allowed Inside
+    - listitem: 10:51 Pooja Agarwal SF-40240 · staff · 73 min Allowed
+    - listitem: 10:44 Ananya Ghosh SF-40232 · kiosk · 62 min Allowed
+    - listitem: 10:36 Zoya Ansari SF-40243 · staff · 78 min Allowed
+    - listitem: 09:44 Gaurav Thakur SF-40248 · staff · 84 min Allowed
+  - paragraph: Showing 60 of 80. Narrow the filter to see the rest.
 - heading "Scanning" [level=3]
 - paragraph: Camera scanning is not part of this screen. App passes are read by the door reader, which validates the signed code and its replay window server-side; this desk covers the members that reader cannot help.

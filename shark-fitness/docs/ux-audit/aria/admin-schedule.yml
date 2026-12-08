@@ -62,16 +62,16 @@
 - tablist "Schedule":
   - tab "Day" [selected]
   - tab "Recurring"
-- text: All branches (3) · Thursday 26 November
+- text: All branches (3) · Tuesday, 8 December
 - heading "Schedule" [level=1]
-- button "Thu 26" [pressed]
-- button "Fri 27"
-- button "Sat 28"
-- button "Sun 29"
-- button "Mon 30"
-- button "Tue 1"
-- button "Wed 2"
-- text: Classes 25 Seats filled 166 of 504 Utilisation Waiting 2
+- button "Tue 8" [pressed]
+- button "Wed 9"
+- button "Thu 10"
+- button "Fri 11"
+- button "Sat 12"
+- button "Sun 13"
+- button "Mon 14"
+- text: Classes 25 Seats filled 167 of 504 Utilisation Waiting 2
 - list:
   - listitem:
     - button "06:30 45 min Apex HIIT Nikhil Rao · Studio 1 · HSR Trench 4 / 24"
@@ -80,11 +80,11 @@
   - listitem:
     - button "06:30 45 min Apex HIIT Nikhil Rao · Studio 1 · Koramangala Depot 16 / 24"
   - listitem:
-    - button "07:45 45 min Open Water Swim Priya Sharma · Pool · Indiranagar Reef 5 / 12"
+    - button "07:45 45 min Open Water Swim Priya Sharma · Pool · Indiranagar Reef 3 / 12"
   - listitem:
     - button "08:00 45 min Foundations Priya Sharma · Studio 2 · HSR Trench 4 / 18"
   - listitem:
-    - button "08:00 45 min Foundations Priya Sharma · Studio 2 · Indiranagar Reef 2 / 18"
+    - button "08:00 45 min Foundations Priya Sharma · Studio 2 · Indiranagar Reef 4 / 18"
   - listitem:
     - button "08:00 45 min Foundations Priya Sharma · Studio 2 · Koramangala Depot 5 / 18"
   - listitem:
@@ -98,13 +98,13 @@
   - listitem:
     - button "18:15 60 min Strength Clinic Rehan Ahmed · Studio 1 · Indiranagar Reef 7 / 24"
   - listitem:
-    - button "18:15 60 min Strength Clinic Rehan Ahmed · Studio 1 · Koramangala Depot 23 / 24"
+    - button "18:15 60 min Strength Clinic Rehan Ahmed · Studio 1 · Koramangala Depot 18 / 24"
   - listitem:
     - button "19:00 45 min Apex HIIT Nikhil Rao · Studio 2 · HSR Trench 0 / 18"
   - listitem:
     - button "19:00 45 min Apex HIIT Nikhil Rao · Studio 2 · Indiranagar Reef 0 / 18"
   - listitem:
-    - button "19:00 45 min Apex HIIT Nikhil Rao · Studio 2 · Koramangala Depot 1 / 18"
+    - button "19:00 45 min Apex HIIT Nikhil Rao · Studio 2 · Koramangala Depot 6 / 18"
   - listitem:
     - button "20:00 45 min Spin Sprint Nikhil Rao · Cycle Studio · HSR Trench 4 / 20"
   - listitem:
@@ -116,7 +116,7 @@
   - listitem:
     - button "20:00 45 min Spin Sprint Nikhil Rao · Cycle Studio · Koramangala Depot 2 waiting 20 / 20"
   - listitem:
-    - button "20:00 45 min Cage Boxing Rehan Ahmed · Studio 1 · Koramangala Depot 10 / 24"
+    - button "20:00 45 min Cage Boxing Rehan Ahmed · Studio 1 · Koramangala Depot 11 / 24"
   - listitem:
     - button "21:00 60 min Reef Yoga Priya Sharma · Studio 2 · HSR Trench 4 / 18"
   - listitem:

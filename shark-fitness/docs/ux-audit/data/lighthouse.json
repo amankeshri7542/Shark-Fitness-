@@ -1,0 +1,586 @@
+[
+  {
+    "app": "website",
+    "slug": "home",
+    "url": "/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 777.11425,
+      "lcpMs": 777.11425,
+      "tbtMs": 89,
+      "cls": 0.0001400180544978164,
+      "speedIndexMs": 777.11425
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "plans",
+    "url": "/plans/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 753.78915,
+      "lcpMs": 753.78915,
+      "tbtMs": 0,
+      "cls": 0.0003505790724637739,
+      "speedIndexMs": 753.78915
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "classes",
+    "url": "/classes/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 777.3817,
+      "lcpMs": 777.3817,
+      "tbtMs": 0,
+      "cls": 0.0003766080712099484,
+      "speedIndexMs": 777.3817
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "coaches",
+    "url": "/coaches/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 740.9213,
+      "lcpMs": 740.9213,
+      "tbtMs": 28.5,
+      "cls": 0.0003069956327027377,
+      "speedIndexMs": 740.9213
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "locations",
+    "url": "/locations/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 98,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 709.8637,
+      "lcpMs": 709.8637,
+      "tbtMs": 33,
+      "cls": 0.0003166808415385236,
+      "speedIndexMs": 709.8637
+    },
+    "failedAudits": [
+      {
+        "id": "heading-order",
+        "title": "Heading elements are not in a sequentially-descending order",
+        "score": 0
+      },
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "location-koramangala",
+    "url": "/locations/koramangala/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 697.72015,
+      "lcpMs": 697.72015,
+      "tbtMs": 26,
+      "cls": 0.0009883163337417863,
+      "speedIndexMs": 697.72015
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "location-indiranagar",
+    "url": "/locations/indiranagar/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 695.9991,
+      "lcpMs": 695.9991,
+      "tbtMs": 32,
+      "cls": 0.0009763757818994245,
+      "speedIndexMs": 695.9991
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "location-hsr",
+    "url": "/locations/hsr/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 657.0127,
+      "lcpMs": 657.0127,
+      "tbtMs": 0,
+      "cls": 0,
+      "speedIndexMs": 657.0127
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "free-trial",
+    "url": "/free-trial/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 796.06745,
+      "lcpMs": 796.06745,
+      "tbtMs": 0,
+      "cls": 0,
+      "speedIndexMs": 796.06745
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "about",
+    "url": "/about/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 632.30835,
+      "lcpMs": 632.30835,
+      "tbtMs": 9,
+      "cls": 0,
+      "speedIndexMs": 632.30835
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "faq",
+    "url": "/faq/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 705.20715,
+      "lcpMs": 705.20715,
+      "tbtMs": 25,
+      "cls": 0.0002839932617177464,
+      "speedIndexMs": 705.20715
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "contact",
+    "url": "/contact/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 634.54825,
+      "lcpMs": 634.54825,
+      "tbtMs": 82,
+      "cls": 0.0008123877649941582,
+      "speedIndexMs": 634.54825
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "privacy",
+    "url": "/privacy/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 748.52675,
+      "lcpMs": 748.52675,
+      "tbtMs": 0,
+      "cls": 0.004622258413999868,
+      "speedIndexMs": 748.52675
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "terms",
+    "url": "/terms/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66
+    },
+    "metrics": {
+      "fcpMs": 672.14355,
+      "lcpMs": 672.14355,
+      "tbtMs": 3.5,
+      "cls": 0.003232634195695035,
+      "speedIndexMs": 672.14355
+    },
+    "failedAudits": [
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "home",
+    "url": "/app/",
+    "preset": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 97,
+      "best-practices": 100,
+      "seo": 63
+    },
+    "metrics": {
+      "fcpMs": 918.4467999999999,
+      "lcpMs": 918.4467999999999,
+      "tbtMs": 84.99999999999955,
+      "cls": 0,
+      "speedIndexMs": 1647.1318834038857
+    },
+    "failedAudits": [
+      {
+        "id": "landmark-one-main",
+        "title": "Document does not have a main landmark.",
+        "score": 0
+      },
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      },
+      {
+        "id": "bf-cache",
+        "title": "Page prevented back/forward cache restoration",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "book",
+    "url": "/app/book",
+    "preset": "mobile",
+    "scores": {
+      "performance": 83,
+      "accessibility": 97,
+      "best-practices": 100,
+      "seo": 63
+    },
+    "metrics": {
+      "fcpMs": 911.2091,
+      "lcpMs": 4681.81365,
+      "tbtMs": 65,
+      "cls": 0,
+      "speedIndexMs": 1535.6834643095801
+    },
+    "failedAudits": [
+      {
+        "id": "landmark-one-main",
+        "title": "Document does not have a main landmark.",
+        "score": 0
+      },
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      },
+      {
+        "id": "bf-cache",
+        "title": "Page prevented back/forward cache restoration",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "workout",
+    "url": "/app/workout",
+    "preset": "mobile",
+    "scores": {
+      "performance": 83,
+      "accessibility": 97,
+      "best-practices": 100,
+      "seo": 63
+    },
+    "metrics": {
+      "fcpMs": 927.0808,
+      "lcpMs": 4607.161599999999,
+      "tbtMs": 103,
+      "cls": 0,
+      "speedIndexMs": 1584.8874419006313
+    },
+    "failedAudits": [
+      {
+        "id": "landmark-one-main",
+        "title": "Document does not have a main landmark.",
+        "score": 0
+      },
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      },
+      {
+        "id": "bf-cache",
+        "title": "Page prevented back/forward cache restoration",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "sign-in",
+    "url": "/admin/sign-in",
+    "preset": "desktop",
+    "scores": {
+      "performance": 99,
+      "accessibility": 89,
+      "best-practices": 96,
+      "seo": 54
+    },
+    "metrics": {
+      "fcpMs": 292.2313,
+      "lcpMs": 878.3469499999999,
+      "tbtMs": 0,
+      "cls": 0,
+      "speedIndexMs": 329.73090263336667
+    },
+    "failedAudits": [
+      {
+        "id": "errors-in-console",
+        "title": "Browser errors were logged to the console",
+        "score": 0
+      },
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "score": 0
+      },
+      {
+        "id": "landmark-one-main",
+        "title": "Document does not have a main landmark.",
+        "score": 0
+      },
+      {
+        "id": "meta-description",
+        "title": "Document does not have a meta description",
+        "score": 0
+      },
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      },
+      {
+        "id": "bf-cache",
+        "title": "Page prevented back/forward cache restoration",
+        "score": 0
+      }
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "command-center",
+    "url": "/admin/",
+    "preset": "desktop",
+    "scores": {
+      "performance": 99,
+      "accessibility": 93,
+      "best-practices": 100,
+      "seo": 54
+    },
+    "metrics": {
+      "fcpMs": 297.1486,
+      "lcpMs": 1026.2972,
+      "tbtMs": 0,
+      "cls": 0.0006985604369144558,
+      "speedIndexMs": 654.847312412535
+    },
+    "failedAudits": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "score": 0
+      },
+      {
+        "id": "heading-order",
+        "title": "Heading elements are not in a sequentially-descending order",
+        "score": 0
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "title": "Elements with visible text labels do not have matching accessible names.",
+        "score": 0
+      },
+      {
+        "id": "landmark-one-main",
+        "title": "Document does not have a main landmark.",
+        "score": 0
+      },
+      {
+        "id": "meta-description",
+        "title": "Document does not have a meta description",
+        "score": 0
+      },
+      {
+        "id": "is-crawlable",
+        "title": "Page is blocked from indexing",
+        "score": 0
+      },
+      {
+        "id": "bf-cache",
+        "title": "Page prevented back/forward cache restoration",
+        "score": 0
+      }
+    ]
+  }
+]

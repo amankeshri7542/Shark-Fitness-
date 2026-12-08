@@ -219,7 +219,9 @@ export async function measureOverflow(page: Page): Promise<OverflowMeasurement> 
       const overY = hides.includes(style.overflowY) && el.scrollHeight > el.clientHeight + 1;
       // An intentional single-line ellipsis keeps the full text in a title or
       // nearby; it is still clipping and is reported, but tagged.
-      if (overX || overY) {
+      // Screen-reader-only text is a 1 × 1 px clipped box by design: not lost content.
+      const visuallyHidden = el.clientWidth <= 1 && el.clientHeight <= 1;
+      if ((overX || overY) && !visuallyHidden) {
         clipped.push({
           selector: cssPath(el),
           text: (el.textContent ?? '').trim().slice(0, 60) + (style.textOverflow === 'ellipsis' ? ' [ellipsis]' : ''),

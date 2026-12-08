@@ -5,18 +5,223 @@ Rule tags scanned: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`. axe f
 
 | App | Scans | Clean scans | Scans that errored | Rules violated | Failing nodes |
 |---|---:|---:|---:|---:|---:|
-| Website | not run | | | | |
-| Member app | not run | | | | |
-| Console | not run | | | | |
+| Website | 60 | 60 | 0 | 0 | 0 |
+| Member app | 42 | 1 | 0 | 4 | 347 |
+| Console | 147 | 0 | 0 | 5 | 1641 |
 
 ## Website
 
-_Not run: no data file for this check._
+No violations in 60 scans.
 
 ## Member app
 
-_Not run: no data file for this check._
+| Rule | Impact | WCAG | Nodes | Routes | Example (route · selector) |
+|---|---|---|---:|---:|---|
+| [`color-contrast`](https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=playwright): Elements must meet minimum color contrast ratio thresholds | serious | 1.4.3 | 247 | 20 | home (390x844 dark) · `.truncate.tracking-\[0\.14em\].text-foam-45` |
+| [`aria-progressbar-name`](https://dequeuniversity.com/rules/axe/4.10/aria-progressbar-name?application=playwright): ARIA progressbar nodes must have an accessible name | serious | 1.1.1 | 78 | 11 | home (390x844 dark) · `.h-\[3px\]` |
+| [`target-size`](https://dequeuniversity.com/rules/axe/4.10/target-size?application=playwright): All touch targets must be 24px large, or leave sufficient space | serious | 2.5.8 | 20 | 1 | progress (390x844 dark) · `button[aria-label="Front delt, 100% recovered"]` |
+| [`scrollable-region-focusable`](https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable?application=playwright): Scrollable region must have keyboard access | serious | 2.1.1, 2.1.3 | 2 | 1 | summary (390x844 dark) · `main` |
+
+| Route | Viewport · variant | Violated rules |
+|---|---|---|
+| billing | 390x844 dark | `color-contrast` |
+| billing | 390x844 light | `color-contrast` |
+| book | 390x844 dark | `color-contrast` |
+| book | 390x844 light | `color-contrast` |
+| challenge | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| challenge | 390x844 light | `aria-progressbar-name`, `color-contrast` |
+| conversation | 390x844 dark | `color-contrast` |
+| conversation | 390x844 light | `color-contrast` |
+| exercise | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| exercise | 390x844 light | `aria-progressbar-name`, `color-contrast` |
+| habits | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| habits | 390x844 light | `aria-progressbar-name`, `color-contrast` |
+| help | 390x844 dark | `color-contrast` |
+| help | 390x844 light | `color-contrast` |
+| home | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| home | 390x844 light | `aria-progressbar-name`, `color-contrast` |
+| library | 390x844 dark | `color-contrast` |
+| library | 390x844 light | `color-contrast` |
+| message-new | 390x844 dark | `color-contrast` |
+| message-new | 390x844 light | `color-contrast` |
+| messages | 390x844 dark | `color-contrast` |
+| messages | 390x844 light | `color-contrast` |
+| notifications | 390x844 dark | `color-contrast` |
+| notifications | 390x844 light | `color-contrast` |
+| pack | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| pack | 390x844 light | `aria-progressbar-name`, `color-contrast` |
+| pass | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| pass | 390x844 light | `aria-progressbar-name`, `color-contrast` |
+| profile | 390x844 dark | `color-contrast` |
+| profile | 390x844 light | `color-contrast` |
+| progress | 390x844 dark | `aria-progressbar-name`, `color-contrast`, `target-size` |
+| progress | 390x844 light | `aria-progressbar-name`, `color-contrast`, `target-size` |
+| sign-in | 390x844 light | `color-contrast` |
+| summary | 390x844 dark | `aria-progressbar-name`, `scrollable-region-focusable` |
+| summary | 390x844 light | `aria-progressbar-name`, `scrollable-region-focusable` |
+| train | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| train | 390x844 light | `aria-progressbar-name`, `color-contrast` |
+| workout | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| workout | 390x844 light | `aria-progressbar-name`, `color-contrast` |
+| workout-freestyle | 390x844 dark | `aria-progressbar-name`, `color-contrast` |
+| workout-freestyle | 390x844 light | `aria-progressbar-name`, `color-contrast` |
 
 ## Console
 
-_Not run: no data file for this check._
+| Rule | Impact | WCAG | Nodes | Routes | Example (route · selector) |
+|---|---|---|---:|---:|---|
+| [`aria-valid-attr-value`](https://dequeuniversity.com/rules/axe/4.10/aria-valid-attr-value?application=playwright): ARIA attributes must conform to valid values | critical | 4.1.2 | 54 | 18 | schedule (1440x900 dark) · `#tab-day` |
+| [`color-contrast`](https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=playwright): Elements must meet minimum color contrast ratio thresholds | serious | 1.4.3 | 1563 | 49 | sign-in (1440x900 dark) · `label[for=":r0:"]` |
+| [`scrollable-region-focusable`](https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable?application=playwright): Scrollable region must have keyboard access | serious | 2.1.1, 2.1.3 | 14 | 4 | reports-attendance (1440x900 dark) · `.max-h-64` |
+| [`target-size`](https://dequeuniversity.com/rules/axe/4.10/target-size?application=playwright): All touch targets must be 24px large, or leave sufficient space | serious | 2.5.8 | 7 | 1 | members (1440x900 dark) · `tr[data-selected="false"]:nth-child(6) > td:nth-child(2) > .pl-\[38px\].flex-wrap.mt-1 > …` |
+| [`definition-list`](https://dequeuniversity.com/rules/axe/4.10/definition-list?application=playwright): <dl> elements must only directly contain properly-ordered <dt> and <dd> groups,… | serious | 1.3.1 | 3 | 1 | store-insights (1440x900 dark) · `dl` |
+
+| Route | Viewport · variant | Violated rules |
+|---|---|---|
+| account | 1440x900 dark | `color-contrast` |
+| account | 1440x900 dark-compact | `color-contrast` |
+| account | 1440x900 light | `color-contrast` |
+| automations | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| automations | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| automations | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| automations-runs | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| automations-runs | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| automations-runs | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| automations-templates | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| automations-templates | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| automations-templates | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| billing | 1440x900 dark | `color-contrast` |
+| billing | 1440x900 dark-compact | `color-contrast` |
+| billing | 1440x900 light | `color-contrast` |
+| coaching | 1440x900 dark | `color-contrast` |
+| coaching | 1440x900 dark-compact | `color-contrast` |
+| coaching | 1440x900 light | `color-contrast` |
+| command-center | 1440x900 dark | `color-contrast` |
+| command-center | 1440x900 dark-compact | `color-contrast` |
+| command-center | 1440x900 light | `color-contrast` |
+| community | 1440x900 dark | `color-contrast` |
+| community | 1440x900 dark-compact | `color-contrast` |
+| community | 1440x900 light | `color-contrast` |
+| equipment | 1440x900 dark | `color-contrast` |
+| equipment | 1440x900 dark-compact | `color-contrast` |
+| equipment | 1440x900 light | `color-contrast` |
+| floor | 1440x900 dark | `color-contrast` |
+| floor | 1440x900 dark-compact | `color-contrast` |
+| floor | 1440x900 light | `color-contrast` |
+| inbox | 1440x900 dark | `color-contrast` |
+| inbox | 1440x900 dark-compact | `color-contrast` |
+| inbox | 1440x900 light | `color-contrast` |
+| lead-detail | 1440x900 dark | `color-contrast` |
+| lead-detail | 1440x900 dark-compact | `color-contrast` |
+| lead-detail | 1440x900 light | `color-contrast` |
+| leads | 1440x900 dark | `color-contrast` |
+| leads | 1440x900 dark-compact | `color-contrast` |
+| leads | 1440x900 light | `color-contrast` |
+| marketing | 1440x900 dark | `color-contrast` |
+| marketing | 1440x900 dark-compact | `color-contrast` |
+| marketing | 1440x900 light | `color-contrast` |
+| member-detail | 1440x900 dark | `color-contrast` |
+| member-detail | 1440x900 dark-compact | `color-contrast` |
+| member-detail | 1440x900 light | `color-contrast` |
+| members | 1440x900 dark | `color-contrast`, `target-size` |
+| members | 1440x900 dark-compact | `color-contrast`, `target-size` |
+| members | 1440x900 light | `color-contrast`, `target-size` |
+| plans | 1440x900 dark | `color-contrast` |
+| plans | 1440x900 dark-compact | `color-contrast` |
+| plans | 1440x900 light | `color-contrast` |
+| platform-health | 1440x900 dark | `color-contrast` |
+| platform-health | 1440x900 dark-compact | `color-contrast` |
+| platform-health | 1440x900 light | `color-contrast` |
+| platform-tenants | 1440x900 dark | `color-contrast` |
+| platform-tenants | 1440x900 dark-compact | `color-contrast` |
+| platform-tenants | 1440x900 light | `color-contrast` |
+| reports-attendance | 1440x900 dark | `aria-valid-attr-value`, `color-contrast`, `scrollable-region-focusable` |
+| reports-attendance | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast`, `scrollable-region-focusable` |
+| reports-attendance | 1440x900 light | `aria-valid-attr-value`, `color-contrast`, `scrollable-region-focusable` |
+| reports-membership | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| reports-membership | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| reports-membership | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| reports-retention | 1440x900 dark | `aria-valid-attr-value`, `color-contrast`, `scrollable-region-focusable` |
+| reports-retention | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast`, `scrollable-region-focusable` |
+| reports-retention | 1440x900 light | `aria-valid-attr-value`, `color-contrast`, `scrollable-region-focusable` |
+| reports-revenue | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| reports-revenue | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| reports-revenue | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| reports-trainer | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| reports-trainer | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| reports-trainer | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| schedule | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| schedule | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| schedule | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| schedule-series | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| schedule-series | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| schedule-series | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| settings-branches | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| settings-branches | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| settings-branches | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| settings-business | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| settings-business | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| settings-business | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| settings-integrations | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| settings-integrations | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| settings-integrations | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| settings-privacy | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| settings-privacy | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| settings-privacy | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| settings-security | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| settings-security | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| settings-security | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| settings-setup | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| settings-setup | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| settings-setup | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| sign-in | 1440x900 dark | `color-contrast` |
+| sign-in | 1440x900 dark-compact | `color-contrast` |
+| sign-in | 1440x900 light | `color-contrast` |
+| staff | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| staff | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| staff | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| staff-commission | 1440x900 dark | `aria-valid-attr-value`, `color-contrast` |
+| staff-commission | 1440x900 dark-compact | `aria-valid-attr-value`, `color-contrast` |
+| staff-commission | 1440x900 light | `aria-valid-attr-value`, `color-contrast` |
+| staff-detail | 1440x900 dark | `color-contrast` |
+| staff-detail | 1440x900 dark-compact | `color-contrast` |
+| staff-detail | 1440x900 light | `color-contrast` |
+| store-insights | 1440x900 dark | `color-contrast`, `definition-list`, `scrollable-region-focusable` |
+| store-insights | 1440x900 dark-compact | `color-contrast`, `definition-list` |
+| store-insights | 1440x900 light | `color-contrast`, `definition-list`, `scrollable-region-focusable` |
+| store-inventory | 1440x900 dark | `color-contrast` |
+| store-inventory | 1440x900 dark-compact | `color-contrast` |
+| store-inventory | 1440x900 light | `color-contrast` |
+| store-orders | 1440x900 dark | `color-contrast` |
+| store-orders | 1440x900 dark-compact | `color-contrast` |
+| store-orders | 1440x900 light | `color-contrast` |
+| store-register | 1440x900 dark | `color-contrast` |
+| store-register | 1440x900 dark-compact | `color-contrast` |
+| store-register | 1440x900 light | `color-contrast` |
+| store-transfers | 1440x900 dark | `color-contrast` |
+| store-transfers | 1440x900 dark-compact | `color-contrast` |
+| store-transfers | 1440x900 light | `color-contrast` |
+| support-feedback | 1440x900 dark | `color-contrast`, `scrollable-region-focusable` |
+| support-feedback | 1440x900 dark-compact | `color-contrast`, `scrollable-region-focusable` |
+| support-feedback | 1440x900 light | `color-contrast`, `scrollable-region-focusable` |
+| support-queue | 1440x900 dark | `color-contrast` |
+| support-queue | 1440x900 dark-compact | `color-contrast` |
+| support-queue | 1440x900 light | `color-contrast` |
+| support-retention | 1440x900 dark | `color-contrast` |
+| support-retention | 1440x900 dark-compact | `color-contrast` |
+| support-retention | 1440x900 light | `color-contrast` |
+| tasks | 1440x900 dark | `color-contrast` |
+| tasks | 1440x900 dark-compact | `color-contrast` |
+| tasks | 1440x900 light | `color-contrast` |
+| tasks-done | 1440x900 dark | `color-contrast` |
+| tasks-done | 1440x900 dark-compact | `color-contrast` |
+| tasks-done | 1440x900 light | `color-contrast` |
+| tasks-open | 1440x900 dark | `color-contrast` |
+| tasks-open | 1440x900 dark-compact | `color-contrast` |
+| tasks-open | 1440x900 light | `color-contrast` |
+| training | 1440x900 dark | `color-contrast` |
+| training | 1440x900 dark-compact | `color-contrast` |
+| training | 1440x900 light | `color-contrast` |
+| training-builder | 1440x900 dark | `color-contrast` |
+| training-builder | 1440x900 dark-compact | `color-contrast` |
+| training-builder | 1440x900 light | `color-contrast` |

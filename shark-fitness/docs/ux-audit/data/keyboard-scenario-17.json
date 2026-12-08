@@ -37,19 +37,19 @@
         "obscured": false
       }
     ],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.1a.png"
+    "screenshot": "screens/keyboard/scenario-17/17.1a.png"
   },
   {
     "scenario": "PRD 01 scenario 17 (console, keyboard only)",
     "id": "17.1b",
     "task": "Sign in: authenticator code, Enter verifies",
-    "keys": "type \"527491\", Enter",
+    "keys": "type \"100258\", Enter",
     "expected": "Code field focused on arrival; Enter verifies and Command Center opens",
     "result": "pass",
     "observed": "Code field had focus on arrival; Command Center open",
     "tabs": 0,
     "focusTrail": [],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.1b.png"
+    "screenshot": "screens/keyboard/scenario-17/17.1b.png"
   },
   {
     "scenario": "PRD 01 scenario 17 (console, keyboard only)",
@@ -305,7 +305,7 @@
         "obscured": false
       }
     ],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.2.png"
+    "screenshot": "screens/keyboard/scenario-17/17.2.png"
   },
   {
     "scenario": "PRD 01 scenario 17 (console, keyboard only)",
@@ -317,7 +317,7 @@
     "observed": "Focus after Ctrl+K: combobox \"Search and commands\"; Member 360 opened",
     "tabs": 0,
     "focusTrail": [],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.3.png"
+    "screenshot": "screens/keyboard/scenario-17/17.3.png"
   },
   {
     "scenario": "PRD 01 scenario 17 (console, keyboard only)",
@@ -645,7 +645,7 @@
         "obscured": false
       }
     ],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.4.png"
+    "screenshot": "screens/keyboard/scenario-17/17.4.png"
   },
   {
     "scenario": "PRD 01 scenario 17 (console, keyboard only)",
@@ -657,7 +657,7 @@
     "observed": "Palette switched to \"Find the invoice\"; dialog open; focus inside the dialog",
     "tabs": 0,
     "focusTrail": [],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.5a.png"
+    "screenshot": "screens/keyboard/scenario-17/17.5a.png"
   },
   {
     "scenario": "PRD 01 scenario 17 (console, keyboard only)",
@@ -733,17 +733,17 @@
         "obscured": false
       }
     ],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.5b.png"
+    "screenshot": "screens/keyboard/scenario-17/17.5b.png"
   },
   {
     "scenario": "PRD 01 scenario 17 (console, keyboard only)",
     "id": "17.6",
     "task": "Book a member onto a class from Schedule",
-    "keys": "Tab×9, Enter, Tab×51, Enter, Tab×11, type \"SF-40229\", Tab×1, Enter, Shift+Tab×1, Control+a, type \"mbr_0mwx5kope6t9le1\", Tab×1, Enter",
+    "keys": "Tab×9, Enter, Tab×51, Enter, Tab×27, type \"SF-40229\", Tab×1, Enter, Shift+Tab×1, Control+a, type \"mbr_0mxetr9qmi2ghp5\", Tab×1, Enter",
     "expected": "Open a class with the keyboard, find the member by name or member number, book a seat",
     "result": "fail",
-    "observed": "Typed the member number SF-40229 into \"Book a member on\" (placeholder \"Member ID\") → \"That member could not be found.\" shown in a panel at the top of the screen, out of view; live region: none. Retried with the internal record id mbr_0mwx5kope6t9le1 (shown nowhere in the console except a Member 360 URL) → \"That member could not be found.\".",
-    "tabs": 74,
+    "observed": "Typed the member number SF-40229 into \"Book a member on\" (placeholder \"Member ID\") → \"That member could not be found.\" shown in a panel at the top of the screen, out of view; live region: none. Retried with the internal record id mbr_0mxetr9qmi2ghp5 (shown nowhere in the console except a Member 360 URL) → \"already had a seat\" (top of screen).",
+    "tabs": 90,
     "focusTrail": [
       {
         "index": 0,
@@ -1001,7 +1001,7 @@
         "index": 28,
         "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(1)",
         "role": "button",
-        "name": "THU 26",
+        "name": "TUE 8",
         "visibleIndicator": true,
         "inViewport": true,
         "obscured": false
@@ -1010,7 +1010,7 @@
         "index": 29,
         "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(2)",
         "role": "button",
-        "name": "FRI 27",
+        "name": "WED 9",
         "visibleIndicator": true,
         "inViewport": true,
         "obscured": false
@@ -1019,7 +1019,7 @@
         "index": 30,
         "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(3)",
         "role": "button",
-        "name": "SAT 28",
+        "name": "THU 10",
         "visibleIndicator": true,
         "inViewport": true,
         "obscured": false
@@ -1028,7 +1028,7 @@
         "index": 31,
         "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(4)",
         "role": "button",
-        "name": "SUN 29",
+        "name": "FRI 11",
         "visibleIndicator": true,
         "inViewport": true,
         "obscured": false
@@ -1037,7 +1037,7 @@
         "index": 32,
         "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(5)",
         "role": "button",
-        "name": "MON 30",
+        "name": "SAT 12",
         "visibleIndicator": true,
         "inViewport": true,
         "obscured": false
@@ -1046,7 +1046,7 @@
         "index": 33,
         "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(6)",
         "role": "button",
-        "name": "TUE 1",
+        "name": "SUN 13",
         "visibleIndicator": true,
         "inViewport": true,
         "obscured": false
@@ -1055,7 +1055,7 @@
         "index": 34,
         "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > div > button:nth-of-type(7)",
         "role": "button",
-        "name": "WED 2",
+        "name": "MON 14",
         "visibleIndicator": true,
         "inViewport": true,
         "obscured": false
@@ -1305,6 +1305,24 @@
       },
       {
         "index": 62,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(1) > div:nth-of-type(2) > button[aria-label=\"Mark Rhea Kapoor as attended\"]",
+        "role": "button",
+        "name": "Mark Rhea Kapoor as attended",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 63,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(1) > div:nth-of-type(2) > button[aria-label=\"Mark Rhea Kapoor as a no-show\"]",
+        "role": "button",
+        "name": "Mark Rhea Kapoor as a no-show",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 64,
         "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > button",
         "role": "button",
         "name": "RELEASE",
@@ -1313,7 +1331,25 @@
         "obscured": false
       },
       {
-        "index": 63,
+        "index": 65,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(2) > div:nth-of-type(2) > button[aria-label=\"Mark Imran Sheikh as attended\"]",
+        "role": "button",
+        "name": "Mark Imran Sheikh as attended",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 66,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(2) > div:nth-of-type(2) > button[aria-label=\"Mark Imran Sheikh as a no-show\"]",
+        "role": "button",
+        "name": "Mark Imran Sheikh as a no-show",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 67,
         "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > button",
         "role": "button",
         "name": "RELEASE",
@@ -1322,7 +1358,25 @@
         "obscured": false
       },
       {
-        "index": 64,
+        "index": 68,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(3) > div:nth-of-type(2) > button[aria-label=\"Mark Nikhil Verma as attended\"]",
+        "role": "button",
+        "name": "Mark Nikhil Verma as attended",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 69,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(3) > div:nth-of-type(2) > button[aria-label=\"Mark Nikhil Verma as a no-show\"]",
+        "role": "button",
+        "name": "Mark Nikhil Verma as a no-show",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 70,
         "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > button",
         "role": "button",
         "name": "RELEASE",
@@ -1331,7 +1385,25 @@
         "obscured": false
       },
       {
-        "index": 65,
+        "index": 71,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(4) > div:nth-of-type(2) > button[aria-label=\"Mark Lakshmi Menon as attended\"]",
+        "role": "button",
+        "name": "Mark Lakshmi Menon as attended",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 72,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(4) > div:nth-of-type(2) > button[aria-label=\"Mark Lakshmi Menon as a no-show\"]",
+        "role": "button",
+        "name": "Mark Lakshmi Menon as a no-show",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 73,
         "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(4) > button",
         "role": "button",
         "name": "RELEASE",
@@ -1340,7 +1412,25 @@
         "obscured": false
       },
       {
-        "index": 66,
+        "index": 74,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(5) > div:nth-of-type(2) > button[aria-label=\"Mark Arjun Nair as attended\"]",
+        "role": "button",
+        "name": "Mark Arjun Nair as attended",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 75,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(5) > div:nth-of-type(2) > button[aria-label=\"Mark Arjun Nair as a no-show\"]",
+        "role": "button",
+        "name": "Mark Arjun Nair as a no-show",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 76,
         "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(5) > button",
         "role": "button",
         "name": "RELEASE",
@@ -1349,7 +1439,25 @@
         "obscured": false
       },
       {
-        "index": 67,
+        "index": 77,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(6) > div:nth-of-type(2) > button[aria-label=\"Mark Aisha Khan as attended\"]",
+        "role": "button",
+        "name": "Mark Aisha Khan as attended",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 78,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(6) > div:nth-of-type(2) > button[aria-label=\"Mark Aisha Khan as a no-show\"]",
+        "role": "button",
+        "name": "Mark Aisha Khan as a no-show",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 79,
         "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(6) > button",
         "role": "button",
         "name": "RELEASE",
@@ -1358,7 +1466,25 @@
         "obscured": false
       },
       {
-        "index": 68,
+        "index": 80,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(7) > div:nth-of-type(2) > button[aria-label=\"Mark Manish Gupta as attended\"]",
+        "role": "button",
+        "name": "Mark Manish Gupta as attended",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 81,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(7) > div:nth-of-type(2) > button[aria-label=\"Mark Manish Gupta as a no-show\"]",
+        "role": "button",
+        "name": "Mark Manish Gupta as a no-show",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 82,
         "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(7) > button",
         "role": "button",
         "name": "RELEASE",
@@ -1367,7 +1493,25 @@
         "obscured": false
       },
       {
-        "index": 69,
+        "index": 83,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(8) > div:nth-of-type(2) > button[aria-label=\"Mark Karthik Subramanian as attended\"]",
+        "role": "button",
+        "name": "Mark Karthik Subramanian as attended",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 84,
+        "selector": "div > div:nth-of-type(2) > ul > li:nth-of-type(8) > div:nth-of-type(2) > button[aria-label=\"Mark Karthik Subramanian as a no-show\"]",
+        "role": "button",
+        "name": "Mark Karthik Subramanian as a no-show",
+        "visibleIndicator": true,
+        "inViewport": true,
+        "obscured": false
+      },
+      {
+        "index": 85,
         "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(8) > button",
         "role": "button",
         "name": "RELEASE",
@@ -1376,7 +1520,7 @@
         "obscured": false
       },
       {
-        "index": 70,
+        "index": 86,
         "selector": "input#\\:r5\\:",
         "role": "input",
         "name": "Book a member on",
@@ -1385,7 +1529,7 @@
         "obscured": false
       },
       {
-        "index": 71,
+        "index": 87,
         "selector": "li:nth-of-type(25) > div > div > div:nth-of-type(3) > div > button",
         "role": "button",
         "name": "BOOK SEAT",
@@ -1394,7 +1538,7 @@
         "obscured": false
       },
       {
-        "index": 72,
+        "index": 88,
         "selector": "input#\\:r5\\:",
         "role": "input",
         "name": "Book a member on",
@@ -1403,7 +1547,7 @@
         "obscured": false
       },
       {
-        "index": 73,
+        "index": 89,
         "selector": "li:nth-of-type(25) > div > div > div:nth-of-type(3) > div > button",
         "role": "button",
         "name": "BOOK SEAT",
@@ -1412,7 +1556,7 @@
         "obscured": false
       }
     ],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.6.png"
+    "screenshot": "screens/keyboard/scenario-17/17.6.png"
   },
   {
     "scenario": "PRD 01 scenario 17 (console, keyboard only)",
@@ -1698,12 +1842,12 @@
         "index": 30,
         "selector": "div > div:nth-of-type(2) > div:nth-of-type(6) > div[aria-label=\"Export ready\"] > div:nth-of-type(2) > button:nth-of-type(2)",
         "role": "button",
-        "name": "SAVE SHARK-REVENUE-2026-10-28-TO-2026-11-26.CSV",
+        "name": "SAVE SHARK-REVENUE-2026-11-09-TO-2026-12-08.CSV",
         "visibleIndicator": true,
         "inViewport": true,
         "obscured": false
       }
     ],
-    "screenshot": "phases/P10-screens/keyboard/scenario-17/17.7.png"
+    "screenshot": "screens/keyboard/scenario-17/17.7.png"
   }
 ]

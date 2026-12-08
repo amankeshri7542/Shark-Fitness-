@@ -1,0 +1,3389 @@
+[
+  {
+    "app": "admin",
+    "slug": "sign-in",
+    "title": "Sign in",
+    "screen": "Console auth",
+    "path": "/admin/sign-in",
+    "finalUrl": "/admin/sign-in",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/sign-in/1440x900-dark.png",
+      "screens/admin/sign-in/1024x768-dark.png",
+      "screens/admin/sign-in/768x1024-dark.png",
+      "screens/admin/sign-in/390x844-dark.png",
+      "screens/admin/sign-in/360x800-dark.png"
+    ],
+    "h1": [
+      "Run thewhole floor"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "command-center",
+    "title": "Command Center",
+    "screen": "UX-A01",
+    "path": "/admin/",
+    "finalUrl": "/admin/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/command-center/1440x900-dark.png",
+      "screens/admin/command-center/1024x768-dark.png",
+      "screens/admin/command-center/768x1024-dark.png",
+      "screens/admin/command-center/390x844-dark.png",
+      "screens/admin/command-center/360x800-dark.png"
+    ],
+    "h1": [
+      "Command"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "leads",
+    "title": "Leads",
+    "screen": "UX-A02",
+    "path": "/admin/leads",
+    "finalUrl": "/admin/leads",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/leads/1440x900-dark.png",
+      "screens/admin/leads/1024x768-dark.png",
+      "screens/admin/leads/768x1024-dark.png",
+      "screens/admin/leads/390x844-dark.png",
+      "screens/admin/leads/360x800-dark.png"
+    ],
+    "h1": [
+      "Leads"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "lead-detail",
+    "title": "Lead detail",
+    "screen": "UX-A03",
+    "path": "/admin/leads/:lead",
+    "finalUrl": "/admin/leads/led_0mxetrbkesuu1s4",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/lead-detail/1440x900-dark.png",
+      "screens/admin/lead-detail/1024x768-dark.png",
+      "screens/admin/lead-detail/768x1024-dark.png",
+      "screens/admin/lead-detail/390x844-dark.png",
+      "screens/admin/lead-detail/360x800-dark.png"
+    ],
+    "h1": [
+      "Advik Rao"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "members",
+    "title": "Members",
+    "screen": "UX-A04",
+    "path": "/admin/members",
+    "finalUrl": "/admin/members",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/members/1440x900-dark.png",
+      "screens/admin/members/1024x768-dark.png",
+      "screens/admin/members/768x1024-dark.png",
+      "screens/admin/members/390x844-dark.png",
+      "screens/admin/members/360x800-dark.png"
+    ],
+    "h1": [
+      "Members"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "member-detail",
+    "title": "Member 360",
+    "screen": "UX-A05",
+    "path": "/admin/members/:member",
+    "finalUrl": "/admin/members/mbr_0mxetr9r5da2y7b",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/member-detail/1440x900-dark.png",
+      "screens/admin/member-detail/1024x768-dark.png",
+      "screens/admin/member-detail/768x1024-dark.png",
+      "screens/admin/member-detail/390x844-dark.png",
+      "screens/admin/member-detail/360x800-dark.png"
+    ],
+    "h1": [
+      "Karthik Subramanian"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "plans",
+    "title": "Plans",
+    "screen": "UX-A06",
+    "path": "/admin/plans",
+    "finalUrl": "/admin/plans",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/plans/1440x900-dark.png",
+      "screens/admin/plans/1024x768-dark.png",
+      "screens/admin/plans/768x1024-dark.png",
+      "screens/admin/plans/390x844-dark.png",
+      "screens/admin/plans/360x800-dark.png"
+    ],
+    "h1": [
+      "Plans"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "billing",
+    "title": "Billing",
+    "screen": "UX-A07",
+    "path": "/admin/billing",
+    "finalUrl": "/admin/billing",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/billing/1440x900-dark.png",
+      "screens/admin/billing/1024x768-dark.png",
+      "screens/admin/billing/768x1024-dark.png",
+      "screens/admin/billing/390x844-dark.png",
+      "screens/admin/billing/360x800-dark.png"
+    ],
+    "h1": [
+      "Billing"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "floor",
+    "title": "Floor",
+    "screen": "UX-A08",
+    "path": "/admin/floor",
+    "finalUrl": "/admin/floor",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/floor/1440x900-dark.png",
+      "screens/admin/floor/1024x768-dark.png",
+      "screens/admin/floor/768x1024-dark.png",
+      "screens/admin/floor/390x844-dark.png",
+      "screens/admin/floor/360x800-dark.png"
+    ],
+    "h1": [
+      "Floor"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "schedule",
+    "title": "Schedule: day",
+    "screen": "UX-A09",
+    "path": "/admin/schedule?tab=day",
+    "finalUrl": "/admin/schedule?tab=day",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/schedule/1440x900-dark.png",
+      "screens/admin/schedule/1024x768-dark.png",
+      "screens/admin/schedule/768x1024-dark.png",
+      "screens/admin/schedule/390x844-dark.png",
+      "screens/admin/schedule/360x800-dark.png"
+    ],
+    "h1": [
+      "Schedule"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "schedule-series",
+    "title": "Schedule: series",
+    "screen": "UX-A09",
+    "path": "/admin/schedule?tab=series",
+    "finalUrl": "/admin/schedule?tab=series",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/schedule-series/1440x900-dark.png",
+      "screens/admin/schedule-series/1024x768-dark.png",
+      "screens/admin/schedule-series/768x1024-dark.png",
+      "screens/admin/schedule-series/390x844-dark.png",
+      "screens/admin/schedule-series/360x800-dark.png"
+    ],
+    "h1": [
+      "Schedule"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff",
+    "title": "Staff: directory",
+    "screen": "UX-A10",
+    "path": "/admin/staff?tab=directory",
+    "finalUrl": "/admin/staff?tab=directory",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/staff/1440x900-dark.png",
+      "screens/admin/staff/1024x768-dark.png",
+      "screens/admin/staff/768x1024-dark.png",
+      "screens/admin/staff/390x844-dark.png",
+      "screens/admin/staff/360x800-dark.png"
+    ],
+    "h1": [
+      "Staff"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff-commission",
+    "title": "Staff: commission",
+    "screen": "UX-A10",
+    "path": "/admin/staff?tab=commission",
+    "finalUrl": "/admin/staff?tab=commission",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/staff-commission/1440x900-dark.png",
+      "screens/admin/staff-commission/1024x768-dark.png",
+      "screens/admin/staff-commission/768x1024-dark.png",
+      "screens/admin/staff-commission/390x844-dark.png",
+      "screens/admin/staff-commission/360x800-dark.png"
+    ],
+    "h1": [
+      "Staff"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff-detail",
+    "title": "Staff detail",
+    "screen": "UX-A10",
+    "path": "/admin/staff/:staff",
+    "finalUrl": "/admin/staff/stf_0mxetr9ll0gh573",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/staff-detail/1440x900-dark.png",
+      "screens/admin/staff-detail/1024x768-dark.png",
+      "screens/admin/staff-detail/768x1024-dark.png",
+      "screens/admin/staff-detail/390x844-dark.png",
+      "screens/admin/staff-detail/360x800-dark.png"
+    ],
+    "h1": [
+      "Nikhil Rao"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "training",
+    "title": "Training: programs",
+    "screen": "UX-A11",
+    "path": "/admin/training",
+    "finalUrl": "/admin/training",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/training/1440x900-dark.png",
+      "screens/admin/training/1024x768-dark.png",
+      "screens/admin/training/768x1024-dark.png",
+      "screens/admin/training/390x844-dark.png",
+      "screens/admin/training/360x800-dark.png"
+    ],
+    "h1": [
+      "Training"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "training-builder",
+    "title": "Program builder",
+    "screen": "UX-A11",
+    "path": "/admin/training/:program",
+    "finalUrl": "/admin/training/prg_apex_hypertrophy",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/training-builder/1440x900-dark.png",
+      "screens/admin/training-builder/1024x768-dark.png",
+      "screens/admin/training-builder/768x1024-dark.png",
+      "screens/admin/training-builder/390x844-dark.png",
+      "screens/admin/training-builder/360x800-dark.png"
+    ],
+    "h1": [
+      "Apex Hypertrophy"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations",
+    "title": "Automations: rules",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=rules",
+    "finalUrl": "/admin/automations?tab=rules",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/automations/1440x900-dark.png",
+      "screens/admin/automations/1024x768-dark.png",
+      "screens/admin/automations/768x1024-dark.png",
+      "screens/admin/automations/390x844-dark.png",
+      "screens/admin/automations/360x800-dark.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations-templates",
+    "title": "Automations: templates",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=templates",
+    "finalUrl": "/admin/automations?tab=templates",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/automations-templates/1440x900-dark.png",
+      "screens/admin/automations-templates/1024x768-dark.png",
+      "screens/admin/automations-templates/768x1024-dark.png",
+      "screens/admin/automations-templates/390x844-dark.png",
+      "screens/admin/automations-templates/360x800-dark.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations-runs",
+    "title": "Automations: runs",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=runs",
+    "finalUrl": "/admin/automations?tab=runs",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/automations-runs/1440x900-dark.png",
+      "screens/admin/automations-runs/1024x768-dark.png",
+      "screens/admin/automations-runs/768x1024-dark.png",
+      "screens/admin/automations-runs/390x844-dark.png",
+      "screens/admin/automations-runs/360x800-dark.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-revenue",
+    "title": "Reports: revenue",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=revenue",
+    "finalUrl": "/admin/reports?tab=revenue",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/reports-revenue/1440x900-dark.png",
+      "screens/admin/reports-revenue/1024x768-dark.png",
+      "screens/admin/reports-revenue/768x1024-dark.png",
+      "screens/admin/reports-revenue/390x844-dark.png",
+      "screens/admin/reports-revenue/360x800-dark.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-membership",
+    "title": "Reports: membership",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=membership",
+    "finalUrl": "/admin/reports?tab=membership",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/reports-membership/1440x900-dark.png",
+      "screens/admin/reports-membership/1024x768-dark.png",
+      "screens/admin/reports-membership/768x1024-dark.png",
+      "screens/admin/reports-membership/390x844-dark.png",
+      "screens/admin/reports-membership/360x800-dark.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-attendance",
+    "title": "Reports: attendance",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=attendance",
+    "finalUrl": "/admin/reports?tab=attendance",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/reports-attendance/1440x900-dark.png",
+      "screens/admin/reports-attendance/1024x768-dark.png",
+      "screens/admin/reports-attendance/768x1024-dark.png",
+      "screens/admin/reports-attendance/390x844-dark.png",
+      "screens/admin/reports-attendance/360x800-dark.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-trainer",
+    "title": "Reports: trainer",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=trainer",
+    "finalUrl": "/admin/reports?tab=trainer",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/reports-trainer/1440x900-dark.png",
+      "screens/admin/reports-trainer/1024x768-dark.png",
+      "screens/admin/reports-trainer/768x1024-dark.png",
+      "screens/admin/reports-trainer/390x844-dark.png",
+      "screens/admin/reports-trainer/360x800-dark.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-retention",
+    "title": "Reports: retention",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=retention",
+    "finalUrl": "/admin/reports?tab=retention",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/reports-retention/1440x900-dark.png",
+      "screens/admin/reports-retention/1024x768-dark.png",
+      "screens/admin/reports-retention/768x1024-dark.png",
+      "screens/admin/reports-retention/390x844-dark.png",
+      "screens/admin/reports-retention/360x800-dark.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-register",
+    "title": "Store: register",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=register&window=30d",
+    "finalUrl": "/admin/store?tab=register&window=30d",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/store-register/1440x900-dark.png",
+      "screens/admin/store-register/1024x768-dark.png",
+      "screens/admin/store-register/768x1024-dark.png",
+      "screens/admin/store-register/390x844-dark.png",
+      "screens/admin/store-register/360x800-dark.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-inventory",
+    "title": "Store: inventory",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=inventory&window=30d",
+    "finalUrl": "/admin/store?tab=inventory&window=30d",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/store-inventory/1440x900-dark.png",
+      "screens/admin/store-inventory/1024x768-dark.png",
+      "screens/admin/store-inventory/768x1024-dark.png",
+      "screens/admin/store-inventory/390x844-dark.png",
+      "screens/admin/store-inventory/360x800-dark.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-orders",
+    "title": "Store: orders",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=orders&window=30d",
+    "finalUrl": "/admin/store?tab=orders&window=30d",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/store-orders/1440x900-dark.png",
+      "screens/admin/store-orders/1024x768-dark.png",
+      "screens/admin/store-orders/768x1024-dark.png",
+      "screens/admin/store-orders/390x844-dark.png",
+      "screens/admin/store-orders/360x800-dark.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-transfers",
+    "title": "Store: transfers",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=transfers&window=30d",
+    "finalUrl": "/admin/store?tab=transfers&window=30d",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/store-transfers/1440x900-dark.png",
+      "screens/admin/store-transfers/1024x768-dark.png",
+      "screens/admin/store-transfers/768x1024-dark.png",
+      "screens/admin/store-transfers/390x844-dark.png",
+      "screens/admin/store-transfers/360x800-dark.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-insights",
+    "title": "Store: insights",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=insights&window=30d",
+    "finalUrl": "/admin/store?tab=insights&window=30d",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/store-insights/1440x900-dark.png",
+      "screens/admin/store-insights/1024x768-dark.png",
+      "screens/admin/store-insights/768x1024-dark.png",
+      "screens/admin/store-insights/390x844-dark.png",
+      "screens/admin/store-insights/360x800-dark.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "equipment",
+    "title": "Equipment",
+    "screen": "UX-A14",
+    "path": "/admin/equipment",
+    "finalUrl": "/admin/equipment",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/equipment/1440x900-dark.png",
+      "screens/admin/equipment/1024x768-dark.png",
+      "screens/admin/equipment/768x1024-dark.png",
+      "screens/admin/equipment/390x844-dark.png",
+      "screens/admin/equipment/360x800-dark.png"
+    ],
+    "h1": [
+      "Equipment"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-business",
+    "title": "Settings: business",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=business",
+    "finalUrl": "/admin/settings?tab=business",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/settings-business/1440x900-dark.png",
+      "screens/admin/settings-business/1024x768-dark.png",
+      "screens/admin/settings-business/768x1024-dark.png",
+      "screens/admin/settings-business/390x844-dark.png",
+      "screens/admin/settings-business/360x800-dark.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-branches",
+    "title": "Settings: branches",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=branches",
+    "finalUrl": "/admin/settings?tab=branches",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/settings-branches/1440x900-dark.png",
+      "screens/admin/settings-branches/1024x768-dark.png",
+      "screens/admin/settings-branches/768x1024-dark.png",
+      "screens/admin/settings-branches/390x844-dark.png",
+      "screens/admin/settings-branches/360x800-dark.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-privacy",
+    "title": "Settings: privacy",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=privacy",
+    "finalUrl": "/admin/settings?tab=privacy",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/settings-privacy/1440x900-dark.png",
+      "screens/admin/settings-privacy/1024x768-dark.png",
+      "screens/admin/settings-privacy/768x1024-dark.png",
+      "screens/admin/settings-privacy/390x844-dark.png",
+      "screens/admin/settings-privacy/360x800-dark.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-security",
+    "title": "Settings: security",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=security",
+    "finalUrl": "/admin/settings?tab=security",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/settings-security/1440x900-dark.png",
+      "screens/admin/settings-security/1024x768-dark.png",
+      "screens/admin/settings-security/768x1024-dark.png",
+      "screens/admin/settings-security/390x844-dark.png",
+      "screens/admin/settings-security/360x800-dark.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-integrations",
+    "title": "Settings: integrations",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=integrations",
+    "finalUrl": "/admin/settings?tab=integrations",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/settings-integrations/1440x900-dark.png",
+      "screens/admin/settings-integrations/1024x768-dark.png",
+      "screens/admin/settings-integrations/768x1024-dark.png",
+      "screens/admin/settings-integrations/390x844-dark.png",
+      "screens/admin/settings-integrations/360x800-dark.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-setup",
+    "title": "Settings: setup",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=setup",
+    "finalUrl": "/admin/settings?tab=setup",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/settings-setup/1440x900-dark.png",
+      "screens/admin/settings-setup/1024x768-dark.png",
+      "screens/admin/settings-setup/768x1024-dark.png",
+      "screens/admin/settings-setup/390x844-dark.png",
+      "screens/admin/settings-setup/360x800-dark.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "platform-tenants",
+    "title": "Platform: tenants",
+    "screen": "UX-A15",
+    "path": "/admin/platform?tab=tenants",
+    "finalUrl": "/admin/platform?tab=tenants",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/platform-tenants/1440x900-dark.png",
+      "screens/admin/platform-tenants/1024x768-dark.png",
+      "screens/admin/platform-tenants/768x1024-dark.png",
+      "screens/admin/platform-tenants/390x844-dark.png",
+      "screens/admin/platform-tenants/360x800-dark.png"
+    ],
+    "h1": [
+      "Platform"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "platform-health",
+    "title": "Platform: health",
+    "screen": "UX-A15",
+    "path": "/admin/platform?tab=health",
+    "finalUrl": "/admin/platform?tab=health",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/platform-health/1440x900-dark.png",
+      "screens/admin/platform-health/1024x768-dark.png",
+      "screens/admin/platform-health/768x1024-dark.png",
+      "screens/admin/platform-health/390x844-dark.png",
+      "screens/admin/platform-health/360x800-dark.png"
+    ],
+    "h1": [
+      "Platform"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-queue",
+    "title": "Support: queue",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=queue",
+    "finalUrl": "/admin/support?tab=queue",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/support-queue/1440x900-dark.png",
+      "screens/admin/support-queue/1024x768-dark.png",
+      "screens/admin/support-queue/768x1024-dark.png",
+      "screens/admin/support-queue/390x844-dark.png",
+      "screens/admin/support-queue/360x800-dark.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-feedback",
+    "title": "Support: feedback",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=feedback",
+    "finalUrl": "/admin/support?tab=feedback",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/support-feedback/1440x900-dark.png",
+      "screens/admin/support-feedback/1024x768-dark.png",
+      "screens/admin/support-feedback/768x1024-dark.png",
+      "screens/admin/support-feedback/390x844-dark.png",
+      "screens/admin/support-feedback/360x800-dark.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-retention",
+    "title": "Support: retention",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=retention",
+    "finalUrl": "/admin/support?tab=retention",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/support-retention/1440x900-dark.png",
+      "screens/admin/support-retention/1024x768-dark.png",
+      "screens/admin/support-retention/768x1024-dark.png",
+      "screens/admin/support-retention/390x844-dark.png",
+      "screens/admin/support-retention/360x800-dark.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "inbox",
+    "title": "Inbox",
+    "screen": "PRD 01 §4.15 Communication",
+    "path": "/admin/inbox",
+    "finalUrl": "/admin/inbox",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/inbox/1440x900-dark.png",
+      "screens/admin/inbox/1024x768-dark.png",
+      "screens/admin/inbox/768x1024-dark.png",
+      "screens/admin/inbox/390x844-dark.png",
+      "screens/admin/inbox/360x800-dark.png"
+    ],
+    "h1": [
+      "Inbox"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks",
+    "title": "Tasks: mine",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=mine",
+    "finalUrl": "/admin/tasks?view=mine",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/tasks/1440x900-dark.png",
+      "screens/admin/tasks/1024x768-dark.png",
+      "screens/admin/tasks/768x1024-dark.png",
+      "screens/admin/tasks/390x844-dark.png",
+      "screens/admin/tasks/360x800-dark.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-open",
+    "title": "Tasks: open",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=open",
+    "finalUrl": "/admin/tasks?view=open",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/tasks-open/1440x900-dark.png",
+      "screens/admin/tasks-open/1024x768-dark.png",
+      "screens/admin/tasks-open/768x1024-dark.png",
+      "screens/admin/tasks-open/390x844-dark.png",
+      "screens/admin/tasks-open/360x800-dark.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-done",
+    "title": "Tasks: done",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=done",
+    "finalUrl": "/admin/tasks?view=done",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/tasks-done/1440x900-dark.png",
+      "screens/admin/tasks-done/1024x768-dark.png",
+      "screens/admin/tasks-done/768x1024-dark.png",
+      "screens/admin/tasks-done/390x844-dark.png",
+      "screens/admin/tasks-done/360x800-dark.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "coaching",
+    "title": "Coaching (nutrition and habits)",
+    "screen": "PRD 01 §3.1 Nutrition & Habits",
+    "path": "/admin/coaching",
+    "finalUrl": "/admin/coaching",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/coaching/1440x900-dark.png",
+      "screens/admin/coaching/1024x768-dark.png",
+      "screens/admin/coaching/768x1024-dark.png",
+      "screens/admin/coaching/390x844-dark.png",
+      "screens/admin/coaching/360x800-dark.png"
+    ],
+    "h1": [
+      "Nutrition & Habits"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "marketing",
+    "title": "Marketing",
+    "screen": "PRD 01 §3.1 Marketing",
+    "path": "/admin/marketing",
+    "finalUrl": "/admin/marketing",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/marketing/1440x900-dark.png",
+      "screens/admin/marketing/1024x768-dark.png",
+      "screens/admin/marketing/768x1024-dark.png",
+      "screens/admin/marketing/390x844-dark.png",
+      "screens/admin/marketing/360x800-dark.png"
+    ],
+    "h1": [
+      "Marketing"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "community",
+    "title": "Community moderation",
+    "screen": "PRD 01 §3.1 Community",
+    "path": "/admin/community",
+    "finalUrl": "/admin/community",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/community/1440x900-dark.png",
+      "screens/admin/community/1024x768-dark.png",
+      "screens/admin/community/768x1024-dark.png",
+      "screens/admin/community/390x844-dark.png",
+      "screens/admin/community/360x800-dark.png"
+    ],
+    "h1": [
+      "Community"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "account",
+    "title": "Your account",
+    "screen": "UX-A15 (own security)",
+    "path": "/admin/account",
+    "finalUrl": "/admin/account",
+    "variant": "dark",
+    "screenshots": [
+      "screens/admin/account/1440x900-dark.png",
+      "screens/admin/account/1024x768-dark.png",
+      "screens/admin/account/768x1024-dark.png",
+      "screens/admin/account/390x844-dark.png",
+      "screens/admin/account/360x800-dark.png"
+    ],
+    "h1": [
+      "Your account"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "sign-in",
+    "title": "Sign in",
+    "screen": "Console auth",
+    "path": "/admin/sign-in",
+    "finalUrl": "/admin/sign-in",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/sign-in/1440x900-light.png",
+      "screens/admin/sign-in/1024x768-light.png",
+      "screens/admin/sign-in/768x1024-light.png",
+      "screens/admin/sign-in/390x844-light.png",
+      "screens/admin/sign-in/360x800-light.png"
+    ],
+    "h1": [
+      "Run thewhole floor"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "command-center",
+    "title": "Command Center",
+    "screen": "UX-A01",
+    "path": "/admin/",
+    "finalUrl": "/admin/",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/command-center/1440x900-light.png",
+      "screens/admin/command-center/1024x768-light.png",
+      "screens/admin/command-center/768x1024-light.png",
+      "screens/admin/command-center/390x844-light.png",
+      "screens/admin/command-center/360x800-light.png"
+    ],
+    "h1": [
+      "Command"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "leads",
+    "title": "Leads",
+    "screen": "UX-A02",
+    "path": "/admin/leads",
+    "finalUrl": "/admin/leads",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/leads/1440x900-light.png",
+      "screens/admin/leads/1024x768-light.png",
+      "screens/admin/leads/768x1024-light.png",
+      "screens/admin/leads/390x844-light.png",
+      "screens/admin/leads/360x800-light.png"
+    ],
+    "h1": [
+      "Leads"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "lead-detail",
+    "title": "Lead detail",
+    "screen": "UX-A03",
+    "path": "/admin/leads/:lead",
+    "finalUrl": "/admin/leads/led_0mxetrbkesuu1s4",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/lead-detail/1440x900-light.png",
+      "screens/admin/lead-detail/1024x768-light.png",
+      "screens/admin/lead-detail/768x1024-light.png",
+      "screens/admin/lead-detail/390x844-light.png",
+      "screens/admin/lead-detail/360x800-light.png"
+    ],
+    "h1": [
+      "Advik Rao"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "members",
+    "title": "Members",
+    "screen": "UX-A04",
+    "path": "/admin/members",
+    "finalUrl": "/admin/members",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/members/1440x900-light.png",
+      "screens/admin/members/1024x768-light.png",
+      "screens/admin/members/768x1024-light.png",
+      "screens/admin/members/390x844-light.png",
+      "screens/admin/members/360x800-light.png"
+    ],
+    "h1": [
+      "Members"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "member-detail",
+    "title": "Member 360",
+    "screen": "UX-A05",
+    "path": "/admin/members/:member",
+    "finalUrl": "/admin/members/mbr_0mxetr9r5da2y7b",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/member-detail/1440x900-light.png",
+      "screens/admin/member-detail/1024x768-light.png",
+      "screens/admin/member-detail/768x1024-light.png",
+      "screens/admin/member-detail/390x844-light.png",
+      "screens/admin/member-detail/360x800-light.png"
+    ],
+    "h1": [
+      "Karthik Subramanian"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "plans",
+    "title": "Plans",
+    "screen": "UX-A06",
+    "path": "/admin/plans",
+    "finalUrl": "/admin/plans",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/plans/1440x900-light.png",
+      "screens/admin/plans/1024x768-light.png",
+      "screens/admin/plans/768x1024-light.png",
+      "screens/admin/plans/390x844-light.png",
+      "screens/admin/plans/360x800-light.png"
+    ],
+    "h1": [
+      "Plans"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "billing",
+    "title": "Billing",
+    "screen": "UX-A07",
+    "path": "/admin/billing",
+    "finalUrl": "/admin/billing",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/billing/1440x900-light.png",
+      "screens/admin/billing/1024x768-light.png",
+      "screens/admin/billing/768x1024-light.png",
+      "screens/admin/billing/390x844-light.png",
+      "screens/admin/billing/360x800-light.png"
+    ],
+    "h1": [
+      "Billing"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "floor",
+    "title": "Floor",
+    "screen": "UX-A08",
+    "path": "/admin/floor",
+    "finalUrl": "/admin/floor",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/floor/1440x900-light.png",
+      "screens/admin/floor/1024x768-light.png",
+      "screens/admin/floor/768x1024-light.png",
+      "screens/admin/floor/390x844-light.png",
+      "screens/admin/floor/360x800-light.png"
+    ],
+    "h1": [
+      "Floor"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "schedule",
+    "title": "Schedule: day",
+    "screen": "UX-A09",
+    "path": "/admin/schedule?tab=day",
+    "finalUrl": "/admin/schedule?tab=day",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/schedule/1440x900-light.png",
+      "screens/admin/schedule/1024x768-light.png",
+      "screens/admin/schedule/768x1024-light.png",
+      "screens/admin/schedule/390x844-light.png",
+      "screens/admin/schedule/360x800-light.png"
+    ],
+    "h1": [
+      "Schedule"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "schedule-series",
+    "title": "Schedule: series",
+    "screen": "UX-A09",
+    "path": "/admin/schedule?tab=series",
+    "finalUrl": "/admin/schedule?tab=series",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/schedule-series/1440x900-light.png",
+      "screens/admin/schedule-series/1024x768-light.png",
+      "screens/admin/schedule-series/768x1024-light.png",
+      "screens/admin/schedule-series/390x844-light.png",
+      "screens/admin/schedule-series/360x800-light.png"
+    ],
+    "h1": [
+      "Schedule"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff",
+    "title": "Staff: directory",
+    "screen": "UX-A10",
+    "path": "/admin/staff?tab=directory",
+    "finalUrl": "/admin/staff?tab=directory",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/staff/1440x900-light.png",
+      "screens/admin/staff/1024x768-light.png",
+      "screens/admin/staff/768x1024-light.png",
+      "screens/admin/staff/390x844-light.png",
+      "screens/admin/staff/360x800-light.png"
+    ],
+    "h1": [
+      "Staff"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff-commission",
+    "title": "Staff: commission",
+    "screen": "UX-A10",
+    "path": "/admin/staff?tab=commission",
+    "finalUrl": "/admin/staff?tab=commission",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/staff-commission/1440x900-light.png",
+      "screens/admin/staff-commission/1024x768-light.png",
+      "screens/admin/staff-commission/768x1024-light.png",
+      "screens/admin/staff-commission/390x844-light.png",
+      "screens/admin/staff-commission/360x800-light.png"
+    ],
+    "h1": [
+      "Staff"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff-detail",
+    "title": "Staff detail",
+    "screen": "UX-A10",
+    "path": "/admin/staff/:staff",
+    "finalUrl": "/admin/staff/stf_0mxetr9ll0gh573",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/staff-detail/1440x900-light.png",
+      "screens/admin/staff-detail/1024x768-light.png",
+      "screens/admin/staff-detail/768x1024-light.png",
+      "screens/admin/staff-detail/390x844-light.png",
+      "screens/admin/staff-detail/360x800-light.png"
+    ],
+    "h1": [
+      "Nikhil Rao"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "training",
+    "title": "Training: programs",
+    "screen": "UX-A11",
+    "path": "/admin/training",
+    "finalUrl": "/admin/training",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/training/1440x900-light.png",
+      "screens/admin/training/1024x768-light.png",
+      "screens/admin/training/768x1024-light.png",
+      "screens/admin/training/390x844-light.png",
+      "screens/admin/training/360x800-light.png"
+    ],
+    "h1": [
+      "Training"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "training-builder",
+    "title": "Program builder",
+    "screen": "UX-A11",
+    "path": "/admin/training/:program",
+    "finalUrl": "/admin/training/prg_apex_hypertrophy",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/training-builder/1440x900-light.png",
+      "screens/admin/training-builder/1024x768-light.png",
+      "screens/admin/training-builder/768x1024-light.png",
+      "screens/admin/training-builder/390x844-light.png",
+      "screens/admin/training-builder/360x800-light.png"
+    ],
+    "h1": [
+      "Apex Hypertrophy"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations",
+    "title": "Automations: rules",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=rules",
+    "finalUrl": "/admin/automations?tab=rules",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/automations/1440x900-light.png",
+      "screens/admin/automations/1024x768-light.png",
+      "screens/admin/automations/768x1024-light.png",
+      "screens/admin/automations/390x844-light.png",
+      "screens/admin/automations/360x800-light.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations-templates",
+    "title": "Automations: templates",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=templates",
+    "finalUrl": "/admin/automations?tab=templates",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/automations-templates/1440x900-light.png",
+      "screens/admin/automations-templates/1024x768-light.png",
+      "screens/admin/automations-templates/768x1024-light.png",
+      "screens/admin/automations-templates/390x844-light.png",
+      "screens/admin/automations-templates/360x800-light.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations-runs",
+    "title": "Automations: runs",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=runs",
+    "finalUrl": "/admin/automations?tab=runs",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/automations-runs/1440x900-light.png",
+      "screens/admin/automations-runs/1024x768-light.png",
+      "screens/admin/automations-runs/768x1024-light.png",
+      "screens/admin/automations-runs/390x844-light.png",
+      "screens/admin/automations-runs/360x800-light.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-revenue",
+    "title": "Reports: revenue",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=revenue",
+    "finalUrl": "/admin/reports?tab=revenue",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/reports-revenue/1440x900-light.png",
+      "screens/admin/reports-revenue/1024x768-light.png",
+      "screens/admin/reports-revenue/768x1024-light.png",
+      "screens/admin/reports-revenue/390x844-light.png",
+      "screens/admin/reports-revenue/360x800-light.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-membership",
+    "title": "Reports: membership",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=membership",
+    "finalUrl": "/admin/reports?tab=membership",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/reports-membership/1440x900-light.png",
+      "screens/admin/reports-membership/1024x768-light.png",
+      "screens/admin/reports-membership/768x1024-light.png",
+      "screens/admin/reports-membership/390x844-light.png",
+      "screens/admin/reports-membership/360x800-light.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-attendance",
+    "title": "Reports: attendance",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=attendance",
+    "finalUrl": "/admin/reports?tab=attendance",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/reports-attendance/1440x900-light.png",
+      "screens/admin/reports-attendance/1024x768-light.png",
+      "screens/admin/reports-attendance/768x1024-light.png",
+      "screens/admin/reports-attendance/390x844-light.png",
+      "screens/admin/reports-attendance/360x800-light.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-trainer",
+    "title": "Reports: trainer",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=trainer",
+    "finalUrl": "/admin/reports?tab=trainer",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/reports-trainer/1440x900-light.png",
+      "screens/admin/reports-trainer/1024x768-light.png",
+      "screens/admin/reports-trainer/768x1024-light.png",
+      "screens/admin/reports-trainer/390x844-light.png",
+      "screens/admin/reports-trainer/360x800-light.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-retention",
+    "title": "Reports: retention",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=retention",
+    "finalUrl": "/admin/reports?tab=retention",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/reports-retention/1440x900-light.png",
+      "screens/admin/reports-retention/1024x768-light.png",
+      "screens/admin/reports-retention/768x1024-light.png",
+      "screens/admin/reports-retention/390x844-light.png",
+      "screens/admin/reports-retention/360x800-light.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-register",
+    "title": "Store: register",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=register&window=30d",
+    "finalUrl": "/admin/store?tab=register&window=30d",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/store-register/1440x900-light.png",
+      "screens/admin/store-register/1024x768-light.png",
+      "screens/admin/store-register/768x1024-light.png",
+      "screens/admin/store-register/390x844-light.png",
+      "screens/admin/store-register/360x800-light.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-inventory",
+    "title": "Store: inventory",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=inventory&window=30d",
+    "finalUrl": "/admin/store?tab=inventory&window=30d",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/store-inventory/1440x900-light.png",
+      "screens/admin/store-inventory/1024x768-light.png",
+      "screens/admin/store-inventory/768x1024-light.png",
+      "screens/admin/store-inventory/390x844-light.png",
+      "screens/admin/store-inventory/360x800-light.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-orders",
+    "title": "Store: orders",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=orders&window=30d",
+    "finalUrl": "/admin/store?tab=orders&window=30d",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/store-orders/1440x900-light.png",
+      "screens/admin/store-orders/1024x768-light.png",
+      "screens/admin/store-orders/768x1024-light.png",
+      "screens/admin/store-orders/390x844-light.png",
+      "screens/admin/store-orders/360x800-light.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-transfers",
+    "title": "Store: transfers",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=transfers&window=30d",
+    "finalUrl": "/admin/store?tab=transfers&window=30d",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/store-transfers/1440x900-light.png",
+      "screens/admin/store-transfers/1024x768-light.png",
+      "screens/admin/store-transfers/768x1024-light.png",
+      "screens/admin/store-transfers/390x844-light.png",
+      "screens/admin/store-transfers/360x800-light.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-insights",
+    "title": "Store: insights",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=insights&window=30d",
+    "finalUrl": "/admin/store?tab=insights&window=30d",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/store-insights/1440x900-light.png",
+      "screens/admin/store-insights/1024x768-light.png",
+      "screens/admin/store-insights/768x1024-light.png",
+      "screens/admin/store-insights/390x844-light.png",
+      "screens/admin/store-insights/360x800-light.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "equipment",
+    "title": "Equipment",
+    "screen": "UX-A14",
+    "path": "/admin/equipment",
+    "finalUrl": "/admin/equipment",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/equipment/1440x900-light.png",
+      "screens/admin/equipment/1024x768-light.png",
+      "screens/admin/equipment/768x1024-light.png",
+      "screens/admin/equipment/390x844-light.png",
+      "screens/admin/equipment/360x800-light.png"
+    ],
+    "h1": [
+      "Equipment"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-business",
+    "title": "Settings: business",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=business",
+    "finalUrl": "/admin/settings?tab=business",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/settings-business/1440x900-light.png",
+      "screens/admin/settings-business/1024x768-light.png",
+      "screens/admin/settings-business/768x1024-light.png",
+      "screens/admin/settings-business/390x844-light.png",
+      "screens/admin/settings-business/360x800-light.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-branches",
+    "title": "Settings: branches",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=branches",
+    "finalUrl": "/admin/settings?tab=branches",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/settings-branches/1440x900-light.png",
+      "screens/admin/settings-branches/1024x768-light.png",
+      "screens/admin/settings-branches/768x1024-light.png",
+      "screens/admin/settings-branches/390x844-light.png",
+      "screens/admin/settings-branches/360x800-light.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-privacy",
+    "title": "Settings: privacy",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=privacy",
+    "finalUrl": "/admin/settings?tab=privacy",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/settings-privacy/1440x900-light.png",
+      "screens/admin/settings-privacy/1024x768-light.png",
+      "screens/admin/settings-privacy/768x1024-light.png",
+      "screens/admin/settings-privacy/390x844-light.png",
+      "screens/admin/settings-privacy/360x800-light.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-security",
+    "title": "Settings: security",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=security",
+    "finalUrl": "/admin/settings?tab=security",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/settings-security/1440x900-light.png",
+      "screens/admin/settings-security/1024x768-light.png",
+      "screens/admin/settings-security/768x1024-light.png",
+      "screens/admin/settings-security/390x844-light.png",
+      "screens/admin/settings-security/360x800-light.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-integrations",
+    "title": "Settings: integrations",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=integrations",
+    "finalUrl": "/admin/settings?tab=integrations",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/settings-integrations/1440x900-light.png",
+      "screens/admin/settings-integrations/1024x768-light.png",
+      "screens/admin/settings-integrations/768x1024-light.png",
+      "screens/admin/settings-integrations/390x844-light.png",
+      "screens/admin/settings-integrations/360x800-light.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-setup",
+    "title": "Settings: setup",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=setup",
+    "finalUrl": "/admin/settings?tab=setup",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/settings-setup/1440x900-light.png",
+      "screens/admin/settings-setup/1024x768-light.png",
+      "screens/admin/settings-setup/768x1024-light.png",
+      "screens/admin/settings-setup/390x844-light.png",
+      "screens/admin/settings-setup/360x800-light.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "platform-tenants",
+    "title": "Platform: tenants",
+    "screen": "UX-A15",
+    "path": "/admin/platform?tab=tenants",
+    "finalUrl": "/admin/platform?tab=tenants",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/platform-tenants/1440x900-light.png",
+      "screens/admin/platform-tenants/1024x768-light.png",
+      "screens/admin/platform-tenants/768x1024-light.png",
+      "screens/admin/platform-tenants/390x844-light.png",
+      "screens/admin/platform-tenants/360x800-light.png"
+    ],
+    "h1": [
+      "Platform"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "platform-health",
+    "title": "Platform: health",
+    "screen": "UX-A15",
+    "path": "/admin/platform?tab=health",
+    "finalUrl": "/admin/platform?tab=health",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/platform-health/1440x900-light.png",
+      "screens/admin/platform-health/1024x768-light.png",
+      "screens/admin/platform-health/768x1024-light.png",
+      "screens/admin/platform-health/390x844-light.png",
+      "screens/admin/platform-health/360x800-light.png"
+    ],
+    "h1": [
+      "Platform"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-queue",
+    "title": "Support: queue",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=queue",
+    "finalUrl": "/admin/support?tab=queue",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/support-queue/1440x900-light.png",
+      "screens/admin/support-queue/1024x768-light.png",
+      "screens/admin/support-queue/768x1024-light.png",
+      "screens/admin/support-queue/390x844-light.png",
+      "screens/admin/support-queue/360x800-light.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-feedback",
+    "title": "Support: feedback",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=feedback",
+    "finalUrl": "/admin/support?tab=feedback",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/support-feedback/1440x900-light.png",
+      "screens/admin/support-feedback/1024x768-light.png",
+      "screens/admin/support-feedback/768x1024-light.png",
+      "screens/admin/support-feedback/390x844-light.png",
+      "screens/admin/support-feedback/360x800-light.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-retention",
+    "title": "Support: retention",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=retention",
+    "finalUrl": "/admin/support?tab=retention",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/support-retention/1440x900-light.png",
+      "screens/admin/support-retention/1024x768-light.png",
+      "screens/admin/support-retention/768x1024-light.png",
+      "screens/admin/support-retention/390x844-light.png",
+      "screens/admin/support-retention/360x800-light.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "inbox",
+    "title": "Inbox",
+    "screen": "PRD 01 §4.15 Communication",
+    "path": "/admin/inbox",
+    "finalUrl": "/admin/inbox",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/inbox/1440x900-light.png",
+      "screens/admin/inbox/1024x768-light.png",
+      "screens/admin/inbox/768x1024-light.png",
+      "screens/admin/inbox/390x844-light.png",
+      "screens/admin/inbox/360x800-light.png"
+    ],
+    "h1": [
+      "Inbox"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks",
+    "title": "Tasks: mine",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=mine",
+    "finalUrl": "/admin/tasks?view=mine",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/tasks/1440x900-light.png",
+      "screens/admin/tasks/1024x768-light.png",
+      "screens/admin/tasks/768x1024-light.png",
+      "screens/admin/tasks/390x844-light.png",
+      "screens/admin/tasks/360x800-light.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-open",
+    "title": "Tasks: open",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=open",
+    "finalUrl": "/admin/tasks?view=open",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/tasks-open/1440x900-light.png",
+      "screens/admin/tasks-open/1024x768-light.png",
+      "screens/admin/tasks-open/768x1024-light.png",
+      "screens/admin/tasks-open/390x844-light.png",
+      "screens/admin/tasks-open/360x800-light.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-done",
+    "title": "Tasks: done",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=done",
+    "finalUrl": "/admin/tasks?view=done",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/tasks-done/1440x900-light.png",
+      "screens/admin/tasks-done/1024x768-light.png",
+      "screens/admin/tasks-done/768x1024-light.png",
+      "screens/admin/tasks-done/390x844-light.png",
+      "screens/admin/tasks-done/360x800-light.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "coaching",
+    "title": "Coaching (nutrition and habits)",
+    "screen": "PRD 01 §3.1 Nutrition & Habits",
+    "path": "/admin/coaching",
+    "finalUrl": "/admin/coaching",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/coaching/1440x900-light.png",
+      "screens/admin/coaching/1024x768-light.png",
+      "screens/admin/coaching/768x1024-light.png",
+      "screens/admin/coaching/390x844-light.png",
+      "screens/admin/coaching/360x800-light.png"
+    ],
+    "h1": [
+      "Nutrition & Habits"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "marketing",
+    "title": "Marketing",
+    "screen": "PRD 01 §3.1 Marketing",
+    "path": "/admin/marketing",
+    "finalUrl": "/admin/marketing",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/marketing/1440x900-light.png",
+      "screens/admin/marketing/1024x768-light.png",
+      "screens/admin/marketing/768x1024-light.png",
+      "screens/admin/marketing/390x844-light.png",
+      "screens/admin/marketing/360x800-light.png"
+    ],
+    "h1": [
+      "Marketing"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "community",
+    "title": "Community moderation",
+    "screen": "PRD 01 §3.1 Community",
+    "path": "/admin/community",
+    "finalUrl": "/admin/community",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/community/1440x900-light.png",
+      "screens/admin/community/1024x768-light.png",
+      "screens/admin/community/768x1024-light.png",
+      "screens/admin/community/390x844-light.png",
+      "screens/admin/community/360x800-light.png"
+    ],
+    "h1": [
+      "Community"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "account",
+    "title": "Your account",
+    "screen": "UX-A15 (own security)",
+    "path": "/admin/account",
+    "finalUrl": "/admin/account",
+    "variant": "light",
+    "screenshots": [
+      "screens/admin/account/1440x900-light.png",
+      "screens/admin/account/1024x768-light.png",
+      "screens/admin/account/768x1024-light.png",
+      "screens/admin/account/390x844-light.png",
+      "screens/admin/account/360x800-light.png"
+    ],
+    "h1": [
+      "Your account"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "sign-in",
+    "title": "Sign in",
+    "screen": "Console auth",
+    "path": "/admin/sign-in",
+    "finalUrl": "/admin/sign-in",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/sign-in/1440x900-dark-compact.png",
+      "screens/admin/sign-in/1024x768-dark-compact.png",
+      "screens/admin/sign-in/768x1024-dark-compact.png",
+      "screens/admin/sign-in/390x844-dark-compact.png",
+      "screens/admin/sign-in/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Run thewhole floor"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "app": "admin",
+    "slug": "command-center",
+    "title": "Command Center",
+    "screen": "UX-A01",
+    "path": "/admin/",
+    "finalUrl": "/admin/",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/command-center/1440x900-dark-compact.png",
+      "screens/admin/command-center/1024x768-dark-compact.png",
+      "screens/admin/command-center/768x1024-dark-compact.png",
+      "screens/admin/command-center/390x844-dark-compact.png",
+      "screens/admin/command-center/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Command"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "leads",
+    "title": "Leads",
+    "screen": "UX-A02",
+    "path": "/admin/leads",
+    "finalUrl": "/admin/leads",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/leads/1440x900-dark-compact.png",
+      "screens/admin/leads/1024x768-dark-compact.png",
+      "screens/admin/leads/768x1024-dark-compact.png",
+      "screens/admin/leads/390x844-dark-compact.png",
+      "screens/admin/leads/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Leads"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "lead-detail",
+    "title": "Lead detail",
+    "screen": "UX-A03",
+    "path": "/admin/leads/:lead",
+    "finalUrl": "/admin/leads/led_0mxetrbkesuu1s4",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/lead-detail/1440x900-dark-compact.png",
+      "screens/admin/lead-detail/1024x768-dark-compact.png",
+      "screens/admin/lead-detail/768x1024-dark-compact.png",
+      "screens/admin/lead-detail/390x844-dark-compact.png",
+      "screens/admin/lead-detail/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Advik Rao"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "members",
+    "title": "Members",
+    "screen": "UX-A04",
+    "path": "/admin/members",
+    "finalUrl": "/admin/members",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/members/1440x900-dark-compact.png",
+      "screens/admin/members/1024x768-dark-compact.png",
+      "screens/admin/members/768x1024-dark-compact.png",
+      "screens/admin/members/390x844-dark-compact.png",
+      "screens/admin/members/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Members"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "member-detail",
+    "title": "Member 360",
+    "screen": "UX-A05",
+    "path": "/admin/members/:member",
+    "finalUrl": "/admin/members/mbr_0mxetr9r5da2y7b",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/member-detail/1440x900-dark-compact.png",
+      "screens/admin/member-detail/1024x768-dark-compact.png",
+      "screens/admin/member-detail/768x1024-dark-compact.png",
+      "screens/admin/member-detail/390x844-dark-compact.png",
+      "screens/admin/member-detail/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Karthik Subramanian"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "plans",
+    "title": "Plans",
+    "screen": "UX-A06",
+    "path": "/admin/plans",
+    "finalUrl": "/admin/plans",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/plans/1440x900-dark-compact.png",
+      "screens/admin/plans/1024x768-dark-compact.png",
+      "screens/admin/plans/768x1024-dark-compact.png",
+      "screens/admin/plans/390x844-dark-compact.png",
+      "screens/admin/plans/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Plans"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "billing",
+    "title": "Billing",
+    "screen": "UX-A07",
+    "path": "/admin/billing",
+    "finalUrl": "/admin/billing",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/billing/1440x900-dark-compact.png",
+      "screens/admin/billing/1024x768-dark-compact.png",
+      "screens/admin/billing/768x1024-dark-compact.png",
+      "screens/admin/billing/390x844-dark-compact.png",
+      "screens/admin/billing/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Billing"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "floor",
+    "title": "Floor",
+    "screen": "UX-A08",
+    "path": "/admin/floor",
+    "finalUrl": "/admin/floor",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/floor/1440x900-dark-compact.png",
+      "screens/admin/floor/1024x768-dark-compact.png",
+      "screens/admin/floor/768x1024-dark-compact.png",
+      "screens/admin/floor/390x844-dark-compact.png",
+      "screens/admin/floor/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Floor"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "schedule",
+    "title": "Schedule: day",
+    "screen": "UX-A09",
+    "path": "/admin/schedule?tab=day",
+    "finalUrl": "/admin/schedule?tab=day",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/schedule/1440x900-dark-compact.png",
+      "screens/admin/schedule/1024x768-dark-compact.png",
+      "screens/admin/schedule/768x1024-dark-compact.png",
+      "screens/admin/schedule/390x844-dark-compact.png",
+      "screens/admin/schedule/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Schedule"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "schedule-series",
+    "title": "Schedule: series",
+    "screen": "UX-A09",
+    "path": "/admin/schedule?tab=series",
+    "finalUrl": "/admin/schedule?tab=series",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/schedule-series/1440x900-dark-compact.png",
+      "screens/admin/schedule-series/1024x768-dark-compact.png",
+      "screens/admin/schedule-series/768x1024-dark-compact.png",
+      "screens/admin/schedule-series/390x844-dark-compact.png",
+      "screens/admin/schedule-series/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Schedule"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff",
+    "title": "Staff: directory",
+    "screen": "UX-A10",
+    "path": "/admin/staff?tab=directory",
+    "finalUrl": "/admin/staff?tab=directory",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/staff/1440x900-dark-compact.png",
+      "screens/admin/staff/1024x768-dark-compact.png",
+      "screens/admin/staff/768x1024-dark-compact.png",
+      "screens/admin/staff/390x844-dark-compact.png",
+      "screens/admin/staff/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Staff"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff-commission",
+    "title": "Staff: commission",
+    "screen": "UX-A10",
+    "path": "/admin/staff?tab=commission",
+    "finalUrl": "/admin/staff?tab=commission",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/staff-commission/1440x900-dark-compact.png",
+      "screens/admin/staff-commission/1024x768-dark-compact.png",
+      "screens/admin/staff-commission/768x1024-dark-compact.png",
+      "screens/admin/staff-commission/390x844-dark-compact.png",
+      "screens/admin/staff-commission/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Staff"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "staff-detail",
+    "title": "Staff detail",
+    "screen": "UX-A10",
+    "path": "/admin/staff/:staff",
+    "finalUrl": "/admin/staff/stf_0mxetr9ll0gh573",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/staff-detail/1440x900-dark-compact.png",
+      "screens/admin/staff-detail/1024x768-dark-compact.png",
+      "screens/admin/staff-detail/768x1024-dark-compact.png",
+      "screens/admin/staff-detail/390x844-dark-compact.png",
+      "screens/admin/staff-detail/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Nikhil Rao"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "training",
+    "title": "Training: programs",
+    "screen": "UX-A11",
+    "path": "/admin/training",
+    "finalUrl": "/admin/training",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/training/1440x900-dark-compact.png",
+      "screens/admin/training/1024x768-dark-compact.png",
+      "screens/admin/training/768x1024-dark-compact.png",
+      "screens/admin/training/390x844-dark-compact.png",
+      "screens/admin/training/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Training"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "training-builder",
+    "title": "Program builder",
+    "screen": "UX-A11",
+    "path": "/admin/training/:program",
+    "finalUrl": "/admin/training/prg_apex_hypertrophy",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/training-builder/1440x900-dark-compact.png",
+      "screens/admin/training-builder/1024x768-dark-compact.png",
+      "screens/admin/training-builder/768x1024-dark-compact.png",
+      "screens/admin/training-builder/390x844-dark-compact.png",
+      "screens/admin/training-builder/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Apex Hypertrophy"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations",
+    "title": "Automations: rules",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=rules",
+    "finalUrl": "/admin/automations?tab=rules",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/automations/1440x900-dark-compact.png",
+      "screens/admin/automations/1024x768-dark-compact.png",
+      "screens/admin/automations/768x1024-dark-compact.png",
+      "screens/admin/automations/390x844-dark-compact.png",
+      "screens/admin/automations/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations-templates",
+    "title": "Automations: templates",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=templates",
+    "finalUrl": "/admin/automations?tab=templates",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/automations-templates/1440x900-dark-compact.png",
+      "screens/admin/automations-templates/1024x768-dark-compact.png",
+      "screens/admin/automations-templates/768x1024-dark-compact.png",
+      "screens/admin/automations-templates/390x844-dark-compact.png",
+      "screens/admin/automations-templates/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "automations-runs",
+    "title": "Automations: runs",
+    "screen": "UX-A12",
+    "path": "/admin/automations?tab=runs",
+    "finalUrl": "/admin/automations?tab=runs",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/automations-runs/1440x900-dark-compact.png",
+      "screens/admin/automations-runs/1024x768-dark-compact.png",
+      "screens/admin/automations-runs/768x1024-dark-compact.png",
+      "screens/admin/automations-runs/390x844-dark-compact.png",
+      "screens/admin/automations-runs/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Automations"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-revenue",
+    "title": "Reports: revenue",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=revenue",
+    "finalUrl": "/admin/reports?tab=revenue",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/reports-revenue/1440x900-dark-compact.png",
+      "screens/admin/reports-revenue/1024x768-dark-compact.png",
+      "screens/admin/reports-revenue/768x1024-dark-compact.png",
+      "screens/admin/reports-revenue/390x844-dark-compact.png",
+      "screens/admin/reports-revenue/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-membership",
+    "title": "Reports: membership",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=membership",
+    "finalUrl": "/admin/reports?tab=membership",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/reports-membership/1440x900-dark-compact.png",
+      "screens/admin/reports-membership/1024x768-dark-compact.png",
+      "screens/admin/reports-membership/768x1024-dark-compact.png",
+      "screens/admin/reports-membership/390x844-dark-compact.png",
+      "screens/admin/reports-membership/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-attendance",
+    "title": "Reports: attendance",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=attendance",
+    "finalUrl": "/admin/reports?tab=attendance",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/reports-attendance/1440x900-dark-compact.png",
+      "screens/admin/reports-attendance/1024x768-dark-compact.png",
+      "screens/admin/reports-attendance/768x1024-dark-compact.png",
+      "screens/admin/reports-attendance/390x844-dark-compact.png",
+      "screens/admin/reports-attendance/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-trainer",
+    "title": "Reports: trainer",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=trainer",
+    "finalUrl": "/admin/reports?tab=trainer",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/reports-trainer/1440x900-dark-compact.png",
+      "screens/admin/reports-trainer/1024x768-dark-compact.png",
+      "screens/admin/reports-trainer/768x1024-dark-compact.png",
+      "screens/admin/reports-trainer/390x844-dark-compact.png",
+      "screens/admin/reports-trainer/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "reports-retention",
+    "title": "Reports: retention",
+    "screen": "UX-A13",
+    "path": "/admin/reports?tab=retention",
+    "finalUrl": "/admin/reports?tab=retention",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/reports-retention/1440x900-dark-compact.png",
+      "screens/admin/reports-retention/1024x768-dark-compact.png",
+      "screens/admin/reports-retention/768x1024-dark-compact.png",
+      "screens/admin/reports-retention/390x844-dark-compact.png",
+      "screens/admin/reports-retention/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Reports"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-register",
+    "title": "Store: register",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=register&window=30d",
+    "finalUrl": "/admin/store?tab=register&window=30d",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/store-register/1440x900-dark-compact.png",
+      "screens/admin/store-register/1024x768-dark-compact.png",
+      "screens/admin/store-register/768x1024-dark-compact.png",
+      "screens/admin/store-register/390x844-dark-compact.png",
+      "screens/admin/store-register/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-inventory",
+    "title": "Store: inventory",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=inventory&window=30d",
+    "finalUrl": "/admin/store?tab=inventory&window=30d",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/store-inventory/1440x900-dark-compact.png",
+      "screens/admin/store-inventory/1024x768-dark-compact.png",
+      "screens/admin/store-inventory/768x1024-dark-compact.png",
+      "screens/admin/store-inventory/390x844-dark-compact.png",
+      "screens/admin/store-inventory/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-orders",
+    "title": "Store: orders",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=orders&window=30d",
+    "finalUrl": "/admin/store?tab=orders&window=30d",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/store-orders/1440x900-dark-compact.png",
+      "screens/admin/store-orders/1024x768-dark-compact.png",
+      "screens/admin/store-orders/768x1024-dark-compact.png",
+      "screens/admin/store-orders/390x844-dark-compact.png",
+      "screens/admin/store-orders/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-transfers",
+    "title": "Store: transfers",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=transfers&window=30d",
+    "finalUrl": "/admin/store?tab=transfers&window=30d",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/store-transfers/1440x900-dark-compact.png",
+      "screens/admin/store-transfers/1024x768-dark-compact.png",
+      "screens/admin/store-transfers/768x1024-dark-compact.png",
+      "screens/admin/store-transfers/390x844-dark-compact.png",
+      "screens/admin/store-transfers/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "store-insights",
+    "title": "Store: insights",
+    "screen": "UX-A14",
+    "path": "/admin/store?tab=insights&window=30d",
+    "finalUrl": "/admin/store?tab=insights&window=30d",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/store-insights/1440x900-dark-compact.png",
+      "screens/admin/store-insights/1024x768-dark-compact.png",
+      "screens/admin/store-insights/768x1024-dark-compact.png",
+      "screens/admin/store-insights/390x844-dark-compact.png",
+      "screens/admin/store-insights/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Store"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "equipment",
+    "title": "Equipment",
+    "screen": "UX-A14",
+    "path": "/admin/equipment",
+    "finalUrl": "/admin/equipment",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/equipment/1440x900-dark-compact.png",
+      "screens/admin/equipment/1024x768-dark-compact.png",
+      "screens/admin/equipment/768x1024-dark-compact.png",
+      "screens/admin/equipment/390x844-dark-compact.png",
+      "screens/admin/equipment/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Equipment"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-business",
+    "title": "Settings: business",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=business",
+    "finalUrl": "/admin/settings?tab=business",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/settings-business/1440x900-dark-compact.png",
+      "screens/admin/settings-business/1024x768-dark-compact.png",
+      "screens/admin/settings-business/768x1024-dark-compact.png",
+      "screens/admin/settings-business/390x844-dark-compact.png",
+      "screens/admin/settings-business/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-branches",
+    "title": "Settings: branches",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=branches",
+    "finalUrl": "/admin/settings?tab=branches",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/settings-branches/1440x900-dark-compact.png",
+      "screens/admin/settings-branches/1024x768-dark-compact.png",
+      "screens/admin/settings-branches/768x1024-dark-compact.png",
+      "screens/admin/settings-branches/390x844-dark-compact.png",
+      "screens/admin/settings-branches/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-privacy",
+    "title": "Settings: privacy",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=privacy",
+    "finalUrl": "/admin/settings?tab=privacy",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/settings-privacy/1440x900-dark-compact.png",
+      "screens/admin/settings-privacy/1024x768-dark-compact.png",
+      "screens/admin/settings-privacy/768x1024-dark-compact.png",
+      "screens/admin/settings-privacy/390x844-dark-compact.png",
+      "screens/admin/settings-privacy/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-security",
+    "title": "Settings: security",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=security",
+    "finalUrl": "/admin/settings?tab=security",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/settings-security/1440x900-dark-compact.png",
+      "screens/admin/settings-security/1024x768-dark-compact.png",
+      "screens/admin/settings-security/768x1024-dark-compact.png",
+      "screens/admin/settings-security/390x844-dark-compact.png",
+      "screens/admin/settings-security/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-integrations",
+    "title": "Settings: integrations",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=integrations",
+    "finalUrl": "/admin/settings?tab=integrations",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/settings-integrations/1440x900-dark-compact.png",
+      "screens/admin/settings-integrations/1024x768-dark-compact.png",
+      "screens/admin/settings-integrations/768x1024-dark-compact.png",
+      "screens/admin/settings-integrations/390x844-dark-compact.png",
+      "screens/admin/settings-integrations/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "settings-setup",
+    "title": "Settings: setup",
+    "screen": "UX-A15",
+    "path": "/admin/settings?tab=setup",
+    "finalUrl": "/admin/settings?tab=setup",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/settings-setup/1440x900-dark-compact.png",
+      "screens/admin/settings-setup/1024x768-dark-compact.png",
+      "screens/admin/settings-setup/768x1024-dark-compact.png",
+      "screens/admin/settings-setup/390x844-dark-compact.png",
+      "screens/admin/settings-setup/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Settings"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "platform-tenants",
+    "title": "Platform: tenants",
+    "screen": "UX-A15",
+    "path": "/admin/platform?tab=tenants",
+    "finalUrl": "/admin/platform?tab=tenants",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/platform-tenants/1440x900-dark-compact.png",
+      "screens/admin/platform-tenants/1024x768-dark-compact.png",
+      "screens/admin/platform-tenants/768x1024-dark-compact.png",
+      "screens/admin/platform-tenants/390x844-dark-compact.png",
+      "screens/admin/platform-tenants/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Platform"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "platform-health",
+    "title": "Platform: health",
+    "screen": "UX-A15",
+    "path": "/admin/platform?tab=health",
+    "finalUrl": "/admin/platform?tab=health",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/platform-health/1440x900-dark-compact.png",
+      "screens/admin/platform-health/1024x768-dark-compact.png",
+      "screens/admin/platform-health/768x1024-dark-compact.png",
+      "screens/admin/platform-health/390x844-dark-compact.png",
+      "screens/admin/platform-health/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Platform"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-queue",
+    "title": "Support: queue",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=queue",
+    "finalUrl": "/admin/support?tab=queue",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/support-queue/1440x900-dark-compact.png",
+      "screens/admin/support-queue/1024x768-dark-compact.png",
+      "screens/admin/support-queue/768x1024-dark-compact.png",
+      "screens/admin/support-queue/390x844-dark-compact.png",
+      "screens/admin/support-queue/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-feedback",
+    "title": "Support: feedback",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=feedback",
+    "finalUrl": "/admin/support?tab=feedback",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/support-feedback/1440x900-dark-compact.png",
+      "screens/admin/support-feedback/1024x768-dark-compact.png",
+      "screens/admin/support-feedback/768x1024-dark-compact.png",
+      "screens/admin/support-feedback/390x844-dark-compact.png",
+      "screens/admin/support-feedback/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "support-retention",
+    "title": "Support: retention",
+    "screen": "PRD 01 §4.20 Support",
+    "path": "/admin/support?tab=retention",
+    "finalUrl": "/admin/support?tab=retention",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/support-retention/1440x900-dark-compact.png",
+      "screens/admin/support-retention/1024x768-dark-compact.png",
+      "screens/admin/support-retention/768x1024-dark-compact.png",
+      "screens/admin/support-retention/390x844-dark-compact.png",
+      "screens/admin/support-retention/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Support"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "inbox",
+    "title": "Inbox",
+    "screen": "PRD 01 §4.15 Communication",
+    "path": "/admin/inbox",
+    "finalUrl": "/admin/inbox",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/inbox/1440x900-dark-compact.png",
+      "screens/admin/inbox/1024x768-dark-compact.png",
+      "screens/admin/inbox/768x1024-dark-compact.png",
+      "screens/admin/inbox/390x844-dark-compact.png",
+      "screens/admin/inbox/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Inbox"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks",
+    "title": "Tasks: mine",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=mine",
+    "finalUrl": "/admin/tasks?view=mine",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/tasks/1440x900-dark-compact.png",
+      "screens/admin/tasks/1024x768-dark-compact.png",
+      "screens/admin/tasks/768x1024-dark-compact.png",
+      "screens/admin/tasks/390x844-dark-compact.png",
+      "screens/admin/tasks/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-open",
+    "title": "Tasks: open",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=open",
+    "finalUrl": "/admin/tasks?view=open",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/tasks-open/1440x900-dark-compact.png",
+      "screens/admin/tasks-open/1024x768-dark-compact.png",
+      "screens/admin/tasks-open/768x1024-dark-compact.png",
+      "screens/admin/tasks-open/390x844-dark-compact.png",
+      "screens/admin/tasks-open/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-done",
+    "title": "Tasks: done",
+    "screen": "PRD 01 §3.1 Tasks",
+    "path": "/admin/tasks?view=done",
+    "finalUrl": "/admin/tasks?view=done",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/tasks-done/1440x900-dark-compact.png",
+      "screens/admin/tasks-done/1024x768-dark-compact.png",
+      "screens/admin/tasks-done/768x1024-dark-compact.png",
+      "screens/admin/tasks-done/390x844-dark-compact.png",
+      "screens/admin/tasks-done/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Tasks"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "coaching",
+    "title": "Coaching (nutrition and habits)",
+    "screen": "PRD 01 §3.1 Nutrition & Habits",
+    "path": "/admin/coaching",
+    "finalUrl": "/admin/coaching",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/coaching/1440x900-dark-compact.png",
+      "screens/admin/coaching/1024x768-dark-compact.png",
+      "screens/admin/coaching/768x1024-dark-compact.png",
+      "screens/admin/coaching/390x844-dark-compact.png",
+      "screens/admin/coaching/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Nutrition & Habits"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "marketing",
+    "title": "Marketing",
+    "screen": "PRD 01 §3.1 Marketing",
+    "path": "/admin/marketing",
+    "finalUrl": "/admin/marketing",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/marketing/1440x900-dark-compact.png",
+      "screens/admin/marketing/1024x768-dark-compact.png",
+      "screens/admin/marketing/768x1024-dark-compact.png",
+      "screens/admin/marketing/390x844-dark-compact.png",
+      "screens/admin/marketing/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Marketing"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "community",
+    "title": "Community moderation",
+    "screen": "PRD 01 §3.1 Community",
+    "path": "/admin/community",
+    "finalUrl": "/admin/community",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/community/1440x900-dark-compact.png",
+      "screens/admin/community/1024x768-dark-compact.png",
+      "screens/admin/community/768x1024-dark-compact.png",
+      "screens/admin/community/390x844-dark-compact.png",
+      "screens/admin/community/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Community"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  },
+  {
+    "app": "admin",
+    "slug": "account",
+    "title": "Your account",
+    "screen": "UX-A15 (own security)",
+    "path": "/admin/account",
+    "finalUrl": "/admin/account",
+    "variant": "dark-compact",
+    "screenshots": [
+      "screens/admin/account/1440x900-dark-compact.png",
+      "screens/admin/account/1024x768-dark-compact.png",
+      "screens/admin/account/768x1024-dark-compact.png",
+      "screens/admin/account/390x844-dark-compact.png",
+      "screens/admin/account/360x800-dark-compact.png"
+    ],
+    "h1": [
+      "Your account"
+    ],
+    "documentTitle": "Shark Fitness — Operations",
+    "mains": 0,
+    "skipLink": false,
+    "consoleErrors": []
+  }
+]

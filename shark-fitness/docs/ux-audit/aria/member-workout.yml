@@ -1,41 +1,41 @@
 # member /app/workout (UX-M05) at 390x844, dark theme
 - banner:
   - button "Pause the session clock"
-  - text: Strike · set 0 of 16 0:00
+  - text: Strike · set 0 of 17 0:00
   - button "Finish this session"
-  - heading "Barbell Bench Press" [level=1]
-  - paragraph: Exercise 1 of 5 · 4 × 6-8 @ RPE 8 · 65 kg
+  - heading "Barbell Back Squat" [level=1]
+  - paragraph: Exercise 1 of 5 · 4 × 5-8 @ RPE 8 · 115 kg
 - main:
   - text: Adaptive rule fired
   - paragraph: Bench top set moved 62.5 → 65 kg
   - paragraph: Two sessions at RPE 7 or lower with every set completed, and you hit the top of the rep range both times. One step up.
   - paragraph: Rules v4.2 · medium confidence · reviewed by Rehan Ahmed. Estimates from what you logged. Tell your coach if anything hurts.
   - button "Keep original"
-  - button "0/4 Barbell Bench Press"
-  - button "0/3 Incline Dumbbell Press"
-  - button "0/3 Seated Shoulder Press"
-  - button "0/3 Cable Fly"
-  - button "0/3 Triceps Rope Pushdown"
+  - button "0/4 Barbell Back Squat"
+  - button "0/3 Leg Press"
+  - button "0/3 Seated Leg Curl"
+  - button "0/4 Standing Calf Raise"
+  - button "0/3 Cable Crunch"
   - text: Set Weight Reps Log
-  - button "Set 1, 65 kg for 8 reps": 1 65kg 8
+  - button "Set 1, 115 kg for 8 reps": 1 115kg 8
   - button "Log set 1": log
-  - button "Set 2, 65 kg for 8 reps": 2 65kg 8
+  - button "Set 2, 115 kg for 8 reps": 2 115kg 8
   - button "Log set 2": log
-  - button "Set 3, 65 kg for 8 reps": 3 65kg 8
+  - button "Set 3, 115 kg for 8 reps": 3 115kg 8
   - button "Log set 3": log
-  - button "Set 4, 65 kg for 8 reps": 4 65kg 8
+  - button "Set 4, 115 kg for 8 reps": 4 115kg 8
   - button "Log set 4": log
   - button "+ Add a set"
   - button "Substitute" [disabled]
-  - text: Set 1 Last time 70 kg × 6 Weight kg
+  - text: Set 1 Last time 125 kg × 6 Weight kg
   - button "Decrease weight by 2.5"
-  - text: "65"
+  - text: "115"
   - button "Increase weight by 2.5"
-  - text: Reps target 6–8
+  - text: Reps target 5–8
   - button "Decrease reps by 1"
   - text: "8"
   - button "Increase reps by 1"
-  - paragraph: Per side 20 + 2.5
+  - paragraph: Per side 25 + 20 + 2.5
   - text: Effort · target RPE 8
   - button "6"
   - button "7"
@@ -43,6 +43,6 @@
   - button "9"
   - button "10"
   - button "Log set 1"
-- text: 0 of 16 sets
+- text: 0 of 17 sets
 - progressbar
 - button "Log the strike"

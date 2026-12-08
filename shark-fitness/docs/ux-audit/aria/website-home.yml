@@ -132,9 +132,9 @@
           - /url: /locations/koramangala
       - paragraph: 80 Feet Road, 5th Block, Bengaluru 560095
       - term: Mon–Fri
-      - definition: 5 am–11 pm
+      - definition: 5:00 am–11:00 pm
       - term: Sat–Sun
-      - definition: 6 am–10 pm
+      - definition: 6:00 am–10:00 pm
       - paragraph:
         - link "Opening hours, directions and facilities for Koramangala":
           - /url: /locations/koramangala
@@ -145,9 +145,9 @@
           - /url: /locations/hsr
       - paragraph: 27th Main, Sector 2, Bengaluru 560102
       - term: Mon–Fri
-      - definition: 5 am–11 pm
+      - definition: 5:00 am–11:00 pm
       - term: Sat–Sun
-      - definition: 6 am–10 pm
+      - definition: 6:00 am–10:00 pm
       - paragraph:
         - link "Opening hours, directions and facilities for HSR Layout":
           - /url: /locations/hsr
@@ -158,9 +158,9 @@
           - /url: /locations/indiranagar
       - paragraph: 12th Main, HAL 2nd Stage, Bengaluru 560008
       - term: Mon–Fri
-      - definition: 5 am–11 pm
+      - definition: 5:00 am–11:00 pm
       - term: Sat–Sun
-      - definition: 6 am–10 pm
+      - definition: 6:00 am–10:00 pm
       - paragraph:
         - link "Opening hours, directions and facilities for Indiranagar":
           - /url: /locations/indiranagar
@@ -201,7 +201,7 @@
     - listitem:
       - link "Indiranagar":
         - /url: /locations/indiranagar
-  - paragraph: Mon–Fri 5 am–11 pm · Sat–Sun 6 am–10 pm
+  - paragraph: Mon–Fri 5:00 am–11:00 pm · Sat–Sun 6:00 am–10:00 pm
   - heading "Visit" [level=2]
   - list:
     - listitem:

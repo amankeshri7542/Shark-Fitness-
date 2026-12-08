@@ -1,0 +1,1166 @@
+[
+  {
+    "app": "member",
+    "slug": "sign-in",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 5,
+    "fails24": [],
+    "under44": [],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "home",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 20,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(2) > button",
+        "name": "SEE THE CHANGE",
+        "role": "button",
+        "width": 127.5,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(3) > a[aria-label=\"Open your bookings\"]",
+        "name": "Open your bookings",
+        "role": "a",
+        "width": 36,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "pass",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 5,
+    "fails24": [],
+    "under44": [],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "book",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 23,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(1)",
+        "name": "ALL 8",
+        "role": "button",
+        "width": 55.5,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(2)",
+        "name": "CARDIO 3",
+        "role": "button",
+        "width": 79.8,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(3)",
+        "name": "STRENGTH 2",
+        "role": "button",
+        "width": 97,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(4)",
+        "name": "COMBAT 1",
+        "role": "button",
+        "width": 81.8,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(5)",
+        "name": "MIND & BODY 1",
+        "role": "button",
+        "width": 111.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(3) > div > button:nth-of-type(6)",
+        "name": "MOBILITY 1",
+        "role": "button",
+        "width": 89,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(1) > div > div:nth-of-type(3) > button",
+        "name": "CANCEL",
+        "role": "button",
+        "width": 71.9,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(5) > div > div:nth-of-type(3) > button",
+        "name": "CANCEL",
+        "role": "button",
+        "width": 71.9,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(4) > div:nth-of-type(6) > div > div:nth-of-type(3) > button",
+        "name": "CANCEL",
+        "role": "button",
+        "width": 71.9,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "workout",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 29,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(1) > div > button",
+        "name": "KEEP ORIGINAL",
+        "role": "button",
+        "width": 328,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "workout-freestyle",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 29,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(1) > div > button",
+        "name": "KEEP ORIGINAL",
+        "role": "button",
+        "width": 328,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "summary",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 1,
+    "fails24": [],
+    "under44": [],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "train",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 19,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "name": "USE IT",
+        "role": "button",
+        "width": 61.4,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div:nth-of-type(2) > button:nth-of-type(2)",
+        "name": "KEEP THE OLD LOAD",
+        "role": "button",
+        "width": 144.5,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(2) > div:nth-of-type(2) > a",
+        "name": "ASK COACH",
+        "role": "a",
+        "width": 92.9,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(2) > a > button",
+        "name": "ASK COACH",
+        "role": "button",
+        "width": 92.9,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(2) > button",
+        "name": "STRIKE NOW",
+        "role": "button",
+        "width": 94.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "exercise",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 10,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(13) > div:nth-of-type(1) > button",
+        "name": "USE THIS",
+        "role": "button",
+        "width": 80.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(13) > div:nth-of-type(2) > button",
+        "name": "USE THIS",
+        "role": "button",
+        "width": 80.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(13) > div:nth-of-type(3) > button",
+        "name": "USE THIS",
+        "role": "button",
+        "width": 80.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "progress",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 23,
+    "fails24": [
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Front delt, 100% recovered\"]",
+        "name": "Front delt, 100% recovered",
+        "role": "button",
+        "width": 16,
+        "height": 15,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Side delt, 100% recovered\"]",
+        "name": "Side delt, 100% recovered",
+        "role": "button",
+        "width": 16,
+        "height": 15,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Chest, 100% recovered\"]",
+        "name": "Chest, 100% recovered",
+        "role": "button",
+        "width": 26,
+        "height": 22,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Forearms, 100% recovered\"]",
+        "name": "Forearms, 100% recovered",
+        "role": "button",
+        "width": 13,
+        "height": 30,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Core, 100% recovered\"]",
+        "name": "Core, 100% recovered",
+        "role": "button",
+        "width": 22,
+        "height": 34,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Traps, 100% recovered\"]",
+        "name": "Traps, 100% recovered",
+        "role": "button",
+        "width": 30,
+        "height": 14,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Triceps, 100% recovered\"]",
+        "name": "Triceps, 100% recovered",
+        "role": "button",
+        "width": 12,
+        "height": 28,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Upper back, 100% recovered\"]",
+        "name": "Upper back, 100% recovered",
+        "role": "button",
+        "width": 12,
+        "height": 28,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Hamstrings, 79% recovered\"]",
+        "name": "Hamstrings, 79% recovered",
+        "role": "button",
+        "width": 17,
+        "height": 42,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Lower back, 100% recovered\"]",
+        "name": "Lower back, 100% recovered",
+        "role": "button",
+        "width": 17,
+        "height": 42,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "under44": [
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Front delt, 100% recovered\"]",
+        "name": "Front delt, 100% recovered",
+        "role": "button",
+        "width": 16,
+        "height": 15,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Side delt, 100% recovered\"]",
+        "name": "Side delt, 100% recovered",
+        "role": "button",
+        "width": 16,
+        "height": 15,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Chest, 100% recovered\"]",
+        "name": "Chest, 100% recovered",
+        "role": "button",
+        "width": 26,
+        "height": 22,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Biceps, 100% recovered\"]",
+        "name": "Biceps, 100% recovered",
+        "role": "button",
+        "width": 13,
+        "height": 30,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Forearms, 100% recovered\"]",
+        "name": "Forearms, 100% recovered",
+        "role": "button",
+        "width": 13,
+        "height": 30,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Core, 100% recovered\"]",
+        "name": "Core, 100% recovered",
+        "role": "button",
+        "width": 22,
+        "height": 34,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Quads, 100% recovered\"]",
+        "name": "Quads, 100% recovered",
+        "role": "button",
+        "width": 17,
+        "height": 50,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Calves, 100% recovered\"]",
+        "name": "Calves, 100% recovered",
+        "role": "button",
+        "width": 13,
+        "height": 34,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Traps, 100% recovered\"]",
+        "name": "Traps, 100% recovered",
+        "role": "button",
+        "width": 30,
+        "height": 14,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Lats, 100% recovered\"]",
+        "name": "Lats, 100% recovered",
+        "role": "button",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Triceps, 100% recovered\"]",
+        "name": "Triceps, 100% recovered",
+        "role": "button",
+        "width": 12,
+        "height": 28,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Upper back, 100% recovered\"]",
+        "name": "Upper back, 100% recovered",
+        "role": "button",
+        "width": 12,
+        "height": 28,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Glutes, 86% recovered\"]",
+        "name": "Glutes, 86% recovered",
+        "role": "button",
+        "width": 34,
+        "height": 22,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Hamstrings, 79% recovered\"]",
+        "name": "Hamstrings, 79% recovered",
+        "role": "button",
+        "width": 17,
+        "height": 42,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button[aria-label=\"Lower back, 100% recovered\"]",
+        "name": "Lower back, 100% recovered",
+        "role": "button",
+        "width": 17,
+        "height": 42,
+        "fails24": true,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 4
+  },
+  {
+    "app": "member",
+    "slug": "habits",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 21,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "name": "−1",
+        "role": "button",
+        "width": 38.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(2)",
+        "name": "+1",
+        "role": "button",
+        "width": 36.1,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "name": "−1",
+        "role": "button",
+        "width": 38.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(2)",
+        "name": "+1",
+        "role": "button",
+        "width": 36.1,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(6) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "name": "−1",
+        "role": "button",
+        "width": 38.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(6) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(2)",
+        "name": "+1",
+        "role": "button",
+        "width": 36.1,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(7) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "name": "−1",
+        "role": "button",
+        "width": 38.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(7) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(2)",
+        "name": "+1",
+        "role": "button",
+        "width": 36.1,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(8) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "name": "−1",
+        "role": "button",
+        "width": 38.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(8) > div:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(2)",
+        "name": "+1",
+        "role": "button",
+        "width": 36.1,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(10) > div:nth-of-type(2) > button:nth-of-type(1)",
+        "name": "− GLASS",
+        "role": "button",
+        "width": 73.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(10) > div:nth-of-type(2) > button:nth-of-type(2)",
+        "name": "+ GLASS",
+        "role": "button",
+        "width": 71.9,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "challenge",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 8,
+    "fails24": [],
+    "under44": [],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "pack",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 31,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "div:nth-of-type(2) > div > div > div:nth-of-type(6) > div:nth-of-type(1) > button",
+        "name": "POST",
+        "role": "button",
+        "width": 56.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Meera J.\"] > div:nth-of-type(2) > button:nth-of-type(3)",
+        "name": "Report",
+        "role": "button",
+        "width": 33,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Meera J.\"] > div:nth-of-type(2) > button:nth-of-type(4)",
+        "name": "Mute",
+        "role": "button",
+        "width": 24,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Meera J.\"] > div:nth-of-type(2) > button:nth-of-type(5)",
+        "name": "Block",
+        "role": "button",
+        "width": 28,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Rhea K.\"] > div:nth-of-type(2) > button:nth-of-type(3)",
+        "name": "Report",
+        "role": "button",
+        "width": 33,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Rhea K.\"] > div:nth-of-type(2) > button:nth-of-type(4)",
+        "name": "Mute",
+        "role": "button",
+        "width": 24,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Rhea K.\"] > div:nth-of-type(2) > button:nth-of-type(5)",
+        "name": "Block",
+        "role": "button",
+        "width": 28,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Siddharth V.\"] > div:nth-of-type(2) > button:nth-of-type(3)",
+        "name": "Report",
+        "role": "button",
+        "width": 33,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Siddharth V.\"] > div:nth-of-type(2) > button:nth-of-type(4)",
+        "name": "Mute",
+        "role": "button",
+        "width": 24,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Siddharth V.\"] > div:nth-of-type(2) > button:nth-of-type(5)",
+        "name": "Block",
+        "role": "button",
+        "width": 28,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Nikita B.\"] > div:nth-of-type(2) > button:nth-of-type(3)",
+        "name": "Report",
+        "role": "button",
+        "width": 33,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Nikita B.\"] > div:nth-of-type(2) > button:nth-of-type(4)",
+        "name": "Mute",
+        "role": "button",
+        "width": 24,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > article[aria-label=\"Post by Nikita B.\"] > div:nth-of-type(2) > button:nth-of-type(5)",
+        "name": "Block",
+        "role": "button",
+        "width": 28,
+        "height": 44,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "messages",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 11,
+    "fails24": [],
+    "under44": [],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "message-new",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 12,
+    "fails24": [],
+    "under44": [],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "conversation",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 10,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "input#attach-file",
+        "name": "+",
+        "role": "input",
+        "width": 1,
+        "height": 1,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      }
+    ],
+    "exempt": 1
+  },
+  {
+    "app": "member",
+    "slug": "help",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 9,
+    "fails24": [],
+    "under44": [],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "library",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 28,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(4) > button:nth-of-type(1)",
+        "name": "ALL 8",
+        "role": "button",
+        "width": 51,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(4) > button:nth-of-type(2)",
+        "name": "TECHNIQUE 3",
+        "role": "button",
+        "width": 89.2,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(4) > button:nth-of-type(3)",
+        "name": "CONDITIONING 1",
+        "role": "button",
+        "width": 104.8,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(4) > button:nth-of-type(4)",
+        "name": "MIND & BODY 1",
+        "role": "button",
+        "width": 98.6,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(4) > button:nth-of-type(5)",
+        "name": "MOBILITY 1",
+        "role": "button",
+        "width": 79,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(4) > button:nth-of-type(6)",
+        "name": "RECOVERY 1",
+        "role": "button",
+        "width": 85,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(4) > button:nth-of-type(7)",
+        "name": "STRENGTH 1",
+        "role": "button",
+        "width": 85,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div:nth-of-type(4) > button:nth-of-type(8)",
+        "name": "SAVED",
+        "role": "button",
+        "width": 54,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(6) > div:nth-of-type(1) > button[aria-label=\"Save Rowing Technique Clinic\"]",
+        "name": "Save Rowing Technique Clinic",
+        "role": "button",
+        "width": 54.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(7) > div:nth-of-type(1) > button[aria-label=\"Save Deep Water Conditioning\"]",
+        "name": "Save Deep Water Conditioning",
+        "role": "button",
+        "width": 54.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(8) > div:nth-of-type(1) > button[aria-label=\"Save Hip Mobility for Squatters\"]",
+        "name": "Save Hip Mobility for Squatters",
+        "role": "button",
+        "width": 54.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(9) > div:nth-of-type(1) > button[aria-label=\"Save Deadlift: Bracing and Setup\"]",
+        "name": "Save Deadlift: Bracing and Setup",
+        "role": "button",
+        "width": 54.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(10) > div:nth-of-type(1) > button[aria-label=\"Save Twenty Minute Full Body\"]",
+        "name": "Save Twenty Minute Full Body",
+        "role": "button",
+        "width": 54.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(11) > div:nth-of-type(1) > button[aria-label=\"Save Bench Press Setup, Properly\"]",
+        "name": "Save Bench Press Setup, Properly",
+        "role": "button",
+        "width": 54.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(12) > div:nth-of-type(1) > button[aria-label=\"Save Reef Flow — Evening Yoga\"]",
+        "name": "Save Reef Flow — Evening Yoga",
+        "role": "button",
+        "width": 54.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(13) > div:nth-of-type(1) > button[aria-label=\"Save Ten Minute Cool Down\"]",
+        "name": "Save Ten Minute Cool Down",
+        "role": "button",
+        "width": 54.3,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "profile",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 35,
+    "fails24": [],
+    "under44": [],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "notifications",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 11,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > div > button",
+        "name": "MARK ALL READ",
+        "role": "button",
+        "width": 118.2,
+        "height": 36,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 0
+  },
+  {
+    "app": "member",
+    "slug": "billing",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 14,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div > div:nth-of-type(2) > a:nth-of-type(1)",
+        "name": "Download",
+        "role": "a",
+        "width": 57,
+        "height": 18.8,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div > div:nth-of-type(2) > a:nth-of-type(2)",
+        "name": "Print / PDF",
+        "role": "a",
+        "width": 64,
+        "height": 18.8,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "div > main > div:nth-of-type(2) > div > details > summary",
+        "name": "Credit history",
+        "role": "summary",
+        "width": 358,
+        "height": 18.8,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(10) > div > div > div > a:nth-of-type(1)",
+        "name": "Download record",
+        "role": "a",
+        "width": 96,
+        "height": 18.8,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "div > div:nth-of-type(10) > div > div > div > a:nth-of-type(2)",
+        "name": "Print / PDF",
+        "role": "a",
+        "width": 64,
+        "height": 18.8,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      }
+    ],
+    "exempt": 5
+  }
+]

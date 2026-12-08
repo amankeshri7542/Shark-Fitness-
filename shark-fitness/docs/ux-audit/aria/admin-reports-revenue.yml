@@ -69,9 +69,9 @@
   - tab "Coaches"
   - tab "Retention"
 - text: Period
-- textbox "From": 2026-10-28
+- textbox "From": 2026-11-09
 - text: to
-- textbox "To": 2026-11-26
+- textbox "To": 2026-12-08
 - button "Last 7 days"
 - button "Last 30 days"
 - button "Last 90 days"
@@ -82,11 +82,11 @@
   - option "HSR Trench"
   - option "Indiranagar Reef"
   - option "Koramangala Depot"
-- text: 2026-10-28 → 2026-11-26 30 days · Asia/Kolkata All 3 branches you can see. vs 2026-09-28 → 2026-10-27 Near real-time · 11:30 Net revenue ₹54,256.40 after refunds ▼ 45.2% vs previous Gross ₹54,256.40 20 invoices ▼ 45.2% vs previous Refunded ₹0.00 returned to members Per paying member ₹3,391.03 average
-- figure "Net revenue by day · INR peak ₹7,077.64":
-  - text: Net revenue by day · INR peak ₹7,077.64
+- text: 2026-11-09 → 2026-12-08 30 days · Asia/Kolkata All 3 branches you can see. vs 2026-10-10 → 2026-11-08 Near real-time · 21:16 Net revenue ₹54,256.40 after refunds ▼ 45.2% vs previous Gross ₹54,256.40 20 invoices ▼ 45.2% vs previous Refunded ₹0.00 returned to members Per paying member ₹3,391.03 average
+- figure "Net revenue by day · INR peak ₹10,616.46":
+  - text: Net revenue by day · INR peak ₹10,616.46
   - 'img "Net revenue by day · INR: 30 days"'
-  - text: 2026-10-28 2026-11-26
+  - text: 2026-11-09 2026-12-08
 - region "By branch":
   - heading "By branch" [level=3]
   - table "Revenue by branch":

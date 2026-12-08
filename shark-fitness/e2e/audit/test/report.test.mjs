@@ -6,6 +6,8 @@ import {
   coverageRows,
   draftFindings,
   judgeState,
+  lighthouseJudged,
+  realClipped,
   renderAutomatedChecks,
   renderAxe,
   renderCoverage,
@@ -211,6 +213,35 @@ test('nothing measured at all still renders, with every section "not run"', () =
   assert.match(renderCoverage(null, empty), /Not run/);
   assert.deepEqual(draftFindings(null, empty), []);
   assert.equal(renderCoverageSummary(null, empty), '_Not run._');
+});
+
+test('visually-hidden helper text is not counted as clipped content', () => {
+  const srOnly = { selector: 'a > span.sr-only', text: ': Off-Peak Monthly', scroll: '155×22', client: '1×1' };
+  const real = { selector: 'span.label', text: 'Waitlist', scroll: '80x20', client: '60×14' };
+  const measure = (clipped) => ({ pageScrollWidth: 390, viewportWidth: 390, offenders: [], clipped, screenshot: 'screens/member/book/text-spacing.png' });
+  const summary = summariseAdapt([
+    { app: 'member', slug: 'a', textSpacing: measure([srOnly]), errors: [] },
+    { app: 'member', slug: 'b', textSpacing: measure([srOnly, real]), errors: [] },
+  ]);
+  assert.equal(summary.spacingFails, 1);
+  assert.deepEqual(summary.rows.find((r) => r.slug === 'b').textSpacing.clipped, [real]);
+  assert.deepEqual(realClipped(measure([srOnly, real])), [real]);
+  assert.deepEqual(realClipped(undefined), []);
+});
+
+test('Lighthouse SEO is judged for an indexable website page only', () => {
+  const scores = { performance: 100, accessibility: 100, 'best-practices': 100, seo: 66 };
+  const noindexSite = { app: 'website', slug: 'home', preset: 'mobile', scores, failedAudits: [{ id: 'is-crawlable' }] };
+  const indexableSite = { app: 'website', slug: 'plans', preset: 'mobile', scores, failedAudits: [{ id: 'meta-description' }] };
+  const privateApp = { app: 'member', slug: 'home', preset: 'mobile', scores, failedAudits: [{ id: 'is-crawlable' }] };
+  assert.equal(lighthouseJudged(noindexSite, 'seo'), false);
+  assert.equal(lighthouseJudged(indexableSite, 'seo'), true);
+  assert.equal(lighthouseJudged(privateApp, 'seo'), false);
+  assert.equal(lighthouseJudged(privateApp, 'performance'), true);
+  const summary = summariseLighthouse([noindexSite, indexableSite, privateApp]);
+  assert.deepEqual(summary.below, [{ app: 'website', slug: 'plans', preset: 'mobile', category: 'seo', score: 66, floor: 90 }]);
+  assert.equal(summary.noindex, 1);
+  assert.match(renderAutomatedChecks({ lighthouse: [noindexSite, privateApp] }), /SEO is shown but not judged on 1 website page/);
 });
 
 test('Lighthouse switched off reads as not run, not as zero scores', () => {

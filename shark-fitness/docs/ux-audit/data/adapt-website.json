@@ -173,6 +173,82 @@
         }
       ],
       "screenshot": "screens/website/home/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "160×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "171×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "136×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "147×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "118×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "127×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(1) > p:nth-of-type(3) > a > span",
+          "text": "for Koramangala",
+          "scroll": "149×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(2) > p:nth-of-type(3) > a > span",
+          "text": "for HSR Layout",
+          "scroll": "140×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > article:nth-of-type(3) > p:nth-of-type(3) > a > span",
+          "text": "for Indiranagar",
+          "scroll": "133×24",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/home/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -276,6 +352,245 @@
         }
       ],
       "screenshot": "screens/website/plans/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "155×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "132×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "131×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "113×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_daypass > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Day Pass",
+          "scroll": "81×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_daypass > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Day Pass",
+          "scroll": "76×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_digital > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Digital Only",
+          "scroll": "109×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_digital > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Digital Only",
+          "scroll": "92×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_class_10 > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Class Pack — 10",
+          "scroll": "138×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_class_10 > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Class Pack — 10",
+          "scroll": "126×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_pt_10 > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Personal Training — 10 sessions",
+          "scroll": "275×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_pt_10 > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Personal Training — 10 sessions",
+          "scroll": "238×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/plans/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "160×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "171×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "136×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "147×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "118×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "127×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_daypass > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Day Pass",
+          "scroll": "85×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_daypass > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Day Pass",
+          "scroll": "100×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_digital > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Digital Only",
+          "scroll": "113×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_digital > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Digital Only",
+          "scroll": "124×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_class_10 > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Class Pack — 10",
+          "scroll": "147×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_class_10 > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Class Pack — 10",
+          "scroll": "169×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_pt_10 > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Personal Training — 10 sessions",
+          "scroll": "287×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_pt_10 > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Personal Training — 10 sessions",
+          "scroll": "314×24",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/plans/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -294,6 +609,75 @@
       ],
       "clipped": [],
       "screenshot": "screens/website/classes/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/classes/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/classes/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -312,6 +696,75 @@
       ],
       "clipped": [],
       "screenshot": "screens/website/coaches/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/coaches/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/coaches/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -349,6 +802,113 @@
         }
       ],
       "screenshot": "screens/website/locations/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "div > div > article:nth-of-type(1) > p:nth-of-type(3) > a > span",
+          "text": "for Koramangala",
+          "scroll": "118×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > article:nth-of-type(2) > p:nth-of-type(3) > a > span",
+          "text": "for HSR Layout",
+          "scroll": "108×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > article:nth-of-type(3) > p:nth-of-type(3) > a > span",
+          "text": "for Indiranagar",
+          "scroll": "102×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/locations/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "div > div > article:nth-of-type(1) > p:nth-of-type(3) > a > span",
+          "text": "for Koramangala",
+          "scroll": "149×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > article:nth-of-type(2) > p:nth-of-type(3) > a > span",
+          "text": "for HSR Layout",
+          "scroll": "140×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > article:nth-of-type(3) > p:nth-of-type(3) > a > span",
+          "text": "for Indiranagar",
+          "scroll": "133×24",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/locations/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -410,6 +970,161 @@
         }
       ],
       "screenshot": "screens/website/location-koramangala/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "154×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "155×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "132×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "131×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "113×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-koramangala/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "200×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "160×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "171×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Depot Monthly",
+          "scroll": "136×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_monthly > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Depot Monthly",
+          "scroll": "147×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "118×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "127×24",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-koramangala/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -447,6 +1162,113 @@
         }
       ],
       "screenshot": "screens/website/location-indiranagar/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "154×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-indiranagar/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "200×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "118×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "127×24",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-indiranagar/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -496,6 +1318,137 @@
         }
       ],
       "screenshot": "screens/website/location-hsr/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "154×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "155×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "132×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "114×22",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "95×25",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-hsr/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(2) > table > caption",
+          "text": "Opening hours by day",
+          "scroll": "200×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "160×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_offpeak > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Off-Peak Monthly",
+          "scroll": "171×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(1) > span",
+          "text": ": Elite Annual",
+          "scroll": "118×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "article#prd_elite_annual > div:nth-of-type(2) > a:nth-of-type(2) > span",
+          "text": ": Elite Annual",
+          "scroll": "127×24",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/location-hsr/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -533,6 +1486,113 @@
         }
       ],
       "screenshot": "screens/website/free-trial/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "main#main > section:nth-of-type(2) > div > div > h2",
+          "text": "Your details",
+          "scroll": "228×57",
+          "client": "1×1"
+        },
+        {
+          "selector": "p#form-intro > span:nth-of-type(2)",
+          "text": "required",
+          "scroll": "59×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div > form > fieldset:nth-of-type(2) > legend",
+          "text": "Permissions",
+          "scroll": "86×23",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/free-trial/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "main#main > section:nth-of-type(2) > div > div > h2",
+          "text": "Your details",
+          "scroll": "212×48",
+          "client": "1×1"
+        },
+        {
+          "selector": "p#form-intro > span:nth-of-type(2)",
+          "text": "required",
+          "scroll": "74×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div > form > fieldset:nth-of-type(2) > legend",
+          "text": "Permissions",
+          "scroll": "106×23",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/free-trial/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -551,6 +1611,75 @@
       ],
       "clipped": [],
       "screenshot": "screens/website/about/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/about/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/about/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -569,6 +1698,75 @@
       ],
       "clipped": [],
       "screenshot": "screens/website/faq/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/faq/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/faq/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -606,6 +1804,113 @@
         }
       ],
       "screenshot": "screens/website/contact/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "main#main > section:nth-of-type(2) > div > div > h2",
+          "text": "Send us a question",
+          "scroll": "341×57",
+          "client": "1×1"
+        },
+        {
+          "selector": "p#form-intro > span:nth-of-type(2)",
+          "text": "required",
+          "scroll": "59×25",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div > form > fieldset > legend",
+          "text": "Permissions",
+          "scroll": "86×23",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/contact/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [
+        {
+          "selector": "main#main > section:nth-of-type(2) > div > div > h2",
+          "text": "Send us a question",
+          "scroll": "325×48",
+          "client": "1×1"
+        },
+        {
+          "selector": "p#form-intro > span:nth-of-type(2)",
+          "text": "required",
+          "scroll": "74×24",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div > form > fieldset > legend",
+          "text": "Permissions",
+          "scroll": "106×23",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/website/contact/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -624,6 +1929,75 @@
       ],
       "clipped": [],
       "screenshot": "screens/website/privacy/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/privacy/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/privacy/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -642,6 +2016,75 @@
       ],
       "clipped": [],
       "screenshot": "screens/website/terms/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/terms/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/terms/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   },
   {
@@ -660,6 +2103,75 @@
       ],
       "clipped": [],
       "screenshot": "screens/website/not-found/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+          "right": 763,
+          "text": "Plans"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(2)",
+          "right": 763,
+          "text": "Classes"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(3)",
+          "right": 763,
+          "text": "Coaches"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(4)",
+          "right": 763,
+          "text": "Locations"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(5)",
+          "right": 763,
+          "text": "About"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(6)",
+          "right": 763,
+          "text": "FAQ"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(7)",
+          "right": 763,
+          "text": "Contact"
+        },
+        {
+          "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(8)",
+          "right": 763,
+          "text": "Member sign in"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/not-found/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 424,
+      "viewportWidth": 390,
+      "offenders": [
+        {
+          "selector": "html > body > header > div > div",
+          "right": 424,
+          "text": "Member sign in Free trial         Plans    Classes    Coache"
+        }
+      ],
+      "clipped": [],
+      "screenshot": "screens/website/not-found/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
     }
   }
 ]

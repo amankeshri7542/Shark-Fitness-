@@ -1,0 +1,2847 @@
+[
+  {
+    "app": "website",
+    "slug": "home",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 45,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "main#main > section:nth-of-type(3) > div > p > a",
+        "name": "All plans, class packs and passes",
+        "role": "a",
+        "width": 234,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "main#main > section:nth-of-type(4) > div > p > a",
+        "name": "This week’s timetable",
+        "role": "a",
+        "width": 154,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(5) > div > div:nth-of-type(2) > article:nth-of-type(1) > h3 > a",
+        "name": "KORAMANGALA",
+        "role": "a",
+        "width": 119.6,
+        "height": 33,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(5) > div > div:nth-of-type(2) > article:nth-of-type(1) > p:nth-of-type(3) > a",
+        "name": "Opening hours, directions and facilities for Koramangala",
+        "role": "a",
+        "width": 274,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(5) > div > div:nth-of-type(2) > article:nth-of-type(2) > h3 > a",
+        "name": "HSR LAYOUT",
+        "role": "a",
+        "width": 92.8,
+        "height": 33,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(5) > div > div:nth-of-type(2) > article:nth-of-type(2) > p:nth-of-type(3) > a",
+        "name": "Opening hours, directions and facilities for HSR Layout",
+        "role": "a",
+        "width": 274,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(5) > div > div:nth-of-type(2) > article:nth-of-type(3) > h3 > a",
+        "name": "INDIRANAGAR",
+        "role": "a",
+        "width": 104.6,
+        "height": 33,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(5) > div > div:nth-of-type(2) > article:nth-of-type(3) > p:nth-of-type(3) > a",
+        "name": "Opening hours, directions and facilities for Indiranagar",
+        "role": "a",
+        "width": 274,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "main#main > section:nth-of-type(6) > div > p > a",
+        "name": "Meet the coaches",
+        "role": "a",
+        "width": 126,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 6
+  },
+  {
+    "app": "website",
+    "slug": "plans",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 44,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 2
+  },
+  {
+    "app": "website",
+    "slug": "classes",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 30,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 1
+  },
+  {
+    "app": "website",
+    "slug": "coaches",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 29,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 1
+  },
+  {
+    "app": "website",
+    "slug": "locations",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 35,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section[aria-label=\"Our gyms\"] > div > div > article:nth-of-type(1) > h3 > a",
+        "name": "KORAMANGALA",
+        "role": "a",
+        "width": 119.6,
+        "height": 33,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section[aria-label=\"Our gyms\"] > div > div > article:nth-of-type(1) > p:nth-of-type(3) > a",
+        "name": "Opening hours, directions and facilities for Koramangala",
+        "role": "a",
+        "width": 274,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section[aria-label=\"Our gyms\"] > div > div > article:nth-of-type(2) > h3 > a",
+        "name": "HSR LAYOUT",
+        "role": "a",
+        "width": 92.8,
+        "height": 33,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section[aria-label=\"Our gyms\"] > div > div > article:nth-of-type(2) > p:nth-of-type(3) > a",
+        "name": "Opening hours, directions and facilities for HSR Layout",
+        "role": "a",
+        "width": 274,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section[aria-label=\"Our gyms\"] > div > div > article:nth-of-type(3) > h3 > a",
+        "name": "INDIRANAGAR",
+        "role": "a",
+        "width": 104.6,
+        "height": 33,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section[aria-label=\"Our gyms\"] > div > div > article:nth-of-type(3) > p:nth-of-type(3) > a",
+        "name": "Opening hours, directions and facilities for Indiranagar",
+        "role": "a",
+        "width": 274,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 4
+  },
+  {
+    "app": "website",
+    "slug": "location-koramangala",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 41,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(2) > a",
+        "name": "LOCATIONS",
+        "role": "a",
+        "width": 73.1,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(1) > p:nth-of-type(2) > a",
+        "name": "Open in OpenStreetMap",
+        "role": "a",
+        "width": 175,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(1) > p:nth-of-type(3) > a",
+        "name": "koramangala@sharkfitness.in",
+        "role": "a",
+        "width": 212,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "main#main > section:nth-of-type(4) > div > div:nth-of-type(1) > p > a",
+        "name": "See this week’s dates and spaces",
+        "role": "a",
+        "width": 237,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 5
+  },
+  {
+    "app": "website",
+    "slug": "location-indiranagar",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 37,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(2) > a",
+        "name": "LOCATIONS",
+        "role": "a",
+        "width": 73.1,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(1) > p:nth-of-type(2) > a",
+        "name": "Open in OpenStreetMap",
+        "role": "a",
+        "width": 175,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(1) > p:nth-of-type(3) > a",
+        "name": "indiranagar@sharkfitness.in",
+        "role": "a",
+        "width": 200,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "main#main > section:nth-of-type(4) > div > div:nth-of-type(1) > p > a",
+        "name": "See this week’s dates and spaces",
+        "role": "a",
+        "width": 237,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 5
+  },
+  {
+    "app": "website",
+    "slug": "location-hsr",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 39,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(2) > a",
+        "name": "LOCATIONS",
+        "role": "a",
+        "width": 73.1,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(1) > p:nth-of-type(2) > a",
+        "name": "Open in OpenStreetMap",
+        "role": "a",
+        "width": 175,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(2) > div > div > div:nth-of-type(1) > p:nth-of-type(3) > a",
+        "name": "hsr@sharkfitness.in",
+        "role": "a",
+        "width": 141,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "main#main > section:nth-of-type(4) > div > div:nth-of-type(1) > p > a",
+        "name": "See this week’s dates and spaces",
+        "role": "a",
+        "width": 237,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 5
+  },
+  {
+    "app": "website",
+    "slug": "free-trial",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 42,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "input#website",
+        "name": "Leave this empty",
+        "role": "input",
+        "width": 205,
+        "height": 21,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 6
+  },
+  {
+    "app": "website",
+    "slug": "about",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 30,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 2
+  },
+  {
+    "app": "website",
+    "slug": "faq",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 40,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "main#main > section[aria-label=\"Questions\"] > div > p > a",
+        "name": "Ask us something else",
+        "role": "a",
+        "width": 158,
+        "height": 17,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 2
+  },
+  {
+    "app": "website",
+    "slug": "contact",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 47,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "input#website",
+        "name": "Leave this empty",
+        "role": "input",
+        "width": 205,
+        "height": 21,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 11
+  },
+  {
+    "app": "website",
+    "slug": "privacy",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 29,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 3
+  },
+  {
+    "app": "website",
+    "slug": "terms",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 28,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "section:nth-of-type(1) > div > nav[aria-label=\"Breadcrumb\"] > ol > li:nth-of-type(1) > a",
+        "name": "HOME",
+        "role": "a",
+        "width": 36.7,
+        "height": 16,
+        "fails24": false,
+        "exempt": "spacing",
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 2
+  },
+  {
+    "app": "website",
+    "slug": "not-found",
+    "viewport": "390x844",
+    "variant": "dark",
+    "total": 29,
+    "fails24": [],
+    "under44": [
+      {
+        "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 163.7,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "body > footer > div > div > div:nth-of-type(1) > a[aria-label=\"Shark Fitness home\"]",
+        "name": "Shark Fitness home",
+        "role": "a",
+        "width": 350,
+        "height": 34.1,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(1) > a",
+        "name": "Koramangala",
+        "role": "a",
+        "width": 88,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(2) > a",
+        "name": "HSR Layout",
+        "role": "a",
+        "width": 80,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(2) > ul > li:nth-of-type(3) > a",
+        "name": "Indiranagar",
+        "role": "a",
+        "width": 74,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+        "name": "Free trial",
+        "role": "a",
+        "width": 56,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+        "name": "Plans and prices",
+        "role": "a",
+        "width": 109,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+        "name": "Class timetable",
+        "role": "a",
+        "width": 101,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+        "name": "Coaches",
+        "role": "a",
+        "width": 60,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+        "name": "Contact",
+        "role": "a",
+        "width": 52,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(1) > a",
+        "name": "Member app sign in",
+        "role": "a",
+        "width": 129,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(2) > a",
+        "name": "FAQ",
+        "role": "a",
+        "width": 30,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(3) > a",
+        "name": "Privacy notice",
+        "role": "a",
+        "width": 93,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(4) > a",
+        "name": "Terms",
+        "role": "a",
+        "width": 42,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      },
+      {
+        "selector": "div > div > div:nth-of-type(4) > ul > li:nth-of-type(5) > a",
+        "name": "+91 80 4000 1000",
+        "role": "a",
+        "width": 123,
+        "height": 32,
+        "fails24": false,
+        "exempt": null,
+        "under44": true
+      }
+    ],
+    "exempt": 1
+  }
+]
