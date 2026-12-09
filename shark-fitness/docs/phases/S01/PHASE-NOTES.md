@@ -27,9 +27,9 @@ two e2e retries in CI because owner sign-ins depend on 30-second TOTP steps.
 ## Standards covered and how verified
 | ENGINEERING-STANDARDS item | Evidence |
 |---|---|
-| §5 unit, deterministic domain | `pnpm test`: @@UNIT@@ |
+| §5 unit, deterministic domain | `pnpm test`: 2,878 passed, 0 failed (api 1,423; console 600; member 342; domain 319; i18n 59; contracts 28; website 25 + 1 conditional skip; audit harness 36; lint rules 46) |
 | §5 integration over HTTP (auth, RBAC matrix, isolation, CSRF, rate limits, closed bodies) | API suite in `pnpm test`; route coverage 391 of 400 routes reached; the 9 left are the committed baseline |
-| §5 e2e per role at phone, tablet, desktop; no arbitrary reliance on one-time state | `pnpm e2e`: @@E2E@@ |
+| §5 e2e per role at phone, tablet, desktop; no arbitrary reliance on one-time state | `pnpm e2e`: 96 passed, 0 failed, 3 flaky (passed on retry after timeouts while the box was overloaded; K-40), 28.2 min, 2 workers |
 | §6 strict TS, lint `--max-warnings=0`, module boundaries, Conventional Commits, ADRs, secrets | `pnpm typecheck`, `pnpm lint` (new rules: one formatting module, package boundaries, literal copy), CI steps |
 | §8 EN + HI catalogue, `Intl` formatting | `pnpm i18n:check`; e2e `member-hindi-preview`; format module lint rule |
 | §8 states, 360 px, WCAG 2.2 AA | Measured, not yet met: `docs/ux-audit/UX-AUDIT.md` (41 findings: 0 blocker, 22 major, 16 minor, 3 polish) |

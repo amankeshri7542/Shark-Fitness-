@@ -45,7 +45,7 @@ Found by the P08 test pass (26 Nov) and still open. File and line are as of that
 
 | # | Severity | Where | What | Owner |
 |---|---|---|---|---|
-| K-40 | Low | `e2e` (Playwright) | Console specs sign the owner in through the UI and each sign-in needs its own 30-second TOTP step, so two workers signing in at once wait for each other; under load `console-step-up`, `reception-scan` and `pwa/apps-and-scopes` have each needed their one CI retry. A saved, shared console session would remove the wait | S11 |
+| K-40 | Low | `e2e` (Playwright) | On a loaded or suspended machine some specs overrun their timeout on the first attempt and pass on retry (CI allows two). In the final S01 gate (9 Dec): `console-step-up` webhook (a 10.9-minute attempt), `mobile/offline-and-updates` offline reload, and the `exclusive` build-update spec. Console specs also sign the owner in through the UI, one 30-second TOTP step each, so two workers can wait on each other. A saved, shared console session and a quieter runner would remove most of it | S11 |
 | K-41 | Low | `apps/admin-web` `ui/__tests__/CommandPalette.test.tsx` ~131 | Races the palette's real search debounce; has failed once in a full run | S12 |
 | K-42 | Low | `e2e/specs` | No Playwright spec covers class booking, waitlist offers, membership freeze or plan purchase end to end (they are covered by API integration tests and component tests) | S04, S07 |
 | K-43 | Low | `docs/PERFORMANCE-BASELINE.md` | The committed p50/p95 numbers were measured on 27 Aug 2026 and were not re-run on this branch | S11 |
