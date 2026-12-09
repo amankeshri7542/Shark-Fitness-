@@ -56,7 +56,9 @@ to three rows; the member header truncates the branch name; display type (Anton)
 `docs/ux-audit/findings.json`. Hindi strings are unreviewed drafts. Floor access ignores the plan's branch rules (K-11, S05). Audit not measured: console reduced motion on 43 routes, console forced states on 6 routes.
 
 ## Open decisions for Aman
-1. PostgreSQL + RLS in S02, or stay on SQLite (PRD-v3 §13.1): needed before S02 starts.
+1. ~~PostgreSQL + RLS in S02, or stay on SQLite~~ **Decided by Aman (8 Dec 2026, 10:39 IST): stay on SQLite.** S02 builds
+   the tenant-scoped repository layer, enforced tenant/branch scoping and two-tenant isolation tests on SQLite
+   (Drizzle), portable for a later Postgres move. No longer open.
 2. Hindi: is there a "predator" voice in Hindi or plain only; who reviews Hindi copy; which Devanagari display typeface.
 3. Unchanged from PRD-v3 §13: module pricing and trial length; Razorpay live account and GST series; WhatsApp/SMS
    providers and DLT; hosting region and domains; biometric devices and first adapters; iOS and white-label; legal texts.

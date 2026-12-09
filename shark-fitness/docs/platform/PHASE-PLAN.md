@@ -26,6 +26,9 @@ phases add strings the right way. Copy ENGINEERING-STANDARDS.md checks into CI (
 How to verify: checks.sh all pass; GAP-ANALYSIS updated with evidence; audit report committed.
 
 ## Phase S02: PostgreSQL 17 + row-level security data layer
+> **Decided 8 Dec 2026, 10:39 IST (Aman): stay on SQLite.** S02 is the tenant-scoped repository layer, enforced
+> tenant/branch scoping and two-tenant isolation tests on the existing SQLite (Drizzle) stack, portable for a later
+> Postgres move. The Postgres text below is kept as the original plan only.
 ADR first (SQLite → Postgres, why, risks, rollback). Port the Drizzle schema to `pg-core` (uuid ids, timestamptz, integer
 paise, `tenant_id` NOT NULL + indexes, composite FKs where a child references a parent), forward-only SQL migrations, seed
 (SAMPLE data), tenant-scoped repository helper `withTenant(tx, tenantId)` that sets `app.current_tenant` transaction-locally,
