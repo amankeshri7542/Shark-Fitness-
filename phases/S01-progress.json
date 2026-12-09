@@ -83,8 +83,8 @@
   {
    "id": 14,
    "text": "Adversarial pass on what S01 built; a regression test for each break",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Independent adversarial subagent over S01's new code (i18n engine/catalogues, lint rule, e2e fixture, route coverage, audit validator, CI steps): 12 breaks, each with a failing test or before/after run first, all fixed (commit f17bd6d): fractional plurals, =01, '#' quoting, -0, catalogue arg dedupe, lint misses (Hindi matras, .map returns, arrays), fixture gave passwords to non-active accounts, prototype pollution via findings.json, CI secret scan/commit check passing on error, PR could excuse its own untested route, cross-tenant 404 probe counted as coverage. Held: prototype keys everywhere, hostile values, linear parse time (1.2M chars < 100 ms), tab-only scaffold language, plain-only surfaces in Hindi, path traversal in validator (10 variants), no PR data in shell. Also confirmed K-11 (access ignores plan branch rules) -> S05"
   },
   {
    "id": 15,
