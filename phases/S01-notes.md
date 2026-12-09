@@ -153,3 +153,14 @@ only when a second locale is `ready`.
   left it to S05.
 - 02:40 Devanagari letter-spacing fix verified in a rebuilt app; new e2e spec member-hindi-preview passes on both phones;
   walkthrough re-shot.
+- 05:15 Adversarial review returned: 12 breaks (11 fixed by the reviewer with failing tests first; #12, the IDOR probe
+  counting as route coverage, fixed by me with a re-recorded baseline: 385/400). Also fixed from its "suspicious" list:
+  -0 rendering, i18n:check --fail-if-no-match, secret-scan output indentation. Found the gate's secret scan would fail on
+  a live-format Razorpay key id literal in a P02 test (a fake value); now built at run time.
+- 06:31 Gate run 1: test:FAIL (one console jsdom test overran vitest's 5 s at load average 100); build:pass; stopped.
+  Fix: 20 s ceiling for jsdom tests (no assertion changed). `.local/` (gate logs) was untracked and would fail
+  tree-clean: ignored in the root .gitignore.
+- 09:24–10:25 Gate run 2 on e5f3249: every step pass (e2e 96 passed, 3 flaky, 0 failed). Docs-only commit after it.
+
+## Final status: done (9 Dec 2026, 10:40 IST)
+All 17 checklist items done; see S01-progress.json for evidence. PR text: ../pr/S01.md.

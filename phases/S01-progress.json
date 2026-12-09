@@ -1,6 +1,6 @@
 {
  "phase": "S01",
- "status": "in_progress",
+ "status": "done",
  "items": [
   {
    "id": 1,
@@ -59,8 +59,8 @@
   {
    "id": 10,
    "text": "pnpm e2e green without weakening tests",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "checks.sh e2e:pass (9 Dec 10:25): 96 passed, 0 failed, 3 flaky (retried after overload timeouts, K-40), 28.2 min, 2 workers; earlier full run 8 Dec 18:26: 92 passed, 5 flaky. No test skipped or weakened: specs were made independent of one-time seed state and of each other (bc5fb0e, 1a89477)"
   },
   {
    "id": 11,
@@ -95,14 +95,14 @@
   {
    "id": 16,
    "text": "Docs: docs/phases/S01/PHASE-NOTES.md, ADR, KNOWN-ISSUES.md, pr/S01.md",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "docs/phases/S01/PHASE-NOTES.md (final numbers, c511377); docs/adr/README.md + docs/adr/0005-i18n-foundation.md; docs/KNOWN-ISSUES.md (K-01..K-43); docs/ux-audit/UX-AUDIT.md; e2e/audit/README.md; context.md current-state block; /workspace/shark-fitness-orchestration/pr/S01.md (no placeholders left)"
   },
   {
    "id": 17,
    "text": "checks.sh prints pass/skip for every step; working tree clean",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "bash /workspace/shark-fitness-orchestration/checks.sh /workspace/sf-wt/S01 (9 Dec 09:24-10:25 IST, commit e5f3249): install:pass typecheck:pass lint:pass test:pass test-integration:skip build:pass e2e:pass secrets-scan:pass tree-clean:pass; afterwards only docs commit c511377 (git status clean)"
   }
  ]
 }
