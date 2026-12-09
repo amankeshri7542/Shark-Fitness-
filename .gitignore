@@ -37,3 +37,6 @@ data/*.db-wal
 # OS files
 .DS_Store
 Thumbs.db
+
+# Per-checkout scratch: gate logs (checks.sh writes .local/logs), local databases.
+.local/
