@@ -34,7 +34,8 @@ describe('Razorpay configuration', () => {
   });
 
   it.each(Object.keys(environments) as Array<keyof typeof environments>)('refuses a live key id in %s', (name) => {
-    const environment = { ...environments[name], ...RAZORPAY, SHARK_RAZORPAY_KEY_ID: 'rzp_live_1DP5mmOlF5G5ag' };
+    // Built at run time: a live-format key id written out in a tracked file trips the secret scan (and should).
+    const environment = { ...environments[name], ...RAZORPAY, SHARK_RAZORPAY_KEY_ID: ['rzp', 'live', 'TESTONLY0000aa'].join('_') };
     expect(() => parseRuntimeConfig(environment)).toThrow(/rzp_test_.*Live mode is out of scope/s);
     // Even with the provider switched off: a live key must not sit in the file.
     expect(() => parseRuntimeConfig({ ...environment, SHARK_PAYMENT_PROVIDER: 'none' })).toThrow(/Live mode is out of scope/);

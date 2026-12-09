@@ -38,6 +38,15 @@ tester.run('no-literal-copy', rule, {
     `const a = <span aria-label={label}>{status.label}</span>;`,
     // Strings outside JSX are not rendered here.
     `const key = 'shell.nav.pass'; const a = <span>{t(key)}</span>;`,
+    // A list of keys mapped to catalogue text, and callbacks that return data, markup or catalogue text.
+    `const a = <nav>{(['home', 'train'] as const).map((key) => <Tab key={key} label={copy(key)} />)}</nav>;`,
+    `const a = <ul>{items.map((item) => <li key={item.id}>{item.name}</li>)}</ul>;`,
+    `const a = <ul>{items.map((item) => { const kind = 'row'; return <Row key={item.id} kind={kind} />; })}</ul>;`,
+    `const a = <p>{items.map((item) => t('book.slot', { time: item.time }))}</p>;`,
+    `const a = <p>{items.filter((item) => item.kind === 'class').length}</p>;`,
+    `const a = <p>{[count, '·', total]}</p>;`,
+    // A symbol with a variation selector is not a word.
+    `const a = <span aria-hidden="true">❤️</span>;`,
   ],
   invalid: [
     { code: `const a = <p>Update ready</p>;`, errors: [text('Update ready')] },
@@ -52,6 +61,16 @@ tester.run('no-literal-copy', rule, {
     { code: `const a = <LinkRow title="Billing" hint="Membership, invoices and receipts" />;`, errors: [attribute('title'), attribute('hint')] },
     // Any script is copy, not just Latin.
     { code: `const a = <p>सूचनाएँ</p>;`, errors: [text('सूचनाएँ')] },
+    // A Hindi word can be one letter and its vowel signs: हाँ (yes), है (is), में (in).
+    { code: `const a = <button>हाँ</button>;`, errors: [text('हाँ')] },
+    { code: `const a = <p>है</p>;`, errors: [text('है')] },
+    { code: `const a = <img alt="में" />;`, errors: [attribute('alt')] },
+    // Copy a .map callback returns is rendered just the same, and so is an array literal.
+    { code: `const a = <ul>{items.map(() => 'Hello')}</ul>;`, errors: [text("'Hello'")] },
+    { code: `const a = <ul>{items.map((item) => (item.done ? 'Done' : t('a.open')))}</ul>;`, errors: [text("'Done'")] },
+    { code: `const a = <ul>{items.flatMap(function (item) { if (item.hidden) return []; return \`\${item.n} sets\`; })}</ul>;`, errors: [text('`${item.n} sets`')] },
+    { code: `const a = <p>{['Hello', name]}</p>;`, errors: [text("'Hello'")] },
+    { code: `const a = <Tabs label={items.map((i) => 'Tab ' + i)} />;`, errors: [attribute('label')] },
     // Text beside an expression still counts.
     { code: `const a = <p>My tasks {open}</p>;`, errors: [text('My tasks')] },
     { code: `const a = <><b>{n}</b> to act on</>;`, errors: [text('to act on')] },

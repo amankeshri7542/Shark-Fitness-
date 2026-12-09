@@ -66,6 +66,54 @@ test('cited screenshots must exist when the machine has the screens folder', () 
   assert.ok(errors.some((e) => /does not exist/.test(e)));
 });
 
+test('a screenshot path cannot reach outside the screens folder, so its existence is never checked', () => {
+  const asked = [];
+  const exists = (p) => {
+    asked.push(p);
+    return true;
+  };
+  for (const screenshot of [
+    'screens/../../x.png',
+    'screens/a/../../../x.png',
+    '/etc/x.png',
+    'screens//etc/x.png',
+    'screens\\..\\..\\x.png',
+    'screens/..%2f..%2fx.png',
+    'screens/%2e%2e/x.png',
+    'screens/C:/x.png',
+    'file:///etc/x.png',
+    'screens/a.png\n../../x.png',
+  ]) {
+    const errors = validateFindings([finding({ evidence: { screenshot, selector: 'a' } })], { screenshotExists: exists });
+    assert.ok(errors.some((e) => /must be a screens\/….png path/.test(e)), screenshot);
+  }
+  assert.deepEqual(asked, []);
+});
+
+test('a hostile severity or app neither pollutes Object.prototype nor counts', () => {
+  const hostile = [
+    finding({ severity: '__proto__' }),
+    finding({ severity: 'constructor' }),
+    finding({ severity: 'toString' }),
+    finding({ app: '__proto__' }),
+    finding({ app: 'toString' }),
+    finding({ app: 'constructor' }),
+  ];
+  try {
+    const counts = countFindings(hostile);
+    assert.equal(Object.hasOwn(Object.prototype, 'member'), false);
+    assert.equal(Object.hasOwn(Object.prototype, 'total'), false);
+    assert.equal(Object.hasOwn(Object, 'member'), false);
+    assert.deepEqual(counts.total, { admin: 0, member: 0, website: 0, total: 0 });
+    for (const severity of ['blocker', 'major', 'minor', 'polish']) assert.deepEqual(Object.keys(counts[severity]).sort(), ['admin', 'member', 'total', 'website']);
+  } finally {
+    delete Object.prototype.member;
+    delete Object.prototype.total;
+    delete Object.member;
+    delete Object.total;
+  }
+});
+
 test('counts by severity and app, and the Markdown table round-trips', () => {
   const findings = [
     finding(),

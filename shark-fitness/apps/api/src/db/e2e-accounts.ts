@@ -3,8 +3,8 @@ import { db, schema, sqlite } from './client.js';
 import { hashPassword } from '../lib/crypto.js';
 
 /**
- * Gives every seeded Shark Fitness member who has no password the same demo
- * password, so each end-to-end spec that changes member data (bookings,
+ * Gives every active seeded Shark Fitness member who has no password the same
+ * demo password, so each end-to-end spec that changes member data (bookings,
  * waitlist, credits, photos, payments) can sign in as its own SAMPLE member
  * and parallel workers never act as the same person (e2e/support/accounts.ts).
  * The demo seed gives only two members a password.
@@ -21,20 +21,24 @@ import { hashPassword } from '../lib/crypto.js';
 const SAMPLE_TENANT_ID = 'ten_shark';
 
 export function giveSeededMembersPassword(password: string): number {
-  const tenantId = SAMPLE_TENANT_ID;
-  const members = db
-    .select({ id: schema.users.id })
-    .from(schema.users)
-    .where(and(eq(schema.users.tenantId, tenantId), eq(schema.users.role, 'member'), isNull(schema.users.passwordHash), isNull(schema.users.deletedAt)))
-    .all();
   const hash = hashPassword(password);
-  for (const member of members) {
-    db.update(schema.users)
-      .set({ passwordHash: hash })
-      .where(and(eq(schema.users.tenantId, tenantId), eq(schema.users.id, member.id)))
-      .run();
-  }
-  return members.length;
+  // One statement carries every condition, so nothing can change between choosing a row and writing it.
+  // `active` only: erasure and a deletion request leave deletedAt empty, and an invited, disabled or
+  // legally held account cannot sign in, so a credential there is a credential nobody should hold.
+  const result = db
+    .update(schema.users)
+    .set({ passwordHash: hash })
+    .where(
+      and(
+        eq(schema.users.tenantId, SAMPLE_TENANT_ID),
+        eq(schema.users.role, 'member'),
+        eq(schema.users.accountState, 'active'),
+        isNull(schema.users.passwordHash),
+        isNull(schema.users.deletedAt),
+      ),
+    )
+    .run();
+  return result.changes;
 }
 
 if (process.argv[1]?.endsWith('e2e-accounts.ts')) {

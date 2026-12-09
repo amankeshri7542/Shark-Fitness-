@@ -198,6 +198,13 @@ describe('catalogue checks', () => {
     expect(checkCatalogue(en, { 'home.xp': '{xp} अंक' }, 'hi').errors).toEqual([]);
   });
 
+  it('treats {n} and {n, number} as one argument even when the source uses both', () => {
+    const source = { 'x.total': '{n, number} sets ({n} logged)' };
+    expect(checkCatalogue(source, { 'x.total': '{n, number} सेट' }, 'hi').errors).toEqual([]);
+    expect(checkCatalogue(source, { 'x.total': '{n} सेट ({n, number})' }, 'hi').errors).toEqual([]);
+    expect(checkCatalogue(source, { 'x.total': 'सेट' }, 'hi').errors).toEqual(['x.total: arguments differ from the source: source reads n:argument; translation reads (none)']);
+  });
+
   it('refuses a translation that drops an argument the source reads', () => {
     expect(checkCatalogue(en, { 'home.greeting': 'नमस्ते' }, 'hi').errors).toEqual([
       'home.greeting: arguments differ from the source: source reads name:argument; translation reads (none)',

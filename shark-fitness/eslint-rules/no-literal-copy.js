@@ -11,10 +11,10 @@
  *   {busy ? 'Booking…' : 'Book'}              → {busy ? t('book.busy') : t('book.action')}
  *   {`${count} queued`}                       → {t('shell.status.queued', { count })}
  *
- * "Copy" is two or more letters in a row, in any script. Symbols and
- * placeholders that are not words (`·`, `!`, `⌘K`, `99+`, `··`) are left alone,
- * as are class names, test ids, routes and every other attribute that is not
- * read by a person.
+ * "Copy" is a letter followed by more letters or vowel signs, in any script
+ * (Hindi हाँ is one letter and two signs). Symbols and placeholders that are
+ * not words (`·`, `!`, `⌘K`, `99+`, `··`) are left alone, as are class names,
+ * test ids, routes and every other attribute that is not read by a person.
  */
 
 /** Attributes whose value a person reads or hears. Component props that carry copy belong here too. */
@@ -32,9 +32,29 @@ const COPY_ATTRIBUTES = new Set([
   'title',
 ]);
 
-const WORD = /\p{L}{2,}/u;
+// Marks count: in Devanagari a one-letter word carries its vowel as a sign (\p{M}), so \p{L}{2,} missed हाँ, है, में.
+const WORD = /\p{L}[\p{L}\p{M}]+/u;
 
-/** Does this expression put a literal word on the screen? Calls (`t(...)`, `cx(...)`) are not looked into. */
+/** What a callback returns, wherever its `return` sits (not inside a nested function). */
+function returnedBy(statement) {
+  if (!statement) return null;
+  switch (statement.type) {
+    case 'ReturnStatement':
+      return literalCopyIn(statement.argument);
+    case 'BlockStatement':
+      return statement.body.map(returnedBy).find(Boolean) ?? null;
+    case 'IfStatement':
+      return returnedBy(statement.consequent) ?? returnedBy(statement.alternate);
+    default:
+      return null;
+  }
+}
+
+/**
+ * Does this expression put a literal word on the screen? Calls (`t(...)`, `cx(...)`) are not looked
+ * into, except what a `.map`/`.flatMap` callback returns: that is rendered as surely as a literal.
+ * The list being mapped is not: it is usually keys (`['home', 'train'].map((key) => copy(key))`).
+ */
 function literalCopyIn(node) {
   if (!node) return null;
   switch (node.type) {
@@ -48,6 +68,17 @@ function literalCopyIn(node) {
       return literalCopyIn(node.left) ?? literalCopyIn(node.right);
     case 'BinaryExpression':
       return node.operator === '+' ? (literalCopyIn(node.left) ?? literalCopyIn(node.right)) : null;
+    case 'ArrayExpression':
+      return node.elements.map(literalCopyIn).find(Boolean) ?? null;
+    case 'CallExpression': {
+      const { callee } = node;
+      const method = callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier' ? callee.property.name : null;
+      const callback = node.arguments[0];
+      if ((method !== 'map' && method !== 'flatMap') || !callback) return null;
+      if (callback.type === 'ArrowFunctionExpression' && callback.body.type !== 'BlockStatement') return literalCopyIn(callback.body);
+      if (callback.type === 'ArrowFunctionExpression' || callback.type === 'FunctionExpression') return returnedBy(callback.body);
+      return null;
+    }
     case 'TSAsExpression':
     case 'TSNonNullExpression':
     case 'TSSatisfiesExpression':

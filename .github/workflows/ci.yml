@@ -66,10 +66,19 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          found="$(git ls-files -z | xargs -0 grep -nIE '(rzp_live_[A-Za-z0-9]{8,}|sk-ant-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' || true)"
-          if [ -n "$found" ]; then
+          # git grep searches exactly the tracked files and exits 0 (found),
+          # 1 (nothing) or 128 (could not search). A blanket `|| true` turned
+          # the last into a pass; only "nothing found" may pass.
+          status=0
+          found="$(git grep -nIE -e '(rzp_live_[A-Za-z0-9]{8,}|sk-ant-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' -- .)" || status=$?
+          if [ "$status" -gt 1 ]; then
+            echo "The secret scan could not run (git grep exited $status)."
+            exit 1
+          fi
+          if [ "$status" -eq 0 ]; then
             # File and line only: never echo the secret itself into the log.
-            echo "$found" | cut -d: -f1,2
+            # Indented: a tracked file named like `::error::` must not become a runner command.
+            echo "$found" | cut -d: -f1,2 | sed 's/^/  /'
             echo 'Secrets found in tracked files (file:line above).'
             exit 1
           fi
@@ -84,7 +93,15 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          bad="$(git log --no-merges --format='%h %s' "$BASE_SHA..$HEAD_SHA" \
+          # Read the log on its own first: inside the filter pipeline below, an
+          # unknown or empty base made git log fail, `|| true` swallowed it and
+          # no subject was checked at all.
+          if [ -z "$BASE_SHA" ] || [ -z "$HEAD_SHA" ]; then
+            echo 'No pull request range to check (base or head SHA is empty).'
+            exit 1
+          fi
+          subjects="$(git log --no-merges --format='%h %s' "$BASE_SHA..$HEAD_SHA")"
+          bad="$(printf '%s\n' "$subjects" \
             | grep -vE '^[0-9a-f]+ (feat|fix|test|docs|chore|refactor|perf|build|ci|style|wip)(\([A-Za-z0-9 ,/_.-]+\))?!?: .+' \
             | grep -vE '^[0-9a-f]+ (Revert|Merge) ' || true)"
           if [ -n "$bad" ]; then
@@ -130,10 +147,26 @@ jobs:
 
       # No new API route without an integration test: a route may leave the
       # uncovered baseline (apps/api/route-coverage.json), never join it.
+      # A pull request is judged against the base branch's baseline, not the
+      # copy it carries: re-recording the baseline must not excuse a new route.
+      # --fail-if-no-match: a renamed package must fail, not skip the gate.
       - name: Route coverage ratchet
         env:
           SHARK_ROUTE_COVERAGE_LOG: ${{ runner.temp }}/route-coverage.ndjson
-        run: pnpm -F @shark/api route-coverage:check
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$BASE_SHA" ]; then
+            git cat-file -e "$BASE_SHA^{commit}"
+            base_file="$RUNNER_TEMP/route-coverage.base.json"
+            if git cat-file -e "$BASE_SHA:shark-fitness/apps/api/route-coverage.json" 2>/dev/null; then
+              git show "$BASE_SHA:shark-fitness/apps/api/route-coverage.json" > "$base_file"
+              export SHARK_ROUTE_COVERAGE_BASE="$base_file"
+            else
+              echo 'The base branch has no apps/api/route-coverage.json yet: checking against this branch'"'"'s baseline only.'
+            fi
+          fi
+          pnpm -F @shark/api --fail-if-no-match route-coverage:check
 
       # ENGINEERING-STANDARDS §8: every screen has loading, empty, error and
       # no-permission states. A screen no component test imports has none of

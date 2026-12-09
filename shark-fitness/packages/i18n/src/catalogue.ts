@@ -35,7 +35,8 @@ function parseOrError(text: string): ArgumentUse[] | string {
   }
 }
 
-const signature = (uses: ArgumentUse[]): string => uses.map((use) => `${use.name}:${use.type === 'number' ? 'argument' : use.type}`).join(', ') || '(none)';
+// Deduplicated after folding number into argument: a source reading {n} and {n, number} reads n once.
+const signature = (uses: ArgumentUse[]): string => [...new Set(uses.map((use) => `${use.name}:${use.type === 'number' ? 'argument' : use.type}`))].join(', ') || '(none)';
 
 /** The source catalogue: key naming, no empty text, every message parses. */
 export function checkSourceCatalogue(source: Messages): CatalogueReport {

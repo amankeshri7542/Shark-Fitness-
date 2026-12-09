@@ -462,7 +462,8 @@ describe('[P09-SEC-IDOR] every :id route answers 404 to another gym', () => {
           : '';
       const body = json ? withHandlerChecks(json.schema, sampleValid(json.schema, bodyIdFor)) : MUTATING_METHODS.has(route.method) ? {} : undefined;
       resetRateLimitsForTest();
-      const response = await call(session, route.method, path + search, body, { 'idempotency-key': `p09-idor-${newId('k')}` });
+      // A foreign id answered 404 proves isolation, not that the route works: not counted as route coverage.
+      const response = await call(session, route.method, path + search, body, { 'idempotency-key': `p09-idor-${newId('k')}`, 'x-route-coverage': 'skip' });
       if (response.status === 404) continue;
       if (`${route.method} ${route.path}` in ALWAYS_REFUSED && response.status === 412) continue;
       const payload = await response.json().catch(() => null);

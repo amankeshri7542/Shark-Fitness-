@@ -26,7 +26,7 @@
     "e2e": "pnpm -F @shark/e2e e2e",
     "e2e:ui": "pnpm -F @shark/e2e e2e:ui",
     "test:lint-rules": "node --test \"eslint-rules/*.test.mjs\"",
-    "i18n:check": "pnpm -F @shark/i18n test && pnpm -F @shark/member-pwa exec vitest run src/i18n src/lib/__tests__/i18n.test.tsx && pnpm -F @shark/admin-web exec vitest run src/i18n && pnpm test:lint-rules",
+    "i18n:check": "pnpm --fail-if-no-match -F @shark/i18n test && pnpm --fail-if-no-match -F @shark/member-pwa exec vitest run src/i18n src/lib/__tests__/i18n.test.tsx && pnpm --fail-if-no-match -F @shark/admin-web exec vitest run src/i18n && pnpm test:lint-rules",
     "screens:untested": "node scripts/untested-screens.mjs"
   },
   "devDependencies": {

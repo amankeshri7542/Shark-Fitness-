@@ -43,6 +43,11 @@ describe('apostrophes', () => {
   it('refuses an unclosed quote', () => {
     expect(() => parseMessage("broken '{ here")).toThrow(MessageSyntaxError);
   });
+
+  it("quotes # only where # means something, as ICU does: outside a plural '#' keeps its apostrophes", () => {
+    expect(format("Rank '#'1")).toBe("Rank '#'1");
+    expect(format("Locker '#12'")).toBe("Locker '#12'");
+  });
 });
 
 describe('plural', () => {
@@ -63,6 +68,25 @@ describe('plural', () => {
     // English: only exactly 1 is "one".
     expect(format('{count, plural, one {one} other {other}}', { count: 0 })).toBe('other');
     expect(format('{count, plural, one {one} other {other}}', { count: 1.5 })).toBe('other');
+  });
+
+  it('picks the category of the number it shows: a fraction shown as "1" is singular', () => {
+    // # shows at most two decimals, so 1.004 and 0.999 read "1"; the branch must agree.
+    expect(format(classes, { count: 1.004 })).toBe('1 class today');
+    expect(format(classes, { count: 0.999 })).toBe('1 class today');
+    expect(format(classes, { count: 1.5 })).toBe('1.5 classes today');
+    expect(format('{count, plural, one {# दिन बाकी} other {# दिन बाकी हैं}}', { count: 1.004 }, 'hi-IN')).toBe('1 दिन बाकी');
+    expect(format('{count, plural, one {# दिन बाकी} other {# दिन बाकी हैं}}', { count: 2.001 }, 'hi-IN')).toBe('2 दिन बाकी हैं');
+  });
+
+  it('reads =N as a number, as ICU does: =01 is =1, and both at once is a duplicate', () => {
+    expect(format('{n, plural, =01 {just one} other {# of them}}', { n: 1 })).toBe('just one');
+    expect(() => parseMessage('{n, plural, =1 {a} =01 {b} other {c}}')).toThrow(/duplicate option/);
+  });
+
+  it('shows minus zero as zero', () => {
+    expect(format('{n, plural, one {# class} other {# classes}}', { n: -0 })).toBe('0 classes');
+    expect(format('{n, number}', { n: -0.001 })).toBe('0');
   });
 
   it('falls back to "other" when the category has no branch', () => {

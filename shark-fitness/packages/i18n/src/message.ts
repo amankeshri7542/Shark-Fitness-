@@ -10,8 +10,8 @@
  * - `{n, number}` and `#` inside a plural format the number for the locale.
  * - plural picks an exact `=N` branch first, then the locale's plural category
  *   (`Intl.PluralRules`); `other` is mandatory. select needs `other` too.
- * - `'{'`, `'}'` and `'#'` are literal; `''` is one apostrophe; an apostrophe
- *   anywhere else (don't, it's) is just an apostrophe.
+ * - `'{'`, `'}'` and (inside a plural) `'#'` are literal; `''` is one
+ *   apostrophe; an apostrophe anywhere else (don't, it's) is just an apostrophe.
  *
  * The subset is deliberate: it is what gym copy needs, it parses the same way
  * in every ICU library (so the engine can be swapped without touching a
@@ -78,7 +78,8 @@ export function parseMessage(source: string): MessageNode[] {
         if (next === "'") {
           buffer += "'";
           at += 2;
-        } else if (next === '{' || next === '}' || next === '#') {
+        } else if (next === '{' || next === '}' || (next === '#' && inPlural)) {
+          // ICU quotes # only where # is syntax; elsewhere '#' keeps its apostrophes.
           // Quoted run: literal until the closing apostrophe.
           at += 1;
           let closed = false;
@@ -153,8 +154,9 @@ export function parseMessage(source: string): MessageNode[] {
       if (source[at] === '=') {
         const digits = /^=\d+/.exec(source.slice(at));
         if (!digits || kind !== 'plural') return fail('expected a plural category or =N');
-        key = digits[0];
-        at += key.length;
+        // =N is a number in ICU: =01 must match 1, and clash with =1, not sit unreachable beside it.
+        key = `=${Number(digits[0].slice(1))}`;
+        at += digits[0].length;
       } else {
         key = name();
         if (kind === 'plural' && !PLURAL_KEYS.has(key)) fail(`"${key}" is not a plural category`, keyStart);
@@ -185,13 +187,15 @@ export type FormatIssue =
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 const pluralRules = new Map<string, Intl.PluralRules>();
+const MAX_FRACTION_DIGITS = 2;
 
 function formatNumber(value: number, intlLocale: string): string {
   let format = numberFormats.get(intlLocale);
   if (!format) {
     // Latin digits in every language: a member number, a price and a rep
     // count read the same on the pass, the invoice and the desk's screen.
-    format = new Intl.NumberFormat(intlLocale, { numberingSystem: 'latn', maximumFractionDigits: 2 });
+    // signDisplay 'negative': a value that rounds to zero (-0, -0.001) is shown as 0, never "-0".
+    format = new Intl.NumberFormat(intlLocale, { numberingSystem: 'latn', maximumFractionDigits: MAX_FRACTION_DIGITS, signDisplay: 'negative' });
     numberFormats.set(intlLocale, format);
   }
   return format.format(value);
@@ -200,7 +204,8 @@ function formatNumber(value: number, intlLocale: string): string {
 function pluralCategory(value: number, intlLocale: string): string {
   let rules = pluralRules.get(intlLocale);
   if (!rules) {
-    rules = new Intl.PluralRules(intlLocale);
+    // Rounded like `#` is shown, so 1.004 (shown "1") is "one", not "1 classes".
+    rules = new Intl.PluralRules(intlLocale, { maximumFractionDigits: MAX_FRACTION_DIGITS });
     pluralRules.set(intlLocale, rules);
   }
   return rules.select(value);

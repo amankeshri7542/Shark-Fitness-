@@ -63,7 +63,8 @@ export function countFindings(findings) {
   const blank = () => ({ admin: 0, member: 0, website: 0, total: 0 });
   const counts = Object.fromEntries([...SEVERITIES, 'total'].map((s) => [s, blank()]));
   for (const f of findings) {
-    if (!counts[f.severity] || !(f.app in counts.total)) continue;
+    // Own keys only: a severity of "__proto__" would otherwise write the count onto Object.prototype.
+    if (!SEVERITIES.includes(f.severity) || !Object.values(APPS).includes(f.app)) continue;
     counts[f.severity][f.app] += 1;
     counts[f.severity].total += 1;
     counts.total[f.app] += 1;
