@@ -3,7 +3,7 @@
     "S01": {
       "state": "hardening",
       "started": "2026-12-08 10:27 IST",
-      "note": "12 Dec restart: hardening pass first (attack, rate, fix incl. failed typecheck/lint from 9 Dec), then runner checks",
+      "note": "adversarial hardening pass: attack, rate before/after, fix",
       "checks": "install:pass typecheck:FAIL lint:FAIL"
     }
   },

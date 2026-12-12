@@ -8,7 +8,7 @@ Last pushes: {"phase/S01-integrate-baseline": "9d106e5 at 2026-12-09 13:45 IST"}
 
 | Phase | Title | Depends | State | Branch | PR | Checks (runner-verified) | Notes |
 |---|---|---|---|---|---|---|---|
-| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | hardening | `phase/S01-integrate-baseline` |  | install:pass typecheck:FAIL lint:FAIL | 12 Dec restart: hardening pass first (attack, rate, fix incl. failed typecheck/lint from 9 Dec), then runner checks |
+| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | hardening | `phase/S01-integrate-baseline` |  | install:pass typecheck:FAIL lint:FAIL | adversarial hardening pass: attack, rate before/after, fix |
 | S02 | Tenant-scoped repository layer on SQLite (Aman: stay on SQLite), enforced tenant/branch scoping, two-tenant isolation tests | S01 | pending | `phase/S02-tenant-isolation-sqlite` |  |  |  |
 | S03 | SaaS platform: module licences, usage metering, tenant onboarding wizard, regions and franchise hierarchy | S02 | pending | `phase/S03-saas-licences-onboarding` |  |  |  |
 | S04 | Memberships and billing v2: pause-days wallet, transfers, up/downgrade proration, family plans, dunning, UPI autopay (mock) | S03 | pending | `phase/S04-memberships-billing-v2` |  |  |  |
