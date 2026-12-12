@@ -1,6 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { db, schema, sqlite } from './client.js';
 import { hashPassword } from '../lib/crypto.js';
+import { runtimeConfig } from '../lib/config.js';
 
 /**
  * Gives every active seeded Shark Fitness member who has no password the same
@@ -45,7 +46,7 @@ if (process.argv[1]?.endsWith('e2e-accounts.ts')) {
   // The production image ships src/ with SHARK_DB set: only the end-to-end
   // setup, which passes this to its fixture scripts and never to the server,
   // may run it.
-  if (process.env.SHARK_E2E_FIXTURES !== 'true') {
+  if (!runtimeConfig.e2eFixtures) {
     console.error('e2e-accounts.ts gives SAMPLE members a known password and runs only for an end-to-end run (SHARK_E2E_FIXTURES=true, set by e2e/global-setup.ts).');
     process.exit(2);
   }

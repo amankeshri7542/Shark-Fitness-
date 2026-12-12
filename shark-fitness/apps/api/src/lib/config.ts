@@ -266,6 +266,9 @@ const RuntimeEnvironmentShape = z.object({
     SHARK_PUBLIC_ORIGIN: OptionalOrigin,
     SHARK_ALLOWED_ORIGINS: OriginList,
     SHARK_ECHO_OTP: ExactBoolean.optional(),
+    // Read as a plain string on purpose: only the exact value 'true' turns it
+    // on (see e2eFixtures below), and anything else, a typo included, is off.
+    SHARK_E2E_FIXTURES: z.string().optional(),
     SHARK_ALLOW_BEARER_AUTH: ExactBoolean.optional(),
     SHARK_TRUST_PROXY_HOPS: TrustedProxyHops.optional(),
     SHARK_READER_KEYS_JSON: ReaderKeys,
@@ -597,6 +600,8 @@ export interface RuntimeConfig {
   passSecret: string;
   allowedOrigins: string[];
   echoOtp: boolean;
+  /** Set only by e2e/global-setup.ts for its fixture scripts (db/e2e-accounts.ts); never by the server. */
+  e2eFixtures: boolean;
   allowBearerAuth: boolean;
   trustedProxyHops: number;
   readerKeys: Record<string, ReaderConfig>;
@@ -713,6 +718,7 @@ export function parseRuntimeConfig(environment: Record<string, string | undefine
     passSecret: parsed.SHARK_PASS_SECRET ?? DEVELOPMENT_PASS_SECRET,
     allowedOrigins: [...new Set(configuredOrigins)],
     echoOtp: parsed.SHARK_ECHO_OTP ?? false,
+    e2eFixtures: parsed.SHARK_E2E_FIXTURES === 'true',
     allowBearerAuth: parsed.SHARK_ALLOW_BEARER_AUTH ?? false,
     trustedProxyHops: parsed.SHARK_TRUST_PROXY_HOPS ?? 0,
     readerKeys: parsed.SHARK_READER_KEYS_JSON,

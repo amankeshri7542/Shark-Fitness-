@@ -360,6 +360,19 @@ describe('error reporting and metrics configuration', () => {
   });
 });
 
+describe('end-to-end fixture switch', () => {
+  // src/db/e2e-accounts.ts gives SAMPLE members a known password and refuses
+  // unless this is exactly 'true' (set only by e2e/global-setup.ts for its
+  // fixture scripts). Anything else, including '1' or a typo, means off.
+  it('is on only for the exact string true', () => {
+    expect(parseRuntimeConfig({}).e2eFixtures).toBe(false);
+    expect(parseRuntimeConfig({ SHARK_E2E_FIXTURES: 'true' }).e2eFixtures).toBe(true);
+    for (const value of ['1', 'TRUE', 'yes', ' true', 'false', '']) {
+      expect(parseRuntimeConfig({ SHARK_E2E_FIXTURES: value }).e2eFixtures).toBe(false);
+    }
+  });
+});
+
 describe('environment variable inventory', () => {
   const apiSource = resolve(import.meta.dirname, '..');
 
