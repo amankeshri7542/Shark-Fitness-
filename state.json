@@ -3,8 +3,8 @@
     "S01": {
       "state": "hardening",
       "started": "2026-12-08 10:27 IST",
-      "note": "fixing failed checks (round 1)",
-      "checks": "install:pass typecheck:pass lint:pass test:FAIL test-integration:skip build:pass e2e:pass secrets-scan:pass tree-clean:pass"
+      "note": "fixing failed checks (round 2)",
+      "checks": "install:pass typecheck:pass lint:pass test:FAIL test-integration:skip build:pass e2e:pass secrets-scan:pass tree-clean:FAIL"
     }
   },
   "pushes": {
