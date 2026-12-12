@@ -438,7 +438,7 @@ homeRoutes.get('/', (c) => {
       ? {
           body: coachMessage.body,
           senderName: coachMessage.senderName,
-          relativeTime: relativeTime(coachMessage.createdAt),
+          relativeTime: relativeTime(coachMessage.createdAt, atMs, tz),
           conversationId: coachMessage.conversationId,
           unread: !coachMessage.readAt,
         }

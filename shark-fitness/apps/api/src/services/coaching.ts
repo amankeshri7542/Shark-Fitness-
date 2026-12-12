@@ -116,7 +116,7 @@ export function coachingRoster(ctx: RequestContext) {
       lastCheckIn: latest
         ? {
             weekStart: latest.weekStart,
-            submittedRelative: relativeTime(latest.submittedAt!, atMs),
+            submittedRelative: relativeTime(latest.submittedAt!, atMs, branchTimeZone(member.tenantId, member.homeBranchId)),
             replied: Boolean(latest.coachReply),
           }
         : null,
@@ -136,6 +136,7 @@ export function coachingRoster(ctx: RequestContext) {
 export function coachingDetail(ctx: RequestContext, memberId: string) {
   const member = loadCoachedMember(ctx, memberId);
   const atMs = now();
+  const tz = branchTimeZone(member.tenantId, member.homeBranchId);
   const t = today(member, atMs);
   const habits = db.select().from(schema.habits).where(and(eq(schema.habits.memberId, member.id), eq(schema.habits.active, true))).all();
   const logs = db
@@ -176,12 +177,12 @@ export function coachingDetail(ctx: RequestContext, memberId: string) {
       id: c.id,
       weekStart: c.weekStart,
       submitted: c.submittedAt !== null,
-      submittedRelative: c.submittedAt ? relativeTime(c.submittedAt, atMs) : null,
+      submittedRelative: c.submittedAt ? relativeTime(c.submittedAt, atMs, tz) : null,
       scores: { adherence: c.adherence, energy: c.energy, hunger: c.hunger, sleep: c.sleep, soreness: c.soreness, mood: c.mood },
       note: c.note,
       coachReply: c.coachReply,
       coachReplyByName: c.coachReplyByName,
-      coachRepliedRelative: c.coachRepliedAt ? relativeTime(c.coachRepliedAt, atMs) : null,
+      coachRepliedRelative: c.coachRepliedAt ? relativeTime(c.coachRepliedAt, atMs, tz) : null,
       safetyEscalated: c.safetyEscalated,
       safetySignals: c.safetySignals,
     })),

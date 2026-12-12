@@ -181,7 +181,20 @@ describe('Home', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Lower A' })).toBeInTheDocument();
     expect(screen.queryByText('Payment overdue')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Open your bookings' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Book a class' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Book a class' })).toHaveAttribute('href', '/book');
+  });
+
+  it('quick actions are one link each, never a button inside a link', async () => {
+    api.mockResolvedValue(payload());
+    renderHome();
+    const actions = { 'Entry code': '/pass', 'Book a class': '/book', 'Daily habits': '/habits', 'Message coach': '/messages' };
+    for (const [name, href] of Object.entries(actions)) {
+      const link = await screen.findByRole('link', { name });
+      expect(link).toHaveAttribute('href', href);
+      // One Tab stop per action: nothing focusable nested inside the link.
+      expect(link.querySelector('button, a, [tabindex]')).toBeNull();
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
   });
 
   it('error with nothing saved: says the workout data is safe, and retries', async () => {

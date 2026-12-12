@@ -84,7 +84,7 @@ passRoutes.get('/history', (c) => {
       granted: r.decision === 'granted',
       decision: r.decision,
       minutes: r.exitedAt ? Math.round((r.exitedAt - r.enteredAt) / MINUTE) : null,
-      relativeTime: relativeTime(r.enteredAt),
+      relativeTime: relativeTime(r.enteredAt, now(), tz),
     })),
   });
 });

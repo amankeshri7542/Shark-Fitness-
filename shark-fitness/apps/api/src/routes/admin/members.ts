@@ -215,7 +215,7 @@ membersRoutes.get(
         branchName: branchNames.get(m.homeBranchId) ?? '',
         trainerName: m.trainerId ? (trainerNames.get(m.trainerId) ?? null) : null,
         joinedOn: m.joinedOn,
-        lastVisitLabel: m.lastVisitAt ? relativeTime(m.lastVisitAt) : 'Never',
+        lastVisitLabel: m.lastVisitAt ? relativeTime(m.lastVisitAt, now(), timeZone) : 'Never',
         daysSinceVisit,
         membershipState: membership?.state ?? null,
         productName: membership?.productName ?? null,
@@ -314,6 +314,9 @@ membersRoutes.get('/:memberId', (c) => {
   let member = loadMemberInScope(ctx, memberId);
   requireAssignedMember(ctx, member.trainerId);
   if (reconcileMembershipDates(memberId)) member = loadMemberInScope(ctx, memberId);
+  // Past a week the relative labels below are dates, in the member's branch zone.
+  const tz = branchTimeZone(ctx.tenantId, member.homeBranchId);
+  const at = now();
 
   const canSeeBalances = ctx.permissions.includes('billing.view');
   const canSeeStaffNotes = ctx.permissions.includes('member.notes.private');
@@ -429,7 +432,7 @@ membersRoutes.get('/:memberId', (c) => {
       emergencyContact: member.emergencyContact,
       lifecycle: member.lifecycle,
       joinedOn: member.joinedOn,
-      lastVisitLabel: member.lastVisitAt ? relativeTime(member.lastVisitAt) : 'Never',
+      lastVisitLabel: member.lastVisitAt ? relativeTime(member.lastVisitAt, at, tz) : 'Never',
       homeBranchId: member.homeBranchId,
       branchName: branch?.name ?? '',
       trainerId: member.trainerId,
@@ -470,7 +473,7 @@ membersRoutes.get('/:memberId', (c) => {
       actorName: h.actorName,
       source: h.source,
       at: new Date(h.effectiveAt).toISOString(),
-      relativeTime: relativeTime(h.effectiveAt),
+      relativeTime: relativeTime(h.effectiveAt, at, tz),
     })),
     billing: canSeeBalances
       ? {
@@ -492,7 +495,7 @@ membersRoutes.get('/:memberId', (c) => {
     visits: visits.map((v) => ({
       id: v.id,
       at: new Date(v.enteredAt).toISOString(),
-      relativeTime: relativeTime(v.enteredAt),
+      relativeTime: relativeTime(v.enteredAt, at, tz),
       granted: v.decision === 'granted',
       decision: v.decision,
       minutes: v.exitedAt ? Math.round((v.exitedAt - v.enteredAt) / 60_000) : null,
@@ -503,7 +506,7 @@ membersRoutes.get('/:memberId', (c) => {
       id: w.id,
       title: w.title,
       at: new Date(w.startedAt).toISOString(),
-      relativeTime: relativeTime(w.startedAt),
+      relativeTime: relativeTime(w.startedAt, at, tz),
       volumeKg: Math.round(w.volumeKg),
       sets: w.totalSets,
       minutes: Math.round(w.durationSec / 60),
@@ -513,7 +516,7 @@ membersRoutes.get('/:memberId', (c) => {
       name: b.name,
       state: b.state,
       at: new Date(b.startsAt).toISOString(),
-      relativeTime: relativeTime(b.startsAt),
+      relativeTime: relativeTime(b.startsAt, at, tz),
     })),
     audit: auditTrail.map((a) => ({
       id: a.id,
@@ -521,7 +524,7 @@ membersRoutes.get('/:memberId', (c) => {
       actorName: a.actorName,
       reason: a.reason,
       changes: a.changes,
-      relativeTime: relativeTime(a.at),
+      relativeTime: relativeTime(a.at, at, tz),
     })),
   });
 });

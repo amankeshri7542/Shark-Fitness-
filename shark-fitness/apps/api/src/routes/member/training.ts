@@ -265,7 +265,7 @@ function liftHistory(scope: MemberScope, exerciseId: string, limit = 12): LiftSe
     sessions.push({
       workoutId,
       at: isoDate(startedAt, scope.timezone),
-      atLabel: relativeTime(startedAt),
+      atLabel: relativeTime(startedAt, now(), scope.timezone),
       startedAt,
       workingSets: working.length,
       topSetKg: top.weightKg,
@@ -658,7 +658,7 @@ trainingRoutes.get('/plan', (c) => {
         rulesVersion: pending.rulesVersion,
         reviewedByName: pending.reviewedByName,
         reviewedAt: pending.reviewedAt ? new Date(pending.reviewedAt).toISOString() : null,
-        reviewedLabel: pending.reviewedAt ? relativeTime(pending.reviewedAt) : null,
+        reviewedLabel: pending.reviewedAt ? relativeTime(pending.reviewedAt, now(), scope.timezone) : null,
         memberDecision: pending.memberDecision as 'pending' | 'accepted' | 'declined',
         decidable: pending.memberDecision === 'pending',
       }
@@ -923,7 +923,7 @@ trainingRoutes.get('/exercise/:exerciseId', (c) => {
       display: r.display,
       previousDisplay: r.previousDisplay,
       achievedAt: new Date(r.achievedAt).toISOString(),
-      achievedLabel: relativeTime(r.achievedAt),
+      achievedLabel: relativeTime(r.achievedAt, now(), scope.timezone),
     }));
 
   const muscleState = recoveredFor(recovery, exercise.primaryMuscles);

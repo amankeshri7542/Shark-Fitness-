@@ -17,6 +17,7 @@ import { audit } from '../../lib/audit.js';
 import { emit } from '../../lib/events.js';
 import { id } from '../../lib/ids.js';
 import { DAY, HOUR, MINUTE, daysBetween, isoDate, now, relativeTime, localHour } from '../../lib/time.js';
+import { branchTimeZone } from '../../lib/branch-time.js';
 import { conflict, forbidden, invalid, notFound, rateLimited } from '../../lib/errors.js';
 import { requireBranch, type RequestContext } from '../../lib/context.js';
 import { engagementSettings } from '../../services/engagement-settings.js';
@@ -464,7 +465,7 @@ function referralState(ctx: RequestContext, scope: Scope) {
       contactHint: maskContact(row.inviteeContact),
       state: expired ? 'expired' : row.state,
       at: new Date(row.createdAt).toISOString(),
-      relativeTime: relativeTime(row.createdAt),
+      relativeTime: relativeTime(row.createdAt, now(), scope.tz),
       rewardMinor: row.rewardMinor,
       rewardPaid: row.rewardPaidAt !== null,
       rewardPaidAt: row.rewardPaidAt ? new Date(row.rewardPaidAt).toISOString() : null,
@@ -563,6 +564,7 @@ function serialisePost(
   kudosByMe: Set<string>,
   comments: Array<typeof schema.comments.$inferSelect>,
   iBlocked: Set<string>,
+  tz: string,
 ) {
   const removed = post.state === 'removed' || post.deletedAt !== null;
   const heldBack = post.state === 'pending' || post.state === 'hidden' || post.state === 'rejected';
@@ -598,7 +600,7 @@ function serialisePost(
             ? 'Hidden by a moderator. Only you can see it.'
             : null,
       createdAt: new Date(cm.createdAt).toISOString(),
-      relativeTime: relativeTime(cm.createdAt),
+      relativeTime: relativeTime(cm.createdAt, now(), tz),
       canDelete: cm.memberId === ctx.memberId,
       canReport: cm.memberId !== ctx.memberId && cm.state !== 'removed',
     }));
@@ -629,7 +631,7 @@ function serialisePost(
     state: post.state,
     visibility: post.visibility,
     createdAt: new Date(post.createdAt).toISOString(),
-    relativeTime: relativeTime(post.createdAt),
+    relativeTime: relativeTime(post.createdAt, now(), tz),
     kudos: post.kudosCount,
     kudosByMe: kudosByMe.has(post.id),
     // What this person can see: the stored counter also counts comments by
@@ -726,7 +728,7 @@ function feedFor(ctx: RequestContext, scope: Scope, limit: number) {
 
   return {
     items: rows.map((post) =>
-      serialisePost(ctx, post, people, staffNames, kudos, comments, iBlocked),
+      serialisePost(ctx, post, people, staffNames, kudos, comments, iBlocked, scope.tz),
     ),
     blockedCount: iBlocked.size,
   };
@@ -781,7 +783,7 @@ engagementRoutes.get('/', (c) => {
       delta: row.delta,
       reason: row.reason.replace(/_/g, ' '),
       at: new Date(row.at).toISOString(),
-      relativeTime: relativeTime(row.at),
+      relativeTime: relativeTime(row.at, now(), scope.tz),
       isCorrection: row.isCorrection,
     }));
 
@@ -902,7 +904,7 @@ engagementRoutes.get('/', (c) => {
         tier: a.tier,
         earned: earnedAt !== null,
         earnedAt: earnedAt ? new Date(earnedAt).toISOString() : null,
-        relativeTime: earnedAt ? relativeTime(earnedAt) : null,
+        relativeTime: earnedAt ? relativeTime(earnedAt, now(), scope.tz) : null,
         progressPct: earnedAt ? 100 : Math.min(99, Math.round((p.have / p.need) * 100)),
         progressLabel: earnedAt ? 'Earned' : `${Math.min(p.have, p.need)} of ${p.need}`,
       };
@@ -1505,7 +1507,7 @@ engagementRoutes.post('/feed', validate('json', PostInput), (c) => {
   return c.json(
     {
       ok: true,
-      post: serialisePost(ctx, created, people, new Map(), new Set(), [], new Set()),
+      post: serialisePost(ctx, created, people, new Map(), new Set(), [], new Set(), scope.tz),
       postBudget: postBudget(ctx),
       awaitingApproval,
       safetyNote: signals.length
@@ -1838,6 +1840,7 @@ engagementRoutes.get('/blocks', (c) => {
     .where(and(eq(schema.communityMutes.tenantId, ctx.tenantId), eq(schema.communityMutes.memberId, ctx.memberId!)))
     .all();
   const mutedPeople = peopleByIds(ctx.tenantId, mutes.map((r) => r.mutedMemberId));
+  const tz = branchTimeZone(ctx.tenantId, ctx.activeBranchId);
 
   return c.json({
     muted: mutes.map((r) => ({
@@ -1851,7 +1854,7 @@ engagementRoutes.get('/blocks', (c) => {
       name: people.get(r.blockedMemberId)?.name ?? 'A member',
       initials: people.get(r.blockedMemberId)?.initials ?? '··',
       since: new Date(r.createdAt).toISOString(),
-      relativeTime: relativeTime(r.createdAt),
+      relativeTime: relativeTime(r.createdAt, now(), tz),
     })),
   });
 });

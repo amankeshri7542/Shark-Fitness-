@@ -1,7 +1,7 @@
 import { PhotosSection } from './progress/PhotosSection';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { useCopy } from '../lib/store';
 import { useUnits, type Units } from '../lib/preferences';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
@@ -107,6 +107,7 @@ export default function ProgressScreen() {
             title="Could not load your progress"
             body="Your logged sessions are safe on this phone and on the server."
             onRetry={() => void progress.refetch()}
+            requestId={progress.error instanceof ApiError ? progress.error.requestId : undefined}
           />
         </Stack>
       </ScreenBody>
@@ -231,6 +232,7 @@ export default function ProgressScreen() {
                     title="Could not load your records"
                     body="Your records are safe on the server. Try again in a moment."
                     onRetry={() => void records.refetch()}
+                    requestId={records.error instanceof ApiError ? records.error.requestId : undefined}
                   />
                 ) : records.data && records.data.items.length > 0 ? (
                   <div className="flex flex-col gap-2">

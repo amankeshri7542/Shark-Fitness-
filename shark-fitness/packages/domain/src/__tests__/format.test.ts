@@ -141,6 +141,16 @@ describe('[P09-FMT] calendar dates and wall-clock strings', () => {
     expect(formatCalendarDate('soon')).toBe('—');
   });
 
+  it('[S01-ADV] dashes a day that does not exist instead of rolling it into the next month', () => {
+    // Most API date inputs are checked by shape only (/^\d{4}-\d{2}-\d{2}$/), so
+    // "2026-02-29" can be stored; it must not be shown as a real, different day.
+    expect(formatCalendarDate('2028-02-29', 'long')).toBe('Tuesday, 29 February 2028');
+    expect(formatCalendarDate('2026-02-29')).toBe('—');
+    expect(formatCalendarDate('2026-04-31')).toBe('—');
+    expect(formatCalendarDate('2026-13-01')).toBe('—');
+    expect(formatCalendarDate('2026-00-10')).toBe('—');
+  });
+
   it('turns a branch-local HH:MM into either clock', () => {
     expect(formatClock('18:30', '12h')).toBe('6:30 pm');
     expect(formatClock('00:05', '12h')).toBe('12:05 am');

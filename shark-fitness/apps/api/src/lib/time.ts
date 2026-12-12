@@ -182,9 +182,9 @@ export function startOfWeek(isoDay: string): string {
 }
 
 /** "2h ago", "yesterday" — used wherever the exact stamp is noise. Past a
- *  week it is a date, in `timeZone` (the branch's where the caller knows it;
- *  UTC — the server's zone in every deployment — otherwise). */
-export function relativeTime(ms: number, from = Date.now(), timeZone = 'UTC'): string {
+ *  week it is a date, so the zone is required: the branch's (lib/branch-time.ts).
+ *  A UTC default dated a 05:15 IST visit the day before. */
+export function relativeTime(ms: number, from: number, timeZone: string): string {
   const delta = from - ms;
   if (delta < MINUTE) return 'just now';
   if (delta < HOUR) return `${Math.floor(delta / MINUTE)}m ago`;

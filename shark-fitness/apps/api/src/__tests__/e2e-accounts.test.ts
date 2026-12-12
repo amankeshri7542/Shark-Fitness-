@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import Database from 'better-sqlite3';
 import { eq } from 'drizzle-orm';
 import { db, schema, sqlite } from '../db/client.js';
 import { giveSeededMembersPassword } from '../db/e2e-accounts.js';
@@ -71,4 +76,52 @@ describe('e2e member-password fixture', () => {
     expect(giveSeededMembersPassword('another-password')).toBe(0);
     for (const user of users()) expect(user.passwordHash).toBe(first.get(user.id));
   });
+});
+
+/**
+ * [S01-ADV] The command line is the only way the fixture runs, and the image
+ * ships src/ with SHARK_DB set, so the command refuses unless the end-to-end
+ * setup asked for it (SHARK_E2E_FIXTURES=true, given to the fixture scripts
+ * only, never to the server). Run against a copy of the test database.
+ */
+describe('e2e member-password fixture, run from the command line', () => {
+  const apiRoot = resolve(import.meta.dirname, '../..');
+  const passwordless = (file: string): number => {
+    const copy = new Database(file, { readonly: true });
+    try {
+      return (copy.prepare("select count(*) as n from users where tenant_id = 'ten_shark' and role = 'member' and password_hash is null").get() as { n: number }).n;
+    } finally {
+      copy.close();
+    }
+  };
+  const run = (database: string, extra: Record<string, string>) => {
+    const env: Record<string, string | undefined> = { ...process.env, SHARK_DB: database, ...extra };
+    if (!('SHARK_E2E_FIXTURES' in extra)) delete env.SHARK_E2E_FIXTURES;
+    return spawnSync(process.execPath, ['--import', 'tsx', 'src/db/e2e-accounts.ts', 'fixture-cli-password'], { cwd: apiRoot, env, encoding: 'utf8' });
+  };
+
+  it('refuses to write anything unless the end-to-end setup asked for it', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'shark-e2e-accounts-'));
+    try {
+      const database = join(dir, 'shark.db');
+      await sqlite.backup(database);
+      const before = passwordless(database);
+      expect(before).toBeGreaterThan(10);
+
+      const refused = run(database, {});
+      expect(refused.status, refused.stdout + refused.stderr).toBe(2);
+      expect(refused.stderr).toContain('SHARK_E2E_FIXTURES');
+      expect(passwordless(database)).toBe(before);
+
+      const wrongValue = run(database, { SHARK_E2E_FIXTURES: '1' });
+      expect(wrongValue.status).toBe(2);
+      expect(passwordless(database)).toBe(before);
+
+      const asked = run(database, { SHARK_E2E_FIXTURES: 'true' });
+      expect(asked.status, asked.stdout + asked.stderr).toBe(0);
+      expect(passwordless(database)).toBeLessThan(before);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 });

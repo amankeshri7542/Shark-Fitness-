@@ -7,6 +7,7 @@ import { emit } from '../lib/events.js';
 import { conflict, invalid, notFound } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
 import { now, relativeTime } from '../lib/time.js';
+import { branchTimeZone } from '../lib/branch-time.js';
 import { engagementSettings } from './engagement-settings.js';
 import { memberIsMinor } from './messaging.js';
 import { queueNotification } from './notifications/service.js';
@@ -67,6 +68,7 @@ function loadTarget(ctx: RequestContext, type: TargetType, targetId: string): { 
 export function reportsQueue(ctx: RequestContext, state: 'open' | 'resolved') {
   requirePermission(ctx, 'community.moderate');
   const scope = new Set(branchScope(ctx));
+  const tz = branchTimeZone(ctx.tenantId, ctx.activeBranchId);
   const reports = db
     .select()
     .from(schema.contentReports)
@@ -117,7 +119,7 @@ export function reportsQueue(ctx: RequestContext, state: 'open' | 'resolved') {
       reasons: Object.entries(reasons).map(([reason, count]) => ({ reason, count })),
       notes: rows.map((r) => r.note).filter((n): n is string => Boolean(n)).slice(0, 5),
       firstReportedAt: new Date(Math.min(...rows.map((r) => r.createdAt))).toISOString(),
-      lastReportedRelative: relativeTime(Math.max(...rows.map((r) => r.createdAt))),
+      lastReportedRelative: relativeTime(Math.max(...rows.map((r) => r.createdAt)), now(), tz),
       resolution: rows[0]?.resolution ?? null,
     });
   }
@@ -247,6 +249,7 @@ export function moderate(ctx: RequestContext, type: TargetType, targetId: string
 export function approvalQueue(ctx: RequestContext) {
   requirePermission(ctx, 'community.moderate');
   const scope = branchScope(ctx);
+  const tz = branchTimeZone(ctx.tenantId, ctx.activeBranchId);
   const rows = db
     .select()
     .from(schema.posts)
@@ -261,7 +264,7 @@ export function approvalQueue(ctx: RequestContext) {
       kind: p.kind,
       branchId: p.branchId,
       createdAt: new Date(p.createdAt).toISOString(),
-      relativeTime: relativeTime(p.createdAt),
+      relativeTime: relativeTime(p.createdAt, now(), tz),
       author: memberCard(ctx.tenantId, p.memberId),
     })),
   };
@@ -329,6 +332,7 @@ function loadMemberInScope(ctx: RequestContext, memberId: string) {
 export function listBans(ctx: RequestContext) {
   requirePermission(ctx, 'community.moderate');
   const scope = new Set(branchScope(ctx));
+  const tz = branchTimeZone(ctx.tenantId, ctx.activeBranchId);
   const rows = db
     .select({ ban: schema.communityBans, member: schema.members })
     .from(schema.communityBans)
@@ -343,7 +347,7 @@ export function listBans(ctx: RequestContext) {
       memberNo: member.memberNo,
       reason: ban.reason,
       since: new Date(ban.createdAt).toISOString(),
-      relativeTime: relativeTime(ban.createdAt),
+      relativeTime: relativeTime(ban.createdAt, now(), tz),
     })),
   };
 }

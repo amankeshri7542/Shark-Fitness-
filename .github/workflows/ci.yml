@@ -56,8 +56,21 @@ jobs:
 
       - name: Reject whitespace errors and conflict markers
         run: |
+          set -euo pipefail
           git diff --check HEAD^ HEAD
-          ! rg -n '^(<<<<<<<|=======|>>>>>>>)' --glob '!*.md' .
+          # git grep, not rg: ripgrep is not on the runner image, and `! rg …`
+          # turned "command not found" (127) into a pass. git grep exits 0
+          # (found), 1 (nothing) or 128 (could not search); only 1 passes.
+          status=0
+          git grep -nIE '^(<<<<<<<|=======|>>>>>>>)' -- . ':!*.md' || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo 'Conflict markers found (file:line above).'
+            exit 1
+          fi
+          if [ "$status" -gt 1 ]; then
+            echo "The conflict-marker scan could not run (git grep exited $status)."
+            exit 1
+          fi
 
       # ENGINEERING-STANDARDS §6: secrets never in git. The same patterns the
       # phase gate uses: live payment keys, provider tokens, cloud keys and

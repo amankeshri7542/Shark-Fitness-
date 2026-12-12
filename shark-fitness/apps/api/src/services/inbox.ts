@@ -7,6 +7,7 @@ import { emit } from '../lib/events.js';
 import { conflict, invalid } from '../lib/errors.js';
 import { id, initialsOf } from '../lib/ids.js';
 import { now, relativeTime } from '../lib/time.js';
+import { branchTimeZone } from '../lib/branch-time.js';
 import {
   assertMinorRule,
   attachmentsByMessage,
@@ -72,6 +73,7 @@ function unreadForStaff(conversation: Conversation): number {
 export function listInbox(ctx: RequestContext, filter: InboxFilter, q?: string) {
   requirePermission(ctx, 'inbox.view');
   const scope = branchScope(ctx);
+  const tz = branchTimeZone(ctx.tenantId, ctx.activeBranchId);
   const rows = db
     .select({ conversation: schema.conversations, member: schema.members })
     .from(schema.conversations)
@@ -123,7 +125,7 @@ export function listInbox(ctx: RequestContext, filter: InboxFilter, q?: string) 
         lastMessage: last?.body.slice(0, 140) ?? '',
         lastFromMember: last?.senderRole === 'member',
         lastMessageAt: new Date(conversation.lastMessageAt).toISOString(),
-        lastMessageRelative: relativeTime(conversation.lastMessageAt),
+        lastMessageRelative: relativeTime(conversation.lastMessageAt, now(), tz),
         unread,
         needsReply: last?.senderRole === 'member',
         safetyFlagged: last?.safetyFlagged ?? false,
@@ -143,6 +145,7 @@ export function listInbox(ctx: RequestContext, filter: InboxFilter, q?: string) 
 export function inboxThread(ctx: RequestContext, conversationId: string) {
   requirePermission(ctx, 'inbox.view');
   const { conversation, member } = loadConversationForStaff(ctx, conversationId);
+  const tz = branchTimeZone(ctx.tenantId, member.homeBranchId);
   const messages = db
     .select()
     .from(schema.messages)
@@ -199,7 +202,7 @@ export function inboxThread(ctx: RequestContext, conversationId: string) {
       fromMe: m.senderUserId === ctx.userId,
       body: m.body,
       createdAt: new Date(m.createdAt).toISOString(),
-      relativeTime: relativeTime(m.createdAt),
+      relativeTime: relativeTime(m.createdAt, now(), tz),
       readByMember: m.senderRole !== 'member' ? m.readAt !== null : null,
       safetyFlagged: m.safetyFlagged,
       attachments: files.get(m.id) ?? [],
@@ -209,7 +212,7 @@ export function inboxThread(ctx: RequestContext, conversationId: string) {
       authorName: n.authorName,
       body: n.body,
       createdAt: new Date(n.createdAt).toISOString(),
-      relativeTime: relativeTime(n.createdAt),
+      relativeTime: relativeTime(n.createdAt, now(), tz),
     })),
     assignable,
     /** Shown above the composer: the member cannot see notes, only replies. */

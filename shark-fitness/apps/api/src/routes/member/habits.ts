@@ -661,7 +661,7 @@ const SCALES = [
   { key: 'mood', label: 'Mood', low: 'Low', high: 'Good' },
 ] as const;
 
-function serialiseCheckIn(row: typeof schema.weeklyCheckIns.$inferSelect) {
+function serialiseCheckIn(row: typeof schema.weeklyCheckIns.$inferSelect, tz: string) {
   return {
     id: row.id,
     weekStart: row.weekStart,
@@ -674,7 +674,7 @@ function serialiseCheckIn(row: typeof schema.weeklyCheckIns.$inferSelect) {
     note: row.note,
     submitted: row.submittedAt !== null,
     submittedAt: row.submittedAt ? new Date(row.submittedAt).toISOString() : null,
-    submittedRelative: row.submittedAt ? relativeTime(row.submittedAt) : null,
+    submittedRelative: row.submittedAt ? relativeTime(row.submittedAt, now(), tz) : null,
     coachReply: row.coachReply,
     coachRepliedAt: row.coachRepliedAt ? new Date(row.coachRepliedAt).toISOString() : null,
     safetyEscalated: row.safetyEscalated,
@@ -713,8 +713,8 @@ habitsRoutes.get('/check-in', (c) => {
     weekStart,
     weekLabel: `${formatDay(weekStart)} – ${formatDay(addDays(weekStart, 6))}`,
     scales: SCALES,
-    checkIn: current ? serialiseCheckIn(current) : null,
-    previous: previous ? serialiseCheckIn(previous) : null,
+    checkIn: current ? serialiseCheckIn(current, scope.tz) : null,
+    previous: previous ? serialiseCheckIn(previous, scope.tz) : null,
     coach,
     /** Shown before anything is typed, so the member knows who reads it. */
     privacyNote: `Your coach${coach.name ? ` (${coach.name})` : ''} reads this. It is not posted anywhere and it is not scored.`,
@@ -910,7 +910,7 @@ habitsRoutes.post('/check-in', validate('json', CheckInBody), (c) => {
 
   return c.json({
     ok: true,
-    checkIn: saved ? serialiseCheckIn(saved) : null,
+    checkIn: saved ? serialiseCheckIn(saved, scope.tz) : null,
     coach,
     /* On a signal the response is process and support only. There is
        deliberately no guidance field to fill in here. */

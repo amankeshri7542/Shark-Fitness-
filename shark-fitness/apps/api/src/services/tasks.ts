@@ -6,6 +6,7 @@ import { branchScope, requirePermission, type RequestContext } from '../lib/cont
 import { forbidden, invalid, notFound } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
 import { DAY, HOUR, isoDate, now, relativeTime } from '../lib/time.js';
+import { branchTimeZone } from '../lib/branch-time.js';
 import { leadSlaBreached } from './leads.js';
 import { queueNotification } from './notifications/service.js';
 import type { LeadStage } from '@shark/contracts';
@@ -355,7 +356,7 @@ function view(task: Task, names: Map<string, string>, atMs: number) {
     priority: task.priority as TaskPriority,
     status: task.status as TaskStatus,
     dueAt: task.dueAt ? new Date(task.dueAt).toISOString() : null,
-    dueRelative: task.dueAt ? relativeTime(task.dueAt, atMs) : null,
+    dueRelative: task.dueAt ? relativeTime(task.dueAt, atMs, branchTimeZone(task.tenantId, task.branchId)) : null,
     overdue: open && task.dueAt !== null && task.dueAt < atMs,
     outcome: task.outcome,
     completedAt: task.completedAt ? new Date(task.completedAt).toISOString() : null,

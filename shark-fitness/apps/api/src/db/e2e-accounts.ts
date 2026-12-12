@@ -9,7 +9,7 @@ import { hashPassword } from '../lib/crypto.js';
  * and parallel workers never act as the same person (e2e/support/accounts.ts).
  * The demo seed gives only two members a password.
  *
- *   tsx src/db/e2e-accounts.ts <password>
+ *   SHARK_E2E_FIXTURES=true tsx src/db/e2e-accounts.ts <password>
  *
  * Run by e2e/global-setup.ts against the run's temporary database before the
  * server starts. It writes to the database named by SHARK_DB and nothing
@@ -42,6 +42,13 @@ export function giveSeededMembersPassword(password: string): number {
 }
 
 if (process.argv[1]?.endsWith('e2e-accounts.ts')) {
+  // The production image ships src/ with SHARK_DB set: only the end-to-end
+  // setup, which passes this to its fixture scripts and never to the server,
+  // may run it.
+  if (process.env.SHARK_E2E_FIXTURES !== 'true') {
+    console.error('e2e-accounts.ts gives SAMPLE members a known password and runs only for an end-to-end run (SHARK_E2E_FIXTURES=true, set by e2e/global-setup.ts).');
+    process.exit(2);
+  }
   const password = process.argv[2];
   if (!password) {
     console.error('usage: e2e-accounts.ts <password>');

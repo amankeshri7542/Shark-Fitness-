@@ -167,7 +167,10 @@ export function formatDateTime(
 export function formatCalendarDate(isoDate: string, style: DateStyle = 'medium'): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
   if (!match) return '—';
-  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12));
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  // Date.UTC rolls 2026-02-29 over to 1 March: a day that does not exist is not shown as another one.
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return '—';
   return dateFormat('UTC', DATE_OPTIONS[style]).format(date);
 }
 

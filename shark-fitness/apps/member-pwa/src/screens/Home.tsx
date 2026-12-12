@@ -388,26 +388,21 @@ export default function HomeScreen() {
           {data.order.map((key) => cards[key]).filter(Boolean)}
 
           <SectionRule>Quick actions</SectionRule>
+          {/* Each is one link styled as a button, not a button inside a
+              link: nested controls are two Tab stops for one action and
+              are announced twice. */}
           <div className="grid grid-cols-2 gap-2.5">
-            <Link to="/pass">
-              <Button variant="outline" full>
-                Entry code
-              </Button>
+            <Link to="/pass" className="sf-btn w-full">
+              Entry code
             </Link>
-            <Link to="/book">
-              <Button variant="outline" full>
-                Book a class
-              </Button>
+            <Link to="/book" className="sf-btn w-full">
+              Book a class
             </Link>
-            <Link to="/habits">
-              <Button variant="outline" full>
-                Daily habits
-              </Button>
+            <Link to="/habits" className="sf-btn w-full">
+              Daily habits
             </Link>
-            <Link to="/messages">
-              <Button variant="outline" full>
-                Message coach
-              </Button>
+            <Link to="/messages" className="sf-btn w-full">
+              Message coach
             </Link>
           </div>
         </Stack>

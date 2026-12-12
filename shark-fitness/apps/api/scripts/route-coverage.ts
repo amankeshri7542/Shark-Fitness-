@@ -22,6 +22,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { app } from '../src/app.js';
+import { excusedOnlyByChange, type CoverageBaseline } from './route-coverage-gate.js';
 
 interface Logged {
   method: string;
@@ -164,13 +165,15 @@ const newlyUncovered = uncovered.filter((route) => !allowed.has(route));
 const nowCovered = [...allowed].filter((route) => routes.includes(route) && !uncovered.includes(route));
 const gone = [...allowed].filter((route) => !routes.includes(route));
 /**
- * The baseline travels with the change it judges, so `--write` in a pull
- * request would excuse the very route it adds. CI names the base branch's copy
- * in SHARK_ROUTE_COVERAGE_BASE; a route excused here and not there is refused.
+ * The baseline and the exceptions travel with the change they judge, so
+ * `--write`, or a new entry in route-coverage-exceptions.json, would excuse the
+ * very route a pull request adds. CI names the base branch's baseline (which
+ * records its exceptions too) in SHARK_ROUTE_COVERAGE_BASE; a route excused
+ * here and not there is refused.
  */
 const baseBaselineFile = process.env.SHARK_ROUTE_COVERAGE_BASE;
-const excusedByBase = baseBaselineFile ? new Set((JSON.parse(readFileSync(baseBaselineFile, 'utf8')) as { uncovered?: string[] }).uncovered ?? []) : null;
-const newlyExcused = excusedByBase ? [...allowed].filter((route) => routes.includes(route) && !excusedByBase.has(route)) : [];
+const baseBaseline = baseBaselineFile ? (JSON.parse(readFileSync(baseBaselineFile, 'utf8')) as CoverageBaseline) : null;
+const newlyExcused = baseBaseline ? excusedOnlyByChange({ routes, uncovered: allowed, exceptions: excepted, base: baseBaseline }) : [];
 
 console.log(
   `Route coverage: ${covered.length}/${routes.length} routes exercised (${report.coveragePercent} %), ${excepted.size} documented exceptions, ${uncovered.length} uncovered, ${lines.length} requests logged.`,
@@ -186,7 +189,7 @@ if (write) {
     for (const route of newlyUncovered) problems.push(`  ${route}`);
   }
   if (newlyExcused.length > 0) {
-    problems.push(`route-coverage.json excuses ${newlyExcused.length} uncovered route(s) the base branch's baseline does not. Add a test for each instead of recording it:`);
+    problems.push(`route-coverage.json or route-coverage-exceptions.json excuses ${newlyExcused.length} uncovered route(s) the base branch's baseline does not. Add a test for each instead of recording it:`);
     for (const route of newlyExcused) problems.push(`  ${route}`);
   }
   if (nowCovered.length > 0 || gone.length > 0) {

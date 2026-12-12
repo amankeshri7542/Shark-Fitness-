@@ -166,9 +166,11 @@ describe('Progress', () => {
 
   it('records that fail to load say so with a retry, never "No records yet"', async () => {
     let calls = 0;
-    serve({ '/member/progress/records': () => (calls++ === 0 ? fail() : records) });
+    serve({ '/member/progress/records': () => (calls++ === 0 ? fail('req_records') : records) });
     renderProgress();
     expect(await screen.findByRole('heading', { name: 'Could not load your records' })).toBeInTheDocument();
+    // The reference the desk needs to find the failure in the logs (ENGINEERING-STANDARDS §8).
+    expect(screen.getByText('Ref req_records')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'No records yet' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Back squat')).toBeInTheDocument();
@@ -193,9 +195,10 @@ describe('Progress', () => {
 
   it('error: says logged sessions are safe, and retries', async () => {
     let calls = 0;
-    serve({ '/member/progress': () => (calls++ === 0 ? fail() : progress()) });
+    serve({ '/member/progress': () => (calls++ === 0 ? fail('req_progress') : progress()) });
     renderProgress();
     expect(await screen.findByRole('heading', { name: 'Could not load your progress' })).toBeInTheDocument();
+    expect(screen.getByText('Ref req_progress')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Your progress' })).toBeInTheDocument());
   });

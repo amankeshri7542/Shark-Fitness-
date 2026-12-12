@@ -342,6 +342,7 @@ messagesRoutes.get('/tickets', (c) => {
   const ctx = ctxOf(c);
   const memberId = ctx.memberId!;
   const at = now();
+  const { branch } = memberAndBranch(memberId);
 
   const rows = db
     .select()
@@ -369,9 +370,9 @@ messagesRoutes.get('/tickets', (c) => {
       state: t.state,
       escalated: t.escalated,
       openedAt: new Date(t.openedAt).toISOString(),
-      openedRelative: relativeTime(t.openedAt),
+      openedRelative: relativeTime(t.openedAt, at, branch.timezone),
       lastUpdateAt: new Date(t.lastUpdateAt).toISOString(),
-      lastUpdateRelative: relativeTime(t.lastUpdateAt),
+      lastUpdateRelative: relativeTime(t.lastUpdateAt, at, branch.timezone),
       slaDueAt: t.slaDueAt === null ? null : new Date(t.slaDueAt).toISOString(),
       slaState: sla.state,
       slaLabel: sla.label,
@@ -690,7 +691,7 @@ messagesRoutes.get('/', (c) => {
       lastMessage: last?.body ?? 'No messages yet.',
       lastMessageFromMe: last ? last.senderUserId === ctx.userId : false,
       lastMessageAt: new Date(last?.createdAt ?? conversation.lastMessageAt).toISOString(),
-      lastMessageRelative: relativeTime(last?.createdAt ?? conversation.lastMessageAt),
+      lastMessageRelative: relativeTime(last?.createdAt ?? conversation.lastMessageAt, at, branch.timezone),
       lastMessageFlagged: last?.safetyFlagged ?? false,
       unread: unreadCount(conversation.id, ctx.userId),
       muted: conversation.muted,
@@ -1001,7 +1002,7 @@ messagesRoutes.get('/:conversationId', validate('query', ThreadQuery), (c) => {
     fromMe: m.senderUserId === ctx.userId,
     body: m.body,
     createdAt: new Date(m.createdAt).toISOString(),
-    relativeTime: relativeTime(m.createdAt),
+    relativeTime: relativeTime(m.createdAt, at, branch.timezone),
     state: m.senderUserId === ctx.userId ? (m.readAt ? 'read' : 'sent') : m.state,
     // An attachment with no url never made it to storage. The thread says so
     // rather than rendering a dead link (UX-M12 "failed attachment").
@@ -1135,7 +1136,7 @@ messagesRoutes.post('/:conversationId', messageWriteTenantLimit, messageWriteAct
         fromMe: true,
         body: existing.body,
         createdAt: new Date(existing.createdAt).toISOString(),
-        relativeTime: relativeTime(existing.createdAt),
+        relativeTime: relativeTime(existing.createdAt, at, branch.timezone),
         state: existing.readAt ? 'read' : 'sent',
         attachments: [
           ...existing.attachments.map((a) => ({ ...a, failed: !a.url })),
@@ -1272,7 +1273,7 @@ messagesRoutes.post('/:conversationId', messageWriteTenantLimit, messageWriteAct
         fromMe: true,
         body: input.body,
         createdAt: new Date(at).toISOString(),
-        relativeTime: relativeTime(at),
+        relativeTime: relativeTime(at, at, branch.timezone),
         state: 'sent',
         attachments: attachmentsByMessage([messageId], at).get(messageId) ?? [],
         clientId: input.clientId,

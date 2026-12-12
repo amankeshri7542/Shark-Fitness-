@@ -609,7 +609,7 @@ dashboardRoutes.get('/', (c) => {
     activity: recentCheckIns.map((r) => ({
       id: r.id,
       at: new Date(r.enteredAt).toISOString(),
-      relativeTime: relativeTime(r.enteredAt),
+      relativeTime: relativeTime(r.enteredAt, now(), tz),
       granted: r.decision === 'granted',
       decision: r.decision,
       memberName: r.firstName ? `${r.firstName} ${r.lastName}` : 'Unknown',

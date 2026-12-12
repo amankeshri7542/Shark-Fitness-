@@ -507,7 +507,7 @@ progressRoutes.get('/recovery', (c) => {
       side: MUSCLE_SIDE[muscle],
       recoveredPct: pct,
       lastWorkedAt: new Date(lastAt).toISOString(),
-      lastWorkedLabel: relativeTime(lastAt, at),
+      lastWorkedLabel: relativeTime(lastAt, at, scope.tz),
       setsLast7d,
       note: recoveryNote(muscle, pct, setsLast7d),
     };
@@ -720,7 +720,7 @@ progressRoutes.get('/records', (c) => {
       delta,
       improved,
       achievedAt: new Date(r.achievedAt).toISOString(),
-      achievedLabel: relativeTime(r.achievedAt),
+      achievedLabel: relativeTime(r.achievedAt, now(), scope.tz),
       isNew: r.achievedAt >= now() - 30 * DAY,
       shared: r.shared,
     };
