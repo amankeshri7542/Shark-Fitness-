@@ -266,7 +266,8 @@ jobs:
           admin_js="$(find apps/admin-web/dist/assets -maxdepth 1 -type f -name '*.js' | head -n 1)"
           site_js="$(find apps/website/dist/_astro -maxdepth 1 -type f -name '*.js' | head -n 1)"
           site_font="$(find apps/website/dist/_astro -maxdepth 1 -type f -name '*.woff2' | head -n 1)"
-          test -n "$member_css" && test -n "$member_js" && test -n "$admin_css" && test -n "$admin_js" && test -n "$site_js" && test -n "$site_font"
+          # set -e ignores a failure anywhere in an && list but its last command: the || is what fails the step.
+          test -n "$member_css" && test -n "$member_js" && test -n "$admin_css" && test -n "$admin_js" && test -n "$site_js" && test -n "$site_font" || { echo 'A built asset (member, console or website CSS/JS/font) was not found'; exit 1; }
 
           assert_asset "/app/assets/$(basename "$member_css")" 'text/css'
           assert_asset "/app/assets/$(basename "$member_js")" 'javascript'
@@ -370,7 +371,8 @@ jobs:
 
       - name: Read the pinned Playwright version
         id: playwright
-        run: echo "version=$(node -p "require('./e2e/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        # echo succeeds even when the $(node -p) inside it fails, so check what was written: an empty version is an empty cache key.
+        run: echo "version=$(node -p "require('./e2e/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT" && grep -qE '^version=[0-9]' "$GITHUB_OUTPUT" || { echo 'Could not read the pinned Playwright version from e2e/node_modules'; exit 1; }
 
       - name: Cache Playwright browsers
         id: browsers
@@ -521,7 +523,8 @@ jobs:
           headers="$(mktemp)"
           curl -fsS -D "$headers" -o /tmp/asset.js "http://127.0.0.1:8787${asset}"
           grep -qi '^content-type: .*javascript' "$headers"
-          ! head -c 256 /tmp/asset.js | grep -Eqi '<!doctype html|<html'
+          # set -e never stops on a pipeline negated with !, so the || fails the step.
+          ! head -c 256 /tmp/asset.js | grep -Eqi '<!doctype html|<html' || { echo "${asset} returned the SPA HTML fallback"; exit 1; }
 
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/app/assets/missing.js)" = '404'
 
