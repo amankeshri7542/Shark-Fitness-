@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { runtimeConfig } from './lib/config.js';
 import { readinessCheck } from './lib/readiness.js';
-import { authenticate, errorHandler, logger, memberOnly, rateLimit, requestId, staffOnly } from './middleware/index.js';
+import { authenticate, errorHandler, logger, memberOnly, rateLimit, requestId, requireHeldSession, sessionIfAny, staffOnly } from './middleware/index.js';
 import { streamedBodyLimit } from './middleware/body-limit.js';
 import { allowedOrigins, csrfProtection, securityHeaders } from './lib/security.js';
 
@@ -69,10 +69,20 @@ import { quickAddRoutes } from './routes/admin/quick-add.js';
 
 export const app = new Hono();
 export const PROTECTED_API_IP_MAX = 2_000;
+/**
+ * The per-address budget on protected routes counts only requests that carry
+ * no live session (junk tokens, signed-out browsers): the session is resolved
+ * first (`sessionIfAny`), and a signed-in request is counted as its person and
+ * its gym below. Run before `authenticate`, it let session-less junk from the
+ * gym Wi-Fi, or a busy floor's own traffic, refuse every signed-in member and
+ * desk behind that one address for the rest of the minute (S01).
+ */
 const protectedApiIpLimit = rateLimit(PROTECTED_API_IP_MAX, 60_000, {
   identity: 'ip',
   bucket: 'protected-api-edge',
+  appliesTo: 'anonymous',
 });
+const sessionFirst = sessionIfAny(authenticate);
 const authenticatedTenantLimit = rateLimit(5_000, 60_000, {
   identity: 'tenant',
   bucket: 'authenticated-tenant-api',
@@ -161,15 +171,15 @@ app.route('/v1/door', doorRoutes);
 // The public website (PF-CRM-001). No session; see routes/public.ts.
 app.route('/v1/public/:tenantSlug', publicRoutes);
 
-app.use('/v1/me/*', protectedApiIpLimit, authenticate, authenticatedTenantLimit, authenticatedApiLimit);
+app.use('/v1/me/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit);
 app.route('/v1/me/push-subscriptions', pushSubscriptionRoutes);
 app.route('/v1/me', meRoutes);
 
 /* Message attachments: members and staff, each re-checked per file (P07). */
-app.use('/v1/attachments/*', protectedApiIpLimit, authenticate, authenticatedTenantLimit, authenticatedApiLimit);
+app.use('/v1/attachments/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit);
 app.route('/v1/attachments', attachmentRoutes);
 
-app.use('/v1/member/*', protectedApiIpLimit, authenticate, authenticatedTenantLimit, authenticatedApiLimit, memberOnly);
+app.use('/v1/member/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit, memberOnly);
 app.route('/v1/member/home', homeRoutes);
 app.route('/v1/member/pass', passRoutes);
 app.route('/v1/member/schedule', memberScheduleRoutes);
@@ -183,7 +193,7 @@ app.route('/v1/member/billing', memberBillingRoutes);
 app.route('/v1/member/media/uploads', uploadRoutes);
 app.route('/v1/member/media', mediaRoutes);
 
-app.use('/v1/admin/*', protectedApiIpLimit, authenticate, authenticatedTenantLimit, authenticatedApiLimit, staffOnly);
+app.use('/v1/admin/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit, staffOnly);
 app.route('/v1/admin/dashboard', dashboardRoutes);
 app.route('/v1/admin/members/quick-add', quickAddRoutes);
 app.route('/v1/admin/members', memberOperationsRoutes);
@@ -224,8 +234,8 @@ app.route('/v1/admin/search', searchRoutes);
    session before it refuses a wrong role. This is the only mount in the app
    whose handlers read across tenants. */
 /* Private files (P05): signed, short-lived, re-authorised per request. */
-app.use('/v1/files/*', protectedApiIpLimit, authenticate, authenticatedTenantLimit, authenticatedApiLimit);
+app.use('/v1/files/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit);
 app.route('/v1/files', fileRoutes);
 
-app.use('/v1/platform/*', protectedApiIpLimit, authenticate, authenticatedTenantLimit, authenticatedApiLimit);
+app.use('/v1/platform/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit);
 app.route('/v1/platform', platformRoutes);

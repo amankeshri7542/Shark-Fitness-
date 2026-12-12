@@ -1,10 +1,10 @@
-import { Hono } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { PasswordSignInInput, StartOtpInput, StepUpInput, type MfaState, type Viewer } from '@shark/contracts';
 import { validate } from '../middleware/validate.js';
-import { authenticate, authenticatePartial, clientIp, ctxOf, rateLimit } from '../middleware/index.js';
+import { authenticate, authenticatePartial, clientIp, ctxOf, rateLimit, requireHeldSession, sessionIfAny } from '../middleware/index.js';
 import {
   MEMBER_SESSION_TTL,
   OPERATIONAL_TENANT_STATUSES,
@@ -108,8 +108,37 @@ authRoutes.post('/activation/redeem', rateLimit(10, 60_000), validate('json', z.
  * ones.
  */
 const gymListLimit = rateLimit(60, 60_000, { identity: 'ip', bucket: 'auth-tenants' });
-const sessionBootLimit = rateLimit(600, 60_000, { identity: 'ip', bucket: 'auth-session-boot' });
-const signOutLimit = rateLimit(120, 60_000, { identity: 'ip', bucket: 'auth-sign-out' });
+
+/**
+ * The CSRF boot and sign-out are called with a session and without one. Their
+ * per-address budget used to run before the session was looked at, so 120
+ * cookie-less sign-outs (or 600 boots) from the gym Wi-Fi refused everyone
+ * behind it: a real sign-out answered 429 and left the session live and its
+ * cookie set (S01). Now the session is resolved first. A request with no live
+ * session spends the address's budget, as before; one that carries a live
+ * session spends its own person's budget of the same size, which nobody
+ * without that session can touch.
+ */
+const sessionBootIpLimit = rateLimit(600, 60_000, { identity: 'ip', bucket: 'auth-session-boot', appliesTo: 'anonymous' });
+const sessionBootActorLimit = rateLimit(600, 60_000, { identity: 'actor', bucket: 'auth-session-boot-actor', appliesTo: 'signed-in' });
+const signOutIpLimit = rateLimit(120, 60_000, { identity: 'ip', bucket: 'auth-sign-out', appliesTo: 'anonymous' });
+const signOutActorLimit = rateLimit(120, 60_000, { identity: 'actor', bucket: 'auth-sign-out-actor', appliesTo: 'signed-in' });
+
+const partialSessionIfAny = sessionIfAny(authenticatePartial);
+
+/**
+ * Sign-out always tells the browser to drop its cookies, whatever it answers:
+ * only the server can clear the HttpOnly session cookie, and both apps show
+ * "signed out" even when the request fails. Set before anything can throw, so
+ * a 401 (the session was already over) or a 429 carries it too. A cross-site
+ * page cannot use this to sign anyone out: csrfProtection refuses a foreign
+ * Origin, and a session cookie sent without its CSRF token, before this runs.
+ */
+const dropSessionCookies: MiddlewareHandler = async (c, next) => {
+  deleteCookie(c, SESSION_COOKIE, { path: '/' });
+  clearCsrfCookie(c);
+  await next();
+};
 
 authRoutes.get('/tenants', gymListLimit, (c) => {
   const rows = db
@@ -151,15 +180,13 @@ authRoutes.post('/password', rateLimit(10, 60_000), validate('json', PasswordSig
   return c.json(signedIn(c, result));
 });
 
-authRoutes.get('/csrf', sessionBootLimit, authenticatePartial, (c) => {
+authRoutes.get('/csrf', partialSessionIfAny, sessionBootIpLimit, sessionBootActorLimit, requireHeldSession, (c) => {
   const csrfToken = csrfTokenFrom(c) ?? issueCsrfCookie(c);
   return c.json({ csrfToken });
 });
 
-authRoutes.post('/sign-out', signOutLimit, authenticatePartial, (c) => {
+authRoutes.post('/sign-out', dropSessionCookies, partialSessionIfAny, signOutIpLimit, signOutActorLimit, requireHeldSession, (c) => {
   revokeSession(ctxOf(c).sessionId);
-  deleteCookie(c, SESSION_COOKIE, { path: '/' });
-  clearCsrfCookie(c);
   return c.json({ ok: true });
 });
 
