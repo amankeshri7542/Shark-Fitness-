@@ -1,6 +1,6 @@
 # Shark Fitness orchestration (box-side)
 
-Orchestration only. All product code is written by the Claude Code CLI (`claude-opus-5-5`, `--effort high`), driven by
+Orchestration only. All product code is written by the Claude Code CLI (Opus 5.5 `claude-opus-5-5` or Fable 5.2 `claude-fable-5-2` per task, `--effort xhigh`; see DECISIONS.md), driven by
 prompts written per Anthropic's prompting best-practices guide (see PROMPT-GUIDE-NOTES.md).
 
 - `runner.py`: sequential phase runner (P01..P12 from `phases.json`, specs in `PHASE-PLAN.md`). Per phase: implementation

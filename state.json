@@ -3,7 +3,8 @@
     "S01": {
       "state": "checking",
       "started": "2026-12-08 10:27 IST",
-      "note": ""
+      "note": "fixing failed checks (round 1)",
+      "checks": "install:pass typecheck:FAIL lint:FAIL"
     }
   },
   "pushes": {

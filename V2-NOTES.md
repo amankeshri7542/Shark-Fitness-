@@ -1,6 +1,6 @@
 # Shark Fitness orchestration v2: decisions and setup (8 Dec 2026, IST)
 Trigger: Aman, 8 Dec 10:14 IST: "gym app" meant Shark Fitness (his real SaaS); apply everything from the Indian's The Gym
-platform work to it, aim above Cult.fit / Gold's Gym, Claude Code on **Fable** for Shark, Opus 5.5 Extra stays on cement.
+platform work to it, aim above Cult.fit / Gold's Gym, Claude Code on Fable for Shark (8 Dec); 9 Dec switched to Opus only; **12 Dec: Opus 5.5 or Fable 5.2 according to the task** (see DECISIONS.md).
 
 ## What was done
 - **Indian's The Gym paused.** P05 WIP committed + pushed `23d61bf` (phase/P05-members-billing). Gym runner, its Claude
@@ -13,15 +13,22 @@ platform work to it, aim above Cult.fit / Gold's Gym, Claude Code on **Fable** f
   PRD-v3.md, GAP-ANALYSIS.md, ENGINEERING-STANDARDS.md (adapted from gym-os), PHASE-PLAN.md, platform-competitors.md
   (gym research + Cult.fit, Gold's Gym, Zenoti, Wodify, TeamUp addendum).
 - **Base:** build on existing code (no rewrite). S01 starts from `integration/features` (PR #35) and merges P08/P09/P10.
-- **Model:** `--model fable` resolves to `claude-fable-5-2` (checked with `claude -p ... --model fable --output-format json`
-  → modelUsage). Pinned per process: `--model`, ANTHROPIC_MODEL, ANTHROPIC_DEFAULT_{OPUS,SONNET,HAIKU}_MODEL,
-  ANTHROPIC_SMALL_FAST_MODEL, CLAUDE_CODE_SUBAGENT_MODEL = claude-fable-5-2; `--effort xhigh` + CLAUDE_CODE_EFFORT_LEVEL=xhigh.
-  `~/.claude/settings.json` NOT changed (cement relies on it).
+- **Model (updated 12 Dec 2026; replaces the 8 Dec Fable-only and 9 Dec Opus-only rules):** Opus 5.5 (alias opus = claude-opus-5-5) or
+  Fable 5.2 (alias fable = claude-fable-5-2) according to the task, both at --effort xhigh (+ CLAUDE_CODE_EFFORT_LEVEL=xhigh).
+  Both ids verified on 12 Dec with 'claude -p --model <x> --output-format json' (modelUsage key). Main session: Opus 5.5 for architecture,
+  security review, hard debugging, fix rounds, hardening and S01-S07, S09-S11 implementation; Fable 5.2 for the implementation session of
+  UI-heavy phases (S08, S12; phases.json "model"). Named subagents in agents.json carry their own model: architect, security-attacker,
+  debugger = Opus 5.5; implementer, ui-designer, qa-tester = Fable 5.2. Env pins per process: ANTHROPIC_MODEL (per run),
+  ANTHROPIC_DEFAULT_{OPUS,SONNET,HAIKU}_MODEL and ANTHROPIC_SMALL_FAST_MODEL = claude-opus-5-5. CLAUDE_CODE_SUBAGENT_MODEL is not set
+  because it would override the per-agent models. ~/.claude/settings.json NOT changed (cement relies on it).
+- **Prompt (12 Dec):** PROMPT.md is the implementation prompt (XML-structured per Anthropic's prompting best practices and the Opus 5.5 and
+  Fable 5.2 prompting pages; sources in PROMPT-GUIDE-NOTES.md). prompts/review-template.md and prompts/harden-template.md add the
+  independent review and the adversarial hardening pass with before/after ratings; prompts/unattended-append.md is appended to the system prompt.
 
 ## Orchestration v2 files (old v1 files in backups-pre-v2/)
 - runner.py: ported from indians-gym runner (sessions/<phase>.json + --resume, usage-limit parse + 30-min retries, stall
-  guard 45 min, heartbeat logs/heartbeat, impl + 3 continuations → fresh independent adversarial review → runner-verified
-  checks.sh → up to 2 fix rounds → stacked draft PR; plain pushes only, never merge). Changes: every `git fetch/push/pull/
+  guard 45 min, heartbeat logs/heartbeat, impl (PROMPT.md) + 3 continuations → fresh independent adversarial review → runner-verified
+  checks.sh → up to 2 fix rounds → hardening pass (attack, rate before/after, fix) → checks.sh + up to 2 fix rounds → stacked draft PR; plain pushes only, never merge). Changes: every `git fetch/push/pull/
   ls-remote/clone` and `gh` call wrapped in `timeout -k 10 150`; phase `base` and extra `merge` refs (S01 merges P08–P10);
   merges skipped (left to Claude) if the worktree is dirty or mid-merge; Shark ports/env; `--strict-mcp-config`; deny list
   (no push/rebase/reset --hard/gh pr/deploy CLIs).

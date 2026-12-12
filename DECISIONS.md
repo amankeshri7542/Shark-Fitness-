@@ -9,7 +9,7 @@ build rules from 7 Dec (self-review, adversarial testing, autonomous work, draft
    platform-competitors.md and PHASE-PLAN.md beside it. Root PRDs 01–05 remain background; PRD-v3 wins where they conflict.
 2. **Build on the existing code** (Hono + Drizzle API, React/Vite member PWA and staff console, Astro website, Sonar design).
    No rewrite. Keep the Sonar design language; improve, don't replace it.
-3. **Model:** Claude Code with `claude-fable-5-2` (alias `fable`) at effort `xhigh` for all work, including subagents.
+3. **Model:** ~~Fable only~~, superseded by the 9 Dec Opus-only rule and then by the **12 Dec model split** below.
 4. **Modules sold separately** behind server-enforced per-tenant licences; **integrations** so gyms can run Shark alongside
    existing software (API, webhooks, CSV, adapters).
 5. **Payments** only via the PaymentProvider interface: mock provider in tests, Razorpay **test mode** at most; manual
@@ -25,7 +25,7 @@ build rules from 7 Dec (self-review, adversarial testing, autonomous work, draft
    "S02: stay on SQLite", S02 builds the repository layer + isolation tests on SQLite instead.
 10. **Machine limits:** box shared with the cement project. One Shark Claude session at a time; ports 3600–3699 only;
     Postgres only via `/workspace/shark-fitness-orchestration/shark-db.sh` (127.0.0.1:55800); Playwright workers ≤ 2; one
-    production build at a time; ≤ 2 subagents at once; stop every server you start. Never touch ports 41100–41199,
+    production build at a time; ≤ 4 subagents at once (12 Dec; only one starts servers or builds); stop every server you start. Never touch ports 41100–41199,
     55600–55699, 3417–3419, 55700 or any file outside the Shark worktree and orchestration folder.
 11. **Standing rules for every phase:** implement → self-review (diff, bugs, edge cases, security) and fix → adversarial
     testing (auth bypass, IDOR/cross-tenant, role escalation, licence bypass, injection incl. CSV/formula, webhook
@@ -41,3 +41,21 @@ S02: stay on SQLite. Do NOT migrate to PostgreSQL. S02 builds the tenant-scoped 
 
 ## 9 Dec 2026 02:24 IST: model change
 Aman: "We next switch. to opus for both builds. We do not use fable." Shark Fitness now runs Claude Code `claude-opus-5-5` at effort `xhigh`, including subagents, same as cement. This replaces decision 3 (Fable).
+
+## 12 Dec 2026: model split, subagents and hardening (Aman, 12 Dec 2026)
+Aman: use Opus 5.5 or Fable 5.2 according to the task; spawn multiple subagents to move quickly; code to best practices with excellent
+UI/UX; after each phase break your own code, rate it, fix every issue and vulnerability. This replaces the 9 Dec Opus-only, no-Fable rule.
+Model ids (verified 12 Dec with a one-turn 'claude -p --model X --effort xhigh' test, modelUsage key): Opus 5.5 = **claude-opus-5-5**
+(alias opus), Fable 5.2 = **claude-fable-5-2** (alias fable). Effort: xhigh everywhere.
+- **Opus 5.5:** main sessions for architecture and integration, S01-S07 and S09-S11 implementation, the independent review, the hardening pass,
+  every fix round, resume of interrupted sessions; subagents architect, security-attacker, debugger. Reason: hardest reasoning and
+  security work, where a missed flaw is costly.
+- **Fable 5.2:** the implementation session of UI-heavy phases S08 (member app v2) and S12 (UI polish); subagents implementer, ui-designer,
+  qa-tester (fast slices, UI/UX, tests). Reason: Aman's 8 Dec preference for Fable on UI/UX and frontend, and speed for well-specified slices.
+- **Mechanics:** main model chosen per run in runner.py (model_for: phases.json "model" for implementation, Opus otherwise); subagent
+  models come from agents.json via --agents; CLAUDE_CODE_SUBAGENT_MODEL is intentionally unset so it cannot override them.
+- **Prompt:** PROMPT.md (implementation), prompts/review-template.md, prompts/harden-template.md, prompts/unattended-append.md, written to
+  Anthropic's current prompting guidance (XML sections, reasons for rules, parallel tool calls, subagent briefs, verification before claims).
+- **Per-phase flow:** implement (+ self-review with before/after ratings) → independent review (ratings) → checks.sh + 2 fix rounds → hardening
+  pass (attack, rate before/after, fix) → checks.sh + 2 fix rounds → stacked draft PR. Ratings are recorded in phases/<ID>-notes.md,
+  <ID>-review.md, <ID>-hardening.md and pr/<ID>.md.

@@ -46,7 +46,8 @@
   {
    "id": "S08",
    "slug": "member-app-v2-en-hi",
-   "title": "Member app v2 in English and Hindi: today home, self-serve pause/transfer/renew, leaderboards, community, referrals, wearables import, privacy centre"
+   "title": "Member app v2 in English and Hindi: today home, self-serve pause/transfer/renew, leaderboards, community, referrals, wearables import, privacy centre",
+   "model": "fable"
   },
   {
    "id": "S09",
@@ -66,7 +67,8 @@
   {
    "id": "S12",
    "slug": "ux-polish-release",
-   "title": "UI/UX polish across all apps, release candidate, runbooks and honest readiness report"
+   "title": "UI/UX polish across all apps, release candidate, runbooks and honest readiness report",
+   "model": "fable"
   }
  ]
 }

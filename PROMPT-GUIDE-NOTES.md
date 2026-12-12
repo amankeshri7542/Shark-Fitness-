@@ -31,3 +31,12 @@ Sources:
 - Effort default medium; set explicitly; high for heavy coding, xhigh only where needed.
 - Unattended runs may end turn with a progress report while items are open -> keep a checklist file; runner re-prompts "continue with open items" up to 2-3 times.
 - Frontend defaults: name specific patterns to avoid (cream backgrounds, italic accent headline words, 01/02/03 labels, monospace labels, pill buttons everywhere) and point to the project's Design PRD as the source of truth.
+
+## Update 12 Dec 2026 (fetched today; used for PROMPT.md)
+Sources: platform.claude.com docs: prompt-engineering/claude-prompting-best-practices, prompting-claude-opus-5-5, prompting-claude-fable-5-2;
+code.claude.com/docs/en/best-practices.
+Applied: explicit task and definition of done; the reason beside each rule; XML sections (role, context, task, workflow, subagents,
+quality_bar, self_review, constraints, verification, definition_of_done, output); parallel tool calls and parallel subagents with briefs;
+"say who owns the code" (Fable 5.2: owner and maintainer sentence); unattended-run stop-avoidance paragraph (Opus 5.5) as system-prompt
+append; state in files (progress JSON, notes) for context compaction; no test gaming; minimal over-engineering with a duplication exception;
+name the specific frontend patterns to avoid (Opus 5.5); say what to do rather than only what to avoid; verification before claims.

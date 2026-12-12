@@ -1,8 +1,9 @@
 # Shark Fitness v2 phase plan (S01–S12)
 8 Dec 2026 (IST). Spec: docs/platform/PRD-v3.md; gaps: GAP-ANALYSIS.md; gates: ENGINEERING-STANDARDS.md; research:
 platform-competitors.md. One lane, phases stacked: each phase branch starts from the previous phase branch, and each gets a
-draft PR stacked on the previous one. Code by Claude Code (claude-fable-5-2, effort xhigh), then a fresh independent
-adversarial review session, then runner-verified checks. Never merged or deployed automatically.
+draft PR stacked on the previous one. Code by Claude Code (Opus 5.5 claude-opus-5-5 or Fable 5.2 claude-fable-5-2 according to the task, effort xhigh; implementation
+prompt = PROMPT.md, named subagents = agents.json; split in DECISIONS.md), then a fresh independent adversarial review session,
+runner-verified checks, an adversarial hardening pass (attack, rate before/after, fix) and checks again. Never merged or deployed automatically.
 
 ## Environment bootstrap
 - Worktree: `/workspace/sf-wt/<ID>`; project root inside it is `shark-fitness/` (pnpm workspace, Node 22 from
@@ -13,7 +14,7 @@ adversarial review session, then runner-verified checks. Never merged or deploye
 - Postgres (from S02 on): only via `eval "$(bash /workspace/shark-fitness-orchestration/shark-db.sh env "$PWD")"` → cluster
   on 127.0.0.1:55800, databases `shark_<checkout>_dev` / `_test`, exports `DATABASE_URL` and `TEST_DATABASE_URL`.
 - Box limits: shared low-RAM machine. Playwright workers ≤ 2 (`SHARK_E2E_WORKERS=2`), one production build at a time, at
-  most 2 subagents at once, stop every server you start.
+  most 4 subagents at once (12 Dec; only one may start servers or builds), stop every server you start.
 - Verification gate: `bash /workspace/shark-fitness-orchestration/checks.sh <worktree>`.
 
 ## Phase S01: Integrate P08–P10 and reach a green, honest baseline

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Shark Fitness v2 phase runner (amankeshri7542/Shark-Fitness-). Orchestration only: all product code is written by
-Claude Code (claude-opus-5-5, --effort xhigh, headless -p). Ported from indians-gym-orchestration/runner.py (8 Dec 2026)
+Claude Code (Opus 5.5 = claude-opus-5-5 and Fable 5.2 = claude-fable-5-2 per task, --effort xhigh, headless -p). Ported from indians-gym-orchestration/runner.py (8 Dec 2026)
 with: git/gh network calls under `timeout`, phase 'base' and extra 'merge' refs, Shark ports/env, per-process model pins.
 
 Usage: runner.py | runner.py --sync-state [msg] | runner.py --push-phase | runner.py --status
@@ -8,6 +8,8 @@ Create a STOP file in this dir to stop after the current step.
 - Phases from phases.json run in order (SHARK_LANES, default 1), each in a git worktree under WT_ROOT; a phase branch
   starts from its first dependency's branch. Each phase: implementation (+3 continuations), fresh review session,
   runner-verified checks.sh, up to 2 fix sessions while any check FAILs, plain push, draft PR to main. Never merges.
+- After the fix rounds a fresh 'hardening' session (prompts/harden-template.md) attacks the phase, rates it before/after and fixes
+  everything, then checks.sh runs again before the PR. Implementation prompt = PROMPT.md; named subagents (with their own models) = agents.json.
 - Global cap: never starts a Claude session while GLOBAL_CAP or more `claude -p` processes run box-wide (shared with cement).
 - Claude runs with --strict-mcp-config (no MCP servers: no Juice, no Vercel, no Gmail) and a deny list.
 - Usage limits: log the reset text, wait 30 min, resume the same session, forever. Stall guard: silent 45 min -> kill + resume."""
@@ -18,7 +20,12 @@ REPO = pathlib.Path("/workspace/shark-fitness-repo")
 WT_ROOT = pathlib.Path("/workspace/sf-wt")
 LOGS = ORCH / "logs"; PHASES = ORCH / "phases"; PR = ORCH / "pr"
 STATE = ORCH / "state.json"
-MODEL = "claude-opus-5-5"   # Aman, 9 Dec 2026 02:24 IST: both builds on Opus 5.5, no Fable
+# Aman, 12 Dec 2026: Opus 5.5 or Fable 5.2 according to the task (replaces the 9 Dec Opus-only rule). Both ids verified with 'claude -p --model'.
+OPUS, FABLE = "claude-opus-5-5", "claude-fable-5-2"
+MODEL = OPUS   # default / fallback session model: architecture, security review, hard debugging, fix rounds, hardening, resume
+# Main-session model per role; implementation uses phases.json "model" ("fable" for UI-heavy phases such as S08 and S12, else opus).
+# Subagents get their own model from agents.json (architect/security-attacker/debugger = Opus; implementer/ui-designer/qa-tester = Fable).
+ROLE_MODEL = {"impl": None, "review": OPUS, "fix": OPUS, "harden": OPUS, "other": OPUS}
 EFFORT = "xhigh"   # Claude Code effort level "Extra high" (levels: low, medium, high, xhigh, max); also exported as CLAUDE_CODE_EFFORT_LEVEL so subagents inherit it
 FIRST_BASE = "integration/features"
 STATE_BRANCH = "orchestration/state"
@@ -40,11 +47,15 @@ ENV = dict(os.environ, COREPACK_HOME="/home/box/.corepack", CI="1", TZ="Asia/Kol
            PATH=f"{NODE_DIR}/bin:/home/box/.local/bin:" + os.environ.get("PATH", ""))
 for k in ("ANTHROPIC_API_KEY", "OPENROUTER_API_KEY"): ENV.pop(k, None)   # no paid API calls from tests
 
-for k in ("CLAUDE_CODE_SUBAGENT_MODEL","ANTHROPIC_DEFAULT_SONNET_MODEL","ANTHROPIC_DEFAULT_HAIKU_MODEL","ANTHROPIC_DEFAULT_OPUS_MODEL","ANTHROPIC_SMALL_FAST_MODEL","ANTHROPIC_MODEL"): ENV[k] = MODEL   # Opus only, incl. subagents/background tasks (per process; ~/.claude/settings.json untouched)
+# Pins (per process; ~/.claude/settings.json untouched). Any 'sonnet'/'haiku'/'opus' alias or background task resolves to Opus 5.5, never a cheaper model.
+# CLAUDE_CODE_SUBAGENT_MODEL is deliberately NOT set: it would override the per-agent models in agents.json (verified 12 Dec). ANTHROPIC_MODEL is set per run.
+for k in ("ANTHROPIC_DEFAULT_SONNET_MODEL","ANTHROPIC_DEFAULT_HAIKU_MODEL","ANTHROPIC_DEFAULT_OPUS_MODEL","ANTHROPIC_SMALL_FAST_MODEL"): ENV[k] = OPUS
+ENV.pop("CLAUDE_CODE_SUBAGENT_MODEL", None)
+ENV["ANTHROPIC_MODEL"] = MODEL
 ENV["CLAUDE_CODE_EFFORT_LEVEL"] = EFFORT
 LIMIT_RE = re.compile(r"usage limit|hit your [\w -]*limit|limit reached|limit .{0,3}resets|resets \d|5-hour|weekly limit|rate[ _-]?limit|429|overloaded|quota", re.I)
 SYNC_GLOBS = ["runner.py", "start-runner.sh", "checks.sh", "phases.json", "state.json", "STATUS.md", "PHASE-PLAN.md", "DECISIONS.md",
-              "PROMPT-GUIDE-NOTES.md", "README-ORCHESTRATION.md", "V2-NOTES.md", "shark-db.sh", "prompts/*", "phases/*.md",
+              "PROMPT-GUIDE-NOTES.md", "PROMPT.md", "agents.json", "README-ORCHESTRATION.md", "V2-NOTES.md", "shark-db.sh", "prompts/*", "phases/*.md",
               "phases/*.json", "pr/*", "phases/*-screens/*.png"]
 PUSH_POLL_S = 60; PUSH_MAX_GAP_S = 20 * 60
 GIT_LOCK = threading.RLock(); STATE_LOCK = threading.RLock(); LAUNCH_LOCK = threading.Lock()
@@ -88,7 +99,7 @@ def write_status(s):
     for p in plan():
         st = s["phases"].get(p["id"], {})
         rows.append(f"| {p['id']} | {p['title']} | {','.join(p['depends']) or FIRST_BASE} | {st.get('state','pending')} | `{branch(p)}` | {st.get('pr','')} | {st.get('checks','')} | {st.get('note','')} |")
-    txt = (f"# Shark Fitness v2 build status\n\nUpdated {now()} by runner.py. Model: `{MODEL}` (Claude Code CLI, effort {EFFORT}). "
+    txt = (f"# Shark Fitness v2 build status\n\nUpdated {now()} by runner.py. Models: Opus 5.5 `{OPUS}` (architecture, review, security, debugging, fixes, hardening) and Fable 5.2 `{FABLE}` (UI-heavy implementation, UI/implementation/QA subagents); Claude Code CLI, effort {EFFORT}. "
            f"Lanes: {LANES}; global Claude session cap {GLOBAL_CAP}.\n\n"
            f"Runner: `{ORCH}/runner.py`, log `{LOGS}/runner.log`. Worktrees: `{WT_ROOT}/<phase>`. First base: `{FIRST_BASE}`.\n"
            f"Backups on origin: phase branches `phase/*` (pushed after every commit), orchestration state on `{STATE_BRANCH}`.\n"
@@ -106,7 +117,7 @@ def section(pid):
     return (b.group(0).strip() + "\n\n" if b else "") + (pb.group(0).strip() + "\n\n" if pb else "") + sec
 def is_platform(pid): return True   # every Shark v2 phase stacks its PR on the previous phase
 def render(tpl, p, extra=""):
-    t = (ORCH / "prompts" / tpl).read_text()
+    t = (ORCH / "PROMPT.md").read_text() if tpl == "impl-template.md" and (ORCH / "PROMPT.md").exists() else (ORCH / "prompts" / tpl).read_text()
     for k, v in {"ID": p["id"], "TITLE": p["title"], "BRANCH": branch(p), "BASE": base_of(p), "WT": str(wt(p)),
                  "SECTION": section(p["id"]), "MERGE_NOTE": extra,
                  "DECISIONS": (ORCH / "DECISIONS.md").read_text() if (ORCH / "DECISIONS.md").exists() else ""}.items():
@@ -217,19 +228,40 @@ def wall_sleep(sec):
     while time.time() < end:
         time.sleep(min(30, max(1, end - time.time())))
 
+def model_for(tag):
+    pid, _, rest = tag.partition("-")
+    role = "impl" if rest.startswith("impl") else "review" if rest.startswith("review") else "harden" if rest.startswith("harden") else "fix" if "fix" in rest else "other"
+    m = ROLE_MODEL.get(role)
+    if m: return m
+    try: want = next((q.get("model") for q in plan() if q["id"] == pid), None)
+    except Exception: want = None
+    return {"fable": FABLE, "opus": OPUS}.get((want or "opus").lower(), OPUS)
+
+def agents_json():
+    try: return json.dumps(json.loads((ORCH / "agents.json").read_text()))
+    except Exception as e: log(f"agents.json unreadable ({e}); running without named subagents"); return None
+
+def system_append():
+    try: return (ORCH / "prompts" / "unattended-append.md").read_text()
+    except Exception: return None
+
 def run_claude(prompt, tag, cwd, resume=None, max_turns=400, push=None):
     attempt = 0
+    model = model_for(tag); run_env = dict(ENV, ANTHROPIC_MODEL=model)
     base = re.sub(r"-cont\d+$", "", tag); rec = _sess_load(tag)
     if resume is None and rec and rec.get("active") and rec.get("base") == base and rec.get("sid"):
-        resume = rec["sid"]; prompt = "The orchestration runner was restarted (settings change: effort level). Continue the task from exactly where you stopped; check your progress file, git status and git log first, and do not redo finished work."
+        resume = rec["sid"]; prompt = "The orchestration runner was restarted (settings change: models, prompt and subagents). Continue the task from exactly where you stopped; check your progress file, git status and git log first, do not redo finished work, and follow the updated instructions: use the named subagents in parallel for independent work, and finish with the adversarial self-review and before/after ratings."
         log(f"{tag}: resuming interrupted session {resume} after runner restart")
     while True:
         if (ORCH / "STOP").exists(): log(f"STOP file present; {tag} not started"); raise SystemExit(0)
         attempt += 1
         out = LOGS / f"{tag}-{attempt}.json"; err = LOGS / f"{tag}-{attempt}.err"
-        cmd = [CLAUDE, "-p", prompt, "--model", MODEL, "--effort", EFFORT, "--dangerously-skip-permissions",
+        cmd = [CLAUDE, "-p", prompt, "--model", model, "--effort", EFFORT, "--dangerously-skip-permissions",
                "--add-dir", str(ORCH), "--strict-mcp-config", "--max-turns", str(max_turns), "--output-format", "json",
                "--disallowedTools", *DENY]
+        _aj, _sa = agents_json(), system_append()
+        if _aj: cmd += ["--agents", _aj]
+        if _sa: cmd += ["--append-system-prompt", _sa]
         if resume: cmd += ["--resume", resume]
         with LAUNCH_LOCK:
             waited = False
@@ -240,10 +272,10 @@ def run_claude(prompt, tag, cwd, resume=None, max_turns=400, push=None):
             while mem_avail_mb() < MIN_FREE_MB and time.time() - t0 < 1800:
                 if t0 and int(time.time() - t0) < 61: log(f"{tag}: only {mem_avail_mb()} MB RAM available (< {MIN_FREE_MB}); waiting up to 30 min")
                 time.sleep(60)
-            log(f"claude run {tag} attempt {attempt} (resume={resume}) in {cwd}")
+            log(f"claude run {tag} attempt {attempt} (resume={resume}, model={model}, effort={EFFORT}) in {cwd}")
             o, e = open(out, "w"), open(err, "w")
             started = time.time()
-            proc = subprocess.Popen(cmd, cwd=cwd, stdout=o, stderr=e, env=ENV)
+            proc = subprocess.Popen(cmd, cwd=cwd, stdout=o, stderr=e, env=run_env)
             time.sleep(5)
         w = Watcher(push, cwd, proc, started); w.start()
         threading.Thread(target=_track_session, args=(tag, base, cwd, proc, started), daemon=True).start()
@@ -344,7 +376,7 @@ def open_pr(p):
     rest = "\n".join(lines[1:]) if hashed else body
     rest += (f"\n\n---\nPhase {p['id']} of the Shark Fitness v2 build plan (orchestration on branch `{STATE_BRANCH}`). "
              f"Branch starts from `{base_of(p)}`, so this PR also contains earlier phases until they are merged. Code written by "
-             f"Claude Code (`{MODEL}`), reviewed by a separate fresh Claude Code session. Runner-verified checks: "
+             f"Claude Code (Opus 5.5 `{OPUS}` and Fable 5.2 `{FABLE}`), reviewed by a separate fresh Claude Code session and hardened by an adversarial pass with before/after ratings. Runner-verified checks: "
              f"{load_state()['phases'].get(p['id'], {}).get('checks', 'n/a')}. Not merged automatically; please review.")
     bf = PR / f"{p['id']}.body.md"; bf.write_text(rest)
     r = sh(f"gh pr create --draft --base '{base}' --head '{b}' --title {json.dumps(title[:200])} --body-file '{bf}'")
@@ -369,7 +401,7 @@ def run_phase(p):
         sid = res.get("session_id")
         for i in range(3):
             if progress_done(pid) and not sh("git status --porcelain", cwd=path).stdout.strip(): break
-            res = run_claude(f"Your checklist in {PHASES}/{pid}-progress.json is not marked done, or the working tree has uncommitted changes. Continue with the open items, run the full verification, commit everything on {b}, write {PR}/{pid}.md, and set status done. If an item is truly blocked, mark it blocked with the reason and finish.",
+            res = run_claude(f"Your checklist in {PHASES}/{pid}-progress.json still has open items, or the working tree has uncommitted changes. Continue with the open items now (use the named subagents in parallel for independent work), run the full verification, complete the adversarial self-review with before/after ratings in {PHASES}/{pid}-notes.md, commit everything on {b}, write {PR}/{pid}.md, and set status done. If an item is truly blocked, mark it blocked with the reason, say what is blocking it, and finish the rest.",
                              f"{pid}-impl-cont{i+1}", path, resume=sid, push=b)
             sid = res.get("session_id", sid)
         set_phase(pid, state="reviewing", note="" if progress_done(pid) else "impl not marked done after 3 continuations")
@@ -379,16 +411,28 @@ def run_phase(p):
         if sh("git status --porcelain", cwd=path).stdout.strip():
             run_claude(f"Commit all remaining changes from your review on {b} with a fix:/test: message and make sure the working tree is clean.", f"{pid}-review-commit", path, max_turns=30, push=b)
         set_phase(pid, state="checking")
-    if load_state()["phases"][pid].get("state") == "checking":
-        log(f"{pid}: runner-verified checks"); c = checks(path); log(f"{pid}: checks {c}")
+    def fix_rounds(c, prefix):
         for i in range(2):
             if "FAIL" not in c and "no result" not in c: break
             set_phase(pid, checks=c, note=f"fixing failed checks (round {i+1})")
             run_claude(f"The orchestrator ran `bash {ORCH}/checks.sh {path}` on {b} and got: {c}. Logs are in {path}/.local/logs/. "
-                       f"Investigate every FAIL, fix the root cause (never weaken, skip or delete tests), self-review your diff, "
-                       f"re-run the checks until all pass, commit on {b}, and update {PR}/{pid}.md test results.", f"{pid}-fix{i+1}", path, max_turns=200, push=b)
+                       f"Investigate every FAIL (use the debugger subagent for hard ones, in parallel where independent), fix the root cause (never weaken, skip or delete tests), "
+                       f"self-review and attack your diff, re-run the checks until all pass, commit on {b}, and update {PR}/{pid}.md test results and the before/after ratings if they changed.",
+                       f"{pid}-{prefix}{i+1}", path, max_turns=200, push=b)
             c = checks(path); log(f"{pid}: checks after fix round {i+1}: {c}")
-        set_phase(pid, checks=c, state="pr", note="" if "FAIL" not in c else "some checks still FAIL after 2 fix rounds (see PR)")
+        return c
+    if load_state()["phases"][pid].get("state") == "checking":
+        log(f"{pid}: runner-verified checks"); c = checks(path); log(f"{pid}: checks {c}")
+        c = fix_rounds(c, "fix")
+        set_phase(pid, checks=c, state="hardening", note="" if "FAIL" not in c else "some checks still FAIL after 2 fix rounds; hardening pass will address them")
+    if load_state()["phases"][pid].get("state") == "hardening":
+        set_phase(pid, note="adversarial hardening pass: attack, rate before/after, fix")
+        run_claude(render("harden-template.md", p), f"{pid}-harden", path, max_turns=300, push=b)
+        if sh("git status --porcelain", cwd=path).stdout.strip():
+            run_claude(f"Commit all remaining changes from your hardening pass on {b} with a fix:/test:/docs: message and make sure the working tree is clean.", f"{pid}-harden-commit", path, max_turns=30, push=b)
+        log(f"{pid}: runner-verified checks after hardening"); c = checks(path); log(f"{pid}: checks after hardening {c}")
+        c = fix_rounds(c, "hfix")
+        set_phase(pid, checks=c, state="pr", note="" if "FAIL" not in c else "some checks still FAIL after hardening and 2 fix rounds (see PR)")
     if load_state()["phases"][pid].get("state") == "pr":
         try: set_phase(pid, pr=open_pr(p), state="done", finished=now())
         except Exception as e:
