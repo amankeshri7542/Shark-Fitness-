@@ -13,6 +13,7 @@ import { MEMBER_SESSION_TTL, markActivity, resolveSessionToken } from '../servic
 import { log, reportException } from '../lib/observability.js';
 import { recordHttpRequest } from '../lib/metrics.js';
 import type { RequestContext } from '../lib/context.js';
+import { bodyLimitRefusal } from './body-limit.js';
 
 declare module 'hono' {
   interface ContextVariableMap {
@@ -61,8 +62,12 @@ export const logger: MiddlewareHandler = async (c, next) => {
   }
 };
 
-export const errorHandler = (err: unknown, c: Context): Response => {
+export const errorHandler = (thrown: unknown, c: Context): Response => {
   const requestIdValue = c.get('requestId') ?? 'unknown';
+  // A body over a streamed cap fails whatever reads it, and the reader may
+  // turn that into another error: the JSON validator calls it malformed JSON,
+  // a handler's `c.req.text()` an unknown 500. The cap's 413 is the answer.
+  const err = bodyLimitRefusal(c) ?? thrown;
 
   if (err instanceof AppError) {
     if (err.retryAfterSec !== undefined) c.header('retry-after', String(err.retryAfterSec));

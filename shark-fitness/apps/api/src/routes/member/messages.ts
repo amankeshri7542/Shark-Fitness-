@@ -6,9 +6,10 @@ import { channels } from '@shark/contracts';
 import { scanForSafety, type SafetySignal } from '@shark/domain';
 import { db, schema, transact } from '../../db/client.js';
 import { ctxOf, rateLimit } from '../../middleware/index.js';
+import { streamedBodyLimit } from '../../middleware/body-limit.js';
 import { audit } from '../../lib/audit.js';
 import { emit } from '../../lib/events.js';
-import { AppError, conflict, invalid, notFound, precondition } from '../../lib/errors.js';
+import { conflict, invalid, notFound, precondition } from '../../lib/errors.js';
 import { id, initialsOf } from '../../lib/ids.js';
 import { MINUTE, isoDate, localMinutes, now, relativeTime } from '../../lib/time.js';
 import { RESPONSE_MINUTES, promisedMinutes, responseDeadline } from '../../services/support.js';
@@ -24,7 +25,6 @@ import {
 } from '../../services/messaging.js';
 import { engagementSettings } from '../../services/engagement-settings.js';
 import { queueNotification } from '../../services/notifications/service.js';
-import { bodyLimit } from 'hono/body-limit';
 import { ATTACHMENT_MAX_BYTES } from '../../lib/media-storage.js';
 
 export const messagesRoutes = new Hono();
@@ -1296,12 +1296,9 @@ messagesRoutes.post('/:conversationId', messageWriteTenantLimit, messageWriteAct
 messagesRoutes.post(
   '/:conversationId/attachments',
   messageWriteActorLimit,
-  bodyLimit({
-    maxSize: ATTACHMENT_MAX_BYTES + 64 * 1024,
-    onError: () => {
-      throw new AppError('PAYLOAD_TOO_LARGE', 'That file is over 10 MB. Send a smaller photo or a PDF under 10 MB.');
-    },
-  }),
+  // Over the cap is a 413 even though the handler's parseBody() turns any read failure into
+  // null and a 422: errorHandler answers with the cap's refusal (middleware/body-limit.ts).
+  streamedBodyLimit({ maxSize: ATTACHMENT_MAX_BYTES + 64 * 1024, message: 'That file is over 10 MB. Send a smaller photo or a PDF under 10 MB.' }),
   async (c) => {
     const ctx = ctxOf(c);
     const memberId = ctx.memberId!;
