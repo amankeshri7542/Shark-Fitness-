@@ -19,7 +19,10 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the label moves to a new Ubuntu release
+    # (26.04 from November 2026) and these jobs use what the image ships
+    # (Chrome for the browser smoke test). A runner upgrade is a reviewed change.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -127,7 +130,9 @@ jobs:
         run: |
           SHARK_DB=/tmp/shark-fresh.db pnpm -F @shark/api migrate
           SHARK_DB=/tmp/shark-fresh.db pnpm -F @shark/api seed
-          sqlite3 /tmp/shark-fresh.db 'pragma integrity_check;' | grep -qx ok
+          # The API's own SQLite driver, not the sqlite3 CLI: nothing the runner
+          # image may drop, and the same library the server opens the file with.
+          SHARK_DB=/tmp/shark-fresh.db node -e "const D=require('./apps/api/node_modules/better-sqlite3');const d=new D(process.env.SHARK_DB,{readonly:true});const r=d.pragma('integrity_check',{simple:true});d.close();if(r!=='ok'){console.error('integrity_check: '+r);process.exit(1)}"
 
       - name: Fail if the schema has changes no migration records
         # drizzle-kit generate against a scratch database must write nothing;
@@ -339,7 +344,7 @@ jobs:
   # a spec leaves open.
   e2e:
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
@@ -414,7 +419,7 @@ jobs:
   # the container serves both apps, so a broken runtime fails here instead of
   # on the live demo.
   image:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Check out repository
