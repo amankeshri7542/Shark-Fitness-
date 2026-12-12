@@ -67,6 +67,9 @@ caps answer with whichever refused first; a handler that swallows the read failu
   provider error, but intents other files leave in "processing" become "stuck" (15 minutes) if the box suspends during
   the suite; it then counts one error per intent. It failed twice in this round, each time across a 33–35 minute
   suspension, and passes alone and in an unsuspended full run.
+- Test timing (pre-existing): `razorpay-webhooks` "processed again when Razorpay redelivers it" makes the capture
+  call hang 2 s on purpose inside vitest's 5 s budget; it timed out once in a gate run while the box stalled (13 s wall
+  time) and takes about 425 ms otherwise (3/3 alone).
 
 ## Housekeeping after the pass
 - The pass left its UI scratch run in the repo at `e2e/.state-ui/`, including a live session cookie and the owner TOTP
