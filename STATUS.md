@@ -1,6 +1,6 @@
 # Shark Fitness v2 build status
 
-Updated 2026-12-12 12:35 IST by runner.py. Models: Opus 5.5 `claude-opus-5-5` (architecture, review, security, debugging, fixes, hardening) and Fable 5.2 `claude-fable-5-2` (UI-heavy implementation, UI/implementation/QA subagents); Claude Code CLI, effort xhigh. Lanes: 1; global Claude session cap 4.
+Updated 2026-12-12 13:10 IST by runner.py. Models: Opus 5.5 `claude-opus-5-5` (architecture, review, security, debugging, fixes, hardening) and Fable 5.2 `claude-fable-5-2` (UI-heavy implementation, UI/implementation/QA subagents); Claude Code CLI, effort xhigh. Lanes: 1; global Claude session cap 4.
 
 Runner: `/workspace/shark-fitness-orchestration/runner.py`, log `/workspace/shark-fitness-orchestration/logs/runner.log`. Worktrees: `/workspace/sf-wt/<phase>`. First base: `integration/features`.
 Backups on origin: phase branches `phase/*` (pushed after every commit), orchestration state on `orchestration/state`.
@@ -8,7 +8,7 @@ Last pushes: {"phase/S01-integrate-baseline": "72da02c at 2026-12-12 12:35 IST"}
 
 | Phase | Title | Depends | State | Branch | PR | Checks (runner-verified) | Notes |
 |---|---|---|---|---|---|---|---|
-| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | hardening | `phase/S01-integrate-baseline` |  | install:pass typecheck:FAIL lint:FAIL | adversarial hardening pass: attack, rate before/after, fix |
+| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | hardening | `phase/S01-integrate-baseline` |  | install:pass typecheck:pass lint:pass test:FAIL test-integration:skip build:pass e2e:pass secrets-scan:pass tree-clean:pass | fixing failed checks (round 1) |
 | S02 | Tenant-scoped repository layer on SQLite (Aman: stay on SQLite), enforced tenant/branch scoping, two-tenant isolation tests | S01 | pending | `phase/S02-tenant-isolation-sqlite` |  |  |  |
 | S03 | SaaS platform: module licences, usage metering, tenant onboarding wizard, regions and franchise hierarchy | S02 | pending | `phase/S03-saas-licences-onboarding` |  |  |  |
 | S04 | Memberships and billing v2: pause-days wallet, transfers, up/downgrade proration, family plans, dunning, UPI autopay (mock) | S03 | pending | `phase/S04-memberships-billing-v2` |  |  |  |
