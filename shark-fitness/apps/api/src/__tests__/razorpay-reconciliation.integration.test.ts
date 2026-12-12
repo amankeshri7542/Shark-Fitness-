@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { jobsForTest, SCHEDULED_JOB_NAMES } from '../jobs/scheduler.js';
 import { db, schema } from '../db/client.js';
@@ -34,6 +34,15 @@ let memberSession: Session;
 let owner: Session;
 
 beforeAll(async () => {
+  // The job reconciles every Razorpay intent left in "processing", and these tests count what one
+  // run sees (providerErrors: 1). Checkouts other files left mid-flight are not this file's: once
+  // they are 15 minutes old (STUCK_AFTER_MS; the build box can suspend for half an hour mid-suite)
+  // each adds a provider error, because this file's fake has never heard of their orders. Retire
+  // them, so a run here sees only the intents these tests make stuck.
+  db.update(schema.paymentIntents)
+    .set({ state: 'expired' })
+    .where(and(eq(schema.paymentIntents.provider, 'razorpay'), eq(schema.paymentIntents.state, 'processing')))
+    .run();
   harness = await startHarness();
   member = createMember('recon');
   memberSession = await signIn(member.email);
