@@ -3,7 +3,7 @@
  * user-facing date is computed in the *branch's* timezone, never the server's.
  */
 
-import { formatDate } from '@shark/domain';
+import { formatCalendarDate } from '@shark/domain';
 
 export const now = (): number => Date.now();
 
@@ -181,17 +181,29 @@ export function startOfWeek(isoDay: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** "2h ago", "yesterday" — used wherever the exact stamp is noise. Past a
- *  week it is a date, so the zone is required: the branch's (lib/branch-time.ts).
- *  A UTC default dated a 05:15 IST visit the day before. */
+/** "2h ago", "yesterday" — used wherever the exact stamp is noise.
+ *
+ *  Under an hour it is elapsed time ("just now", "45m ago"). From an hour on
+ *  it names the calendar day in `timeZone`, the branch's (lib/branch-time.ts):
+ *  earlier today is "5h ago", the previous local date is "yesterday", two to
+ *  six dates back is "3 days ago", and from the seventh date back it is the
+ *  date itself. "Yesterday" is a date, not 24–48 hours elapsed: 23:30 on the
+ *  13th seen at 00:30 on the 15th is two days ago, and 22:00 seen at 00:30 the
+ *  next morning is yesterday. The zone is required because every one of those
+ *  boundaries is a local midnight; a UTC default dated a 05:15 IST visit the
+ *  day before. */
 export function relativeTime(ms: number, from: number, timeZone: string): string {
   const delta = from - ms;
   if (delta < MINUTE) return 'just now';
   if (delta < HOUR) return `${Math.floor(delta / MINUTE)}m ago`;
-  if (delta < DAY) return `${Math.floor(delta / HOUR)}h ago`;
-  if (delta < 2 * DAY) return 'yesterday';
-  if (delta < 7 * DAY) return `${Math.floor(delta / DAY)} days ago`;
-  return formatDate(ms, timeZone, 'short');
+  const day = isoDate(ms, timeZone);
+  const daysBack = daysBetween(day, isoDate(from, timeZone));
+  // <= 0, not === 0: a zone that falls back across midnight repeats an hour of
+  // the previous date, and a 25-hour local day can hold 24h of elapsed time.
+  if (daysBack <= 0) return `${Math.floor(delta / HOUR)}h ago`;
+  if (daysBack === 1) return 'yesterday';
+  if (daysBack < 7) return `${daysBack} days ago`;
+  return formatCalendarDate(day, 'short');
 }
 
 export function durationLabel(sec: number): string {

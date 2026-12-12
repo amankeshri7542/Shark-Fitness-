@@ -23,7 +23,7 @@ import {
   exportMembersCsv,
 } from '../../services/member-bulk.js';
 import { loadMemberInScope } from '../../services/members.js';
-import { branchTimeZone } from '../../lib/branch-time.js';
+import { branchTimeZone, branchTimeZones } from '../../lib/branch-time.js';
 import { readCreditAccount } from '../../services/credit-account.js';
 import { emitIntegrationEvent } from '../../services/integration-events.js';
 
@@ -73,6 +73,8 @@ membersRoutes.get(
 
   const timeZone = branchTimeZone(ctx.tenantId, ctx.activeBranchId);
   const today = isoDate(now(), timeZone);
+  // Each row's last visit is dated in its member's home branch zone (looked up once per branch).
+  const homeZone = branchTimeZones(ctx.tenantId);
   if (q.joined === 'this_month') {
     const monthStart = `${today.slice(0, 7)}-01`;
     const nextMonth = new Date(`${monthStart}T00:00:00Z`);
@@ -215,7 +217,8 @@ membersRoutes.get(
         branchName: branchNames.get(m.homeBranchId) ?? '',
         trainerName: m.trainerId ? (trainerNames.get(m.trainerId) ?? null) : null,
         joinedOn: m.joinedOn,
-        lastVisitLabel: m.lastVisitAt ? relativeTime(m.lastVisitAt, now(), timeZone) : 'Never',
+        // The member's home branch zone, as the profile dates it: one visit, one date on both screens.
+        lastVisitLabel: m.lastVisitAt ? relativeTime(m.lastVisitAt, now(), homeZone(m.homeBranchId)) : 'Never',
         daysSinceVisit,
         membershipState: membership?.state ?? null,
         productName: membership?.productName ?? null,

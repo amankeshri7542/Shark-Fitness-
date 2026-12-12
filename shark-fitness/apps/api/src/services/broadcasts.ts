@@ -229,8 +229,10 @@ export function listBroadcasts(ctx: RequestContext) {
     .all()
     .filter((r) => r.branchIds.every((b) => ctx.branchIds.includes(b)));
   const settings = engagementSettings(ctx.tenantId);
+  // One console zone for the whole page, looked up once, not once per broadcast.
+  const tz = consoleZone(ctx);
   return {
-    items: rows.map((row) => serialise(row, consoleZone(ctx))),
+    items: rows.map((row) => serialise(row, tz)),
     approvalThreshold: settings.broadcastApprovalThreshold,
     rates: settings.messageRates,
     channels: channelAvailability(),

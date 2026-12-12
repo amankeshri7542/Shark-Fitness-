@@ -6,7 +6,7 @@ import { branchScope, requirePermission, type RequestContext } from '../lib/cont
 import { forbidden, invalid, notFound } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
 import { DAY, HOUR, isoDate, now, relativeTime } from '../lib/time.js';
-import { branchTimeZone } from '../lib/branch-time.js';
+import { branchTimeZone, branchTimeZones } from '../lib/branch-time.js';
 import { leadSlaBreached } from './leads.js';
 import { queueNotification } from './notifications/service.js';
 import type { LeadStage } from '@shark/contracts';
@@ -340,7 +340,8 @@ function staffNames(ids: Array<string | null>): Map<string, string> {
   );
 }
 
-function view(task: Task, names: Map<string, string>, atMs: number) {
+/** `zoneOf` dates `dueRelative` in the task's branch zone; a list passes one `branchTimeZones` for the page. */
+function view(task: Task, names: Map<string, string>, atMs: number, zoneOf: (branchId: string | null) => string = (branchId) => branchTimeZone(task.tenantId, branchId)) {
   const open = task.status === 'open' || task.status === 'in_progress';
   return {
     id: task.id,
@@ -356,7 +357,7 @@ function view(task: Task, names: Map<string, string>, atMs: number) {
     priority: task.priority as TaskPriority,
     status: task.status as TaskStatus,
     dueAt: task.dueAt ? new Date(task.dueAt).toISOString() : null,
-    dueRelative: task.dueAt ? relativeTime(task.dueAt, atMs, branchTimeZone(task.tenantId, task.branchId)) : null,
+    dueRelative: task.dueAt ? relativeTime(task.dueAt, atMs, zoneOf(task.branchId)) : null,
     overdue: open && task.dueAt !== null && task.dueAt < atMs,
     outcome: task.outcome,
     completedAt: task.completedAt ? new Date(task.completedAt).toISOString() : null,
@@ -396,7 +397,9 @@ export function listTasks(ctx: RequestContext, viewName: TaskView, source?: Task
     .limit(300)
     .all();
   const names = staffNames(rows.map((r) => r.assigneeStaffId));
-  return { items: rows.map((r) => view(r, names, atMs)), canManage: canManage(ctx) };
+  // One zone lookup per distinct branch on the page, not one per task.
+  const zoneOf = branchTimeZones(ctx.tenantId);
+  return { items: rows.map((r) => view(r, names, atMs, zoneOf)), canManage: canManage(ctx) };
 }
 
 /** The status strip: my open tasks and the alert-born work waiting in scope. */
