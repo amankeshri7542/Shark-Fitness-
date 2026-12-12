@@ -14,7 +14,9 @@ export type I18nIssue =
   /** The caller did not pass a value the message reads. */
   | { kind: 'missing-param'; key: string; locale: Locale; name: string }
   /** A plural or number argument was not a finite number. */
-  | { kind: 'bad-number'; key: string; locale: Locale; name: string };
+  | { kind: 'bad-number'; key: string; locale: Locale; name: string }
+  /** A value with no text (an object without a prototype); the placeholder was shown. */
+  | { kind: 'bad-value'; key: string; locale: Locale; name: string };
 
 export interface TranslatorOptions<M extends Messages> {
   locale: Locale;
@@ -57,15 +59,19 @@ function parse(message: string): MessageNode[] | MessageSyntaxError {
   return nodes;
 }
 
+/** A catalogue's own text for `key`. Empty or white-space-only text is no text (checkCatalogue calls it empty too). */
 const own = (catalogue: Readonly<Record<string, string | undefined>> | undefined, key: string): string | undefined => {
   if (!catalogue || !Object.hasOwn(catalogue, key)) return undefined;
   const value = catalogue[key];
-  return typeof value === 'string' && value !== '' ? value : undefined;
+  return typeof value === 'string' && value.trim() !== '' ? value : undefined;
 };
 
 export function createTranslator<M extends Messages>(options: TranslatorOptions<M>): Translator<keyof M & string> {
   const { locale, source, strict = false } = options;
-  const messages = locale === SOURCE_LOCALE ? undefined : (options.messages as Readonly<Record<string, string | undefined>> | undefined);
+  // The source language reads the source catalogue. Any other language reads its own, and has no
+  // text of its own when it has no catalogue: everything falls back, nothing is "translated".
+  const isSource = locale === SOURCE_LOCALE;
+  const messages = isSource ? undefined : (options.messages as Readonly<Record<string, string | undefined>> | undefined);
 
   const report = (issue: I18nIssue): void => {
     if (strict && issue.kind !== 'fallback') {
@@ -82,7 +88,7 @@ export function createTranslator<M extends Messages>(options: TranslatorOptions<
     const candidates: Array<{ text: string; locale: Locale }> = [];
     const translatedText = own(messages, key);
     if (translatedText !== undefined) candidates.push({ text: translatedText, locale });
-    else if (messages !== undefined && own(source, key) !== undefined) report({ kind: 'fallback', key, locale });
+    else if (!isSource && own(source, key) !== undefined) report({ kind: 'fallback', key, locale });
     const sourceText = own(source, key);
     if (sourceText !== undefined) candidates.push({ text: sourceText, locale: SOURCE_LOCALE });
 
@@ -105,6 +111,6 @@ export function createTranslator<M extends Messages>(options: TranslatorOptions<
   return Object.assign(translate, {
     locale,
     intlLocale: LOCALES[locale].intl,
-    translated: (key: string) => (messages === undefined ? own(source, key) !== undefined : own(messages, key) !== undefined),
+    translated: (key: string) => own(isSource ? source : messages, key) !== undefined,
   }) as Translator<keyof M & string>;
 }

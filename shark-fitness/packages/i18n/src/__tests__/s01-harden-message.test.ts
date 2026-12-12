@@ -114,7 +114,9 @@ describe('[S01-QA-HELD] plural with awkward numbers', () => {
     expect(format(classes, { count: 1.5 })).toBe('1.5 classes');
     expect(format(classes, { count: 1e21 })).toBe('1,00,00,00,00,00,00,00,00,00,000 classes');
     expect(format(classes, { count: Number.MAX_SAFE_INTEGER })).toBe('9,00,71,99,25,47,40,991 classes');
-    expect(format(classes, { count: Number.MIN_VALUE })).toBe('0 classes');
+    // Shown as "0", so it takes =0 like 0.004 does ("=N and the number that is shown" above). This line
+    // first recorded the old raw-value match ("0 classes"), which that finding showed to be the bug.
+    expect(format(classes, { count: Number.MIN_VALUE })).toBe('No classes');
   });
 
   it('uses Hindi rules for 0, 1, fractions below 1 and negatives', () => {

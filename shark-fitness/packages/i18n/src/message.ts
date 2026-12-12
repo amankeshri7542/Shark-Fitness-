@@ -7,11 +7,15 @@
  *   {role, select, trainer {Your clients} other {Your day}}
  *
  * - `{name}` inserts the value as text, exactly as given.
- * - `{n, number}` and `#` inside a plural format the number for the locale.
+ * - `{n, number}` and `#` format the number for the locale, a negative with
+ *   U+2212 as `formatNumber` in @shark/domain writes it. `#` is the number
+ *   only directly inside a plural branch; inside a select nested in a plural
+ *   it is a plain `#`, as in ICU4J and formatjs.
  * - plural picks an exact `=N` branch first, then the locale's plural category
- *   (`Intl.PluralRules`); `other` is mandatory. select needs `other` too.
- * - `'{'`, `'}'` and (inside a plural) `'#'` are literal; `''` is one
- *   apostrophe; an apostrophe anywhere else (don't, it's) is just an apostrophe.
+ *   (`Intl.PluralRules`); `other` is mandatory. select needs `other` too. Both
+ *   read the number as `#` shows it (two decimals), so 0.004 takes `=0`.
+ * - `'{'`, `'}'` and (directly inside a plural branch) `'#'` are literal; `''`
+ *   is one apostrophe; an apostrophe anywhere else (don't, it's) is just an apostrophe.
  *
  * The subset is deliberate: it is what gym copy needs, it parses the same way
  * in every ICU library (so the engine can be swapped without touching a
@@ -104,7 +108,7 @@ export function parseMessage(source: string): MessageNode[] {
         }
       } else if (char === '{') {
         flush();
-        nodes.push(argument(inPlural));
+        nodes.push(argument());
       } else if (char === '}') {
         if (!nested) fail('unexpected "}"');
         break;
@@ -122,7 +126,7 @@ export function parseMessage(source: string): MessageNode[] {
   }
 
   let depth = 0;
-  function argument(inPlural: boolean): MessageNode {
+  function argument(): MessageNode {
     const start = at;
     expect('{');
     skipSpace();
@@ -164,7 +168,8 @@ export function parseMessage(source: string): MessageNode[] {
       if (key in options) fail(`duplicate option "${key}"`, keyStart);
       skipSpace();
       expect('{');
-      options[key] = text(kind === 'plural' ? true : inPlural, true);
+      // # (and '#' quoting) belongs to the plural it sits directly in; inside a select it is plain text, as in ICU.
+      options[key] = text(kind === 'plural', true);
       expect('}');
     }
     at += 1;
@@ -183,22 +188,50 @@ export type MessageParams = Readonly<Record<string, MessageValue>>;
 
 export type FormatIssue =
   | { kind: 'missing-param'; name: string }
-  | { kind: 'bad-number'; name: string };
+  | { kind: 'bad-number'; name: string }
+  /** A value with no text (an object without a prototype, a toString that throws). */
+  | { kind: 'bad-value'; name: string };
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 const pluralRules = new Map<string, Intl.PluralRules>();
 const MAX_FRACTION_DIGITS = 2;
+/** U+2212, as `MINUS` in @shark/domain/format (a package may not import another's internals). */
+const MINUS = '−';
 
+/** A number as `#` and `{n, number}` show it. */
 function formatNumber(value: number, intlLocale: string): string {
   let format = numberFormats.get(intlLocale);
   if (!format) {
     // Latin digits in every language: a member number, a price and a rep
     // count read the same on the pass, the invoice and the desk's screen.
-    // signDisplay 'negative': a value that rounds to zero (-0, -0.001) is shown as 0, never "-0".
-    format = new Intl.NumberFormat(intlLocale, { numberingSystem: 'latn', maximumFractionDigits: MAX_FRACTION_DIGITS, signDisplay: 'negative' });
+    // No signDisplay: engines before Intl.NumberFormat v3 (Chrome 106) throw
+    // on 'negative'. The magnitude is formatted and the sign written below.
+    format = new Intl.NumberFormat(intlLocale, { numberingSystem: 'latn', maximumFractionDigits: MAX_FRACTION_DIGITS });
     numberFormats.set(intlLocale, format);
   }
-  return format.format(value);
+  const text = format.format(Math.abs(value));
+  // A value shown as 0 (-0, -0.001) has no sign, never "−0". Digits are Latin, so any 1-9 means not zero.
+  return value < 0 && /[1-9]/.test(text) ? `${MINUS}${text}` : text;
+}
+
+/** A value as text, or undefined when it has none. */
+function textOf(value: unknown): string | undefined {
+  try {
+    return String(value);
+  } catch {
+    return undefined;
+  }
+}
+
+// Grouping off and an ASCII minus, so Number() reads it back; rounding is the same in every locale.
+const shownFormat = new Intl.NumberFormat('en', { numberingSystem: 'latn', useGrouping: false, maximumFractionDigits: MAX_FRACTION_DIGITS });
+
+/**
+ * The value `#` shows, as a number: 0.004 is shown "0", so it is 0 here and
+ * takes the `=0` branch, as 1.004 (shown "1") takes `one`. -0.004 is 0 too.
+ */
+function shownValue(value: number): number {
+  return Number(shownFormat.format(value));
 }
 
 function pluralCategory(value: number, intlLocale: string): string {
@@ -212,12 +245,14 @@ function pluralCategory(value: number, intlLocale: string): string {
 }
 
 /**
- * Renders a parsed message. Never throws: a missing value renders as
- * `{name}` and is reported through `onIssue`, so a member sees an odd word,
- * not a blank screen, and the report tells us which message to fix.
+ * Renders a parsed message. Never throws (unless `onIssue` does): a missing
+ * value, or one with no text, renders as `{name}` and is reported through
+ * `onIssue`, so a member sees an odd word, not a blank screen, and the report
+ * tells us which message to fix.
  */
 export function formatMessage(nodes: MessageNode[], params: MessageParams, intlLocale: string, onIssue?: (issue: FormatIssue) => void): string {
-  const valueOf = (name: string): MessageValue | undefined => (Object.hasOwn(params, name) ? params[name] : undefined);
+  // Typed away, but a JS caller or a JSON null can still pass null params: then every value is missing.
+  const valueOf = (name: string): unknown => (params != null && Object.hasOwn(params, name) ? params[name] : undefined);
 
   const render = (list: MessageNode[], pound: string | null): string => {
     let out = '';
@@ -231,36 +266,42 @@ export function formatMessage(nodes: MessageNode[], params: MessageParams, intlL
         continue;
       }
       const value = valueOf(node.name);
+      const placeholder = `{${node.name}}`;
       if (value === undefined || value === null) {
         onIssue?.({ kind: 'missing-param', name: node.name });
-        if (node.type === 'plural' || node.type === 'select') out += render(node.options.other!, node.type === 'plural' ? `{${node.name}}` : pound);
-        else out += `{${node.name}}`;
+        if (node.type === 'plural' || node.type === 'select') out += render(node.options.other!, node.type === 'plural' ? placeholder : null);
+        else out += placeholder;
         continue;
       }
       switch (node.type) {
-        case 'argument':
-          out += String(value);
+        case 'argument': {
+          const text = textOf(value);
+          if (text === undefined) onIssue?.({ kind: 'bad-value', name: node.name });
+          out += text ?? placeholder;
           break;
+        }
         case 'number':
           if (typeof value !== 'number' || !Number.isFinite(value)) {
             onIssue?.({ kind: 'bad-number', name: node.name });
-            out += String(value);
+            out += textOf(value) ?? placeholder;
           } else out += formatNumber(value, intlLocale);
           break;
         case 'plural': {
           if (typeof value !== 'number' || !Number.isFinite(value)) {
             onIssue?.({ kind: 'bad-number', name: node.name });
-            out += render(node.options.other!, String(value));
+            out += render(node.options.other!, textOf(value) ?? placeholder);
             break;
           }
-          const exact = node.options[`=${value}`];
+          // `=${-0}` is "=0": a value shown as 0 with no sign takes =0.
+          const exact = node.options[`=${shownValue(value)}`];
           const branch = exact ?? node.options[pluralCategory(value, intlLocale)] ?? node.options.other!;
           out += render(branch, formatNumber(value, intlLocale));
           break;
         }
         case 'select': {
-          const key = String(value);
-          out += render(Object.hasOwn(node.options, key) ? node.options[key]! : node.options.other!, pound);
+          const key = textOf(value);
+          if (key === undefined) onIssue?.({ kind: 'bad-value', name: node.name });
+          out += render(key !== undefined && Object.hasOwn(node.options, key) ? node.options[key]! : node.options.other!, null);
           break;
         }
       }
