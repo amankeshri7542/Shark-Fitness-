@@ -67,8 +67,9 @@ place so that those phases add strings the right way, without changing what any 
 
 ## Consequences
 
-- No visible change for members or staff: English text is byte-identical, which the existing component and
-  end-to-end tests keep proving.
+- Moving the frames onto the catalogue changes no English text (byte-identical), which the existing component and
+  end-to-end tests keep proving. (Other S01 changes do alter visible text, e.g. money with paise from P09's format
+  module; see `docs/phases/S01/PHASE-NOTES.md`, "Behaviour changes".)
 - Every component test now doubles as an i18n test: a wrong key or a missing value throws under test.
 - Two apps hold near-identical `lib/i18n.ts` files (about 100 lines each). They differ in storage key, catalogue and
   the voice rule; S08 can lift the shared part into `@shark/i18n` once the server preference changes its shape.

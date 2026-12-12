@@ -1,6 +1,7 @@
 # Phase S01: integrate P08–P10, green baseline, i18n foundation, CI gates
 
-Branch `phase/S01-integrate-baseline` on `integration/features`. 8 Dec 2026 (IST). No schema, API or flow changes.
+Branch `phase/S01-integrate-baseline` on `integration/features`. 8 Dec 2026 (IST). No schema change, no new route and no
+new user flow. Merging P09 and the S01 review did change some behaviour and some visible text: see "Behaviour changes".
 
 ## What was built
 - **Integration.** P08 (test suite), P09 (code review) and P10 (UX audit) merged; each had stopped half-way on 26 Nov.
@@ -19,6 +20,25 @@ Branch `phase/S01-integrate-baseline` on `integration/features`. 8 Dec 2026 (IST
 - **Docs.** `docs/platform/GAP-ANALYSIS.md` rewritten from the code with evidence; `docs/KNOWN-ISSUES.md`;
   `docs/adr/` (index + 0005); `docs/ux-audit/` report and findings.
 
+## Behaviour changes (what a member, a staff user or an API client will notice)
+Corrected on 12 Dec 2026: earlier versions of these notes and of the PR said "no API change" and "English text
+byte-identical". That held for the i18n conversion of the app frames, not for the phase as a whole.
+- **Money** (P09 `@shark/domain/format`): amounts always show paise (`₹2,499.00`, was `₹2,499`); catalogue and website
+  price tags keep whole rupees (`dropZeroDecimals`); negative amounts use the minus sign U+2212 (`−₹500.00`).
+- **Dates and times** (P09, S01 review): formatted by one module in the branch's zone. Past a week, relative labels
+  ("3d ago" → a date) are dated in the branch zone instead of UTC, so a 05:15 IST visit is no longer shown on the
+  previous day (`relative-time-zone.integration.test.ts`). An impossible stored date (`2026-02-29`) shows `—`, not 1 March.
+- **Sign-in and accounts** (P09): a desk activation link only works for an *invited* account (an active account
+  without a password needs owner-verified account recovery), and redeeming one ends the account's other sessions; a
+  one-time code is sent only to a full 10-digit phone number or an email (no suffix matching); in production the log
+  sender no longer writes the recipient and provider errors go through the redacting logger.
+- **Limits** (P09): every `/v1` body is capped at 1 MB while it streams (uploads keep their 10 MB); the Razorpay webhook
+  limit is enforced while streaming; per-IP rate limits on `GET /v1/auth/tenants` (60/min), `GET /v1/auth/csrf` (600/min),
+  `POST /v1/auth/sign-out` (120/min), `GET /v1/mfa` (120/min) and `/metrics` (60/min).
+- **Permissions** (P09): raising a privacy request on a member's behalf needs `settings.manage` (any staff role could).
+- **Member app** (S01 review): Home's quick actions are one link each (were a button inside a link: two Tab stops);
+  Progress error states show the request reference. Devanagari is set without letter-spacing.
+
 ## Decisions (details in `docs/adr/0005-i18n-foundation.md` and the PR)
 In-house ICU subset rather than a library; Hindi hidden until complete and reviewed; language stored on the device
 until S08; route coverage as a ratchet, not 100 % by fiat; ADRs in `docs/adr/NNNN-*.md` from 0005 (legacy four stay put);
@@ -33,7 +53,7 @@ two e2e retries in CI because owner sign-ins depend on 30-second TOTP steps.
 | §6 strict TS, lint `--max-warnings=0`, module boundaries, Conventional Commits, ADRs, secrets | `pnpm typecheck`, `pnpm lint` (new rules: one formatting module, package boundaries, literal copy), CI steps |
 | §8 EN + HI catalogue, `Intl` formatting | `pnpm i18n:check`; e2e `member-hindi-preview`; format module lint rule |
 | §8 states, 360 px, WCAG 2.2 AA | Measured, not yet met: `docs/ux-audit/UX-AUDIT.md` (41 findings: 0 blocker, 22 major, 16 minor, 3 polish) |
-| §9 Sonar kept; SAMPLE data | No visual change in English; walkthrough screenshots; seed untouched |
+| §9 Sonar kept; SAMPLE data | Sonar unchanged; frame copy unchanged in English (visible format changes listed above); walkthrough screenshots; seed untouched |
 
 Not touched by this phase (unchanged, see GAP-ANALYSIS): §1 problem+json, cursor pagination; §2 tenant keys and RLS;
 §4 Standard Webhooks; §7 runbooks.
