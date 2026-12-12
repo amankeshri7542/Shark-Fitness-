@@ -63,6 +63,10 @@ caps answer with whichever refused first; a handler that swallows the read failu
 - A handler's own `requireBranch` refusal uses the same sentence as `authenticate`'s, so it no longer counts as route coverage either; no route lost coverage.
 - `formatClock("1:30 pm")` shows "—" rather than 13:30 (the module takes 24-hour times only).
 - The 41 UX-audit findings (accessibility), as above.
+- Test isolation (pre-existing, tooling): `razorpay-reconciliation` "records a provider outage" expects exactly one
+  provider error, but intents other files leave in "processing" become "stuck" (15 minutes) if the box suspends during
+  the suite; it then counts one error per intent. It failed twice in this round, each time across a 33–35 minute
+  suspension, and passes alone and in an unsuspended full run.
 
 ## Housekeeping after the pass
 - The pass left its UI scratch run in the repo at `e2e/.state-ui/`, including a live session cookie and the owner TOTP
