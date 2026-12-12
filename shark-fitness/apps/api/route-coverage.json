@@ -1,17 +1,15 @@
 {
   "totalRoutes": 400,
-  "coveredRoutes": 385,
+  "coveredRoutes": 387,
   "exceptionRoutes": 0,
-  "coveragePercent": 96.25,
+  "coveragePercent": 96.75,
   "uncovered": [
     "DELETE /v1/admin/training/days/:dayId",
     "DELETE /v1/admin/training/items/:itemId",
     "GET /v1/admin/training/programs",
-    "GET /v1/auth/csrf",
     "GET /v1/me/consents",
     "GET /v1/member/habits/check-in",
     "GET /v1/member/home/occupancy/:branchId",
-    "GET /v1/member/pass/history",
     "PATCH /v1/admin/training/items/:itemId",
     "PATCH /v1/admin/training/programs/:programId",
     "POST /v1/admin/training/programs/:programId/archive",
@@ -23,7 +21,6 @@
   "exceptions": [],
   "coveredWithoutSuccess": [
     "DELETE /v1/member/engagement/challenge/:id/leave",
-    "GET /v1/admin/broadcasts",
     "GET /v1/admin/privacy/holds",
     "GET /v1/admin/privacy/requests",
     "GET /v1/admin/privacy/requests/:id",

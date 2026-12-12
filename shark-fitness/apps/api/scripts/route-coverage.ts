@@ -10,9 +10,11 @@
 // handler, as Hono dispatches), never for a look-alike pattern.
 //
 // A route is "covered" when at least one request reached it past the edge:
-// not refused as unauthenticated (401), rate-limited (429) or by the CSRF/Origin
-// gate. A 403 from the route's own permission check counts, which is how the
-// authorization matrix exercises routes.
+// not refused as unauthenticated (401), rate-limited (429), by the CSRF/Origin
+// gate, by the staff/member area gates, by `authenticate` for a foreign
+// x-branch-id, or by the API-wide body cap (413). A 403 from the route's own
+// permission check counts, which is how the authorization matrix exercises
+// routes.
 //
 // The gate is a ratchet against the committed baseline (route-coverage.json):
 // it exits 1 when a route is uncovered that the baseline does not already list
@@ -39,15 +41,26 @@ interface Exception {
 
 const MAX_EXCEPTIONS = 5;
 /**
- * Refused before the route's own code ran: the CSRF/Origin gate, and the
- * staff-only / member-only area gates (middleware/index.ts staffOnly,
- * memberOnly). A request stopped there says nothing about the route.
+ * Refused before the route's own code ran, so a request stopped there says
+ * nothing about the route. Matched on status and the exact sentence, because
+ * the same status from the route's own code (its permission check, its own
+ * upload limit) does count.
  */
-const EDGE_REFUSALS = [
-  /did not come from an allowed Shark Fitness app/,
-  /Refresh the page and try that action again/,
-  /^This area is for gym staff\.$/,
-  /^This area is for members\.$/,
+const EDGE_REFUSALS: Array<{ status: number; message: RegExp }> = [
+  // The CSRF/Origin gate (lib/security.ts csrfProtection).
+  { status: 403, message: /did not come from an allowed Shark Fitness app/ },
+  { status: 403, message: /Refresh the page and try that action again/ },
+  // The staff-only / member-only area gates (middleware/index.ts).
+  { status: 403, message: /^This area is for gym staff\.$/ },
+  { status: 403, message: /^This area is for members\.$/ },
+  // `authenticate` refusing an x-branch-id the caller does not hold. A
+  // handler's own `requireBranch` (lib/context.ts) says the same sentence and
+  // is not told apart: a route reached only by refusing a foreign branch has
+  // not been shown to work either.
+  { status: 403, message: /^You do not have access to this branch\.$/ },
+  // The API-wide request-body cap (app.ts), which runs before any route
+  // middleware. The routes' own limits word their 413s differently.
+  { status: 413, message: /^That request is too large\.$/ },
 ];
 
 const logFile = process.argv[2];
@@ -82,7 +95,8 @@ function routeFor(method: string, path: string): string | null {
 
 function pastTheEdge(entry: Logged): boolean {
   if (entry.status === 401 || entry.status === 429) return false;
-  if (entry.status === 403 && entry.message && EDGE_REFUSALS.some((pattern) => pattern.test(entry.message!))) return false;
+  const { status, message } = entry;
+  if (message && EDGE_REFUSALS.some((refusal) => refusal.status === status && refusal.message.test(message))) return false;
   return true;
 }
 
