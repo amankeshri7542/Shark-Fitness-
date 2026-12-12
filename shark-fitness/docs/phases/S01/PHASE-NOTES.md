@@ -147,10 +147,9 @@ caps answer with whichever refused first; a handler that swallows the read failu
 - A handler's own `requireBranch` refusal uses the same sentence as `authenticate`'s, so it no longer counts as route coverage either; no route lost coverage.
 - `formatClock("1:30 pm")` shows "—" rather than 13:30 (the module takes 24-hour times only).
 - The 41 UX-audit findings (accessibility), as above.
-- Test isolation (pre-existing, tooling): `razorpay-reconciliation` "records a provider outage" expects exactly one
-  provider error, but intents other files leave in "processing" become "stuck" (15 minutes) if the box suspends during
-  the suite; it then counts one error per intent. It failed twice in this round, each time across a 33–35 minute
-  suspension, and passes alone and in an unsuspended full run.
-- Test timing (pre-existing): `razorpay-webhooks` "processed again when Razorpay redelivers it" makes the capture
-  call hang 2 s on purpose inside vitest's 5 s budget; it timed out once in a gate run while the box stalled (13 s wall
-  time) and takes about 425 ms otherwise (3/3 alone).
+- The build box suspends for about half an hour every couple of hours (three times during this round's gate runs).
+  A test running at that moment times out at vitest's 5 s budget: `challenge-invitations` once, and `razorpay-webhooks`
+  "processed again when Razorpay redelivers it" once in a stall (13 s wall time; it deliberately hangs the capture 2 s,
+  and takes about 425 ms otherwise, 3/3 alone). Not code faults; a rerun passes. The suspension also broke a test's
+  isolation, which is fixed: `razorpay-reconciliation` counted checkouts other files left in "processing" once they
+  aged past 15 minutes (`87c5a4b`, reproduced by aging them by hand).
