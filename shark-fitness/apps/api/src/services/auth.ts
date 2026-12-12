@@ -166,6 +166,17 @@ export async function startOtp(args: { identifier: string; tenantSlug?: string; 
     .get();
   if ((recent?.n ?? 0) >= 4) throw rateLimited(300);
 
+  // The resend cooldown and daily cap run for every request, member or not,
+  // and before anybody is looked up. They used to run only once a member had
+  // been found, so a second request inside the cooldown answered 429 for a
+  // member and 200 for a stranger: an account-existence oracle (S01). They
+  // are keyed on what the identifier names — the normalised email, or the
+  // ten-digit phone in E.164 — and each address on file is reached by exactly
+  // one such key (an email is matched exactly, a phone by its ten-digit
+  // tail), so a member's cooldown is as tight as before and the same phone
+  // typed five ways still shares one cooldown and one code.
+  if (!echo) takeDestinationSend(emailN ?? (phoneN ? toE164(phoneN) : null) ?? `typed:${identifier.toLowerCase()}`);
+
   const user = db
     .select()
     .from(schema.users)
@@ -189,7 +200,6 @@ export async function startOtp(args: { identifier: string; tenantSlug?: string; 
       : user.phone
         ? toE164(user.phone)
         : null;
-  if (destination && !echo) takeDestinationSend(destination);
 
   const code = otpCode();
   const challengeId = id('otp');
