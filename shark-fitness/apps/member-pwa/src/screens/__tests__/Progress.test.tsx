@@ -164,6 +164,19 @@ describe('Progress', () => {
     expect(screen.getByRole('heading', { name: 'No goals set' })).toBeInTheDocument();
   });
 
+  it('a member who chose pounds sees records and their gains in pounds, never kilograms', async () => {
+    // The e2e "pounds" spec moved to body weight when P08 gave specs their own
+    // members (who have no seeded records); this keeps records covered.
+    useSession.setState({ viewer: { ...viewer, preferences: { ...viewer.preferences, unitSystem: 'imperial' } }, status: 'signed-in' } as never);
+    serve();
+    renderProgress();
+    expect(await screen.findByText('Back squat')).toBeInTheDocument();
+    // 90 kg / 0.45359237 = 198.42 lb; +2.5 kg = +5.51 lb.
+    expect(screen.getByText('198.4 lb × 5')).toBeInTheDocument();
+    expect(screen.getByText('+5.5 lb')).toBeInTheDocument();
+    expect(screen.queryByText(/90 kg/)).not.toBeInTheDocument();
+  });
+
   it('records that fail to load say so with a retry, never "No records yet"', async () => {
     let calls = 0;
     serve({ '/member/progress/records': () => (calls++ === 0 ? fail('req_records') : records) });
