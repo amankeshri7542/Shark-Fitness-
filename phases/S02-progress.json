@@ -71,14 +71,14 @@
   {
    "id": 12,
    "text": "Branch scoping: cross-branch attack over the route table; fixes",
-   "status": "in_progress",
-   "evidence": ""
+   "status": "done",
+   "evidence": "bfdb6d6; branch-isolation-http.integration.test.ts 16/16 (4 branch-limited staff; 78 lists, all id routes, 54 writes, aggregates); no break; staff-assignee branch checks verified by reading facility.assertAssignee, tasks.assertAssignable, inbox.assignInbox, schedule.assertResources"
   },
   {
    "id": 13,
    "text": "Existing tests green (pnpm test), typecheck, lint, build, e2e",
    "status": "in_progress",
-   "evidence": "api full run 7: 2581/2583 (2 harness failures fixed in eeefeaf: 33/33 on rerun); build+e2e running"
+   "evidence": "api full run: 2581/2583, 2 harness failures fixed (eeefeaf, 33/33 rerun); pnpm run build OK; pnpm run e2e 97 passed, 2 flaky (retry-pass, timing), 0 failed, 0 TENANT_SCOPE in log. Final checks.sh pending"
   },
   {
    "id": 14,

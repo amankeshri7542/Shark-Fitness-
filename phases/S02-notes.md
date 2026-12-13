@@ -118,3 +118,35 @@ owed for unchanged screens; the walkthrough step is recorded as not applicable w
   branch-id oracle; fixed, and the suite now fails if a refusal comes from the DB backstop.
 - 63d1a58 compiler suite (75) found: raw-SQL OR precedence escape, build-time compiled sub-queries/CTEs/prepared statements
   carrying their scope, raw SQL FROM treated as global; plus live platform-console audit leak (support.* rows of every gym).
+
+## Adversarial self-review
+
+### Attack list (who ran what)
+- Compiler mechanics (qa-tester subagent, `tenant-scope.test.ts`, 75 tests): joins, aliases, sub-queries, CTEs, unions,
+  aggregates, no-WHERE writes, inserts (missing/foreign/SQL tenant, multi-row, upserts, insert-select), `tenants`,
+  shared exercises, global tables, fail-closed binding rules, nesting, async continuations, transactions, raw SQL,
+  build-time vs run-time compilation, raw-SQL OR precedence.
+- Every table (`tenant-isolation-tables`): read by key, count, update, delete, write-as-other, move, and every
+  registered reference (insert and re-point), on a private copy of the DB.
+- HTTP per area (security-attacker subagent + me, `tenant-isolation-http`, 194 tests): lists/search/export/aggregates
+  scanned for the other gym's ids and a canary; ~150 writes naming the other gym's ids in path or body must be refused
+  with nothing written in either gym and no Reef row naming a Shark row; door reader, desk scan, signed files,
+  attachments, privacy, settings, integrations, platform.
+- Entry points under the server's deny policy (`tenant-scope-entrypoints`, 25 tests) and the real server in e2e.
+- Branch scoping inside one gym (security-attacker subagent, `branch-isolation-http`).
+- Final attack pass on the whole diff (security-attacker subagent, `s02-harden-attacks`).
+
+### Findings (severity, fix commit)
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| F1 | Major | Seven routes accepted another gym's id in the body (PT coach, work-order reporter, feedback subject, intervention ticket, member goal exercise, workout assignment and programme day); before S02 they wrote cross-gym references. With the new triggers they were stopped only by the database | 170300e (`lib/tenant-refs.ts`; suite now fails if a refusal comes from the DB backstop) |
+| F2 | Minor | Door reader for one gym could tell which branch ids belong to another gym (200 vs 404 by branch) | 170300e (reader binds its gym; foreign pass refused first) |
+| F3 | Major (latent) | Raw `sql` condition with a top-level OR escaped the tenant predicate (and() does not parenthesise) | 63d1a58 |
+| F4 | Major (latent) | `.as()` sub-queries, `$with` CTEs and prepared statements carried the scope they were compiled in | 63d1a58 |
+| F5 | Minor (latent) | Raw `sql` FROM source treated as a global table | 63d1a58 |
+| F6 | Major (live) | Platform console gym detail listed every gym's `support.*` audit actions (same precedence shape) | 63d1a58 + regression test |
+| F7 | Major (would-be regression) | Outbox sequence read per tenant under scoping → duplicate `seq` across gyms | a7745bc (global read as system) |
+| F8 | Major (would-be regression) | Step-up in a support session could not see the operator's account/MFA (platform tenant) | a7745bc (`asStepUpPrincipal`) |
+| F9 | Minor | `xp_ledger.member_id` missing from the reference registry (caught by the coverage test) | 14c158f |
+| F10 | Minor | Redundant unique index generated over `idempotency_keys` primary key | 14c158f |
+| F11 | Minor (test) | HTTP-suite helpers evaluated foreign ids at load time, making several attacks vacuous; guard added so an undefined override fails | 170300e |
