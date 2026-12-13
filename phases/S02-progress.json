@@ -11,25 +11,25 @@
   {
    "id": 2,
    "text": "Tenant scope module + scoped dialect (withTenant, asSystem, bindRequestTenant, fail-closed)",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "a7745bc; db/tenant-scope.ts + TenantScopedDialect in db/client.ts; platform/mfa/step-up tests 82/82 (pnpm test <3 files>)"
   },
   {
    "id": 3,
    "text": "Entry points scoped: request middleware, authenticate, unauthenticated routes, platform, jobs, realtime, scripts",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "a7745bc; middleware tenantScope + bind in authenticate; public/sign-in/OTP/activation/recovery/door/webhook bound; platformOnly asSystem; jobs asSystem; realtime replay withTenant. Run 2: 1455/1482 pass, remaining 27 platform fixed in same commit"
   },
   {
    "id": 4,
    "text": "Per-tenant idempotency keys and per-tenant exercise slugs (schema + generated migration)",
-   "status": "todo",
+   "status": "in_progress",
    "evidence": ""
   },
   {
    "id": 5,
    "text": "DB guards migration: unique (tenant_id, key), tenant_id immutability, cross-tenant reference triggers + registry",
-   "status": "todo",
+   "status": "in_progress",
    "evidence": ""
   },
   {
