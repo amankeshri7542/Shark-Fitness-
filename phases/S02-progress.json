@@ -71,25 +71,25 @@
   {
    "id": 12,
    "text": "Branch scoping: cross-branch attack over the route table; fixes",
-   "status": "todo",
+   "status": "in_progress",
    "evidence": ""
   },
   {
    "id": 13,
    "text": "Existing tests green (pnpm test), typecheck, lint, build, e2e",
-   "status": "todo",
-   "evidence": ""
+   "status": "in_progress",
+   "evidence": "api full run 7: 2581/2583 (2 harness failures fixed in eeefeaf: 33/33 on rerun); build+e2e running"
   },
   {
    "id": 14,
    "text": "Docs: GAP-ANALYSIS rows, KNOWN-ISSUES, SECURITY/backup notes, PHASE-NOTES, context.md pointer",
-   "status": "in_progress",
-   "evidence": "84c6a9c SECURITY/GAP-ANALYSIS/KNOWN-ISSUES; PHASE-NOTES + context.md pending"
+   "status": "done",
+   "evidence": "84c6a9c SECURITY/GAP-ANALYSIS/KNOWN-ISSUES (K-01 fixed, K-03 narrowed, K-12/K-13 added); 4b51475 docs/phases/S02/PHASE-NOTES.md + context.md"
   },
   {
    "id": 15,
    "text": "Adversarial self-review (security-attacker + qa-tester), ratings before/after, fixes",
-   "status": "todo",
+   "status": "in_progress",
    "evidence": ""
   },
   {
