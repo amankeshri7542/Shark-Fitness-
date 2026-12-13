@@ -8,7 +8,7 @@ Last pushes: {"phase/S01-integrate-baseline": "0d61859 at 2026-12-13 03:50 IST"}
 
 | Phase | Title | Depends | State | Branch | PR | Checks (runner-verified) | Notes |
 |---|---|---|---|---|---|---|---|
-| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | pr | `phase/S01-integrate-baseline` |  | install:pass typecheck:pass lint:pass test:pass test-integration:skip build:pass e2e:pass secrets-scan:pass tree-clean:pass |  |
+| S01 | Integrate P08-P10 (tests, code review, UX audit) onto integration/features; green honest baseline, i18n foundation, CI gates | integration/features | done | `phase/S01-integrate-baseline` | https://github.com/amankeshri7542/Shark-Fitness-/pull/36 | install:pass typecheck:pass lint:pass test:pass test-integration:skip build:pass e2e:pass secrets-scan:pass tree-clean:pass |  |
 | S02 | Tenant-scoped repository layer on SQLite (Aman: stay on SQLite), enforced tenant/branch scoping, two-tenant isolation tests | S01 | pending | `phase/S02-tenant-isolation-sqlite` |  |  |  |
 | S03 | SaaS platform: module licences, usage metering, tenant onboarding wizard, regions and franchise hierarchy | S02 | pending | `phase/S03-saas-licences-onboarding` |  |  |  |
 | S04 | Memberships and billing v2: pause-days wallet, transfers, up/downgrade proration, family plans, dunning, UPI autopay (mock) | S03 | pending | `phase/S04-memberships-billing-v2` |  |  |  |
