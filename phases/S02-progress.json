@@ -1,0 +1,102 @@
+{
+ "phase": "S02",
+ "status": "in_progress",
+ "items": [
+  {
+   "id": 1,
+   "text": "ADR 0006 (stay on SQLite; tenant scope design; Postgres path; risks; rollback) + ADR index",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 2,
+   "text": "Tenant scope module + scoped dialect (withTenant, asSystem, bindRequestTenant, fail-closed)",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 3,
+   "text": "Entry points scoped: request middleware, authenticate, unauthenticated routes, platform, jobs, realtime, scripts",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 4,
+   "text": "Per-tenant idempotency keys and per-tenant exercise slugs (schema + generated migration)",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 5,
+   "text": "DB guards migration: unique (tenant_id, key), tenant_id immutability, cross-tenant reference triggers + registry",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 6,
+   "text": "Lint rule shark/tenant-scope-boundary with tests and allowlist",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 7,
+   "text": "Unit tests for the scope compiler",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 8,
+   "text": "Exhaustive per-table two-tenant isolation test (121 tables)",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 9,
+   "text": "DB guard introspection tests",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 10,
+   "text": "HTTP two-tenant isolation suite per repository area (lists, search, export, aggregates, FK-by-body)",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 11,
+   "text": "Deny-mode entry-point test",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 12,
+   "text": "Branch scoping: cross-branch attack over the route table; fixes",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 13,
+   "text": "Existing tests green (pnpm test), typecheck, lint, build, e2e",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 14,
+   "text": "Docs: GAP-ANALYSIS rows, KNOWN-ISSUES, SECURITY/backup notes, PHASE-NOTES, context.md pointer",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 15,
+   "text": "Adversarial self-review (security-attacker + qa-tester), ratings before/after, fixes",
+   "status": "todo",
+   "evidence": ""
+  },
+  {
+   "id": 16,
+   "text": "checks.sh green, tree clean, pr/S02.md",
+   "status": "todo",
+   "evidence": ""
+  }
+ ]
+}
