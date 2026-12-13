@@ -1,0 +1,11 @@
+# admin /admin/sign-in (Console auth) at 1440x900, dark theme
+- text: Shark Operations
+- heading "Run the whole floor" [level=1]
+- paragraph: Members, memberships, money, the door, the schedule and the kit — one console, scoped to what your role actually needs.
+- text: Gym code
+- textbox "Gym code"
+- text: Work email
+- textbox "Work email"
+- text: Password
+- textbox "Password"
+- button "Sign in" [disabled]

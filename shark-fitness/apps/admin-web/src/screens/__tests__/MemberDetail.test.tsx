@@ -7,7 +7,7 @@ vi.mock('@tanstack/react-router', () => ({
   useParams: () => ({ memberId: 'new-member' }),
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }));
-vi.mock('../../lib/store', () => ({ usePermission: () => true, useAdmin: (select: (state: unknown) => unknown) => select({ viewer: { role: 'reception' }, branches: [] }) }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', usePermission: () => true, useAdmin: (select: (state: unknown) => unknown) => select({ viewer: { role: 'reception' }, branches: [] }) }));
 vi.mock('../../ui/shell', () => ({ Page: ({ children, actions }: { children: ReactNode; actions: ReactNode }) => <main>{actions}{children}</main> }));
 vi.mock('../../lib/api', async (importOriginal) => ({ ...await importOriginal<typeof import('../../lib/api')>(), api: vi.fn() }));
 import { api } from '../../lib/api';

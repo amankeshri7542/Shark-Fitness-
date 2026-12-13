@@ -8,7 +8,7 @@ import { DEMO, signInToMemberApp } from '../support/demo';
  * exact statement rather than a race with the wall clock.
  */
 
-test('the QR code changes to a new token before its countdown runs out; offline it shows the member number @mobile', async ({ page, context }) => {
+test('the QR code changes to a new token before its countdown runs out; offline it shows the member number @member', async ({ page, context }) => {
   await page.clock.install();
   await signInToMemberApp(page, DEMO.member);
   await page.goto('/app/pass');

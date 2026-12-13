@@ -16,15 +16,7 @@ export const CURRENCIES: Record<string, Currency> = {
   AED: { code: 'AED', symbol: 'AED ', minorPerMajor: 100, locale: 'en-AE' },
 };
 
-export function formatMoney(minor: number, code = 'INR'): string {
-  const c = CURRENCIES[code] ?? CURRENCIES.INR!;
-  const major = minor / c.minorPerMajor;
-  const body = major.toLocaleString(c.locale, {
-    minimumFractionDigits: minor % c.minorPerMajor === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-  return `${c.symbol}${body}`;
-}
+/* Formatting lives in format.ts (`formatMoney`), the one formatter for every surface. */
 
 /** Tax in basis points, applied to a minor-unit base. Rounds half up, once. */
 export function taxOn(baseMinor: number, rateBp: number): number {

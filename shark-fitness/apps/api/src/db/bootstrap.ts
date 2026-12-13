@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { db, schema, sqlite, transact } from './client.js';
 import { hashPassword } from '../lib/crypto.js';
 import { id, initialsOf, normalizeEmail } from '../lib/ids.js';
-import { isoDate } from '../lib/time.js';
+import { isValidTimeZone, isoDate } from '../lib/time.js';
 
 const Name = z.string().trim().min(1).max(160);
 const Slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
@@ -13,9 +13,7 @@ const BootstrapInput = z.object({
   slug: Slug,
   legalName: Name,
   displayName: Name,
-  timezone: z.string().refine((value) => {
-    try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; }
-  }, 'Use an IANA timezone.'),
+  timezone: z.string().refine(isValidTimeZone, 'Use an IANA timezone.'),
   owner: z.object({ name: Name, email: z.string().trim().email(), password: z.string().min(12).max(128) }).strict(),
   branch: z.object({
     name: Name, slug: Slug, addressLine: Name, city: Name,

@@ -1,12 +1,13 @@
 import { PhotosSection } from './progress/PhotosSection';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { useCopy } from '../lib/store';
 import { useUnits, type Units } from '../lib/preferences';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
   Bar,
+  Button,
   Chip,
   Display,
   EmptyState,
@@ -106,6 +107,7 @@ export default function ProgressScreen() {
             title="Could not load your progress"
             body="Your logged sessions are safe on this phone and on the server."
             onRetry={() => void progress.refetch()}
+            requestId={progress.error instanceof ApiError ? progress.error.requestId : undefined}
           />
         </Stack>
       </ScreenBody>
@@ -198,6 +200,16 @@ export default function ProgressScreen() {
                             Last worked {selected.lastWorkedLabel}
                           </p>
                         </Panel>
+                      ) : recovery.isLoading ? (
+                        <Skeleton className="h-24 w-full" />
+                      ) : recovery.error ? (
+                        // A failed estimate is not "nothing logged".
+                        <div className="flex flex-col items-start gap-2">
+                          <p className="text-[12px] text-foam-65">Could not load the recovery estimate.</p>
+                          <Button variant="outline" size="sm" onClick={() => void recovery.refetch()}>
+                            Try again
+                          </Button>
+                        </div>
                       ) : (
                         <p className="text-[12px] text-foam-45">No sets logged yet.</p>
                       )}
@@ -212,7 +224,17 @@ export default function ProgressScreen() {
               {/* Personal records */}
               <div>
                 <SectionRule>{copy('prTitle')}</SectionRule>
-                {records.data && records.data.items.length > 0 ? (
+                {records.isLoading ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : records.error ? (
+                  // A failed load is not "no records yet".
+                  <ErrorState
+                    title="Could not load your records"
+                    body="Your records are safe on the server. Try again in a moment."
+                    onRetry={() => void records.refetch()}
+                    requestId={records.error instanceof ApiError ? records.error.requestId : undefined}
+                  />
+                ) : records.data && records.data.items.length > 0 ? (
                   <div className="flex flex-col gap-2">
                     {records.data.items.slice(0, 6).map((pr) => (
                       <div

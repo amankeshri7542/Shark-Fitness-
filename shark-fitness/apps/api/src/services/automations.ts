@@ -1,23 +1,6 @@
 import { and, desc, eq, gte, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import type { BranchState } from '@shark/contracts';
-import {
-  TRIGGERS,
-  TENANT_STATUSES,
-  branchTrades,
-  dedupeKey,
-  decideSend,
-  estimateCostMinor,
-  inQuietHours,
-  isMetered,
-  matches,
-  renderTemplate,
-  templateVariables,
-  triggerSpec,
-  validateConditions,
-  type Condition,
-  type SendFacts,
-  type TenantStatus,
-} from '@shark/domain';
+import { TRIGGERS, TENANT_STATUSES, branchTrades, dedupeKey, decideSend, estimateCostMinor, inQuietHours, isMetered, matches, renderTemplate, templateVariables, triggerSpec, validateConditions, type Condition, type SendFacts, type TenantStatus, formatMoney } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
 import { audit } from '../lib/audit.js';
 import { conflict, invalid, notFound, precondition } from '../lib/errors.js';
@@ -277,7 +260,7 @@ export function audienceFor(tenantId: string, trigger: string, atMs: number, sco
       if (!subject) continue;
       const amountDue = row.payment.amountMinor;
       subject.occurrenceId = row.payment.id;
-      subject.variables = { ...subject.variables, amountDue: (amountDue / 100).toFixed(2), invoiceNumber: row.invoice.number, graceEndsOn: row.invoice.dueOn };
+      subject.variables = { ...subject.variables, amountDue: formatMoney(amountDue, row.invoice.currency), invoiceNumber: row.invoice.number, graceEndsOn: row.invoice.dueOn };
       subject.facts = { ...subject.facts, amountDue };
       out.push(subject);
     }

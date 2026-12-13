@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatDate, formatMoney, formatTime } from '@shark/domain/format';
 import { api, idempotencyKey } from '../lib/api';
 import { ApiError } from '../lib/api';
+import { useMemberTimeZone } from '../lib/store';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import { Sheet } from '../ui/Sheet';
 import {
@@ -79,7 +81,8 @@ interface SchedulePayload {
   items: Session[];
 }
 
-const rupees = (minor: number): string => `₹${(minor / 100).toLocaleString('en-IN')}`;
+/** A drop-in price tag: whole rupees drop the `.00`. */
+const rupees = (minor: number): string => formatMoney(minor, 'INR', { dropZeroDecimals: true });
 
 export default function BookScreen() {
   const queryClient = useQueryClient();
@@ -488,9 +491,10 @@ function DropInSheet({ session, busy, onConfirm, onClose }: {
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const timeZone = useMemberTimeZone();
   const price = session.eligibility.dropInPriceMinor ?? 0;
   const deadline = session.eligibility.cancelDeadlineAt
-    ? new Date(session.eligibility.cancelDeadlineAt).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+    ? `${formatDate(session.eligibility.cancelDeadlineAt, timeZone, 'dayOfWeek')}, ${formatTime(session.eligibility.cancelDeadlineAt, timeZone, '12h')}`
     : null;
   return (
     <Sheet label="Book with a drop-in fee" onClose={onClose}>

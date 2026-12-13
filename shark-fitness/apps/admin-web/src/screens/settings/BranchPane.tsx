@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { BranchDetail, BranchState, Consequence, DayHours, WeekHours } from '@shark/contracts';
+import { formatDate } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
 import { Button, Chip, Field, Label, Panel, SelectField, Table, TableScroll, TD, TH, THead, TR, cx } from '../../ui/console';
 import { ConsequenceDialog, SettingRow, SettingsSection, consequencesOf, useDraft } from './shared';
@@ -135,7 +136,7 @@ function Lifecycle({
           {branch.stateNote ? (
             <p className="mt-1 font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
               {branch.stateNote}
-              {branch.stateChangedAt ? ` · ${new Date(branch.stateChangedAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}` : ''}
+              {branch.stateChangedAt ? ` · ${formatDate(branch.stateChangedAt, branch.timezone)}` : ''}
             </p>
           ) : null}
         </div>

@@ -1,6 +1,8 @@
 import { parseRuntimeConfig, runtimeConfig, type OtpConfig, type RuntimeConfig } from '../lib/config.js';
 import { AppError } from '../lib/errors.js';
 import { basicAuth, providerPost } from '../lib/provider-http.js';
+import { log } from '../lib/observability.js';
+import { redactSensitiveText } from '../lib/redaction.js';
 
 /**
  * Delivers sign-in codes. One sender per channel, chosen at startup from the
@@ -37,12 +39,15 @@ export const otpText = (m: OtpMessage) =>
 
 async function post(fetchFn: FetchFn, provider: string, url: string, init: RequestInit): Promise<void> {
   const response = await providerPost(fetchFn, url, init);
+  // Through `log`, which redacts: a provider's error text routinely repeats
+  // the recipient ("The 'To' number +91… is not valid") and a transport error
+  // can carry the request URL, code included (P09-SEC-03).
   if (response.status === 0) {
-    console.error(`[otp] ${provider} request failed: ${response.text}`);
+    log('error', 'otp_provider_unreachable', { provider, detail: response.text });
     throw deliveryFailed();
   }
   if (response.status < 200 || response.status >= 300) {
-    console.error(`[otp] ${provider} rejected the message (${response.status}): ${response.text.slice(0, 300)}`);
+    log('error', 'otp_provider_rejected', { provider, status: response.status, detail: response.text.slice(0, 300) });
     throw deliveryFailed();
   }
 }
@@ -57,8 +62,11 @@ export function logSender(isProduction: boolean = runtimeConfig.isProduction): O
   return {
     name: 'log',
     async send(m) {
+      // Development prints the code (that is the point of this sender);
+      // production must not write either the code or the person's address.
       const shown = printCode ? m.code : '(hidden in production)';
-      console.log(`[otp] ${m.channel} code for ${m.to}: ${shown}`);
+      const to = printCode ? m.to : redactSensitiveText(m.to);
+      console.log(`[otp] ${m.channel} code for ${to}: ${shown}`);
     },
   };
 }

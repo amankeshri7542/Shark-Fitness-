@@ -13,6 +13,9 @@
     "og-image": "node scripts/og-image.mjs",
     "budgets": "WEBSITE_BUILD_REQUIRED=true vitest run src/built-site.test.ts"
   },
+  "dependencies": {
+    "@shark/domain": "workspace:*"
+  },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@fontsource/anton": "5.3.0",

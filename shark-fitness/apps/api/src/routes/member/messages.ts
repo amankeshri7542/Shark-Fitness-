@@ -6,9 +6,10 @@ import { channels } from '@shark/contracts';
 import { scanForSafety, type SafetySignal } from '@shark/domain';
 import { db, schema, transact } from '../../db/client.js';
 import { ctxOf, rateLimit } from '../../middleware/index.js';
+import { streamedBodyLimit } from '../../middleware/body-limit.js';
 import { audit } from '../../lib/audit.js';
 import { emit } from '../../lib/events.js';
-import { AppError, conflict, invalid, notFound, precondition } from '../../lib/errors.js';
+import { conflict, invalid, notFound, precondition } from '../../lib/errors.js';
 import { id, initialsOf } from '../../lib/ids.js';
 import { MINUTE, isoDate, localMinutes, now, relativeTime } from '../../lib/time.js';
 import { RESPONSE_MINUTES, promisedMinutes, responseDeadline } from '../../services/support.js';
@@ -24,7 +25,6 @@ import {
 } from '../../services/messaging.js';
 import { engagementSettings } from '../../services/engagement-settings.js';
 import { queueNotification } from '../../services/notifications/service.js';
-import { bodyLimit } from 'hono/body-limit';
 import { ATTACHMENT_MAX_BYTES } from '../../lib/media-storage.js';
 
 export const messagesRoutes = new Hono();
@@ -342,6 +342,7 @@ messagesRoutes.get('/tickets', (c) => {
   const ctx = ctxOf(c);
   const memberId = ctx.memberId!;
   const at = now();
+  const { branch } = memberAndBranch(memberId);
 
   const rows = db
     .select()
@@ -369,9 +370,9 @@ messagesRoutes.get('/tickets', (c) => {
       state: t.state,
       escalated: t.escalated,
       openedAt: new Date(t.openedAt).toISOString(),
-      openedRelative: relativeTime(t.openedAt),
+      openedRelative: relativeTime(t.openedAt, at, branch.timezone),
       lastUpdateAt: new Date(t.lastUpdateAt).toISOString(),
-      lastUpdateRelative: relativeTime(t.lastUpdateAt),
+      lastUpdateRelative: relativeTime(t.lastUpdateAt, at, branch.timezone),
       slaDueAt: t.slaDueAt === null ? null : new Date(t.slaDueAt).toISOString(),
       slaState: sla.state,
       slaLabel: sla.label,
@@ -690,7 +691,7 @@ messagesRoutes.get('/', (c) => {
       lastMessage: last?.body ?? 'No messages yet.',
       lastMessageFromMe: last ? last.senderUserId === ctx.userId : false,
       lastMessageAt: new Date(last?.createdAt ?? conversation.lastMessageAt).toISOString(),
-      lastMessageRelative: relativeTime(last?.createdAt ?? conversation.lastMessageAt),
+      lastMessageRelative: relativeTime(last?.createdAt ?? conversation.lastMessageAt, at, branch.timezone),
       lastMessageFlagged: last?.safetyFlagged ?? false,
       unread: unreadCount(conversation.id, ctx.userId),
       muted: conversation.muted,
@@ -1001,7 +1002,7 @@ messagesRoutes.get('/:conversationId', validate('query', ThreadQuery), (c) => {
     fromMe: m.senderUserId === ctx.userId,
     body: m.body,
     createdAt: new Date(m.createdAt).toISOString(),
-    relativeTime: relativeTime(m.createdAt),
+    relativeTime: relativeTime(m.createdAt, at, branch.timezone),
     state: m.senderUserId === ctx.userId ? (m.readAt ? 'read' : 'sent') : m.state,
     // An attachment with no url never made it to storage. The thread says so
     // rather than rendering a dead link (UX-M12 "failed attachment").
@@ -1135,7 +1136,7 @@ messagesRoutes.post('/:conversationId', messageWriteTenantLimit, messageWriteAct
         fromMe: true,
         body: existing.body,
         createdAt: new Date(existing.createdAt).toISOString(),
-        relativeTime: relativeTime(existing.createdAt),
+        relativeTime: relativeTime(existing.createdAt, at, branch.timezone),
         state: existing.readAt ? 'read' : 'sent',
         attachments: [
           ...existing.attachments.map((a) => ({ ...a, failed: !a.url })),
@@ -1272,7 +1273,7 @@ messagesRoutes.post('/:conversationId', messageWriteTenantLimit, messageWriteAct
         fromMe: true,
         body: input.body,
         createdAt: new Date(at).toISOString(),
-        relativeTime: relativeTime(at),
+        relativeTime: relativeTime(at, at, branch.timezone),
         state: 'sent',
         attachments: attachmentsByMessage([messageId], at).get(messageId) ?? [],
         clientId: input.clientId,
@@ -1295,12 +1296,9 @@ messagesRoutes.post('/:conversationId', messageWriteTenantLimit, messageWriteAct
 messagesRoutes.post(
   '/:conversationId/attachments',
   messageWriteActorLimit,
-  bodyLimit({
-    maxSize: ATTACHMENT_MAX_BYTES + 64 * 1024,
-    onError: () => {
-      throw new AppError('PAYLOAD_TOO_LARGE', 'That file is over 10 MB. Send a smaller photo or a PDF under 10 MB.');
-    },
-  }),
+  // Over the cap is a 413 even though the handler's parseBody() turns any read failure into
+  // null and a 422: errorHandler answers with the cap's refusal (middleware/body-limit.ts).
+  streamedBodyLimit({ maxSize: ATTACHMENT_MAX_BYTES + 64 * 1024, message: 'That file is over 10 MB. Send a smaller photo or a PDF under 10 MB.' }),
   async (c) => {
     const ctx = ctxOf(c);
     const memberId = ctx.memberId!;

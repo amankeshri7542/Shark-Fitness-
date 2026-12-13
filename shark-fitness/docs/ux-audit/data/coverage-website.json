@@ -1,0 +1,696 @@
+[
+  {
+    "app": "website",
+    "slug": "home",
+    "title": "Home",
+    "screen": "WEB",
+    "path": "/",
+    "finalUrl": "/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/home/1440x900-dark.png",
+      "screens/website/home/1024x768-dark.png",
+      "screens/website/home/768x1024-dark.png",
+      "screens/website/home/390x844-dark.png",
+      "screens/website/home/360x800-dark.png"
+    ],
+    "h1": [
+      "Train where someone notices."
+    ],
+    "documentTitle": "Shark Fitness: gyms in Koramangala, Indiranagar and HSR Layout",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "plans",
+    "title": "Plans",
+    "screen": "WEB",
+    "path": "/plans/",
+    "finalUrl": "/plans/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/plans/1440x900-dark.png",
+      "screens/website/plans/1024x768-dark.png",
+      "screens/website/plans/768x1024-dark.png",
+      "screens/website/plans/390x844-dark.png",
+      "screens/website/plans/360x800-dark.png"
+    ],
+    "h1": [
+      "Plans and prices"
+    ],
+    "documentTitle": "Plans and prices | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "classes",
+    "title": "Classes",
+    "screen": "WEB",
+    "path": "/classes/",
+    "finalUrl": "/classes/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/classes/1440x900-dark.png",
+      "screens/website/classes/1024x768-dark.png",
+      "screens/website/classes/768x1024-dark.png",
+      "screens/website/classes/390x844-dark.png",
+      "screens/website/classes/360x800-dark.png"
+    ],
+    "h1": [
+      "Classes and timetable"
+    ],
+    "documentTitle": "Classes and timetable | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "coaches",
+    "title": "Coaches",
+    "screen": "WEB",
+    "path": "/coaches/",
+    "finalUrl": "/coaches/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/coaches/1440x900-dark.png",
+      "screens/website/coaches/1024x768-dark.png",
+      "screens/website/coaches/768x1024-dark.png",
+      "screens/website/coaches/390x844-dark.png",
+      "screens/website/coaches/360x800-dark.png"
+    ],
+    "h1": [
+      "Coaches"
+    ],
+    "documentTitle": "Coaches | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "locations",
+    "title": "Locations",
+    "screen": "WEB",
+    "path": "/locations/",
+    "finalUrl": "/locations/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/locations/1440x900-dark.png",
+      "screens/website/locations/1024x768-dark.png",
+      "screens/website/locations/768x1024-dark.png",
+      "screens/website/locations/390x844-dark.png",
+      "screens/website/locations/360x800-dark.png"
+    ],
+    "h1": [
+      "Locations"
+    ],
+    "documentTitle": "Locations | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "location-koramangala",
+    "title": "Location: Koramangala",
+    "screen": "WEB",
+    "path": "/locations/koramangala/",
+    "finalUrl": "/locations/koramangala/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/location-koramangala/1440x900-dark.png",
+      "screens/website/location-koramangala/1024x768-dark.png",
+      "screens/website/location-koramangala/768x1024-dark.png",
+      "screens/website/location-koramangala/390x844-dark.png",
+      "screens/website/location-koramangala/360x800-dark.png"
+    ],
+    "h1": [
+      "Koramangala"
+    ],
+    "documentTitle": "Gym in Koramangala, Bengaluru | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "location-indiranagar",
+    "title": "Location: Indiranagar",
+    "screen": "WEB",
+    "path": "/locations/indiranagar/",
+    "finalUrl": "/locations/indiranagar/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/location-indiranagar/1440x900-dark.png",
+      "screens/website/location-indiranagar/1024x768-dark.png",
+      "screens/website/location-indiranagar/768x1024-dark.png",
+      "screens/website/location-indiranagar/390x844-dark.png",
+      "screens/website/location-indiranagar/360x800-dark.png"
+    ],
+    "h1": [
+      "Indiranagar"
+    ],
+    "documentTitle": "Gym in Indiranagar, Bengaluru | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "location-hsr",
+    "title": "Location: HSR Layout",
+    "screen": "WEB",
+    "path": "/locations/hsr/",
+    "finalUrl": "/locations/hsr/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/location-hsr/1440x900-dark.png",
+      "screens/website/location-hsr/1024x768-dark.png",
+      "screens/website/location-hsr/768x1024-dark.png",
+      "screens/website/location-hsr/390x844-dark.png",
+      "screens/website/location-hsr/360x800-dark.png"
+    ],
+    "h1": [
+      "HSR Layout"
+    ],
+    "documentTitle": "Gym in HSR Layout, Bengaluru | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "free-trial",
+    "title": "Free trial",
+    "screen": "WEB",
+    "path": "/free-trial/",
+    "finalUrl": "/free-trial/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/free-trial/1440x900-dark.png",
+      "screens/website/free-trial/1024x768-dark.png",
+      "screens/website/free-trial/768x1024-dark.png",
+      "screens/website/free-trial/390x844-dark.png",
+      "screens/website/free-trial/360x800-dark.png"
+    ],
+    "h1": [
+      "Free trial week"
+    ],
+    "documentTitle": "Book a free trial week | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "about",
+    "title": "About",
+    "screen": "WEB",
+    "path": "/about/",
+    "finalUrl": "/about/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/about/1440x900-dark.png",
+      "screens/website/about/1024x768-dark.png",
+      "screens/website/about/768x1024-dark.png",
+      "screens/website/about/390x844-dark.png",
+      "screens/website/about/360x800-dark.png"
+    ],
+    "h1": [
+      "About Shark Fitness"
+    ],
+    "documentTitle": "About us | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "faq",
+    "title": "FAQ",
+    "screen": "WEB",
+    "path": "/faq/",
+    "finalUrl": "/faq/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/faq/1440x900-dark.png",
+      "screens/website/faq/1024x768-dark.png",
+      "screens/website/faq/768x1024-dark.png",
+      "screens/website/faq/390x844-dark.png",
+      "screens/website/faq/360x800-dark.png"
+    ],
+    "h1": [
+      "Questions, answered"
+    ],
+    "documentTitle": "Frequently asked questions | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "contact",
+    "title": "Contact",
+    "screen": "WEB",
+    "path": "/contact/",
+    "finalUrl": "/contact/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/contact/1440x900-dark.png",
+      "screens/website/contact/1024x768-dark.png",
+      "screens/website/contact/768x1024-dark.png",
+      "screens/website/contact/390x844-dark.png",
+      "screens/website/contact/360x800-dark.png"
+    ],
+    "h1": [
+      "Contact us"
+    ],
+    "documentTitle": "Contact us | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "privacy",
+    "title": "Privacy notice",
+    "screen": "WEB",
+    "path": "/privacy/",
+    "finalUrl": "/privacy/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/privacy/1440x900-dark.png",
+      "screens/website/privacy/1024x768-dark.png",
+      "screens/website/privacy/768x1024-dark.png",
+      "screens/website/privacy/390x844-dark.png",
+      "screens/website/privacy/360x800-dark.png"
+    ],
+    "h1": [
+      "Privacy notice"
+    ],
+    "documentTitle": "Privacy notice | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "terms",
+    "title": "Terms",
+    "screen": "WEB",
+    "path": "/terms/",
+    "finalUrl": "/terms/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/terms/1440x900-dark.png",
+      "screens/website/terms/1024x768-dark.png",
+      "screens/website/terms/768x1024-dark.png",
+      "screens/website/terms/390x844-dark.png",
+      "screens/website/terms/360x800-dark.png"
+    ],
+    "h1": [
+      "Terms"
+    ],
+    "documentTitle": "Terms of membership and website use | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "not-found",
+    "title": "Not found (404)",
+    "screen": "WEB",
+    "path": "/no-such-page/",
+    "finalUrl": "/no-such-page/",
+    "variant": "dark",
+    "screenshots": [
+      "screens/website/not-found/1440x900-dark.png",
+      "screens/website/not-found/1024x768-dark.png",
+      "screens/website/not-found/768x1024-dark.png",
+      "screens/website/not-found/390x844-dark.png",
+      "screens/website/not-found/360x800-dark.png"
+    ],
+    "h1": [
+      "Nothing at this depth."
+    ],
+    "documentTitle": "Page not found | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "app": "website",
+    "slug": "home",
+    "title": "Home",
+    "screen": "WEB",
+    "path": "/",
+    "finalUrl": "/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/home/1440x900-light.png",
+      "screens/website/home/1024x768-light.png",
+      "screens/website/home/768x1024-light.png",
+      "screens/website/home/390x844-light.png",
+      "screens/website/home/360x800-light.png"
+    ],
+    "h1": [
+      "Train where someone notices."
+    ],
+    "documentTitle": "Shark Fitness: gyms in Koramangala, Indiranagar and HSR Layout",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "plans",
+    "title": "Plans",
+    "screen": "WEB",
+    "path": "/plans/",
+    "finalUrl": "/plans/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/plans/1440x900-light.png",
+      "screens/website/plans/1024x768-light.png",
+      "screens/website/plans/768x1024-light.png",
+      "screens/website/plans/390x844-light.png",
+      "screens/website/plans/360x800-light.png"
+    ],
+    "h1": [
+      "Plans and prices"
+    ],
+    "documentTitle": "Plans and prices | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "classes",
+    "title": "Classes",
+    "screen": "WEB",
+    "path": "/classes/",
+    "finalUrl": "/classes/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/classes/1440x900-light.png",
+      "screens/website/classes/1024x768-light.png",
+      "screens/website/classes/768x1024-light.png",
+      "screens/website/classes/390x844-light.png",
+      "screens/website/classes/360x800-light.png"
+    ],
+    "h1": [
+      "Classes and timetable"
+    ],
+    "documentTitle": "Classes and timetable | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "coaches",
+    "title": "Coaches",
+    "screen": "WEB",
+    "path": "/coaches/",
+    "finalUrl": "/coaches/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/coaches/1440x900-light.png",
+      "screens/website/coaches/1024x768-light.png",
+      "screens/website/coaches/768x1024-light.png",
+      "screens/website/coaches/390x844-light.png",
+      "screens/website/coaches/360x800-light.png"
+    ],
+    "h1": [
+      "Coaches"
+    ],
+    "documentTitle": "Coaches | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "locations",
+    "title": "Locations",
+    "screen": "WEB",
+    "path": "/locations/",
+    "finalUrl": "/locations/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/locations/1440x900-light.png",
+      "screens/website/locations/1024x768-light.png",
+      "screens/website/locations/768x1024-light.png",
+      "screens/website/locations/390x844-light.png",
+      "screens/website/locations/360x800-light.png"
+    ],
+    "h1": [
+      "Locations"
+    ],
+    "documentTitle": "Locations | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "location-koramangala",
+    "title": "Location: Koramangala",
+    "screen": "WEB",
+    "path": "/locations/koramangala/",
+    "finalUrl": "/locations/koramangala/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/location-koramangala/1440x900-light.png",
+      "screens/website/location-koramangala/1024x768-light.png",
+      "screens/website/location-koramangala/768x1024-light.png",
+      "screens/website/location-koramangala/390x844-light.png",
+      "screens/website/location-koramangala/360x800-light.png"
+    ],
+    "h1": [
+      "Koramangala"
+    ],
+    "documentTitle": "Gym in Koramangala, Bengaluru | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "location-indiranagar",
+    "title": "Location: Indiranagar",
+    "screen": "WEB",
+    "path": "/locations/indiranagar/",
+    "finalUrl": "/locations/indiranagar/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/location-indiranagar/1440x900-light.png",
+      "screens/website/location-indiranagar/1024x768-light.png",
+      "screens/website/location-indiranagar/768x1024-light.png",
+      "screens/website/location-indiranagar/390x844-light.png",
+      "screens/website/location-indiranagar/360x800-light.png"
+    ],
+    "h1": [
+      "Indiranagar"
+    ],
+    "documentTitle": "Gym in Indiranagar, Bengaluru | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "location-hsr",
+    "title": "Location: HSR Layout",
+    "screen": "WEB",
+    "path": "/locations/hsr/",
+    "finalUrl": "/locations/hsr/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/location-hsr/1440x900-light.png",
+      "screens/website/location-hsr/1024x768-light.png",
+      "screens/website/location-hsr/768x1024-light.png",
+      "screens/website/location-hsr/390x844-light.png",
+      "screens/website/location-hsr/360x800-light.png"
+    ],
+    "h1": [
+      "HSR Layout"
+    ],
+    "documentTitle": "Gym in HSR Layout, Bengaluru | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "free-trial",
+    "title": "Free trial",
+    "screen": "WEB",
+    "path": "/free-trial/",
+    "finalUrl": "/free-trial/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/free-trial/1440x900-light.png",
+      "screens/website/free-trial/1024x768-light.png",
+      "screens/website/free-trial/768x1024-light.png",
+      "screens/website/free-trial/390x844-light.png",
+      "screens/website/free-trial/360x800-light.png"
+    ],
+    "h1": [
+      "Free trial week"
+    ],
+    "documentTitle": "Book a free trial week | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "about",
+    "title": "About",
+    "screen": "WEB",
+    "path": "/about/",
+    "finalUrl": "/about/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/about/1440x900-light.png",
+      "screens/website/about/1024x768-light.png",
+      "screens/website/about/768x1024-light.png",
+      "screens/website/about/390x844-light.png",
+      "screens/website/about/360x800-light.png"
+    ],
+    "h1": [
+      "About Shark Fitness"
+    ],
+    "documentTitle": "About us | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "faq",
+    "title": "FAQ",
+    "screen": "WEB",
+    "path": "/faq/",
+    "finalUrl": "/faq/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/faq/1440x900-light.png",
+      "screens/website/faq/1024x768-light.png",
+      "screens/website/faq/768x1024-light.png",
+      "screens/website/faq/390x844-light.png",
+      "screens/website/faq/360x800-light.png"
+    ],
+    "h1": [
+      "Questions, answered"
+    ],
+    "documentTitle": "Frequently asked questions | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "contact",
+    "title": "Contact",
+    "screen": "WEB",
+    "path": "/contact/",
+    "finalUrl": "/contact/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/contact/1440x900-light.png",
+      "screens/website/contact/1024x768-light.png",
+      "screens/website/contact/768x1024-light.png",
+      "screens/website/contact/390x844-light.png",
+      "screens/website/contact/360x800-light.png"
+    ],
+    "h1": [
+      "Contact us"
+    ],
+    "documentTitle": "Contact us | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "privacy",
+    "title": "Privacy notice",
+    "screen": "WEB",
+    "path": "/privacy/",
+    "finalUrl": "/privacy/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/privacy/1440x900-light.png",
+      "screens/website/privacy/1024x768-light.png",
+      "screens/website/privacy/768x1024-light.png",
+      "screens/website/privacy/390x844-light.png",
+      "screens/website/privacy/360x800-light.png"
+    ],
+    "h1": [
+      "Privacy notice"
+    ],
+    "documentTitle": "Privacy notice | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "terms",
+    "title": "Terms",
+    "screen": "WEB",
+    "path": "/terms/",
+    "finalUrl": "/terms/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/terms/1440x900-light.png",
+      "screens/website/terms/1024x768-light.png",
+      "screens/website/terms/768x1024-light.png",
+      "screens/website/terms/390x844-light.png",
+      "screens/website/terms/360x800-light.png"
+    ],
+    "h1": [
+      "Terms"
+    ],
+    "documentTitle": "Terms of membership and website use | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": []
+  },
+  {
+    "app": "website",
+    "slug": "not-found",
+    "title": "Not found (404)",
+    "screen": "WEB",
+    "path": "/no-such-page/",
+    "finalUrl": "/no-such-page/",
+    "variant": "light",
+    "screenshots": [
+      "screens/website/not-found/1440x900-light.png",
+      "screens/website/not-found/1024x768-light.png",
+      "screens/website/not-found/768x1024-light.png",
+      "screens/website/not-found/390x844-light.png",
+      "screens/website/not-found/360x800-light.png"
+    ],
+    "h1": [
+      "Nothing at this depth."
+    ],
+    "documentTitle": "Page not found | Shark Fitness",
+    "mains": 1,
+    "skipLink": true,
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+]

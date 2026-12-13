@@ -1,5 +1,6 @@
 import type { PublicClasses } from '@shark/contracts';
-import { SPOTS_LABEL, clock12, getJson, shortDay } from './api';
+import { formatCalendarDate, formatClock } from '@shark/domain/format';
+import { SPOTS_LABEL, getJson } from './api';
 
 /**
  * "This week" on the Classes page: the next seven days for one branch with
@@ -36,7 +37,7 @@ export function mountLiveClasses(root: HTMLElement): void {
       const section = document.createElement('section');
       section.className = 'cell day';
       const heading = document.createElement('h3');
-      heading.textContent = shortDay(date);
+      heading.textContent = formatCalendarDate(date, 'weekday');
       const list = document.createElement('ul');
       list.className = 'slots';
       for (const item of items) {
@@ -44,7 +45,7 @@ export function mountLiveClasses(root: HTMLElement): void {
         row.className = 'slot';
         const time = document.createElement('time');
         time.dateTime = item.startsAt;
-        time.textContent = clock12(item.startTime);
+        time.textContent = formatClock(item.startTime, '12h');
         const body = document.createElement('div');
         const name = document.createElement('strong');
         name.textContent = item.name;

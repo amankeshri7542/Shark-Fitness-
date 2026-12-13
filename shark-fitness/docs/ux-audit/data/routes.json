@@ -1,0 +1,782 @@
+{
+  "scope": {
+    "viewports": [
+      "1440x900",
+      "1024x768",
+      "768x1024",
+      "390x844",
+      "360x800"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ]
+  },
+  "routes": [
+    {
+      "app": "website",
+      "slug": "home",
+      "path": "/",
+      "title": "Home",
+      "screen": "WEB",
+      "key": true,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "plans",
+      "path": "/plans/",
+      "title": "Plans",
+      "screen": "WEB",
+      "key": true,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "classes",
+      "path": "/classes/",
+      "title": "Classes",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "coaches",
+      "path": "/coaches/",
+      "title": "Coaches",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "locations",
+      "path": "/locations/",
+      "title": "Locations",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "location-koramangala",
+      "path": "/locations/koramangala/",
+      "title": "Location: Koramangala",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "location-indiranagar",
+      "path": "/locations/indiranagar/",
+      "title": "Location: Indiranagar",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "location-hsr",
+      "path": "/locations/hsr/",
+      "title": "Location: HSR Layout",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "free-trial",
+      "path": "/free-trial/",
+      "title": "Free trial",
+      "screen": "WEB",
+      "key": true,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "about",
+      "path": "/about/",
+      "title": "About",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "faq",
+      "path": "/faq/",
+      "title": "FAQ",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "contact",
+      "path": "/contact/",
+      "title": "Contact",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "privacy",
+      "path": "/privacy/",
+      "title": "Privacy notice",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "terms",
+      "path": "/terms/",
+      "title": "Terms",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "website",
+      "slug": "not-found",
+      "path": "/no-such-page/",
+      "title": "Not found (404)",
+      "screen": "WEB",
+      "key": false,
+      "public": true
+    },
+    {
+      "app": "member",
+      "slug": "sign-in",
+      "path": "/app/sign-in",
+      "title": "Sign in",
+      "screen": "UX-M01",
+      "key": true,
+      "public": true
+    },
+    {
+      "app": "member",
+      "slug": "home",
+      "path": "/app/",
+      "title": "Home",
+      "screen": "UX-M02",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "pass",
+      "path": "/app/pass",
+      "title": "Gym pass",
+      "screen": "UX-M03",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "book",
+      "path": "/app/book",
+      "title": "Book",
+      "screen": "UX-M04",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "workout",
+      "path": "/app/workout",
+      "title": "Active workout",
+      "screen": "UX-M05",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "workout-freestyle",
+      "path": "/app/workout?mode=freestyle",
+      "title": "Freestyle workout",
+      "screen": "UX-M05",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "summary",
+      "path": "/app/workout/summary/:workout",
+      "title": "Workout summary",
+      "screen": "UX-M06",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "train",
+      "path": "/app/train",
+      "title": "Train (plan)",
+      "screen": "UX-M07",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "exercise",
+      "path": "/app/train/exercise/:exercise",
+      "title": "Exercise detail",
+      "screen": "UX-M07",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "progress",
+      "path": "/app/progress",
+      "title": "Progress",
+      "screen": "UX-M08",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "habits",
+      "path": "/app/habits",
+      "title": "Habits",
+      "screen": "UX-M09",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "challenge",
+      "path": "/app/pack/challenge/:challenge",
+      "title": "Challenge",
+      "screen": "UX-M10",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "pack",
+      "path": "/app/pack",
+      "title": "Community (Pack)",
+      "screen": "UX-M11",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "messages",
+      "path": "/app/messages",
+      "title": "Messages",
+      "screen": "UX-M12",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "message-new",
+      "path": "/app/messages/new",
+      "title": "New message",
+      "screen": "UX-M12",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "conversation",
+      "path": "/app/messages/:conversation",
+      "title": "Conversation",
+      "screen": "UX-M12",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "help",
+      "path": "/app/help",
+      "title": "Help and support",
+      "screen": "UX-M12",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "library",
+      "path": "/app/library",
+      "title": "Library",
+      "screen": "UX-M13",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "profile",
+      "path": "/app/profile",
+      "title": "Profile and settings",
+      "screen": "UX-M14",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "notifications",
+      "path": "/app/notifications",
+      "title": "Notifications",
+      "screen": "UX-M14",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "member",
+      "slug": "billing",
+      "path": "/app/billing",
+      "title": "Billing",
+      "screen": "UX-M14 / PF-BILL",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "sign-in",
+      "path": "/admin/sign-in",
+      "title": "Sign in",
+      "screen": "Console auth",
+      "key": true,
+      "public": true
+    },
+    {
+      "app": "admin",
+      "slug": "command-center",
+      "path": "/admin/",
+      "title": "Command Center",
+      "screen": "UX-A01",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "leads",
+      "path": "/admin/leads",
+      "title": "Leads",
+      "screen": "UX-A02",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "lead-detail",
+      "path": "/admin/leads/:lead",
+      "title": "Lead detail",
+      "screen": "UX-A03",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "members",
+      "path": "/admin/members",
+      "title": "Members",
+      "screen": "UX-A04",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "member-detail",
+      "path": "/admin/members/:member",
+      "title": "Member 360",
+      "screen": "UX-A05",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "plans",
+      "path": "/admin/plans",
+      "title": "Plans",
+      "screen": "UX-A06",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "billing",
+      "path": "/admin/billing",
+      "title": "Billing",
+      "screen": "UX-A07",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "floor",
+      "path": "/admin/floor",
+      "title": "Floor",
+      "screen": "UX-A08",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "schedule",
+      "path": "/admin/schedule?tab=day",
+      "title": "Schedule: day",
+      "screen": "UX-A09",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "schedule-series",
+      "path": "/admin/schedule?tab=series",
+      "title": "Schedule: series",
+      "screen": "UX-A09",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "staff",
+      "path": "/admin/staff?tab=directory",
+      "title": "Staff: directory",
+      "screen": "UX-A10",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "staff-commission",
+      "path": "/admin/staff?tab=commission",
+      "title": "Staff: commission",
+      "screen": "UX-A10",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "staff-detail",
+      "path": "/admin/staff/:staff",
+      "title": "Staff detail",
+      "screen": "UX-A10",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "training",
+      "path": "/admin/training",
+      "title": "Training: programs",
+      "screen": "UX-A11",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "training-builder",
+      "path": "/admin/training/:program",
+      "title": "Program builder",
+      "screen": "UX-A11",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "automations",
+      "path": "/admin/automations?tab=rules",
+      "title": "Automations: rules",
+      "screen": "UX-A12",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "automations-templates",
+      "path": "/admin/automations?tab=templates",
+      "title": "Automations: templates",
+      "screen": "UX-A12",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "automations-runs",
+      "path": "/admin/automations?tab=runs",
+      "title": "Automations: runs",
+      "screen": "UX-A12",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "reports-revenue",
+      "path": "/admin/reports?tab=revenue",
+      "title": "Reports: revenue",
+      "screen": "UX-A13",
+      "key": true,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "reports-membership",
+      "path": "/admin/reports?tab=membership",
+      "title": "Reports: membership",
+      "screen": "UX-A13",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "reports-attendance",
+      "path": "/admin/reports?tab=attendance",
+      "title": "Reports: attendance",
+      "screen": "UX-A13",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "reports-trainer",
+      "path": "/admin/reports?tab=trainer",
+      "title": "Reports: trainer",
+      "screen": "UX-A13",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "reports-retention",
+      "path": "/admin/reports?tab=retention",
+      "title": "Reports: retention",
+      "screen": "UX-A13",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "store-register",
+      "path": "/admin/store?tab=register&window=30d",
+      "title": "Store: register",
+      "screen": "UX-A14",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "store-inventory",
+      "path": "/admin/store?tab=inventory&window=30d",
+      "title": "Store: inventory",
+      "screen": "UX-A14",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "store-orders",
+      "path": "/admin/store?tab=orders&window=30d",
+      "title": "Store: orders",
+      "screen": "UX-A14",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "store-transfers",
+      "path": "/admin/store?tab=transfers&window=30d",
+      "title": "Store: transfers",
+      "screen": "UX-A14",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "store-insights",
+      "path": "/admin/store?tab=insights&window=30d",
+      "title": "Store: insights",
+      "screen": "UX-A14",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "equipment",
+      "path": "/admin/equipment",
+      "title": "Equipment",
+      "screen": "UX-A14",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "settings-business",
+      "path": "/admin/settings?tab=business",
+      "title": "Settings: business",
+      "screen": "UX-A15",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "settings-branches",
+      "path": "/admin/settings?tab=branches",
+      "title": "Settings: branches",
+      "screen": "UX-A15",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "settings-privacy",
+      "path": "/admin/settings?tab=privacy",
+      "title": "Settings: privacy",
+      "screen": "UX-A15",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "settings-security",
+      "path": "/admin/settings?tab=security",
+      "title": "Settings: security",
+      "screen": "UX-A15",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "settings-integrations",
+      "path": "/admin/settings?tab=integrations",
+      "title": "Settings: integrations",
+      "screen": "UX-A15",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "settings-setup",
+      "path": "/admin/settings?tab=setup",
+      "title": "Settings: setup",
+      "screen": "UX-A15",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "platform-tenants",
+      "path": "/admin/platform?tab=tenants",
+      "title": "Platform: tenants",
+      "screen": "UX-A15",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "platform-health",
+      "path": "/admin/platform?tab=health",
+      "title": "Platform: health",
+      "screen": "UX-A15",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "support-queue",
+      "path": "/admin/support?tab=queue",
+      "title": "Support: queue",
+      "screen": "PRD 01 §4.20 Support",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "support-feedback",
+      "path": "/admin/support?tab=feedback",
+      "title": "Support: feedback",
+      "screen": "PRD 01 §4.20 Support",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "support-retention",
+      "path": "/admin/support?tab=retention",
+      "title": "Support: retention",
+      "screen": "PRD 01 §4.20 Support",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "inbox",
+      "path": "/admin/inbox",
+      "title": "Inbox",
+      "screen": "PRD 01 §4.15 Communication",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "tasks",
+      "path": "/admin/tasks?view=mine",
+      "title": "Tasks: mine",
+      "screen": "PRD 01 §3.1 Tasks",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "tasks-open",
+      "path": "/admin/tasks?view=open",
+      "title": "Tasks: open",
+      "screen": "PRD 01 §3.1 Tasks",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "tasks-done",
+      "path": "/admin/tasks?view=done",
+      "title": "Tasks: done",
+      "screen": "PRD 01 §3.1 Tasks",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "coaching",
+      "path": "/admin/coaching",
+      "title": "Coaching (nutrition and habits)",
+      "screen": "PRD 01 §3.1 Nutrition & Habits",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "marketing",
+      "path": "/admin/marketing",
+      "title": "Marketing",
+      "screen": "PRD 01 §3.1 Marketing",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "community",
+      "path": "/admin/community",
+      "title": "Community moderation",
+      "screen": "PRD 01 §3.1 Community",
+      "key": false,
+      "public": false
+    },
+    {
+      "app": "admin",
+      "slug": "account",
+      "path": "/admin/account",
+      "title": "Your account",
+      "screen": "UX-A15 (own security)",
+      "key": false,
+      "public": false
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import astro from 'eslint-plugin-astro';
+import noLiteralCopy from './eslint-rules/no-literal-copy.js';
 
 /**
  * One flat config for the whole workspace. `pnpm lint` runs it from the
@@ -10,6 +11,21 @@ import astro from 'eslint-plugin-astro';
  * fails the build exactly like an error does. Rules are chosen for
  * correctness, not style — formatting is not enforced.
  */
+/**
+ * Files whose user-facing strings have moved to the i18n catalogue
+ * (`src/i18n/en.ts`, rendered with `t()`; docs/adr/0005-i18n-foundation.md).
+ * In these files hard-coded copy in JSX is an error. The list only grows:
+ * add a file in the same change that converts it.
+ */
+const I18N_CONVERTED = [
+  'apps/member-pwa/src/main.tsx',
+  'apps/member-pwa/src/ui/shell.tsx',
+  'apps/member-pwa/src/ui/MoreMenu.tsx',
+  'apps/member-pwa/src/ui/OfflineBanner.tsx',
+  'apps/member-pwa/src/ui/UpdateBar.tsx',
+  'apps/admin-web/src/ui/shell.tsx',
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -79,6 +95,58 @@ export default tseslint.config(
     },
   },
 
+  // One formatting module (P09, finished in S01): money, numbers and dates
+  // become text only in @shark/domain/format, so every surface writes
+  // `₹1,23,456.00`, `−₹50.00` and `26 Nov 2026` the same way and a locale can
+  // be added in one place (docs/adr/0005-i18n-foundation.md). The API's zone
+  // arithmetic (lib/time.ts) reads Intl parts, it does not format for people.
+  {
+    files: ['apps/*/src/**/*.{ts,tsx,astro}'],
+    // Tests may build an expected value with Intl as an independent oracle.
+    ignores: ['apps/api/src/lib/time.ts', '**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]',
+          message: 'Format money, numbers and dates with @shark/domain/format (formatMoney, formatNumber, formatDate, formatTime, formatCalendarDate), not toLocale*String.',
+        },
+        {
+          selector: ':matches(NewExpression, CallExpression)[callee.object.name="Intl"][callee.property.name=/Format$/]',
+          message: 'Format money, numbers and dates with @shark/domain/format, not a new Intl formatter.',
+        },
+      ],
+    },
+  },
+
+  // Module boundaries (ENGINEERING-STANDARDS §6): apps depend on packages,
+  // never the reverse, and the shared packages stay free of UI, HTTP and
+  // database libraries so the rules in them run anywhere and test without a
+  // browser or a server.
+  {
+    files: ['packages/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/apps/**', '@shark/api', '@shark/api/*', '@shark/member-pwa', '@shark/admin-web', '@shark/website', '@shark/e2e'], message: 'A package must not import from an app.' },
+            { group: ['react', 'react/*', 'react-dom', 'react-dom/*', '@tanstack/*', 'zustand', 'zustand/*'], message: 'Shared packages have no UI library imports.' },
+            { group: ['hono', 'hono/*', '@hono/*'], message: 'Shared packages have no HTTP framework imports.' },
+            { group: ['better-sqlite3', 'drizzle-orm', 'drizzle-orm/*', 'pg', 'postgres'], message: 'Database access lives in apps/api, not in a shared package.' },
+          ],
+        },
+      ],
+    },
+  },
+
+  // The i18n ratchet (see I18N_CONVERTED above).
+  {
+    files: I18N_CONVERTED,
+    plugins: { shark: { rules: { 'no-literal-copy': noLiteralCopy } } },
+    rules: { 'shark/no-literal-copy': 'error' },
+  },
+
   // The public website (Astro): .astro components are linted by the Astro
   // plugin; the browser scripts they ship run in the browser.
   ...astro.configs.recommended,
@@ -101,6 +169,7 @@ export default tseslint.config(
       'apps/api/**/*.ts',
       'packages/**/*.ts',
       'scripts/**/*.{js,mjs}',
+      'eslint-rules/**/*.{js,mjs}',
       'apps/api/scripts/**/*.mjs',
       'apps/*/scripts/**/*.mjs',
       '*.config.{js,ts}',

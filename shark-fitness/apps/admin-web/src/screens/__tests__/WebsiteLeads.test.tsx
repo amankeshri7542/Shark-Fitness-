@@ -21,6 +21,7 @@ vi.mock('../../lib/api', async (importOriginal) => {
 });
 
 vi.mock('../../lib/store', () => ({
+  useBranchTimeZone: () => 'Asia/Kolkata',
   usePermission: () => true,
   useAdmin: (select: (state: { branches: Array<{ id: string; name: string }>; activeBranchId: string | null }) => unknown) =>
     select({ branches: [{ id: 'br_kor', name: 'Koramangala Depot' }], activeBranchId: null }),

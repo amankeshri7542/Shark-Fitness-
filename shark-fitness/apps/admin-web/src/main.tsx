@@ -8,6 +8,7 @@ import { useAdmin } from './lib/store';
 import { ApiError } from './lib/api';
 import { connectRealtime, disconnectRealtime } from './lib/realtime';
 import { installGlobalErrorListeners } from './lib/error-reporting';
+import { applyDocumentLanguage } from './lib/i18n';
 import { recoverFromRootServiceWorker } from './lib/sw-recovery';
 import { AppErrorBoundary } from './ui/ErrorBoundary';
 import { SessionGuard, safeReturnPath } from './ui/SessionGuard';
@@ -109,6 +110,7 @@ function Boot() {
 
 recoverFromRootServiceWorker();
 installGlobalErrorListeners();
+applyDocumentLanguage();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

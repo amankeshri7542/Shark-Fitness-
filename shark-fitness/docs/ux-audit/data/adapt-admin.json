@@ -1,0 +1,3020 @@
+[
+  {
+    "app": "admin",
+    "slug": "sign-in",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/sign-in/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/sign-in/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/sign-in/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "command-center",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/command-center/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(3)",
+          "text": "Members in grace lose access when it runs out. Clearing thes [ellipsis]",
+          "scroll": "566×17",
+          "client": "304×17"
+        },
+        {
+          "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(3)",
+          "text": "Someone was turned away at the door. Worth a look before the [ellipsis]",
+          "scroll": "423×17",
+          "client": "247×17"
+        },
+        {
+          "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(3) > span:nth-of-type(3)",
+          "text": "These are members already unhappy enough to write in. [ellipsis]",
+          "scroll": "309×17",
+          "client": "214×17"
+        },
+        {
+          "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(4) > span:nth-of-type(3)",
+          "text": "Equipment flagged as a safety issue is still on the floor. [ellipsis]",
+          "scroll": "299×17",
+          "client": "220×17"
+        },
+        {
+          "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(5) > span:nth-of-type(3)",
+          "text": "Each one comes with its reasons and a suggested next step. A [ellipsis]",
+          "scroll": "525×17",
+          "client": "191×17"
+        }
+      ],
+      "screenshot": "screens/admin/command-center/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(5) > span:nth-of-type(3)",
+          "text": "Each one comes with its reasons and a suggested next step. A [ellipsis]",
+          "scroll": "688×18",
+          "client": "679×18"
+        }
+      ],
+      "screenshot": "screens/admin/command-center/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > div > header > span:nth-of-type(2) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div > div > div > div:nth-of-type(1) > span:nth-of-type(2) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div:nth-of-type(3) > a:nth-of-type(1) > div > div:nth-of-type(3) > span > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div:nth-of-type(3) > a:nth-of-type(2) > div > div:nth-of-type(3) > span > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div:nth-of-type(3) > a:nth-of-type(3) > div > div:nth-of-type(3) > span > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div:nth-of-type(3) > a:nth-of-type(4) > div > div:nth-of-type(3) > span:nth-of-type(2) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div:nth-of-type(3) > a:nth-of-type(5) > div > div:nth-of-type(3) > span > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div:nth-of-type(3) > a:nth-of-type(6) > div > div:nth-of-type(3) > span > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div:nth-of-type(3) > a:nth-of-type(7) > div > div:nth-of-type(3) > span > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          },
+          {
+            "selector": "div:nth-of-type(3) > a:nth-of-type(8) > div > div:nth-of-type(3) > span > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "leads",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 1072,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(4) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(6) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(7) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(1) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(2) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(4) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/leads/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 1072,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(4) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(6) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(7) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(1) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(2) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(4) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×13",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/leads/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(4) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(6) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(7) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(1) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(2) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(3) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        },
+        {
+          "selector": "ul > li:nth-of-type(4) > a > div:nth-of-type(3) > span > span",
+          "text": "Campaign:",
+          "scroll": "50×14",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/leads/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > div > header > span:nth-of-type(2) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "lead-detail",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/lead-detail/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/lead-detail/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/lead-detail/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > div > header > span:nth-of-type(2) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "members",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/members/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/members/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/members/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > div > header > span:nth-of-type(2) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "member-detail",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div:nth-of-type(2) > section:nth-of-type(1) > div > dl > div:nth-of-type(1) > dd",
+          "text": "karthik.subramanian@example.com [ellipsis]",
+          "scroll": "208×19",
+          "client": "188×19"
+        }
+      ],
+      "screenshot": "screens/admin/member-detail/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/member-detail/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div:nth-of-type(2) > section:nth-of-type(1) > div > dl > div:nth-of-type(1) > dd",
+          "text": "karthik.subramanian@example.com [ellipsis]",
+          "scroll": "256×20",
+          "client": "248×20"
+        }
+      ],
+      "screenshot": "screens/admin/member-detail/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > div > header > span:nth-of-type(2) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "plans",
+    "errors": [
+      "motionNormal: Error: page.waitForTimeout: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/plans/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/plans/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/plans/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "billing",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/billing/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/billing/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/billing/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "floor",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(4) > div > ul > li:nth-of-type(5) > div > div:nth-of-type(1)",
+          "text": "Karthik Subramanian [ellipsis]",
+          "scroll": "120×19",
+          "client": "96×19"
+        },
+        {
+          "selector": "section:nth-of-type(4) > div > ul > li:nth-of-type(13) > div > div:nth-of-type(1)",
+          "text": "Gaurav Thakur [ellipsis]",
+          "scroll": "85×19",
+          "client": "80×19"
+        },
+        {
+          "selector": "section:nth-of-type(4) > div > ul > li:nth-of-type(14) > div > div:nth-of-type(1)",
+          "text": "Sameer Fernandes [ellipsis]",
+          "scroll": "109×19",
+          "client": "96×19"
+        },
+        {
+          "selector": "section:nth-of-type(4) > div > ul > li:nth-of-type(23) > div > div:nth-of-type(1)",
+          "text": "Lakshmi Menon [ellipsis]",
+          "scroll": "91×19",
+          "client": "80×19"
+        },
+        {
+          "selector": "section:nth-of-type(4) > div > ul > li:nth-of-type(24) > div > div:nth-of-type(1)",
+          "text": "Farhan Qureshi [ellipsis]",
+          "scroll": "88×19",
+          "client": "18×19"
+        },
+        {
+          "selector": "section:nth-of-type(4) > div > ul > li:nth-of-type(25) > div > div:nth-of-type(1)",
+          "text": "Varun Malhotra [ellipsis]",
+          "scroll": "85×19",
+          "client": "34×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(5) > div > div > div:nth-of-type(1)",
+          "text": "Karthik Subramanian [ellipsis]",
+          "scroll": "120×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(7) > div > div > div:nth-of-type(1)",
+          "text": "Ananya Ghosh [ellipsis]",
+          "scroll": "85×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(8) > div > div > div:nth-of-type(1)",
+          "text": "Vikram Chawla [ellipsis]",
+          "scroll": "85×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(13) > div > div > div:nth-of-type(1)",
+          "text": "Gaurav Thakur [ellipsis]",
+          "scroll": "85×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(14) > div > div > div:nth-of-type(1)",
+          "text": "Sameer Fernandes [ellipsis]",
+          "scroll": "109×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(15) > div > div > div:nth-of-type(1)",
+          "text": "Ritika Chandra [ellipsis]",
+          "scroll": "84×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(17) > div > div > div:nth-of-type(1)",
+          "text": "Ishita Banerjee [ellipsis]",
+          "scroll": "85×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(23) > div > div > div:nth-of-type(1)",
+          "text": "Lakshmi Menon [ellipsis]",
+          "scroll": "91×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(27) > div > div > div:nth-of-type(1)",
+          "text": "Farhan Qureshi [ellipsis]",
+          "scroll": "88×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > ul > li:nth-of-type(31) > div > div > div:nth-of-type(1)",
+          "text": "Varun Malhotra [ellipsis]",
+          "scroll": "85×19",
+          "client": "81×19"
+        },
+        {
+          "selector": "div > div > div > div:nth-of-type(2) > div > h3",
+          "text": "Scanning",
+          "scroll": "58×19",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/floor/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div > div > div:nth-of-type(2) > div > h3",
+          "text": "Scanning",
+          "scroll": "58×19",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/floor/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div > div:nth-of-type(2) > div > h3",
+          "text": "Scanning",
+          "scroll": "74×24",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/floor/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "schedule",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(1) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 1 · HSR Trench [ellipsis]",
+          "scroll": "188×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(2) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 1 · Indiranagar Reef [ellipsis]",
+          "scroll": "220×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(3) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 1 · Koramangala Depot [ellipsis]",
+          "scroll": "233×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(4) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Open Water Swim [ellipsis]",
+          "scroll": "112×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(4) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Pool · Indiranagar Reef [ellipsis]",
+          "scroll": "216×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(5) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Foundations [ellipsis]",
+          "scroll": "79×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(5) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · HSR Trench [ellipsis]",
+          "scroll": "203×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(6) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Foundations [ellipsis]",
+          "scroll": "79×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(6) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · Indiranagar Reef [ellipsis]",
+          "scroll": "235×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(7) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Foundations [ellipsis]",
+          "scroll": "79×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(7) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · Koramangala Depot [ellipsis]",
+          "scroll": "249×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(8) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Deep Mobility [ellipsis]",
+          "scroll": "85×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(8) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · HSR Trench [ellipsis]",
+          "scroll": "203×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(9) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Deep Mobility [ellipsis]",
+          "scroll": "85×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(9) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · Indiranagar Reef [ellipsis]",
+          "scroll": "235×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(10) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Deep Mobility [ellipsis]",
+          "scroll": "85×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(10) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · Koramangala Depot [ellipsis]",
+          "scroll": "249×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(11) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Strength Clinic [ellipsis]",
+          "scroll": "91×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(11) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Rehan Ahmed · Studio 1 · HSR Trench [ellipsis]",
+          "scroll": "203×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(12) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Strength Clinic [ellipsis]",
+          "scroll": "91×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(12) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Rehan Ahmed · Studio 1 · Indiranagar Reef [ellipsis]",
+          "scroll": "235×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(13) > button > div:nth-of-type(2) > div:nth-of-type(1)",
+          "text": "Strength Clinic [ellipsis]",
+          "scroll": "91×20",
+          "client": "76×20"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(13) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Rehan Ahmed · Studio 1 · Koramangala Depot [ellipsis]",
+          "scroll": "248×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(14) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 2 · HSR Trench [ellipsis]",
+          "scroll": "188×15",
+          "client": "76×15"
+        },
+        {
+          "selector": "div:nth-of-type(2) > ul > li:nth-of-type(15) > button > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 2 · Indiranagar Reef [ellipsis]",
+          "scroll": "220×15",
+          "client": "76×15"
+        }
+      ],
+      "screenshot": "screens/admin/schedule/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/schedule/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/schedule/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "schedule-series",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "table[aria-label=\"Recurring classes\"] > thead > tr > th:nth-of-type(9) > span > span",
+          "text": "Actions",
+          "scroll": "46×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/schedule-series/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "table[aria-label=\"Recurring classes\"] > thead > tr > th:nth-of-type(9) > span > span",
+          "text": "Actions",
+          "scroll": "46×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/schedule-series/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "table[aria-label=\"Recurring classes\"] > thead > tr > th:nth-of-type(9) > span > span",
+          "text": "Actions",
+          "scroll": "44×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/schedule-series/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "staff",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/staff/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/staff/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/staff/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "staff-commission",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/staff-commission/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/staff-commission/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/staff-commission/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "staff-detail",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/staff-detail/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/staff-detail/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/staff-detail/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "training",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "section:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(8) > div > div:nth-of-type(1)",
+          "text": "Bulgarian Split Squat [ellipsis]",
+          "scroll": "120×19",
+          "client": "116×19"
+        },
+        {
+          "selector": "section:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(33) > div > div:nth-of-type(1)",
+          "text": "Machine Shoulder Press [ellipsis]",
+          "scroll": "140×19",
+          "client": "137×19"
+        },
+        {
+          "selector": "section:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(34) > div > div:nth-of-type(1)",
+          "text": "Overhead Triceps Extension [ellipsis]",
+          "scroll": "162×19",
+          "client": "137×19"
+        },
+        {
+          "selector": "section:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(44) > div > div:nth-of-type(1)",
+          "text": "Seated Shoulder Press [ellipsis]",
+          "scroll": "132×19",
+          "client": "116×19"
+        }
+      ],
+      "screenshot": "screens/admin/training/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/training/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/training/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "training-builder",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/training-builder/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/training-builder/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/training-builder/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "automations",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(1) > span:nth-of-type(3)",
+          "text": "Delivered to the member’s inbox in the app.",
+          "scroll": "268×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(2) > span:nth-of-type(3)",
+          "text": "Sent through web-push.",
+          "scroll": "150×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(3) > span:nth-of-type(3)",
+          "text": "No email provider is configured: messages are recorded as lo",
+          "scroll": "505×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(4) > span:nth-of-type(3)",
+          "text": "No SMS provider is configured: messages are recorded as logg",
+          "scroll": "501×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(5) > span:nth-of-type(3)",
+          "text": "No WhatsApp provider is configured: messages are recorded as",
+          "scroll": "537×20",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/automations/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(1) > span:nth-of-type(3)",
+          "text": "Delivered to the member’s inbox in the app.",
+          "scroll": "268×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(2) > span:nth-of-type(3)",
+          "text": "Sent through web-push.",
+          "scroll": "150×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(3) > span:nth-of-type(3)",
+          "text": "No email provider is configured: messages are recorded as lo",
+          "scroll": "505×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(4) > span:nth-of-type(3)",
+          "text": "No SMS provider is configured: messages are recorded as logg",
+          "scroll": "501×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(5) > span:nth-of-type(3)",
+          "text": "No WhatsApp provider is configured: messages are recorded as",
+          "scroll": "537×20",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/automations/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(1) > span:nth-of-type(3)",
+          "text": "Delivered to the member’s inbox in the app.",
+          "scroll": "356×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(2) > span:nth-of-type(3)",
+          "text": "Sent through web-push.",
+          "scroll": "191×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(3) > span:nth-of-type(3)",
+          "text": "No email provider is configured: messages are recorded as lo",
+          "scroll": "664×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(4) > span:nth-of-type(3)",
+          "text": "No SMS provider is configured: messages are recorded as logg",
+          "scroll": "657×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(5) > span:nth-of-type(3)",
+          "text": "No WhatsApp provider is configured: messages are recorded as",
+          "scroll": "701×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/automations/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "automations-templates",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/automations-templates/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/automations-templates/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/automations-templates/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "automations-runs",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/automations-runs/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/automations-runs/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/automations-runs/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "reports-revenue",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-revenue/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-revenue/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/reports-revenue/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "reports-membership",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-membership/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-membership/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/reports-membership/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "reports-attendance",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-attendance/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-attendance/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/reports-attendance/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "reports-trainer",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-trainer/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-trainer/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/reports-trainer/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "reports-retention",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-retention/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/reports-retention/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/reports-retention/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "store-register",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/store-register/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/store-register/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/store-register/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "store-inventory",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#panel-inventory > div > label:nth-of-type(1) > span",
+          "text": "Search inventory",
+          "scroll": "106×20",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/store-inventory/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#panel-inventory > div > label:nth-of-type(1) > span",
+          "text": "Search inventory",
+          "scroll": "106×20",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/store-inventory/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div#panel-inventory > div > label:nth-of-type(1) > span",
+          "text": "Search inventory",
+          "scroll": "135×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1) > button",
+          "text": "Creatine Monohydrate 250g [ellipsis]",
+          "scroll": "200×20",
+          "client": "182×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(11) > td:nth-of-type(1) > button",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "220×20",
+          "client": "182×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(12) > td:nth-of-type(1) > button",
+          "text": "Shark Whey 1kg — Vanilla [ellipsis]",
+          "scroll": "196×20",
+          "client": "182×20"
+        }
+      ],
+      "screenshot": "screens/admin/store-inventory/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "store-orders",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#panel-orders > div > label > span",
+          "text": "Search sales",
+          "scroll": "81×20",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/store-orders/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#panel-orders > div > label > span",
+          "text": "Search sales",
+          "scroll": "81×20",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/store-orders/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div#panel-orders > div > label > span",
+          "text": "Search sales",
+          "scroll": "103×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/store-orders/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "store-transfers",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/store-transfers/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/store-transfers/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/store-transfers/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "store-insights",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "171×19",
+          "client": "168×19"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(4) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "171×19",
+          "client": "168×19"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(5) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "171×19",
+          "client": "168×19"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(3) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "171×19",
+          "client": "168×19"
+        }
+      ],
+      "screenshot": "screens/admin/store-insights/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "171×19",
+          "client": "168×19"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(4) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "171×19",
+          "client": "168×19"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(5) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "171×19",
+          "client": "168×19"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(3) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "171×19",
+          "client": "168×19"
+        }
+      ],
+      "screenshot": "screens/admin/store-insights/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "220×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(4) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "220×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(5) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "220×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(1) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Vanilla [ellipsis]",
+          "scroll": "196×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1) > div",
+          "text": "Creatine Monohydrate 250g [ellipsis]",
+          "scroll": "200×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(3) > td:nth-of-type(1) > div",
+          "text": "Shark Whey 1kg — Chocolate [ellipsis]",
+          "scroll": "220×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(6) > td:nth-of-type(1) > div",
+          "text": "Shark Tee — Black · S [ellipsis]",
+          "scroll": "172×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(7) > td:nth-of-type(1) > div",
+          "text": "Shark Tee — Black · M [ellipsis]",
+          "scroll": "174×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(8) > td:nth-of-type(1) > div",
+          "text": "Electrolyte Sachets (12) [ellipsis]",
+          "scroll": "182×20",
+          "client": "168×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(9) > td:nth-of-type(1) > div",
+          "text": "Cold Brew Coffee 250ml [ellipsis]",
+          "scroll": "178×20",
+          "client": "168×20"
+        }
+      ],
+      "screenshot": "screens/admin/store-insights/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "equipment",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/equipment/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/equipment/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/equipment/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "settings-business",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-business/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-business/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/settings-business/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "settings-branches",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-branches/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-branches/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/settings-branches/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "settings-privacy",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-privacy/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-privacy/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/settings-privacy/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "settings-security",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "table[aria-label=\"Staff two-step sign-in status\"] > thead > tr > th:nth-of-type(4) > span > span",
+          "text": "Actions",
+          "scroll": "46×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/settings-security/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "table[aria-label=\"Staff two-step sign-in status\"] > thead > tr > th:nth-of-type(4) > span > span",
+          "text": "Actions",
+          "scroll": "46×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/settings-security/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "table[aria-label=\"Staff two-step sign-in status\"] > thead > tr > th:nth-of-type(4) > span > span",
+          "text": "Actions",
+          "scroll": "44×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/settings-security/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "settings-integrations",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-integrations/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-integrations/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/settings-integrations/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "settings-setup",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-setup/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/settings-setup/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/settings-setup/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "platform-tenants",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/platform-tenants/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/platform-tenants/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/platform-tenants/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "platform-health",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/platform-health/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/platform-health/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/platform-health/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "support-queue",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#panel-queue > div:nth-of-type(1) > label:nth-of-type(1) > span",
+          "text": "Search tickets",
+          "scroll": "88×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(4) > td:nth-of-type(2) > div",
+          "text": "Cannot see my workout history after the update [ellipsis]",
+          "scroll": "268×19",
+          "client": "238×19"
+        }
+      ],
+      "screenshot": "screens/admin/support-queue/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#panel-queue > div:nth-of-type(1) > label:nth-of-type(1) > span",
+          "text": "Search tickets",
+          "scroll": "88×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(4) > td:nth-of-type(2) > div",
+          "text": "Cannot see my workout history after the update [ellipsis]",
+          "scroll": "268×19",
+          "client": "238×19"
+        }
+      ],
+      "screenshot": "screens/admin/support-queue/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div#panel-queue > div:nth-of-type(1) > label:nth-of-type(1) > span",
+          "text": "Search tickets",
+          "scroll": "114×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(1) > td:nth-of-type(2) > div",
+          "text": "Booked spin class was cancelled twice [ellipsis]",
+          "scroll": "290×20",
+          "client": "238×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(2) > td:nth-of-type(2) > div",
+          "text": "Conduct in the free weights area [ellipsis]",
+          "scroll": "242×20",
+          "client": "238×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(4) > td:nth-of-type(2) > div",
+          "text": "Cannot see my workout history after the update [ellipsis]",
+          "scroll": "354×20",
+          "client": "238×20"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(5) > td:nth-of-type(2) > div",
+          "text": "Cancelling — moving cities next month [ellipsis]",
+          "scroll": "290×20",
+          "client": "238×20"
+        }
+      ],
+      "screenshot": "screens/admin/support-queue/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "support-feedback",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(3) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "298×17",
+          "client": "280×17"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(18) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "298×17",
+          "client": "280×17"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(34) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "298×17",
+          "client": "280×17"
+        }
+      ],
+      "screenshot": "screens/admin/support-feedback/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(3) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "298×17",
+          "client": "280×17"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(18) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "298×17",
+          "client": "280×17"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(34) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "298×17",
+          "client": "280×17"
+        }
+      ],
+      "screenshot": "screens/admin/support-feedback/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(3) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "392×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(6) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(14) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(18) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "392×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(31) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(33) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(34) > td:nth-of-type(3) > div",
+          "text": "Too crowded at 7pm and the showers are hit and miss. [ellipsis]",
+          "scroll": "392×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(36) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(44) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(45) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(46) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(47) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        },
+        {
+          "selector": "div > table > tbody > tr:nth-of-type(48) > td:nth-of-type(3) > div",
+          "text": "Staff know my name and the kit is never broken. [ellipsis]",
+          "scroll": "346×18",
+          "client": "280×18"
+        }
+      ],
+      "screenshot": "screens/admin/support-feedback/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "support-retention",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "tbody > tr:nth-of-type(1) > td:nth-of-type(3) > ul > li:nth-of-type(2) > span:nth-of-type(2)",
+          "text": "Expired 5 days ago with auto-renew off [ellipsis]",
+          "scroll": "213×17",
+          "client": "210×17"
+        }
+      ],
+      "screenshot": "screens/admin/support-retention/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "tbody > tr:nth-of-type(1) > td:nth-of-type(3) > ul > li:nth-of-type(2) > span:nth-of-type(2)",
+          "text": "Expired 5 days ago with auto-renew off [ellipsis]",
+          "scroll": "213×17",
+          "client": "210×17"
+        }
+      ],
+      "screenshot": "screens/admin/support-retention/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "tbody > tr:nth-of-type(1) > td:nth-of-type(3) > ul > li:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "A payment failed and is unresolved [ellipsis]",
+          "scroll": "251×18",
+          "client": "210×18"
+        },
+        {
+          "selector": "tbody > tr:nth-of-type(1) > td:nth-of-type(3) > ul > li:nth-of-type(2) > span:nth-of-type(2)",
+          "text": "Expired 5 days ago with auto-renew off [ellipsis]",
+          "scroll": "279×18",
+          "client": "210×18"
+        },
+        {
+          "selector": "tbody > tr:nth-of-type(2) > td:nth-of-type(3) > ul > li:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "A payment failed and is unresolved [ellipsis]",
+          "scroll": "251×18",
+          "client": "210×18"
+        },
+        {
+          "selector": "tbody > tr:nth-of-type(2) > td:nth-of-type(3) > ul > li:nth-of-type(2) > span:nth-of-type(2)",
+          "text": "Expires in 24 days with auto-renew off [ellipsis]",
+          "scroll": "274×18",
+          "client": "210×18"
+        }
+      ],
+      "screenshot": "screens/admin/support-retention/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "inbox",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "section[aria-label=\"Conversations\"] > div:nth-of-type(2) > ul > li:nth-of-type(1) > button > span:nth-of-type(2)",
+          "text": "Bench felt easy last week — I have moved sets 3 and 4 to 65  [ellipsis]",
+          "scroll": "596×17",
+          "client": "291×17"
+        },
+        {
+          "selector": "section[aria-label=\"Conversations\"] > div:nth-of-type(2) > ul > li:nth-of-type(2) > button > span:nth-of-type(2)",
+          "text": "Your guest pass for Saturday is on the system. Just bring th [ellipsis]",
+          "scroll": "409×17",
+          "client": "291×17"
+        }
+      ],
+      "screenshot": "screens/admin/inbox/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/inbox/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "section[aria-label=\"Conversations\"] > div:nth-of-type(2) > ul > li:nth-of-type(1) > button > span:nth-of-type(2)",
+          "text": "Bench felt easy last week — I have moved sets 3 and 4 to 65  [ellipsis]",
+          "scroll": "800×18",
+          "client": "351×18"
+        },
+        {
+          "selector": "section[aria-label=\"Conversations\"] > div:nth-of-type(2) > ul > li:nth-of-type(2) > button > span:nth-of-type(2)",
+          "text": "Your guest pass for Saturday is on the system. Just bring th [ellipsis]",
+          "scroll": "544×18",
+          "client": "351×18"
+        }
+      ],
+      "screenshot": "screens/admin/inbox/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "tasks",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/tasks/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/tasks/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/tasks/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-open",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/tasks-open/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/tasks-open/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/tasks-open/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "tasks-done",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/tasks-done/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/tasks-done/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/tasks-done/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "coaching",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/coaching/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/coaching/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/coaching/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "marketing",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(1) > span:nth-of-type(3)",
+          "text": "Delivered to the member’s inbox in the app.",
+          "scroll": "268×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(2) > span:nth-of-type(3)",
+          "text": "Sent through web-push.",
+          "scroll": "150×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(3) > span:nth-of-type(3)",
+          "text": "No email provider is configured: messages are recorded as lo",
+          "scroll": "505×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(4) > span:nth-of-type(3)",
+          "text": "No SMS provider is configured: messages are recorded as logg",
+          "scroll": "501×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(5) > span:nth-of-type(3)",
+          "text": "No WhatsApp provider is configured: messages are recorded as",
+          "scroll": "537×20",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/marketing/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(1) > span:nth-of-type(3)",
+          "text": "Delivered to the member’s inbox in the app.",
+          "scroll": "268×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(2) > span:nth-of-type(3)",
+          "text": "Sent through web-push.",
+          "scroll": "150×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(3) > span:nth-of-type(3)",
+          "text": "No email provider is configured: messages are recorded as lo",
+          "scroll": "505×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(4) > span:nth-of-type(3)",
+          "text": "No SMS provider is configured: messages are recorded as logg",
+          "scroll": "501×20",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(5) > span:nth-of-type(3)",
+          "text": "No WhatsApp provider is configured: messages are recorded as",
+          "scroll": "537×20",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/marketing/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(1) > span:nth-of-type(3)",
+          "text": "Delivered to the member’s inbox in the app.",
+          "scroll": "356×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(2) > span:nth-of-type(3)",
+          "text": "Sent through web-push.",
+          "scroll": "191×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(3) > span:nth-of-type(3)",
+          "text": "No email provider is configured: messages are recorded as lo",
+          "scroll": "664×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(4) > span:nth-of-type(3)",
+          "text": "No SMS provider is configured: messages are recorded as logg",
+          "scroll": "657×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div:nth-of-type(2) > section[aria-label=\"Message channels\"] > ul > li:nth-of-type(5) > span:nth-of-type(3)",
+          "text": "No WhatsApp provider is configured: messages are recorded as",
+          "scroll": "701×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/marketing/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "community",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/community/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/admin/community/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/community/text-spacing.png"
+    }
+  },
+  {
+    "app": "admin",
+    "slug": "account",
+    "errors": [
+      "motionNormal: Error: page.goto: Target page, context or browser has been closed"
+    ],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "table[aria-label=\"Devices signed in as you\"] > thead > tr > th:nth-of-type(5) > span > span",
+          "text": "Actions",
+          "scroll": "46×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/account/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "table[aria-label=\"Devices signed in as you\"] > thead > tr > th:nth-of-type(5) > span > span",
+          "text": "Actions",
+          "scroll": "46×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/account/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 1440,
+      "viewportWidth": 1440,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > div > nav[aria-label=\"Modules\"] > div:nth-of-type(1) > span:nth-of-type(2)",
+          "text": "Shark Ops",
+          "scroll": "83×21",
+          "client": "1×1"
+        },
+        {
+          "selector": "table[aria-label=\"Devices signed in as you\"] > thead > tr > th:nth-of-type(5) > span > span",
+          "text": "Actions",
+          "scroll": "44×15",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/admin/account/text-spacing.png"
+    }
+  }
+]

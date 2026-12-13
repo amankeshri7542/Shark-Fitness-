@@ -286,3 +286,14 @@
   .sf-hide-scroll { scrollbar-width: none; }
   .sf-hide-scroll::-webkit-scrollbar { display: none; }
 }
+
+/* Devanagari is never letter-spaced. Tracking pulls conjuncts and vowel signs
+   apart ("औ र" for "और"), and the script has no capitals for `uppercase` to
+   make. The labels above are tracked for Latin capitals; in a Hindi document
+   text is set solid. Unlayered on purpose: it has to beat the tracking
+   utilities, and an unlayered rule beats every layer. */
+:lang(hi) *,
+:lang(hi) *::before,
+:lang(hi) *::after {
+  letter-spacing: normal;
+}

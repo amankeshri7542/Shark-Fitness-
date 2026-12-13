@@ -176,7 +176,12 @@ function previewFor(ctx: RequestContext, b: PreviewSource, atMs: number) {
   };
 }
 
-function serialise(row: Broadcast) {
+function consoleZone(ctx: RequestContext): string {
+  return branchTimeZone(ctx.tenantId, ctx.activeBranchId);
+}
+
+/** `tz` dates `createdRelative` once the broadcast is a week old: the console's branch zone. */
+function serialise(row: Broadcast, tz: string) {
   return {
     id: row.id,
     name: row.name,
@@ -195,7 +200,7 @@ function serialise(row: Broadcast) {
     lastDryRunAt: row.lastDryRunAt ? new Date(row.lastDryRunAt).toISOString() : null,
     sentAt: row.sentAt ? new Date(row.sentAt).toISOString() : null,
     createdAt: new Date(row.createdAt).toISOString(),
-    createdRelative: relativeTime(row.createdAt),
+    createdRelative: relativeTime(row.createdAt, now(), tz),
   };
 }
 
@@ -224,8 +229,10 @@ export function listBroadcasts(ctx: RequestContext) {
     .all()
     .filter((r) => r.branchIds.every((b) => ctx.branchIds.includes(b)));
   const settings = engagementSettings(ctx.tenantId);
+  // One console zone for the whole page, looked up once, not once per broadcast.
+  const tz = consoleZone(ctx);
   return {
-    items: rows.map(serialise),
+    items: rows.map((row) => serialise(row, tz)),
     approvalThreshold: settings.broadcastApprovalThreshold,
     rates: settings.messageRates,
     channels: channelAvailability(),
@@ -280,14 +287,14 @@ export function createBroadcast(ctx: RequestContext, input: BroadcastInput) {
       after: { channel: input.channel, purpose: input.purpose, recipients: preview.chosen.recipients, estimatedCostMinor: preview.chosen.estimatedCostMinor },
     });
   });
-  return { broadcast: serialise(db.select().from(schema.broadcasts).where(eq(schema.broadcasts.id, broadcastId)).get()!), preview };
+  return { broadcast: serialise(db.select().from(schema.broadcasts).where(eq(schema.broadcasts.id, broadcastId)).get()!, consoleZone(ctx)), preview };
 }
 
 export function broadcastDetail(ctx: RequestContext, broadcastId: string) {
   const row = loadBroadcast(ctx, broadcastId);
   const live = row.state === 'sent' || row.state === 'cancelled' ? null : previewFor(ctx, row, now());
   return {
-    broadcast: serialise(row),
+    broadcast: serialise(row, consoleZone(ctx)),
     preview: live,
     report: row.state === 'sent' ? deliveryReport(ctx.tenantId, row.id) : null,
   };
@@ -353,7 +360,7 @@ export function approveBroadcast(ctx: RequestContext, broadcastId: string) {
       after: { recipients: preview.chosen.recipients, estimatedCostMinor: preview.chosen.estimatedCostMinor },
     });
   });
-  return { broadcast: serialise(db.select().from(schema.broadcasts).where(eq(schema.broadcasts.id, row.id)).get()!) };
+  return { broadcast: serialise(db.select().from(schema.broadcasts).where(eq(schema.broadcasts.id, row.id)).get()!, consoleZone(ctx)) };
 }
 
 /**

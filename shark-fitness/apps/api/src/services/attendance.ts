@@ -10,7 +10,7 @@ import { audit } from '../lib/audit.js';
 import { emit } from '../lib/events.js';
 import { conflict, invalid, notFound, precondition } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
-import { DAY, HOUR, isoDate, localMinutes, now } from '../lib/time.js';
+import { DAY, HOUR, isoDate, localMinutes, now, localHour } from '../lib/time.js';
 import { loadMemberInScope, memberBranchIds } from './members.js';
 import { emitIntegrationEvent } from './integration-events.js';
 
@@ -173,9 +173,7 @@ export function hourlyArrivals(tenantId: string, branchIds: string[], atMs: numb
     )
     .all()) {
     if (isoDate(row.enteredAt, tz) !== today) continue;
-    const hour = Number(
-      new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(row.enteredAt),
-    );
+    const hour = localHour(row.enteredAt, tz);
     if (hour >= 0 && hour < 24) hourly[hour] = (hourly[hour] ?? 0) + 1;
   }
   return hourly;

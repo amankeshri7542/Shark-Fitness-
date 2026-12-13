@@ -15,6 +15,7 @@ import { AppErrorBoundary } from './ui/ErrorBoundary';
 import { registerServiceWorker } from './lib/sw-update';
 import { useAppearance } from './lib/preferences';
 import { captureInstallPrompt, countVisit } from './lib/install';
+import { applyDocumentLanguage, useT } from './lib/i18n';
 import './styles.css';
 
 const SESSION_RESTORE_TIMEOUT_MS = 12_000;
@@ -70,6 +71,7 @@ function Boot() {
 
   useMemberConnection(viewer, queryClient);
   useAppearance();
+  const t = useT();
 
   // Keep a per-person snapshot of the screens that must work offline.
   const owner = viewer ? ownerOf(viewer) : null;
@@ -104,13 +106,13 @@ function Boot() {
     return (
       <div className="sf-device items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <span className="font-display text-[28px] uppercase tracking-[0.06em]">Shark</span>
+          <span className="font-display text-[28px] uppercase tracking-[0.06em]">{t('shell.brand')}</span>
           <span
             aria-hidden="true"
             className="h-1.5 w-16"
             style={{ background: 'repeating-linear-gradient(90deg, var(--sf-sonar) 0 2px, transparent 2px 6px)' }}
           />
-          <span className="sr-only">Loading</span>
+          <span className="sr-only">{t('shell.loading')}</span>
         </div>
       </div>
     );
@@ -120,6 +122,7 @@ function Boot() {
 }
 
 installGlobalErrorListeners();
+applyDocumentLanguage();
 captureInstallPrompt();
 countVisit();
 registerServiceWorker();

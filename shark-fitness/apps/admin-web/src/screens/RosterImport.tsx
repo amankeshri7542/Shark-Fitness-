@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { formatTime } from '@shark/domain/format';
 import { RosterFields, type RosterField, type RosterPreview, type RosterRowResult } from '@shark/contracts';
 import { api, ApiError } from '../lib/api';
-import { useAdmin, usePermission } from '../lib/store';
+import { useAdmin, useBranchTimeZone, usePermission } from '../lib/store';
 import { Button, Panel, SelectField, Field } from '../ui/console';
 
 /** Quote every CSV cell and neutralize spreadsheet formulas, including whitespace prefixes. */
@@ -21,6 +22,7 @@ export function RosterImport() {
   const allowed = usePermission('member.edit');
   const branches = useAdmin((s) => s.branches) ?? [];
   const selectedBranch = useAdmin((s) => s.activeBranchId);
+  const timeZone = useBranchTimeZone();
   const fileRead = useRef(0);
   const [open, setOpen] = useState(false); const [csv, setCsv] = useState('');
   const [branchId, setBranchId] = useState(selectedBranch ?? branches[0]?.id ?? '');
@@ -45,7 +47,7 @@ export function RosterImport() {
       {fileError ? <p role="alert">{fileError}</p> : null}
       {preview ? <div className="grid gap-2 sm:grid-cols-3">{RosterFields.map((field) => <SelectField key={field} label={field} disabled={previewCall.isPending || commit.isPending} value={mapping[field] ?? (preview.headers.includes(field) ? field : '')} onChange={(e) => { setMapping((old) => ({ ...old, [field]: e.target.value })); setConfirmed(false); setAttempt(''); setResult(null); }}><option value="">Not mapped</option>{preview.headers.map((header) => <option key={header} value={header}>{header}</option>)}</SelectField>)}</div> : null}
       <Button variant="outline" disabled={!csv || !branchId || previewCall.isPending || commit.isPending} onClick={() => { commit.reset(); previewCall.mutate(); }}>Validate and preview</Button>
-      {preview ? <p className="text-sm">{preview.ready} ready · {preview.skipped} skipped · {preview.rejected} rejected. Preview expires {new Date(preview.expiresAt).toLocaleTimeString()}. Only ready rows will be created.</p> : null}
+      {preview ? <p className="text-sm">{preview.ready} ready · {preview.skipped} skipped · {preview.rejected} rejected. Preview expires {formatTime(preview.expiresAt, timeZone)}. Only ready rows will be created.</p> : null}
       {rows ? <><div className="max-h-80 overflow-auto"><table className="w-full text-left text-sm"><thead><tr><th>Row</th><th>Name</th><th>Result</th><th>Details</th></tr></thead><tbody>{rows.map((row) => <tr key={row.row}><td>{row.row}</td><td>{row.name}</td><td>{row.status}</td><td>{row.memberNo ? `${row.memberNo}: ` : ''}{row.messages.join(' ')}</td></tr>)}</tbody></table></div><Button variant="outline" onClick={() => download([['Row', 'Name', 'Status', 'Member number', 'Details'].map(csvReportCell).join(','), ...rows.map((row) => [row.row, row.name, row.status, row.memberNo ?? '', row.messages.join(' ')].map(csvReportCell).join(','))].join('\r\n'), 'shark-import-results.csv')}>Download row results</Button></> : null}
       {preview && !result ? <><label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />I reviewed the mapped contacts, skipped/rejected rows and branch. Create only the {preview.ready} ready contacts; no financial history is being migrated.</label><Button variant="cta" disabled={!confirmed || !attempt || !preview.ready || commit.isPending} onClick={() => commit.mutate()}>Confirm contact import</Button></> : null}
       {result ? <p role="status">Import {result.importId}: {result.imported} imported, {result.skipped} skipped, {result.rejected} rejected. Open a member profile to verify identity, issue private activation and assign an appropriate plan.</p> : null}

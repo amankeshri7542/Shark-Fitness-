@@ -11,51 +11,83 @@ import { defineConfig, devices } from '@playwright/test';
 // context.setOffline() and the console's offline page could not be proven.
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS ??= '1';
 
+/** The console on a laptop and on a tablet (PRD 03 "Responsive"). */
+const DESKTOP = { width: 1440, height: 900 };
+const TABLET = { width: 768, height: 1024 };
+/** Folders with their own projects below. */
+const SEPARATE = ['mobile/**', 'pwa/**', 'exclusive/**'];
+
 export default defineConfig({
   testDir: './specs',
   globalSetup: './global-setup.ts',
   globalTeardown: './global-teardown.ts',
-  // One server and one database for the run: specs that sign in share them.
-  workers: 1,
+  // One server and one database for the run, shared by parallel workers.
+  // Specs stay independent: each changes only data it created or a member of
+  // its own (support/accounts.ts), and the owner's session comes from global
+  // setup (support/paths.ts OWNER_STATE). Files run in parallel, the tests in
+  // one file in order.
+  workers: Number(process.env.SHARK_E2E_WORKERS ?? (process.env.CI ? 2 : 4)),
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  // Two retries in CI: owner sign-ins depend on 30-second TOTP steps and a
+  // five-minute challenge, which a paused or overloaded runner can outlast
+  // (docs/KNOWN-ISSUES.md K-40). A spec that needed one is reported as flaky.
+  retries: process.env.CI ? 2 : 0,
   // An owner sign-in may wait up to one 30-second TOTP step for a code the
   // server has not seen yet (support/totp.ts), so a spec gets 60 s.
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  outputDir: process.env.SHARK_E2E_OUTPUT_DIR ?? 'test-results',
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never' }], ['json', { outputFile: 'reports/results.json' }]]
+    : [['list'], ['json', { outputFile: process.env.SHARK_E2E_JSON_REPORT ?? 'reports/results.json' }]],
   use: {
     baseURL: process.env.SHARK_E2E_BASE_URL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     // The member app's service worker would answer requests before page.route
-    // sees them, and a cached shell would hide the build under test.
+    // sees them, and a cached shell would hide the build under test. Specs
+    // about the installed apps (mobile/**, pwa/**) turn workers back on.
     serviceWorkers: 'block',
   },
+  // Specs are tagged by the app they drive: @admin (console), @member (member
+  // app), @website (public site). Untagged specs (headers, the responsive
+  // sweep, errors) run once, on the desktop.
+  //
+  // @single marks a spec that uses up seeded state that exists once per
+  // database (an owner who has not enrolled in two-step sign-in yet). It
+  // proves server behaviour, not layout, so it runs on the first project of
+  // its pair only.
   projects: [
-    // Console, website and cross-app specs on a desktop browser, service
-    // workers off. Payment specs (tagged @payments) and member flows tagged
-    // @mobile (the pass at the door, logging a workout on the floor) run on
-    // a phone instead.
-    { name: 'chromium', testIgnore: ['mobile/**', 'pwa/**'], grepInvert: /@payments|@mobile/, use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-chromium', testIgnore: ['mobile/**', 'pwa/**'], grep: /@payments|@mobile/, use: { ...devices['Pixel 7'] } },
-    // The public website's flows again on a phone (P03): same server, mobile viewport and touch.
-    { name: 'website-mobile', use: { ...devices['Pixel 7'] }, testMatch: /website-.*\.spec\.ts$/ },
-    // The installable apps with their service workers live (PWA, offline,
-    // updates, push, scope separation) on a desktop browser.
-    // Full Chromium in new headless mode (`channel: 'chromium'`): the
-    // headless shell refuses notification permission, which push needs.
-    { name: 'pwa-desktop', testMatch: 'pwa/**/*.spec.ts', use: { ...devices['Desktop Chrome'], channel: 'chromium', serviceWorkers: 'allow' } },
-    // The member app as a phone app (PHASE-PLAN P04 criterion 3). Both run
-    // Chromium: WebKit cannot be installed on this build machine, and iOS
-    // PWA behaviour cannot be emulated anyway, so the iPhone project proves
-    // layout and flows at iPhone size with an iOS user agent, nothing more.
-    { name: 'member-pixel7', testMatch: 'mobile/**/*.spec.ts', use: { ...devices['Pixel 7'], channel: 'chromium', serviceWorkers: 'allow' } },
+    // Console and website on a laptop.
+    { name: 'desktop-1440', testIgnore: SEPARATE, grepInvert: /@member/, use: { ...devices['Desktop Chrome'], viewport: DESKTOP } },
+    // The console on a tablet in portrait: the rail, tables and drawers at 768 px.
+    { name: 'tablet-768', testIgnore: SEPARATE, grep: /@admin/, grepInvert: /@single/, use: { ...devices['Desktop Chrome'], viewport: TABLET, hasTouch: true } },
+    // The member app and the website on phones. Full Chromium in new headless
+    // mode (`channel: 'chromium'`): the headless shell refuses notification
+    // permission, which push needs. WebKit cannot be installed on this build
+    // machine, and iOS PWA behaviour cannot be emulated anyway, so iphone13
+    // proves layout and flows at iPhone size with an iOS user agent, nothing more.
+    { name: 'pixel7', testIgnore: ['pwa/**', 'exclusive/**'], grep: /@member|@website/, use: { ...devices['Pixel 7'], channel: 'chromium' } },
     {
-      name: 'member-iphone13',
-      testMatch: 'mobile/**/*.spec.ts',
-      use: { ...devices['iPhone 13'], browserName: 'chromium', channel: 'chromium', serviceWorkers: 'allow' },
+      name: 'iphone13',
+      testIgnore: ['pwa/**', 'exclusive/**'],
+      grep: /@member|@website/,
+      grepInvert: /@single/,
+      use: { ...devices['iPhone 13'], browserName: 'chromium', channel: 'chromium' },
+    },
+    // The installable apps with their service workers live (PWA, offline,
+    // updates, scope separation) on a desktop browser.
+    { name: 'pwa-desktop', testMatch: 'pwa/**/*.spec.ts', use: { ...devices['Desktop Chrome'], channel: 'chromium', serviceWorkers: 'allow' } },
+    // Specs that change something every browser in the run would see (the
+    // deployed service worker script). They run alone: only after every other
+    // project has finished, one at a time, on a phone.
+    {
+      name: 'exclusive',
+      testMatch: 'exclusive/**/*.spec.ts',
+      dependencies: ['desktop-1440', 'tablet-768', 'pixel7', 'iphone13', 'pwa-desktop'],
+      fullyParallel: false,
+      use: { ...devices['Pixel 7'], channel: 'chromium', serviceWorkers: 'allow' },
     },
   ],
 });

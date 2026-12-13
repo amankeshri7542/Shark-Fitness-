@@ -9,6 +9,7 @@ import { deviceLabel, listSessions, revokeOtherSessions, revokeSession, viewerFo
 import { audit } from '../lib/audit.js';
 import { id } from '../lib/ids.js';
 import { now, relativeTime } from '../lib/time.js';
+import { branchTimeZone } from '../lib/branch-time.js';
 import { conflict, forbidden, notFound } from '../lib/errors.js';
 import { issueRealtimeTicket } from '../lib/realtime-ticket.js';
 import { impersonationBanner } from '../services/platform.js';
@@ -225,6 +226,8 @@ meRoutes.post('/sessions/sign-out-others', (c) => {
 
 meRoutes.get('/notifications', (c) => {
   const ctx = ctxOf(c);
+  const tz = branchTimeZone(ctx.tenantId, ctx.activeBranchId);
+  const at = now();
   const items = db
     .select()
     .from(schema.notifications)
@@ -242,7 +245,7 @@ meRoutes.get('/notifications', (c) => {
       title: n.title,
       body: n.body,
       createdAt: new Date(n.createdAt).toISOString(),
-      relativeTime: relativeTime(n.createdAt),
+      relativeTime: relativeTime(n.createdAt, at, tz),
       readAt: n.readAt ? new Date(n.readAt).toISOString() : null,
       link: n.link,
       kind: n.kind,

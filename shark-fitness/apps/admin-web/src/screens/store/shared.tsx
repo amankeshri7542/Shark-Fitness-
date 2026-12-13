@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { StoreFinancialAccess } from '@shark/contracts';
+import { formatDateTime, formatMoney, formatTime } from '@shark/domain/format';
 import { Chip, Restricted, type Tone } from '../../ui/console';
 
 /* ============================================================================
@@ -11,15 +12,6 @@ import { Chip, Restricted, type Tone } from '../../ui/console';
    use — "Sold", "Returned", "Short on receipt" — and nothing here is clever.
    ========================================================================= */
 
-/** Indian rupees from integer minor units. Minus sign, not a bracket. */
-export function money(minor: number): string {
-  const sign = minor < 0 ? '−' : '';
-  return `${sign}₹${Math.abs(minor / 100).toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
 /**
  * A money field the server may have withheld.
  *
@@ -28,7 +20,7 @@ export function money(minor: number): string {
  */
 export function Money({ minor, className }: { minor: number | null; className?: string }): ReactNode {
   if (minor === null) return <Restricted />;
-  return <span className={className}>{money(minor)}</span>;
+  return <span className={className}>{formatMoney(minor)}</span>;
 }
 
 /* — Time.
@@ -46,17 +38,9 @@ export function Money({ minor, className }: { minor: number | null; className?: 
    where adjacent rows are read against different ones. Open a single branch
    and every figure is that branch's own. — */
 
-export const time = (iso: string, timeZone: string): string =>
-  new Date(iso).toLocaleTimeString('en-IN', { timeZone, hour: '2-digit', minute: '2-digit' });
+export const time = (iso: string, timeZone: string): string => formatTime(iso, timeZone);
 
-export const dateTime = (iso: string, timeZone: string): string =>
-  new Date(iso).toLocaleString('en-IN', {
-    timeZone,
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+export const dateTime = (iso: string, timeZone: string): string => formatDateTime(iso, timeZone, 'short');
 
 /* — Status ————————————————————————————————————————————————————— */
 

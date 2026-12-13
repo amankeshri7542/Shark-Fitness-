@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
-import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { ctxOf } from '../../middleware/index.js';
+import { streamedBodyLimit } from '../../middleware/body-limit.js';
 import { AppError, invalid } from '../../lib/errors.js';
 import { MAX_UPLOAD_BYTES } from '../../services/media.js';
 import { deletePhoto, listOwnPhotos, setPhotoVisibility, uploadPhoto } from '../../services/progress-photos.js';
@@ -24,12 +24,7 @@ const ENVELOPE_BYTES = 64 * 1024;
 // (chunked) cannot make the server buffer more than this before it refuses.
 uploadRoutes.use(
   '*',
-  bodyLimit({
-    maxSize: MAX_UPLOAD_BYTES + ENVELOPE_BYTES,
-    onError: () => {
-      throw new AppError('PAYLOAD_TOO_LARGE', 'That file is over 10 MB. Choose a smaller photo.');
-    },
-  }),
+  streamedBodyLimit({ maxSize: MAX_UPLOAD_BYTES + ENVELOPE_BYTES, message: 'That file is over 10 MB. Choose a smaller photo.' }),
 );
 
 uploadRoutes.post('/', async (c) => {
@@ -39,10 +34,10 @@ uploadRoutes.post('/', async (c) => {
     throw new AppError('PAYLOAD_TOO_LARGE', 'That file is over 10 MB. Choose a smaller photo.');
   }
   const form = await c.req.parseBody().catch((err: unknown) => {
-    // The body limit above aborts the stream mid-parse; that is a 413 and is
-    // answered by its handler. Anything else is a malformed form, not a 500.
-    const overLimit = (e: unknown) => e instanceof Error && e.name === 'BodyLimitError';
-    if (err instanceof AppError || overLimit(err) || (err instanceof Error && overLimit(err.cause))) throw err;
+    // The body limit above fails the stream mid-parse with its 413, and
+    // errorHandler answers that refusal whatever this throws. Anything else is
+    // a malformed form, not a 500.
+    if (err instanceof AppError) throw err;
     throw invalid('Send the photo as multipart form data.');
   });
   const file = form.file;

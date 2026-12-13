@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { CreditAccount, CreditPackView } from '@shark/contracts';
 
 const permissions = vi.hoisted(() => ({ granted: new Set<string>(['billing.view', 'billing.record_payment', 'billing.refund', 'member.edit']) }));
-vi.mock('../../lib/store', () => ({ usePermission: (permission: string) => permissions.granted.has(permission) }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', usePermission: (permission: string) => permissions.granted.has(permission) }));
 vi.mock('../../lib/api', async (original) => ({ ...(await original<typeof import('../../lib/api')>()), api: vi.fn() }));
 
 import { ApiError, api } from '../../lib/api';

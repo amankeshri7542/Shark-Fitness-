@@ -18,7 +18,7 @@ async function tabTo(page: Page, target: Locator, max = 60): Promise<void> {
   throw new Error(`Could not reach ${target} with the Tab key`);
 }
 
-test('a visitor requests a free trial with the keyboard and it reaches the Leads board', async ({ page }, testInfo) => {
+test('a visitor requests a free trial with the keyboard and it reaches the Leads board @website', async ({ page }, testInfo) => {
   const visitor = `Kavya ${testInfo.project.name === 'website-mobile' ? 'Mobile' : 'Desktop'} ${Date.now() % 100_000}`;
   const campaign = `e2e-qr-${testInfo.project.name}`;
 
@@ -97,7 +97,7 @@ test('a visitor requests a free trial with the keyboard and it reaches the Leads
   await expect(card).toContainText(campaign);
 });
 
-test('the contact form needs a question and reports it on the field', async ({ page }) => {
+test('the contact form needs a question and reports it on the field @website', async ({ page }) => {
   await page.goto('/contact');
   await page.getByLabel('Your name').fill('Rohan');
   await page.getByLabel('Mobile number').fill('9845012345');

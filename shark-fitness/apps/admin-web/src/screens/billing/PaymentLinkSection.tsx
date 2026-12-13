@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { formatDateTime } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
+import { useBranchTimeZone } from '../../lib/store';
 import { useIdempotentAttempt } from '../../lib/idempotent-attempt';
 import { Button, Chip, Label, Panel } from '../../ui/console';
 
@@ -14,8 +16,6 @@ export interface PaymentLinkView {
   createdAt: string;
 }
 
-const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-
 /**
  * Razorpay payment link for an open invoice (PRD 01 §4.6). Staff copy it into
  * whatever conversation they already have with the member: Razorpay is told
@@ -28,6 +28,8 @@ export function PaymentLinkSection({ invoiceId, links, canCreate, payable, onCre
   payable: boolean;
   onCreated: () => void;
 }) {
+  const timeZone = useBranchTimeZone();
+  const when = (iso: string) => formatDateTime(iso, timeZone, 'short');
   const [created, setCreated] = useState<PaymentLinkView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);

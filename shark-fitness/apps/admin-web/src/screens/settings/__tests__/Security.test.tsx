@@ -6,6 +6,7 @@ import { renderPanel } from './harness';
 const mocks = vi.hoisted(() => ({ api: vi.fn(), role: 'owner', canManageStaff: true }));
 vi.mock('../../../lib/api', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../../lib/api')>()), api: mocks.api }));
 vi.mock('../../../lib/store', () => ({
+  useBranchTimeZone: () => 'Asia/Kolkata',
   useAdmin: (select: (state: unknown) => unknown) => select({ viewer: { role: mocks.role, userId: 'usr_owner' } }),
   usePermission: () => mocks.canManageStaff,
 }));

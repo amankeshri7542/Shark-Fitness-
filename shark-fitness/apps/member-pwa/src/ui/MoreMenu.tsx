@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { promptInstall, useInstallOption } from '../lib/install';
 import { Chip, SectionRule, cx } from './primitives';
 import { IosInstallSheet } from './Install';
+import { useT } from '../lib/i18n';
 
 const row =
   'flex min-h-[56px] w-full cursor-pointer items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-wash-sonar-soft';
@@ -48,24 +49,25 @@ export function MoreMenu() {
   const install = useInstallOption();
   const [iosSheet, setIosSheet] = useState(false);
   const [manualHint, setManualHint] = useState(false);
+  const t = useT();
 
   return (
     <div>
-      <SectionRule>More</SectionRule>
-      <nav aria-label="More" className="border border-line">
-        <LinkRow to="/billing" title="Billing" hint="Membership, invoices and receipts" />
-        <LinkRow to="/library" title="Library" hint="Exercise demos and how-tos" />
-        <LinkRow to="/messages" title="Messages" hint="Your coach and the front desk" />
+      <SectionRule>{t('more.title')}</SectionRule>
+      <nav aria-label={t('more.title')} className="border border-line">
+        <LinkRow to="/billing" title={t('more.billing.title')} hint={t('more.billing.hint')} />
+        <LinkRow to="/library" title={t('more.library.title')} hint={t('more.library.hint')} />
+        <LinkRow to="/messages" title={t('more.messages.title')} hint={t('more.messages.hint')} />
         {install === 'installed' ? (
-          <ButtonRow title="Install app" hint="Shark is installed on this device." trailing={<Chip tone="good">Installed</Chip>} />
+          <ButtonRow
+            title={t('more.install.title')}
+            hint={t('more.install.hintInstalled')}
+            trailing={<Chip tone="good">{t('more.install.installed')}</Chip>}
+          />
         ) : (
           <ButtonRow
-            title="Install app"
-            hint={
-              manualHint
-                ? "Use your browser's menu and choose Install app or Add to Home screen."
-                : 'Open Shark from your home screen, full screen.'
-            }
+            title={t('more.install.title')}
+            hint={manualHint ? t('more.install.hintManual') : t('more.install.hint')}
             onClick={() => {
               if (install === 'prompt') void promptInstall();
               else if (install === 'ios') setIosSheet(true);
@@ -73,7 +75,7 @@ export function MoreMenu() {
             }}
           />
         )}
-        <LinkRow to="/help" title="Help" hint="Contact the gym, opening hours, how the app works" />
+        <LinkRow to="/help" title={t('more.help.title')} hint={t('more.help.hint')} />
       </nav>
       {iosSheet ? <IosInstallSheet onClose={() => setIosSheet(false)} /> : null}
     </div>

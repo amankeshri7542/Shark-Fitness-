@@ -1,0 +1,786 @@
+[
+  {
+    "id": "UX-ADM-001",
+    "app": "admin",
+    "route": "/admin/schedule?tab=day",
+    "screen": "UX-A09",
+    "title": "ARIA attributes must conform to valid values (axe aria-valid-attr-value) on 18 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "4.1.2"
+    ],
+    "recommendation": "Fix the 54 failing node(s) for axe rule aria-valid-attr-value (https://dequeuniversity.com/rules/axe/4.10/aria-valid-attr-value?application=playwright). Routes: automations, automations-runs, automations-templates, reports-attendance, reports-membership, reports-retention and 12 more.",
+    "evidence": {
+      "screenshot": "screens/admin/schedule/1440x900-dark.png",
+      "selector": "#tab-day",
+      "measurement": "54 node(s) on 18 route(s) (1440x900 dark, 1440x900 dark-compact, 1440x900 light); impact critical; Fix all of the following:   Invalid ARIA attribute value: aria-controls=\"panel-day\""
+    }
+  },
+  {
+    "id": "UX-ADM-002",
+    "app": "admin",
+    "route": "/admin/sign-in",
+    "screen": "Console auth",
+    "title": "Small labels below 4.5:1 contrast (axe color-contrast) on 49 route(s)",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "1.4.3"
+    ],
+    "recommendation": "Systemic, from the design tokens: the muted text tokens `text-foam-45` (about 4.05–4.09:1 dark, 3.6–4.2:1 light) and `text-foam-35` (2.89:1 dark, 2.75:1 light) are used for 10–11 px utility labels. Raise the tokens used for text to at least 4.5:1 on every surface in both themes (docs/ux-audit/contrast.md lists each pair) and keep the dimmer ones for decoration only. Fix the 1563 failing node(s) for axe rule color-contrast (https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=playwright). Routes: account, automations, automations-runs, automations-templates, billing, coaching and 43 more.",
+    "evidence": {
+      "screenshot": "screens/admin/sign-in/1440x900-dark.png",
+      "selector": "label[for=\":r0:\"]",
+      "measurement": "1563 node(s) on 49 route(s) (1440x900 dark, 1440x900 dark-compact, 1440x900 light); impact serious; Fix any of the following:   Element has insufficient color contrast of 4.05 (foreground color: #6b7174, background color: #04080b, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+  },
+  {
+    "id": "UX-ADM-003",
+    "app": "admin",
+    "route": "/admin/reports?tab=attendance",
+    "screen": "UX-A13",
+    "title": "Scrollable region must have keyboard access (axe scrollable-region-focusable) on 4 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "2.1.1",
+      "2.1.3"
+    ],
+    "recommendation": "Fix the 14 failing node(s) for axe rule scrollable-region-focusable (https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable?application=playwright). Routes: reports-attendance, reports-retention, store-insights, support-feedback.",
+    "evidence": {
+      "screenshot": "screens/admin/reports-attendance/1440x900-dark.png",
+      "selector": ".max-h-64",
+      "measurement": "14 node(s) on 4 route(s) (1440x900 dark, 1440x900 dark-compact, 1440x900 light); impact serious; Fix any of the following:   Element should have focusable content   Element should be focusable"
+    }
+  },
+  {
+    "id": "UX-ADM-004",
+    "app": "admin",
+    "route": "/admin/members",
+    "screen": "UX-A04",
+    "title": "All touch targets must be 24px large, or leave sufficient space (axe target-size) on 1 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "2.5.8"
+    ],
+    "recommendation": "Fix the 7 failing node(s) for axe rule target-size (https://dequeuniversity.com/rules/axe/4.10/target-size?application=playwright). Routes: members.",
+    "evidence": {
+      "screenshot": "screens/admin/members/1440x900-dark.png",
+      "selector": "tr[data-selected=\"false\"]:nth-child(6) > td:nth-child(2) > .pl-\\[38px\\].flex-wrap.mt-1 > .hover\\:border-sonar.border-line[title=\"Show members tagged early-bird\"]",
+      "measurement": "7 node(s) on 1 route(s) (1440x900 dark, 1440x900 dark-compact, 1440x900 light); impact serious; Fix any of the following:   Target has insufficient size (64px by 15px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px."
+    }
+  },
+  {
+    "id": "UX-ADM-005",
+    "app": "admin",
+    "route": "/admin/store?tab=insights&window=30d",
+    "screen": "UX-A14",
+    "title": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements (axe definition-list) on 1 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "1.3.1"
+    ],
+    "recommendation": "Fix the 3 failing node(s) for axe rule definition-list (https://dequeuniversity.com/rules/axe/4.10/definition-list?application=playwright). Routes: store-insights.",
+    "evidence": {
+      "screenshot": "screens/admin/store-insights/1440x900-dark.png",
+      "selector": "dl",
+      "measurement": "3 node(s) on 1 route(s) (1440x900 dark, 1440x900 dark-compact, 1440x900 light); impact serious; Fix all of the following:   dl element has direct children that are not allowed: div > span, div > div"
+    }
+  },
+  {
+    "id": "UX-ADM-006",
+    "app": "admin",
+    "route": "/admin/members",
+    "screen": "UX-A04",
+    "title": "Interactive targets under 24 px without spacing on 1 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 target size",
+    "wcag": [
+      "2.5.8"
+    ],
+    "recommendation": "Give these controls at least a 24 × 24 px hit area (44 px on touch surfaces). Routes: members.",
+    "evidence": {
+      "screenshot": "screens/admin/members/1440x900-dark.png",
+      "selector": "table > tbody > tr:nth-of-type(6) > td:nth-of-type(2) > div > button",
+      "measurement": "48 target(s) fail 2.5.8; e.g. \"EARLY-BIRD\" is 64×15 px"
+    }
+  },
+  {
+    "id": "UX-ADM-007",
+    "app": "admin",
+    "route": "/admin/leads",
+    "screen": "UX-A02",
+    "title": "Sideways scrolling or content past the edge at 320 px on 1 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
+    "wcag": [
+      "1.4.10"
+    ],
+    "recommendation": "Let the layout wrap or scroll inside its own region. Routes: leads.",
+    "evidence": {
+      "screenshot": "screens/admin/leads/reflow-320.png",
+      "selector": "",
+      "measurement": "page 1072 px wide in a 320 px viewport on leads; 0 element(s) past the edge, 0 clipped"
+    }
+  },
+  {
+    "id": "UX-ADM-008",
+    "app": "admin",
+    "route": "/admin/leads",
+    "screen": "UX-A02",
+    "title": "Content past the edge at 200 % zoom on 1 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
+    "wcag": [
+      "1.4.4"
+    ],
+    "recommendation": "Let the layout wrap or scroll inside its own region. Routes: leads.",
+    "evidence": {
+      "screenshot": "screens/admin/leads/zoom-200.png",
+      "selector": "",
+      "measurement": "page 1072 px wide in a 720 px viewport on leads; 0 element(s) past the edge, 0 clipped"
+    }
+  },
+  {
+    "id": "UX-ADM-009",
+    "app": "admin",
+    "route": "/admin/platform?tab=health",
+    "screen": "UX-A15",
+    "title": "Error state: a failed request shows no error message on 5 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
+    "wcag": [
+      "4.1.3"
+    ],
+    "recommendation": "Give the error state what the standard asks for (plain words, the next action, retry where it applies). Routes: platform-health, platform-tenants, settings-branches, settings-integrations, store-register.",
+    "evidence": {
+      "screenshot": "screens/admin/platform-health/state-error.png",
+      "measurement": "a failed request shows no error message; 5 of 42 routes"
+    }
+  },
+  {
+    "id": "UX-ADM-010",
+    "app": "admin",
+    "route": "/admin/billing",
+    "screen": "UX-A07",
+    "title": "Permission state: a 403 answer is not explained as a permission problem on 21 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
+    "wcag": [],
+    "recommendation": "Give the permission state what the standard asks for (plain words, the next action, retry where it applies). Routes: billing, command-center, floor, inbox, lead-detail, leads and 15 more.",
+    "evidence": {
+      "screenshot": "screens/admin/billing/state-permission.png",
+      "measurement": "a 403 answer is not explained as a permission problem; 21 of 42 routes"
+    }
+  },
+  {
+    "id": "UX-ADM-011",
+    "app": "admin",
+    "route": "/admin/",
+    "screen": "PRD 01 scenario 17 (console, keyboard only)",
+    "title": "Keyboard only, step 17.2: Skip to content",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: The first Tab stop is a \"Skip to content\" link (WCAG 2.4.1); content is reachable without walking the whole rail",
+    "evidence": {
+      "screenshot": "screens/keyboard/scenario-17/17.2.png",
+      "measurement": "Keys: Tab, Tab×27. Observed: First Tab stop: a \"Command\". Reaching the first Command Center action took 28 Tab presses."
+    }
+  },
+  {
+    "id": "UX-ADM-012",
+    "app": "admin",
+    "route": "/admin/",
+    "screen": "PRD 01 scenario 17 (console, keyboard only)",
+    "title": "Keyboard only, step 17.6: Book a member onto a class from Schedule",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: Open a class with the keyboard, find the member by name or member number, book a seat",
+    "evidence": {
+      "screenshot": "screens/keyboard/scenario-17/17.6.png",
+      "measurement": "Keys: Tab×9, Enter, Tab×51, Enter, Tab×27, type \"SF-40229\", Tab×1, Enter, Shift+Tab×1, Control+a, type \"mbr_0mxetr9qmi2ghp5\", Tab×1, Enter. Observed: Typed the member number SF-40229 into \"Book a member on\" (placeholder \"Member ID\") → \"That member could not be found.\" shown in a panel at the top of the screen, out of view; live region: none. Retried with the internal record id mbr_0mxetr9qmi2ghp5 (shown nowhere in the console except a Member 360 URL) → \"already had a seat\" (top of screen)."
+    }
+  },
+  {
+    "id": "UX-ADM-013",
+    "app": "admin",
+    "route": "/admin/account",
+    "screen": "UX-A15 (own security)",
+    "title": "Touch targets under 44 px on 49 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 (target size: we use 44 px); PRD 03 spacing and density",
+    "wcag": [],
+    "recommendation": "Raise these to 44 × 44 px on touch viewports. Routes: account, automations, automations-runs, automations-templates, billing, coaching and 43 more.",
+    "evidence": {
+      "screenshot": "screens/admin/account/1440x900-dark.png",
+      "selector": "div#root > div > div > header > label > select[aria-label=\"Active branch\"]",
+      "measurement": "1234 target(s) under 44 px at 768x1024; e.g. \"Active branch\" is 163×32 px"
+    }
+  },
+  {
+    "id": "UX-ADM-014",
+    "app": "admin",
+    "route": "/admin/",
+    "screen": "UX-A01",
+    "title": "Text clipped or overflowing with the text-spacing override on 8 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
+    "wcag": [
+      "1.4.12"
+    ],
+    "recommendation": "Let the layout wrap or scroll inside its own region. Routes: command-center, inbox, member-detail, store-insights, store-inventory, support-feedback and 2 more.",
+    "evidence": {
+      "screenshot": "screens/admin/command-center/text-spacing.png",
+      "selector": "div > div > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(5) > span:nth-of-type(3)",
+      "measurement": "page 1440 px wide in a 1440 px viewport on command-center; 0 element(s) past the edge, 1 clipped"
+    }
+  },
+  {
+    "id": "UX-ADM-015",
+    "app": "admin",
+    "route": "/admin/tasks?view=mine",
+    "screen": "PRD 01 §3.1 Tasks",
+    "title": "Empty state: almost nothing on screen when every list is empty on 1 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
+    "wcag": [],
+    "recommendation": "Give the empty state what the standard asks for (plain words, the next action, retry where it applies). Routes: tasks.",
+    "evidence": {
+      "screenshot": "screens/admin/tasks/state-empty.png",
+      "measurement": "almost nothing on screen when every list is empty; 1 of 42 routes"
+    }
+  },
+  {
+    "id": "UX-ADM-016",
+    "app": "admin",
+    "route": "/admin/account",
+    "screen": "UX-A15 (own security)",
+    "title": "Page structure: 0 main landmarks (expected 1) on 49 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "1.3.1",
+      "2.4.6"
+    ],
+    "recommendation": "The console frame renders its content pane without a `main` landmark, so every screen lacks one. Make the pane `<main>` (one element in the shell). Give every screen one main landmark, one h1, a title and a skip link. Routes: account, automations, automations-runs, automations-templates, billing, coaching and 43 more.",
+    "evidence": {
+      "screenshot": "screens/admin/account/1440x900-dark.png",
+      "measurement": "0 main landmarks (expected 1) on account; 49 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-ADM-017",
+    "app": "admin",
+    "route": "/admin/account",
+    "screen": "UX-A15 (own security)",
+    "title": "Page structure: no skip link as the first link on 49 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "2.4.1"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: account, automations, automations-runs, automations-templates, billing, coaching and 43 more.",
+    "evidence": {
+      "screenshot": "screens/admin/account/1440x900-dark.png",
+      "measurement": "no skip link as the first link on account; 49 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-ADM-018",
+    "app": "admin",
+    "route": "/admin/",
+    "screen": "UX-A01",
+    "title": "At 360 px the module rail is an icon-only strip and the status strip wraps to three rows",
+    "severity": "minor",
+    "effort": "L",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (bottom nav on phones; core tasks within 3 taps); PRD-v3 §2 front desk and trainer on mobile",
+    "wcag": [],
+    "recommendation": "On a phone the console shows nine unlabelled module marks across the top (more off-screen, scrolled sideways) and about 270 px of branch, search, tasks, density, theme and account controls before any content. Give phone widths a labelled bottom navigation for the role's top modules and fold the strip into one row with a menu (S05 front desk, S07 trainer view, S12 polish).",
+    "evidence": {
+      "screenshot": "screens/admin/command-center/360x800-dark.png",
+      "measurement": "Walkthrough at 360 × 800: rail = 9 visible icon links without text; status strip = 3 rows before the page title"
+    }
+  },
+  {
+    "id": "UX-ADM-019",
+    "app": "admin",
+    "route": "/admin/sign-in",
+    "screen": "Console auth",
+    "title": "Lighthouse scores under the floor on 2 screen(s)",
+    "severity": "polish",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "PRD-v3 §11 performance (Lighthouse mobile ≥ 90 on key screens)",
+    "wcag": [],
+    "recommendation": "Lab scores under the floor: accessibility 89 on sign-in (floor 100); accessibility 93 on command-center (floor 100). Performance floor is 90 on key member screens (PRD-v3 §11); accessibility floor is 100. The failed audits are in the raw Lighthouse reports; most accessibility points come from the contrast and landmark findings above.",
+    "evidence": {
+      "screenshot": "screens/admin/sign-in/1440x900-dark.png",
+      "measurement": "accessibility 89 on sign-in (floor 100); accessibility 93 on command-center (floor 100)"
+    }
+  },
+  {
+    "id": "UX-MEM-001",
+    "app": "member",
+    "route": "/app/",
+    "screen": "UX-M02",
+    "title": "Small labels below 4.5:1 contrast (axe color-contrast) on 20 route(s)",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "1.4.3"
+    ],
+    "recommendation": "Systemic, from the design tokens: the muted text tokens `text-foam-45` (about 4.05–4.09:1 dark, 3.6–4.2:1 light) are used for 10–11 px utility labels. Raise the tokens used for text to at least 4.5:1 on every surface in both themes (docs/ux-audit/contrast.md lists each pair) and keep the dimmer ones for decoration only. Fix the 247 failing node(s) for axe rule color-contrast (https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=playwright). Routes: billing, book, challenge, conversation, exercise, habits and 14 more.",
+    "evidence": {
+      "screenshot": "screens/member/home/390x844-dark.png",
+      "selector": ".truncate.tracking-\\[0\\.14em\\].text-foam-45",
+      "measurement": "247 node(s) on 20 route(s) (390x844 dark, 390x844 light); impact serious; Fix any of the following:   Element has insufficient color contrast of 4.05 (foreground color: #6b7174, background color: #04080b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+    }
+  },
+  {
+    "id": "UX-MEM-002",
+    "app": "member",
+    "route": "/app/",
+    "screen": "UX-M02",
+    "title": "ARIA progressbar nodes must have an accessible name (axe aria-progressbar-name) on 11 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "1.1.1"
+    ],
+    "recommendation": "Fix the 78 failing node(s) for axe rule aria-progressbar-name (https://dequeuniversity.com/rules/axe/4.10/aria-progressbar-name?application=playwright). Routes: challenge, exercise, habits, home, pack, pass and 5 more.",
+    "evidence": {
+      "screenshot": "screens/member/home/390x844-dark.png",
+      "selector": ".h-\\[3px\\]",
+      "measurement": "78 node(s) on 11 route(s) (390x844 dark, 390x844 light); impact serious; Fix any of the following:   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+    }
+  },
+  {
+    "id": "UX-MEM-003",
+    "app": "member",
+    "route": "/app/progress",
+    "screen": "UX-M08",
+    "title": "All touch targets must be 24px large, or leave sufficient space (axe target-size) on 1 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "2.5.8"
+    ],
+    "recommendation": "Fix the 20 failing node(s) for axe rule target-size (https://dequeuniversity.com/rules/axe/4.10/target-size?application=playwright). Routes: progress.",
+    "evidence": {
+      "screenshot": "screens/member/progress/390x844-dark.png",
+      "selector": "button[aria-label=\"Front delt, 100% recovered\"]",
+      "measurement": "20 node(s) on 1 route(s) (390x844 dark, 390x844 light); impact serious; Fix any of the following:   Target has insufficient size (16px by 15px, should be at least 24px by 24px)   Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+    }
+  },
+  {
+    "id": "UX-MEM-004",
+    "app": "member",
+    "route": "/app/workout/summary/:workout",
+    "screen": "UX-M06",
+    "title": "Scrollable region must have keyboard access (axe scrollable-region-focusable) on 1 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
+    "wcag": [
+      "2.1.1",
+      "2.1.3"
+    ],
+    "recommendation": "Fix the 2 failing node(s) for axe rule scrollable-region-focusable (https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable?application=playwright). Routes: summary.",
+    "evidence": {
+      "screenshot": "screens/member/summary/390x844-dark.png",
+      "selector": "main",
+      "measurement": "2 node(s) on 1 route(s) (390x844 dark, 390x844 light); impact serious; Fix any of the following:   Element should have focusable content   Element should be focusable"
+    }
+  },
+  {
+    "id": "UX-MEM-005",
+    "app": "member",
+    "route": "/app/progress",
+    "screen": "UX-M08",
+    "title": "Interactive targets under 24 px without spacing on 1 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 target size",
+    "wcag": [
+      "2.5.8"
+    ],
+    "recommendation": "Give these controls at least a 24 × 24 px hit area (44 px on touch surfaces). Routes: progress.",
+    "evidence": {
+      "screenshot": "screens/member/progress/390x844-dark.png",
+      "selector": "div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > button[aria-label=\"Front delt, 100% recovered\"]",
+      "measurement": "10 target(s) fail 2.5.8; e.g. \"Front delt, 100% recovered\" is 16×15 px"
+    }
+  },
+  {
+    "id": "UX-MEM-006",
+    "app": "member",
+    "route": "/app/help",
+    "screen": "UX-M12",
+    "title": "Error state: a failed request shows no error message on 2 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
+    "wcag": [
+      "4.1.3"
+    ],
+    "recommendation": "Give the error state what the standard asks for (plain words, the next action, retry where it applies). Routes: help, profile.",
+    "evidence": {
+      "screenshot": "screens/member/help/state-error.png",
+      "measurement": "a failed request shows no error message; 2 of 20 routes"
+    }
+  },
+  {
+    "id": "UX-MEM-007",
+    "app": "member",
+    "route": "/app/",
+    "screen": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "title": "Keyboard only, step 18.0: Skip to content / first stop",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: The first Tab stop is a skip link or the first control of the screen",
+    "evidence": {
+      "screenshot": "screens/keyboard/scenario-18/18.0.png",
+      "measurement": "Keys: Tab. Observed: First Tab stop: a \"Notifications\""
+    }
+  },
+  {
+    "id": "UX-MEM-008",
+    "app": "member",
+    "route": "/app/",
+    "screen": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "title": "Keyboard only, step 18.3: Book a class",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: The class list and its Book button are reachable; booking completes in ≤ 3 actions; the result is shown as text and announced",
+    "evidence": {
+      "screenshot": "screens/keyboard/scenario-18/18.3.png",
+      "measurement": "Keys: Tab×6, Enter, Tab×80 (not reached). Observed: Book button not reached; no confirmation step; booked classes 3 → 3; nothing announced in a live region"
+    }
+  },
+  {
+    "id": "UX-MEM-009",
+    "app": "member",
+    "route": "/app/",
+    "screen": "PRD 01 scenario 18 (member app, reduced motion, keyboard only)",
+    "title": "Keyboard only, step 18.6: Finish the session",
+    "severity": "major",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
+    "wcag": [
+      "2.1.1"
+    ],
+    "recommendation": "Make this step completable from the keyboard. Expected: Finish is reachable; the confirmation sheet takes focus and keeps it; Save session opens the summary",
+    "evidence": {
+      "screenshot": "screens/keyboard/scenario-18/18.6.png",
+      "measurement": "Keys: Shift+Tab×8, Enter, Tab×41, Enter. Observed: Finish reached; confirmation sheet shown, focus stayed on the Finish button behind it; 41 Tab presses (through the workout behind the scrim) to reach its Save button; summary opened"
+    }
+  },
+  {
+    "id": "UX-MEM-010",
+    "app": "member",
+    "route": "/app/billing",
+    "screen": "UX-M14 / PF-BILL",
+    "title": "Touch targets under 44 px on 13 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 (target size: we use 44 px); PRD 03 spacing and density",
+    "wcag": [],
+    "recommendation": "Raise these to 44 × 44 px on touch viewports. Routes: billing, book, conversation, exercise, habits, home and 7 more.",
+    "evidence": {
+      "screenshot": "screens/member/billing/390x844-dark.png",
+      "selector": "div:nth-of-type(2) > div > div:nth-of-type(5) > div > div:nth-of-type(2) > a:nth-of-type(1)",
+      "measurement": "84 target(s) under 44 px at 390x844; e.g. \"Download\" is 57×19 px"
+    }
+  },
+  {
+    "id": "UX-MEM-011",
+    "app": "member",
+    "route": "/app/billing",
+    "screen": "UX-M14 / PF-BILL",
+    "title": "Text clipped or overflowing with the text-spacing override on 16 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
+    "wcag": [
+      "1.4.12"
+    ],
+    "recommendation": "Let the layout wrap or scroll inside its own region. Routes: billing, book, challenge, conversation, exercise, habits and 10 more.",
+    "evidence": {
+      "screenshot": "screens/member/billing/text-spacing.png",
+      "selector": "div#root > div > header > div > span:nth-of-type(3)",
+      "measurement": "page 390 px wide in a 390 px viewport on billing; 0 element(s) past the edge, 1 clipped"
+    }
+  },
+  {
+    "id": "UX-MEM-012",
+    "app": "member",
+    "route": "/app/billing",
+    "screen": "UX-M14 / PF-BILL",
+    "title": "Permission state: a 403 answer is not explained as a permission problem on 12 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
+    "wcag": [],
+    "recommendation": "A member rarely meets a 403 (a suspended account, a staff-only resource), but when one arrives the screen shows a generic failure. Say that access is not available and what to do (contact the front desk). Give the permission state what the standard asks for (plain words, the next action, retry where it applies). Routes: billing, conversation, exercise, habits, help, home and 6 more.",
+    "evidence": {
+      "screenshot": "screens/member/billing/state-permission.png",
+      "measurement": "a 403 answer is not explained as a permission problem; 12 of 20 routes"
+    }
+  },
+  {
+    "id": "UX-MEM-013",
+    "app": "member",
+    "route": "/app/billing",
+    "screen": "UX-M14 / PF-BILL",
+    "title": "Page structure: 0 h1 headings (expected 1) on 5 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "1.3.1",
+      "2.4.6"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: billing, library, messages, notifications, profile.",
+    "evidence": {
+      "screenshot": "screens/member/billing/390x844-dark.png",
+      "measurement": "0 h1 headings (expected 1) on billing; 5 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-MEM-014",
+    "app": "member",
+    "route": "/app/pass",
+    "screen": "UX-M03",
+    "title": "Page structure: 0 main landmarks (expected 1) on 2 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "1.3.1",
+      "2.4.6"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: pass, sign-in.",
+    "evidence": {
+      "screenshot": "screens/member/pass/390x844-dark.png",
+      "measurement": "0 main landmarks (expected 1) on pass; 2 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-MEM-015",
+    "app": "member",
+    "route": "/app/billing",
+    "screen": "UX-M14 / PF-BILL",
+    "title": "Page structure: no skip link as the first link on 21 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
+    "wcag": [
+      "2.4.1"
+    ],
+    "recommendation": "Give every screen one main landmark, one h1, a title and a skip link. Routes: billing, book, challenge, conversation, exercise, habits and 15 more.",
+    "evidence": {
+      "screenshot": "screens/member/billing/390x844-dark.png",
+      "measurement": "no skip link as the first link on billing; 21 route(s) in all"
+    }
+  },
+  {
+    "id": "UX-MEM-016",
+    "app": "member",
+    "route": "/app/",
+    "screen": "UX-M02",
+    "title": "Lighthouse scores under the floor on 3 screen(s)",
+    "severity": "minor",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "PRD-v3 §11 performance (Lighthouse mobile ≥ 90 on key screens)",
+    "wcag": [],
+    "recommendation": "Lab scores under the floor: accessibility 97 on book (floor 100); accessibility 97 on home (floor 100); accessibility 97 on workout (floor 100); performance 83 on book (floor 90); performance 83 on workout (floor 90). Performance floor is 90 on key member screens (PRD-v3 §11); accessibility floor is 100. The failed audits are in the raw Lighthouse reports; most accessibility points come from the contrast and landmark findings above.",
+    "evidence": {
+      "screenshot": "screens/member/book/390x844-dark.png",
+      "measurement": "accessibility 97 on book (floor 100); accessibility 97 on home (floor 100); accessibility 97 on workout (floor 100); performance 83 on book (floor 90); performance 83 on workout (floor 90)"
+    }
+  },
+  {
+    "id": "UX-MEM-017",
+    "app": "member",
+    "route": "/app/",
+    "screen": "UX-M02",
+    "title": "The header truncates the branch name at 360 px",
+    "severity": "polish",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px); PRD 03 app header",
+    "wcag": [],
+    "recommendation": "\"KORAMANGALA DEPOT\" is cut to \"KORAMAN…\" beside the wordmark, live status, bell and profile. The branch a member is checking in to matters at the door: drop the tracking on the label, shorten \"Live\" to the dot alone at this width, or move the branch under the wordmark.",
+    "evidence": {
+      "screenshot": "screens/member/home/360x800-dark.png",
+      "selector": "header span.truncate",
+      "measurement": "scrollWidth > clientWidth for the branch label at 360 px (walkthrough.json clippedLabels)"
+    }
+  },
+  {
+    "id": "UX-WEB-001",
+    "app": "website",
+    "route": "/about/",
+    "screen": "WEB",
+    "title": "Sideways scrolling or content past the edge at 320 px on 15 route(s)",
+    "severity": "major",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
+    "wcag": [
+      "1.4.10"
+    ],
+    "recommendation": "The header row (wordmark, \"Member sign in\", \"Free trial\") is 373 px wide in a 320 px viewport on every page. Let the header wrap or move \"Member sign in\" into the menu below 360 px. Let the layout wrap or scroll inside its own region. Routes: about, classes, coaches, contact, faq, free-trial and 9 more.",
+    "evidence": {
+      "screenshot": "screens/website/about/reflow-320.png",
+      "selector": "html > body > header > div > div",
+      "measurement": "page 373 px wide in a 320 px viewport on about; 1 element(s) past the edge, 0 clipped"
+    }
+  },
+  {
+    "id": "UX-WEB-002",
+    "app": "website",
+    "route": "/about/",
+    "screen": "WEB",
+    "title": "Touch targets under 44 px on 15 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 (target size: we use 44 px); PRD 03 spacing and density",
+    "wcag": [],
+    "recommendation": "Raise these to 44 × 44 px on touch viewports. Routes: about, classes, coaches, contact, faq, free-trial and 9 more.",
+    "evidence": {
+      "screenshot": "screens/website/about/390x844-dark.png",
+      "selector": "html > body > header > div > a[aria-label=\"Shark Fitness home\"]",
+      "measurement": "268 target(s) under 44 px at 390x844; e.g. \"Shark Fitness home\" is 164×34 px"
+    }
+  },
+  {
+    "id": "UX-WEB-003",
+    "app": "website",
+    "route": "/about/",
+    "screen": "WEB",
+    "title": "Content past the edge at 200 % zoom on 15 route(s) (all inside the collapsed mobile menu: confirm by hand)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
+    "wcag": [
+      "1.4.4"
+    ],
+    "recommendation": "The measured elements are the items of the closed mobile navigation (`nav[aria-label=\"Main, mobile\"]` inside `details`), which extend past a 720 px viewport. Confirm at 200 % zoom that nothing visible is cut off; if the closed menu is only off-canvas, keep it out of the layout (`hidden` until opened) so it cannot cause sideways scrolling. Let the layout wrap or scroll inside its own region. Routes: about, classes, coaches, contact, faq, free-trial and 9 more.",
+    "evidence": {
+      "screenshot": "screens/website/about/zoom-200.png",
+      "selector": "div > div > details > nav[aria-label=\"Main, mobile\"] > ul > li:nth-of-type(1)",
+      "measurement": "page 720 px wide in a 720 px viewport on about; 8 element(s) past the edge, 0 clipped"
+    }
+  },
+  {
+    "id": "UX-WEB-004",
+    "app": "website",
+    "route": "/about/",
+    "screen": "WEB",
+    "title": "Text clipped or overflowing with the text-spacing override on 15 route(s)",
+    "severity": "minor",
+    "effort": "S",
+    "status": "open",
+    "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
+    "wcag": [
+      "1.4.12"
+    ],
+    "recommendation": "Let the layout wrap or scroll inside its own region. Routes: about, classes, coaches, contact, faq, free-trial and 9 more.",
+    "evidence": {
+      "screenshot": "screens/website/about/text-spacing.png",
+      "selector": "html > body > header > div > div",
+      "measurement": "page 424 px wide in a 390 px viewport on about; 1 element(s) past the edge, 0 clipped"
+    }
+  },
+  {
+    "id": "UX-WEB-005",
+    "app": "website",
+    "route": "/locations/",
+    "screen": "WEB",
+    "title": "Lighthouse scores under the floor on 1 screen(s)",
+    "severity": "polish",
+    "effort": "M",
+    "status": "open",
+    "prdRef": "PRD-v3 §11 performance (Lighthouse mobile ≥ 90 on key screens)",
+    "wcag": [],
+    "recommendation": "Lab scores under the floor: accessibility 98 on locations (floor 100). Performance floor is 90 on key member screens (PRD-v3 §11); accessibility floor is 100. The failed audits are in the raw Lighthouse reports; most accessibility points come from the contrast and landmark findings above.",
+    "evidence": {
+      "screenshot": "screens/website/locations/390x844-dark.png",
+      "measurement": "accessibility 98 on locations (floor 100)"
+    }
+  }
+]

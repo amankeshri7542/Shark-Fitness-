@@ -12,6 +12,8 @@ data/*.db-wal
 # Private uploads written beside a database (dev, tests, backups' scratch).
 **/data/media/
 **/data/test/
+# The API suite run against its own database (SHARK_TEST_DIR=data/test-<name>, e.g. two sessions at once).
+**/data/test-*/
 coverage/
 playwright-report/
 test-results/
@@ -19,3 +21,10 @@ test-results/
 # Postman suite output: holds live session tokens for the demo accounts
 scripts/postman/out/
 e2e/.state/
+
+# Request log and per-route detail of a route-coverage run (apps/api test:route-coverage)
+**/data/route-coverage.ndjson
+**/data/route-coverage-detail.json
+
+# Playwright reports (accessibility scan, JSON results)
+e2e/reports/

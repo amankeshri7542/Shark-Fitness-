@@ -1,12 +1,12 @@
 import { and, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import type { BranchState, MembershipState } from '@shark/contracts';
-import { branchTrades, decideAccess, isEntitled, occupancyLabel } from '@shark/domain';
+import { branchTrades, decideAccess, isEntitled, occupancyLabel, formatDate } from '@shark/domain';
 import { db, schema } from '../db/client.js';
 import type { RequestContext } from '../lib/context.js';
 import { notFound } from '../lib/errors.js';
 import { issuePassBatch, PASS_WINDOW_SECONDS } from '../lib/pass-token.js';
 import { openWindow, policyValue } from '../lib/policy.js';
-import { HOUR, MINUTE, localMinutes, now, relativeTime } from '../lib/time.js';
+import { HOUR, MINUTE, localMinutes, now, relativeTime, localTime } from '../lib/time.js';
 import { reconcileMembershipDates } from './membership-dates.js';
 import { memberBranchIds } from './members.js';
 
@@ -258,8 +258,7 @@ export function memberPass(ctx: RequestContext, requestedBranchId?: string) {
       .map((b) => [b.id, b.name]),
   );
   const tz = branch.timezone;
-  const clock = (ms: number) =>
-    new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(ms);
+  const clock = (ms: number) => localTime(ms, tz);
 
   return {
     member: { name: `${member.firstName} ${member.lastName}`, memberNo: member.memberNo, initials: member.initials },
@@ -299,11 +298,11 @@ export function memberPass(ctx: RequestContext, requestedBranchId?: string) {
     occupancy: { inside, capacity: branch.capacity, label: occupancyLabel(inside, branch.capacity) },
     history: history.map((h) => ({
       id: h.id,
-      day: new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(h.enteredAt),
+      day: formatDate(h.enteredAt, tz, 'weekday'),
       span: h.decision !== 'granted' ? 'Refused' : h.exitedAt ? `${clock(h.enteredAt)} – ${clock(h.exitedAt)}` : 'Inside now',
       granted: h.decision === 'granted',
       branchName: branchNames.get(h.branchId) ?? '',
-      relativeTime: relativeTime(h.enteredAt),
+      relativeTime: relativeTime(h.enteredAt, now(), tz),
     })),
   };
 }

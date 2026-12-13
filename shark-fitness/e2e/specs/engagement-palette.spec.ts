@@ -8,7 +8,7 @@ import { STAFF, signInToConsoleAs } from '../support/demo';
  * a member's page; Record payment reaches the payment form; Add member adds
  * a walk-in.
  */
-test('the command palette searches and acts, by keyboard', async ({ page }) => {
+test('the command palette searches and acts, by keyboard @admin', async ({ page }) => {
   await signInToConsoleAs(page, STAFF.reception);
 
   // Accessibility of the open palette with results showing.

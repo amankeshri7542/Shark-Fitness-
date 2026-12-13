@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatTime } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
 import { useBranchScope, useBranchTimeZone, usePermission } from '../lib/store';
 import { useOnline } from '../lib/realtime';
@@ -125,10 +126,6 @@ const DECISION_LABEL: Record<string, string> = {
   denied_token_replayed: 'Code reused',
   denied_wrong_tenant: 'Pass from another gym',
 };
-
-function timeOf(iso: string): string {
-  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-}
 
 export default function FloorScreen() {
   const canView = usePermission('attendance.view');
@@ -376,7 +373,7 @@ export default function FloorScreen() {
                         </div>
                       </div>
                       {row.insideSince ? (
-                        <Chip tone="accent">Inside since {timeOf(row.insideSince)}</Chip>
+                        <Chip tone="accent">Inside since {formatTime(row.insideSince, timeZone)}</Chip>
                       ) : (
                         <Button
                           variant="cta"
@@ -483,7 +480,7 @@ export default function FloorScreen() {
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[13px]">{row.name}</div>
                   <div className="font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">
-                    {row.memberNo ?? '—'} · in at {timeOf(row.enteredAt)} · {row.minutesInside} min
+                    {row.memberNo ?? '—'} · in at {formatTime(row.enteredAt, timeZone)} · {row.minutesInside} min
                     {row.overrideByName ? ` · let in by ${row.overrideByName}` : ''}
                   </div>
                 </div>
@@ -560,7 +557,7 @@ export default function FloorScreen() {
                 <li key={row.checkInId} className="border-b border-line-10">
                   <div className="flex items-center gap-3 px-3.5 py-2.5">
                     <span className="w-12 flex-none font-utility text-[11px] tabular-nums text-foam-45">
-                      {timeOf(row.enteredAt)}
+                      {formatTime(row.enteredAt, timeZone)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[13px]">{row.name}</div>

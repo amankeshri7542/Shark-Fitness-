@@ -5,18 +5,18 @@ import { expect, test } from '../support/fixtures';
  * installs made before the move must still land in the app.
  */
 
-test('a legacy activation link on / lands on /app/ with the same fragment', async ({ page }) => {
+test('a legacy activation link on / lands on /app/ with the same fragment @website', async ({ page }) => {
   await page.goto('/#activationId=x&tenant=y');
   await expect(page).toHaveURL(/\/app\/(sign-in)?#activationId=x&tenant=y$/);
   await expect(page.getByLabel('Gym code')).toBeVisible();
 });
 
-test('a legacy recovery link on /sign-in reaches the member sign-in under /app/', async ({ page }) => {
+test('a legacy recovery link on /sign-in reaches the member sign-in under /app/ @website', async ({ page }) => {
   await page.goto('/sign-in#recoveryId=r1&recoveryToken=t1&gym=shark');
   await expect(page).toHaveURL(/\/app\/sign-in#recoveryId=r1&recoveryToken=t1&gym=shark$/);
 });
 
-test('the website, the member app and the console each load at their own path', async ({ page }) => {
+test('the website, the member app and the console each load at their own path @website', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Book a free trial' }).first()).toBeVisible();
   await page.goto('/app/');
@@ -28,7 +28,7 @@ test('the website, the member app and the console each load at their own path', 
 test.describe('service worker left behind by the old member app', () => {
   test.use({ serviceWorkers: 'allow' });
 
-  test('a worker registered at scope / is gone after visiting /', async ({ context, page }) => {
+  test('a worker registered at scope / is gone after visiting / @website', async ({ context, page }) => {
     // Stand in for the old member worker: same URL (/sw.js), same scope (/).
     await context.route('**/sw.js', (route) =>
       route.fulfill({
@@ -53,7 +53,7 @@ test.describe('service worker left behind by the old member app', () => {
       .not.toContain('/');
   });
 
-  test('a worker that answers / with its cached shell is replaced by /sw.js and the website loads', async ({ context, page }) => {
+  test('a worker that answers / with its cached shell is replaced by /sw.js and the website loads @website', async ({ context, page }) => {
     // The real legacy case: the old worker controls / and serves its own cached
     // shell, so no website script ever runs. Only the browser's update check
     // of /sw.js (the website's self-unregistering worker) can retire it.

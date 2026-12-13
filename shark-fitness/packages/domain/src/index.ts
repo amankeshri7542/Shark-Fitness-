@@ -5,6 +5,7 @@ export * from './access.js';
 export * from './training.js';
 export * from './gamification.js';
 export * from './money.js';
+export * from './format.js';
 export * from './permissions.js';
 export * from './safety.js';
 export * from './retention.js';

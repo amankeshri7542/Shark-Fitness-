@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
+import { formatMoney, formatTime } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
-import { useBranchScope, usePermission } from '../lib/store';
+import { useBranchScope, useBranchTimeZone, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
 import {
   Bar,
@@ -371,7 +372,8 @@ function DayGrid() {
   const fill = totals.seats > 0 ? Math.round((totals.booked / totals.seats) * 100) : 0;
 
   return (
-    <Page title="Schedule" kicker={`${branchName} · ${day.data.dateLabel}`}>
+    // An empty branch scope comes back with no date and no label.
+    <Page title="Schedule" kicker={day.data.dateLabel ? `${branchName} · ${day.data.dateLabel}` : branchName}>
       {notice ? (
         <Panel tone="good" className="border-b border-line">
           <div className="flex items-center gap-3 px-3.5 py-2.5">
@@ -619,6 +621,7 @@ function SessionDetail({
   const [reason, setReason] = useState('');
   const [scope, setScope] = useState<'occurrence' | 'series'>('occurrence');
   const { session, counts, roster, waitlist } = data;
+  const branchTimeZone = useBranchTimeZone();
   const live = roster.filter((r) => r.state !== 'cancelled' && r.state !== 'late_cancelled');
   const cancelled = session.state === 'cancelled';
 
@@ -819,7 +822,7 @@ function SessionDetail({
               <span>
                 This class needs a class credit the member does not have.
                 {pendingCharge.dropInPriceMinor
-                  ? ` A drop-in charge of ₹${(pendingCharge.dropInPriceMinor / 100).toLocaleString('en-IN')} applies.`
+                  ? ` A drop-in charge of ${formatMoney(pendingCharge.dropInPriceMinor, 'INR', { dropZeroDecimals: true })} applies.`
                   : ''}{' '}
                 Confirm the member will pay?
               </span>
@@ -851,7 +854,7 @@ function SessionDetail({
                   <Chip tone="warn">
                     Seat held
                     {row.offerExpiresAt
-                      ? ` · until ${new Date(row.offerExpiresAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: session.timezone ?? undefined })}`
+                      ? ` · until ${formatTime(row.offerExpiresAt, session.timezone ?? branchTimeZone)}`
                       : ''}
                   </Chip>
                 ) : (

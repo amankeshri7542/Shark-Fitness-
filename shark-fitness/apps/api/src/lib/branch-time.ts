@@ -39,3 +39,26 @@ export function branchTimeZone(tenantId: string, branchId: string | null): strin
     .get();
   return tenant?.timezone ?? 'Asia/Kolkata';
 }
+
+/**
+ * `branchTimeZone` for a list whose rows belong to different branches: each
+ * distinct branch is looked up once, the first time a row asks for it, so a
+ * page of 300 tasks across three branches costs three lookups, not 300.
+ *
+ * Build one per request and drop it with the response. Deliberately not a
+ * process-wide cache: settings change a branch's or the gym's zone with a
+ * plain row update (services/settings.ts `updateBranch`, `updateBusinessProfile`),
+ * and a cache that outlived the request would keep dating every screen by
+ * the old zone until the process restarted.
+ */
+export function branchTimeZones(tenantId: string): (branchId: string | null) => string {
+  const known = new Map<string | null, string>();
+  return (branchId) => {
+    let zone = known.get(branchId);
+    if (zone === undefined) {
+      zone = branchTimeZone(tenantId, branchId);
+      known.set(branchId, zone);
+    }
+    return zone;
+  };
+}

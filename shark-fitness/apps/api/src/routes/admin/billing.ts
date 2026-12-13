@@ -143,7 +143,7 @@ billingRoutes.get('/products', (c) => {
       description: p.description,
       version: p.version,
       priceMinor: p.priceMinor,
-      priceLabel: formatMoney(p.priceMinor, p.currency),
+      priceLabel: formatMoney(p.priceMinor, p.currency, { dropZeroDecimals: true }), // catalogue price tag
       currency: p.currency,
       taxRateBp: p.taxRateBp,
       cadence: p.cadence,

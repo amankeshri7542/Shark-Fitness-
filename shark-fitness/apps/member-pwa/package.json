@@ -15,6 +15,7 @@
     "@shark/contracts": "workspace:*",
     "@shark/design-tokens": "workspace:*",
     "@shark/domain": "workspace:*",
+    "@shark/i18n": "workspace:*",
     "@tanstack/react-query": "5.64.2",
     "@tanstack/react-router": "1.97.3",
     "idb": "8.0.1",

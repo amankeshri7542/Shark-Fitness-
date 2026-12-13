@@ -17,6 +17,7 @@ vi.mock('../../lib/api', async (importOriginal) => {
 });
 
 vi.mock('../../lib/store', () => ({
+  useBranchTimeZone: () => 'Asia/Kolkata',
   usePermission: (permission: string) => permissionMock(permission) as boolean,
 }));
 

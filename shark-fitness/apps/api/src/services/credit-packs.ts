@@ -100,8 +100,9 @@ export function packOffers(member: MemberRow, buyer: PackBuyer) {
         units,
         validDays: product.creditsExpireDays ?? product.durationDays ?? 180,
         totalMinor: totals.totalMinor,
-        totalLabel: formatMoney(totals.totalMinor, product.currency),
-        perCreditLabel: formatMoney(Math.floor(totals.totalMinor / units), product.currency),
+        // Offer price tags: whole rupees drop the .00 (format.ts).
+        totalLabel: formatMoney(totals.totalMinor, product.currency, { dropZeroDecimals: true }),
+        perCreditLabel: formatMoney(Math.floor(totals.totalMinor / units), product.currency, { dropZeroDecimals: true }),
       };
     });
 }

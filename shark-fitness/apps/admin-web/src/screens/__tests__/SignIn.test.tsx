@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({ api: vi.fn(), navigate: vi.fn(), search: {} as
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => mocks.navigate, useSearch: () => mocks.search }));
 vi.mock('../../lib/api', async (original) => ({ ...await original<typeof import('../../lib/api')>(), api: mocks.api }));
 vi.mock('../../lib/store', () => ({
+  useBranchTimeZone: () => 'Asia/Kolkata',
   useAdmin: (select: (state: Record<string, unknown>) => unknown) => select({ bootstrap: mocks.bootstrap, setMfaPending: mocks.setMfaPending }),
 }));
 import SignIn from '../SignIn';

@@ -2,7 +2,8 @@ import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
-import { useCopy } from '../lib/store';
+import { formatDate } from '@shark/domain/format';
+import { useCopy, useMemberTimeZone } from '../lib/store';
 import { haptic, useUnits, type Units } from '../lib/preferences';
 import { readDoneSnapshot, type DoneSnapshot } from './Workout';
 import { ScreenBody, Stack } from '../ui/shell';
@@ -49,7 +50,9 @@ interface Summary {
   coachNote: string | null;
   personalRecords: Array<{ exerciseName: string; kind: string; value: number; label?: string }>;
   muscleVolume: Array<{ muscle: string; label: string; sets: number; share: number }>;
-  volumeWarning: { level: string; message: string } | null;
+  /** The server sends the sentence itself (domain volumeWarning); the
+   *  object form is accepted too. */
+  volumeWarning: string | { level: string; message: string } | null;
   byExercise: Array<{
     exerciseId: string;
     exerciseName: string;
@@ -72,6 +75,7 @@ function minutes(sec: number): string {
 }
 
 export default function SummaryScreen() {
+  const timeZone = useMemberTimeZone();
   const { workoutId } = useParams({ from: '/bare/workout/summary/$workoutId' });
   const copy = useCopy('workout');
   const units = useUnits();
@@ -125,7 +129,7 @@ export default function SummaryScreen() {
           </Panel>
 
           <div>
-            <Label>{new Date(snapshot.finishedAt).toLocaleDateString('en-GB')}</Label>
+            <Label>{formatDate(snapshot.finishedAt, timeZone)}</Label>
             <Display size="md" as="h1" className="mt-1">
               {snapshot.title}
             </Display>
@@ -189,12 +193,14 @@ export default function SummaryScreen() {
   }
 
   const s = data.summary;
+  const volumeWarning =
+    typeof s.volumeWarning === 'string' ? { level: 'warn', message: s.volumeWarning } : s.volumeWarning;
 
   return (
     <Frame share={shareText(s.title, s.volumeKg, s.durationSec, units)}>
       <Stack>
         <div>
-          <Label>{s.finishedAt ? new Date(s.finishedAt).toLocaleDateString('en-GB') : 'In progress'}</Label>
+          <Label>{s.finishedAt ? formatDate(s.finishedAt, timeZone) : 'In progress'}</Label>
           <Display size="md" as="h1" className="mt-1">
             {s.title}
           </Display>
@@ -250,10 +256,10 @@ export default function SummaryScreen() {
         ) : null}
 
         {/* Safety signal — plain register, always. */}
-        {s.volumeWarning ? (
-          <Panel tone={s.volumeWarning.level === 'high' ? 'bad' : 'warn'} className="flex flex-col gap-1.5 p-4">
+        {volumeWarning ? (
+          <Panel tone={volumeWarning.level === 'high' ? 'bad' : 'warn'} className="flex flex-col gap-1.5 p-4">
             <Label>Load check</Label>
-            <p className="text-[13px] leading-relaxed text-foam-65">{s.volumeWarning.message}</p>
+            <p className="text-[13px] leading-relaxed text-foam-65">{volumeWarning.message}</p>
           </Panel>
         ) : null}
 

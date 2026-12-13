@@ -1,10 +1,10 @@
-import { Hono } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { PasswordSignInInput, StartOtpInput, StepUpInput, type MfaState, type Viewer } from '@shark/contracts';
 import { validate } from '../middleware/validate.js';
-import { authenticate, authenticatePartial, clientIp, ctxOf, rateLimit } from '../middleware/index.js';
+import { authenticate, authenticatePartial, clientIp, ctxOf, rateLimit, requireHeldSession, sessionIfAny } from '../middleware/index.js';
 import {
   MEMBER_SESSION_TTL,
   OPERATIONAL_TENANT_STATUSES,
@@ -21,7 +21,7 @@ import {
 } from '../services/auth.js';
 import { isMfaEnrolled, verifyTotp } from '../services/mfa.js';
 import { STEP_UP_MAX_AGE_SEC, stepUpUserId } from '../lib/step-up.js';
-import { hashPassword, hashToken, verifyPassword } from '../lib/crypto.js';
+import { constantTimeEqual, hashPassword, hashToken, verifyPassword } from '../lib/crypto.js';
 import { id, token } from '../lib/ids.js';
 import { invalid, forbidden } from '../lib/errors.js';
 import { requirePermission } from '../lib/context.js';
@@ -56,8 +56,13 @@ authRoutes.post('/activation/issue', authenticate, rateLimit(20, 60_000), valida
     userId = loadStaffInScope(ctx, body.staffId).userId;
   }
   const user = userId ? db.select().from(schema.users).where(and(eq(schema.users.id, userId), eq(schema.users.tenantId, ctx.tenantId))).get() : undefined;
-  if (!user || user.deletedAt || user.passwordHash || !['invited', 'active'].includes(user.accountState) || !user.email) {
-    throw invalid('This account is not eligible for activation. An email and an account without a password are required.');
+  // Only an *invited* account: one nobody has signed in to yet. An active
+  // account without a password signs in by one-time code, and a desk-issued
+  // link would let whoever holds `member.edit` set that person's password and
+  // sign in as them (P09-SEC-01). Giving an active account a password is
+  // account recovery: owner-verified, short-lived, and it ends old sessions.
+  if (!user || user.deletedAt || user.passwordHash || user.accountState !== 'invited' || !user.email) {
+    throw invalid('This account is not eligible for activation. Activation is for a new account with an email and no password; an account already in use needs account recovery from the owner.');
   }
   const tenant = db.select().from(schema.tenants).where(eq(schema.tenants.id, ctx.tenantId)).get()!;
   const activationId = id('otp');
@@ -79,20 +84,63 @@ authRoutes.post('/activation/redeem', rateLimit(10, 60_000), validate('json', z.
   const body = c.req.valid('json');
   const result = db.transaction(() => {
     const challenge = db.select().from(schema.otpChallenges).where(eq(schema.otpChallenges.id, body.activationId)).get();
-    if (!challenge || !challenge.identifier.startsWith('activation:') || challenge.consumedAt !== null || challenge.expiresAt <= now() || challenge.codeHash !== hashToken(`${body.activationId}:${body.token}`)) {
+    if (!challenge || !challenge.identifier.startsWith('activation:') || challenge.consumedAt !== null || challenge.expiresAt <= now() || !constantTimeEqual(challenge.codeHash, hashToken(`${body.activationId}:${body.token}`))) {
       throw invalid('This activation link is invalid or expired. Ask reception for a new link.');
     }
     const user = db.select().from(schema.users).where(and(eq(schema.users.id, challenge.identifier.slice('activation:'.length)), eq(schema.users.tenantId, challenge.tenantId))).get();
-    if (!user || user.deletedAt || user.passwordHash || !['invited', 'active'].includes(user.accountState)) throw invalid('This account cannot be activated. Contact reception.');
+    // Re-checked here: a link issued while the account was invited must not
+    // set a password once its owner has started using it.
+    if (!user || user.deletedAt || user.passwordHash || user.accountState !== 'invited') throw invalid('This account cannot be activated. Contact reception.');
     db.update(schema.users).set({ passwordHash: hashPassword(body.password), accountState: 'active', updatedAt: now() }).where(eq(schema.users.id, user.id)).run();
     db.update(schema.otpChallenges).set({ consumedAt: now() }).where(eq(schema.otpChallenges.id, challenge.id)).run();
+    db.update(schema.sessions).set({ revokedAt: now() }).where(and(eq(schema.sessions.tenantId, user.tenantId), eq(schema.sessions.userId, user.id), isNull(schema.sessions.revokedAt))).run();
     return signInSession(user, clientIp(c), c.req.header('user-agent') ?? '');
   });
   c.header('Cache-Control', 'no-store');
   return c.json(signedIn(c, result));
 });
 
-authRoutes.get('/tenants', (c) => {
+/**
+ * Every route here is reachable without a full session, so each runs a limiter
+ * (P09: proved for the whole route table by security-route-enumeration).
+ * Gym Wi-Fi puts a whole floor behind one address, so the per-IP budgets for
+ * routes a page load calls are wide; the credential routes keep their tight
+ * ones.
+ */
+const gymListLimit = rateLimit(60, 60_000, { identity: 'ip', bucket: 'auth-tenants' });
+
+/**
+ * The CSRF boot and sign-out are called with a session and without one. Their
+ * per-address budget used to run before the session was looked at, so 120
+ * cookie-less sign-outs (or 600 boots) from the gym Wi-Fi refused everyone
+ * behind it: a real sign-out answered 429 and left the session live and its
+ * cookie set (S01). Now the session is resolved first. A request with no live
+ * session spends the address's budget, as before; one that carries a live
+ * session spends its own person's budget of the same size, which nobody
+ * without that session can touch.
+ */
+const sessionBootIpLimit = rateLimit(600, 60_000, { identity: 'ip', bucket: 'auth-session-boot', appliesTo: 'anonymous' });
+const sessionBootActorLimit = rateLimit(600, 60_000, { identity: 'actor', bucket: 'auth-session-boot-actor', appliesTo: 'signed-in' });
+const signOutIpLimit = rateLimit(120, 60_000, { identity: 'ip', bucket: 'auth-sign-out', appliesTo: 'anonymous' });
+const signOutActorLimit = rateLimit(120, 60_000, { identity: 'actor', bucket: 'auth-sign-out-actor', appliesTo: 'signed-in' });
+
+const partialSessionIfAny = sessionIfAny(authenticatePartial);
+
+/**
+ * Sign-out always tells the browser to drop its cookies, whatever it answers:
+ * only the server can clear the HttpOnly session cookie, and both apps show
+ * "signed out" even when the request fails. Set before anything can throw, so
+ * a 401 (the session was already over) or a 429 carries it too. A cross-site
+ * page cannot use this to sign anyone out: csrfProtection refuses a foreign
+ * Origin, and a session cookie sent without its CSRF token, before this runs.
+ */
+const dropSessionCookies: MiddlewareHandler = async (c, next) => {
+  deleteCookie(c, SESSION_COOKIE, { path: '/' });
+  clearCsrfCookie(c);
+  await next();
+};
+
+authRoutes.get('/tenants', gymListLimit, (c) => {
   const rows = db
     .select({ slug: schema.tenants.slug, displayName: schema.tenants.displayName, currency: schema.tenants.currency })
     .from(schema.tenants)
@@ -132,15 +180,13 @@ authRoutes.post('/password', rateLimit(10, 60_000), validate('json', PasswordSig
   return c.json(signedIn(c, result));
 });
 
-authRoutes.get('/csrf', authenticatePartial, (c) => {
+authRoutes.get('/csrf', partialSessionIfAny, sessionBootIpLimit, sessionBootActorLimit, requireHeldSession, (c) => {
   const csrfToken = csrfTokenFrom(c) ?? issueCsrfCookie(c);
   return c.json({ csrfToken });
 });
 
-authRoutes.post('/sign-out', authenticatePartial, (c) => {
+authRoutes.post('/sign-out', dropSessionCookies, partialSessionIfAny, signOutIpLimit, signOutActorLimit, requireHeldSession, (c) => {
   revokeSession(ctxOf(c).sessionId);
-  deleteCookie(c, SESSION_COOKIE, { path: '/' });
-  clearCsrfCookie(c);
   return c.json({ ok: true });
 });
 

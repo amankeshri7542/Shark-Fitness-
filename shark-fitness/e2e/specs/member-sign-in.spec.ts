@@ -1,7 +1,7 @@
 import { expect, test } from '../support/fixtures';
 import { signInToMemberApp } from '../support/demo';
 
-test('a member signs in to the app and lands on Home', async ({ page }) => {
+test('a member signs in to the app and lands on Home @member', async ({ page }) => {
   await signInToMemberApp(page);
 
   await expect(page).toHaveURL(/\/app\/$/);

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { FeedPostCard, type FeedPost } from './pack/FeedPostCard';
-import { useCopy } from '../lib/store';
+import { formatDate, formatMoney, formatNumber } from '@shark/domain/format';
+import { useCopy, useMemberTimeZone } from '../lib/store';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
   Bar,
@@ -79,7 +80,8 @@ interface EngagementPayload {
   referral: Referral;
 }
 
-const rupees = (minor: number): string => `₹${(minor / 100).toLocaleString('en-IN')}`;
+/** A reward shown like a price tag: whole rupees drop the `.00`. */
+const rupees = (minor: number): string => formatMoney(minor, 'INR', { dropZeroDecimals: true });
 
 export default function PackScreen() {
   const copy = useCopy('community');
@@ -174,7 +176,7 @@ export default function PackScreen() {
               <Bar className="mt-2" value={d.level.progressPct} height="h-[3px]" />
               <p className="mt-1.5 text-[11px] text-foam-50">
                 {d.level.nextName
-                  ? `${d.level.xpIntoLevel.toLocaleString('en-IN')} / ${d.level.xpForNextLevel.toLocaleString('en-IN')} to ${d.level.nextName}`
+                  ? `${formatNumber(d.level.xpIntoLevel)} / ${formatNumber(d.level.xpForNextLevel)} to ${d.level.nextName}`
                   : 'Top tier'}
               </p>
             </SeamCell>
@@ -441,6 +443,7 @@ function PackSkeleton() {
  * member who wants in should not have to press twice.
  */
 function Invitations() {
+  const timeZone = useMemberTimeZone();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
 
@@ -499,7 +502,7 @@ function Invitations() {
               <span className="flex-1" />
               {row.expiresAt ? (
                 <Chip tone="neutral">
-                  Reply by {new Date(row.expiresAt).toLocaleDateString()}
+                  Reply by {formatDate(row.expiresAt, timeZone, 'short')}
                 </Chip>
               ) : null}
             </div>

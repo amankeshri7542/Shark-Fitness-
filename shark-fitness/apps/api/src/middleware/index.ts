@@ -13,6 +13,7 @@ import { MEMBER_SESSION_TTL, markActivity, resolveSessionToken } from '../servic
 import { log, reportException } from '../lib/observability.js';
 import { recordHttpRequest } from '../lib/metrics.js';
 import type { RequestContext } from '../lib/context.js';
+import { bodyLimitRefusal } from './body-limit.js';
 
 declare module 'hono' {
   interface ContextVariableMap {
@@ -61,8 +62,12 @@ export const logger: MiddlewareHandler = async (c, next) => {
   }
 };
 
-export const errorHandler = (err: unknown, c: Context): Response => {
+export const errorHandler = (thrown: unknown, c: Context): Response => {
   const requestIdValue = c.get('requestId') ?? 'unknown';
+  // A body over a streamed cap fails whatever reads it, and the reader may
+  // turn that into another error: the JSON validator calls it malformed JSON,
+  // a handler's `c.req.text()` an unknown 500. The cap's 413 is the answer.
+  const err = bodyLimitRefusal(c) ?? thrown;
 
   if (err instanceof AppError) {
     if (err.retryAfterSec !== undefined) c.header('retry-after', String(err.retryAfterSec));
@@ -229,6 +234,36 @@ export const authenticate: MiddlewareHandler = async (c, next) => {
   await next();
 };
 
+/** Why a request carrying no live session was refused, held until the
+ *  address limiter after `sessionIfAny` has counted it. Keyed on the
+ *  request's own context. */
+const heldRefusals = new WeakMap<Context, unknown>();
+
+/**
+ * `auth` (authenticate or authenticatePartial), except that a request with no
+ * live session goes on with its refusal held, so the limiters after it can
+ * count it by address while a signed-in request is counted as its person.
+ * End the chain with `requireHeldSession`, which refuses it with the same
+ * error. Resolving first is what keeps session-less junk from a shared
+ * address (gym Wi-Fi) from refusing the signed-in people behind it (S01).
+ */
+export function sessionIfAny(auth: MiddlewareHandler): MiddlewareHandler {
+  return async (c, next) => {
+    try {
+      await auth(c, async () => {});
+    } catch (refusal) {
+      heldRefusals.set(c, refusal);
+    }
+    await next();
+  };
+}
+
+/** Refuses what `sessionIfAny` held, with the same status and reason. */
+export const requireHeldSession: MiddlewareHandler = async (c, next) => {
+  if (heldRefusals.has(c)) throw heldRefusals.get(c);
+  await next();
+};
+
 export const staffOnly: MiddlewareHandler = async (c, next) => {
   const ctx = ctxOf(c);
   if (ctx.role === 'member') throw new AppError('FORBIDDEN', 'This area is for gym staff.');
@@ -302,6 +337,13 @@ export interface RateLimitOptions {
   identity?: 'ip' | 'actor' | 'tenant' | 'tenant-if-signed-in' | ((c: Context) => string);
   /** A stable bucket joins paths into one budget and avoids id-based bypasses. */
   bucket?: string;
+  /** Which requests this budget counts, on a route that resolved an optional
+   *  session (`ctx`) before it. `anonymous` lets a request that carries a
+   *  live session through uncounted; `signed-in` lets one without a session
+   *  through. Pair the two so every request is counted by exactly one: then a
+   *  shared address's budget is spent only by requests with no session, and
+   *  junk from gym Wi-Fi cannot refuse a signed-in person behind it. */
+  appliesTo?: 'anonymous' | 'signed-in';
   /** Override only for isolated middleware tests; runtime uses boot config. */
   trustedProxyHops?: number;
 }
@@ -355,6 +397,14 @@ function identityFor(c: Context, identity: NonNullable<RateLimitOptions['identit
   return clientIp(c, trustedProxyHops);
 }
 
+/** Every handler `rateLimit()` has built, so a test can walk a route's
+ *  middleware chain and prove an unauthenticated route is limited. */
+const rateLimiters = new WeakSet<MiddlewareHandler>();
+
+export function isRateLimiter(handler: unknown): boolean {
+  return typeof handler === 'function' && rateLimiters.has(handler as MiddlewareHandler);
+}
+
 export function rateLimit(max: number, windowMs: number, options: RateLimitOptions = {}): MiddlewareHandler {
   if (!Number.isInteger(max) || max < 1) throw new RangeError('Rate-limit max must be a positive integer.');
   if (!Number.isFinite(windowMs) || windowMs < 1) throw new RangeError('Rate-limit window must be positive.');
@@ -365,7 +415,12 @@ export function rateLimit(max: number, windowMs: number, options: RateLimitOptio
   const store: RateLimitStore = { buckets: new Map(), overflow: null, requestsSinceCleanup: 0 };
   rateLimitStores.add(store);
 
-  return async (c: Context, next: Next) => {
+  const limiter: MiddlewareHandler = async (c: Context, next: Next) => {
+    const signedIn = (c.get('ctx') as RequestContext | undefined) !== undefined;
+    if (options.appliesTo && signedIn !== (options.appliesTo === 'signed-in')) {
+      await next();
+      return;
+    }
     const nowMs = Date.now();
     store.requestsSinceCleanup += 1;
     if (store.requestsSinceCleanup >= RATE_LIMIT_CLEANUP_INTERVAL) {
@@ -406,6 +461,8 @@ export function rateLimit(max: number, windowMs: number, options: RateLimitOptio
     }
     await next();
   };
+  rateLimiters.add(limiter);
+  return limiter;
 }
 
 /** Reset/introspection for deterministic integration tests only. */

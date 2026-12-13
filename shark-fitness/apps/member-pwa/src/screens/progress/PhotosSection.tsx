@@ -1,8 +1,10 @@
 import { useId, useMemo, useState, type ChangeEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { formatCalendarDate, formatDate } from '@shark/domain/format';
 import { ApiError, API_ORIGIN, OfflineError, api } from '../../lib/api';
 import { PhotoPreparationError, prepareUpload } from '../../lib/photo';
 import { useOnline } from '../../lib/realtime';
+import { useMemberTimeZone } from '../../lib/store';
 import { Sheet } from '../../ui/Sheet';
 import { Button, Chip, Display, EmptyState, ErrorState, Label, Panel, SectionRule, Segmented, Skeleton } from '../../ui/primitives';
 
@@ -41,7 +43,7 @@ const POSES = [
 ] as const;
 
 function dateLabel(iso: string): string {
-  return new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return formatCalendarDate(iso);
 }
 
 const src = (photo: PhotoView): string | undefined => (photo.url ? `${API_ORIGIN}${photo.url}` : undefined);
@@ -51,6 +53,9 @@ const failure = (error: unknown, fallback: string): string =>
 
 export function PhotosSection() {
   const online = useOnline();
+  // deleteAfter is an instant, not a calendar date: its day is the one in the
+  // member's branch zone (02:00 on 11 Jan in India is 10 Jan in UTC).
+  const timeZone = useMemberTimeZone();
   const client = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const [comparing, setComparing] = useState(false);
@@ -129,7 +134,7 @@ export function PhotosSection() {
           ) : null}
           {scheduled ? (
             <Panel tone="warn" className="p-3" role="status">
-              <p className="text-[13px] leading-relaxed">Photo consent is withdrawn. These photos are hidden from your coach and will be deleted on {dateLabel(scheduled)}.</p>
+              <p className="text-[13px] leading-relaxed">Photo consent is withdrawn. These photos are hidden from your coach and will be deleted on {formatDate(scheduled, timeZone)}.</p>
             </Panel>
           ) : null}
           {notice ? (

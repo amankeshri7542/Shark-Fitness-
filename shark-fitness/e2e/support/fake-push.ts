@@ -30,7 +30,8 @@ export function startFakePushService(): Promise<{ origin: string; server: Server
     });
   });
   return new Promise((done) =>
-    server.listen(0, '127.0.0.1', () => {
+    // SHARK_E2E_PUSH_PORT pins the port (machines that keep runs to a port range).
+    server.listen(Number(process.env.SHARK_E2E_PUSH_PORT ?? 0), '127.0.0.1', () => {
       const address = server.address();
       const port = typeof address === 'object' && address ? address.port : 0;
       server.unref();

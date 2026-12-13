@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TicketDetail, TicketPriority, TicketState } from '@shark/contracts';
+import { formatMoney } from '@shark/domain/format';
 import { ApiError, OfflineError, api } from '../../lib/api';
 import { useIdempotentAttempt } from '../../lib/idempotent-attempt';
 import { Button, Chip, ErrorState, Label, Segmented, Skeleton, cx } from '../../ui/console';
@@ -12,7 +13,6 @@ import {
   SlaChip,
   TicketStateChip,
   dateTime,
-  money,
   since,
   stateLabel,
 } from './shared';
@@ -270,7 +270,7 @@ export default function TicketDrawer({
                   <Fact
                     label="Balance"
                     // Null means the role may not see it, not zero.
-                    value={member.balanceMinor === null ? null : money(member.balanceMinor)}
+                    value={member.balanceMinor === null ? null : formatMoney(member.balanceMinor)}
                   />
                   <Fact label="Other open tickets" value={String(Math.max(0, member.openTickets - 1))} />
                 </dl>

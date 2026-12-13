@@ -16,7 +16,8 @@ import {
   cx,
 } from '../../ui/console';
 import { useAdmin } from '../../lib/store';
-import { TENDER_LABEL, TENDER_NEEDS_REFERENCE, money, StockChip } from './shared';
+import { TENDER_LABEL, TENDER_NEEDS_REFERENCE, StockChip } from './shared';
+import { formatBasisPoints, formatMoney } from '@shark/domain/format';
 
 /* ============================================================================
    The till (PF-POS-002).
@@ -357,7 +358,7 @@ export default function Register({
                     type="button"
                     disabled={soldOut}
                     onClick={() => addLine(product)}
-                    aria-label={`Add ${product.displayName}, ${money(product.priceMinor)}`}
+                    aria-label={`Add ${product.displayName}, ${formatMoney(product.priceMinor)}`}
                     className={cx(
                       'flex w-full items-center gap-3 border-b border-line-10 px-3 py-2.5 text-left transition-colors',
                       soldOut
@@ -373,7 +374,7 @@ export default function Register({
                       </div>
                     </div>
                     <StockChip onHand={product.onHand} lowStock={product.lowStock} />
-                    <span className="w-20 text-right text-[13px] tabular-nums">{money(product.priceMinor)}</span>
+                    <span className="w-20 text-right text-[13px] tabular-nums">{formatMoney(product.priceMinor)}</span>
                   </button>
                 </li>
               );
@@ -421,8 +422,8 @@ export default function Register({
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-[13px]">{line.product.displayName}</div>
                             <div className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
-                              {money(line.product.priceMinor)} each ·{' '}
-                              {(line.product.taxRateBp / 100).toFixed(0)}% tax
+                              {formatMoney(line.product.priceMinor)} each ·{' '}
+                              {formatBasisPoints(line.product.taxRateBp, 0)} tax
                             </div>
                           </div>
                           <Stepper
@@ -459,7 +460,7 @@ export default function Register({
                           </label>
                           <span className="flex-1" />
                           <span className="text-[13px] tabular-nums">
-                            {money(gross - line.discountMinor + lineTax)}
+                            {formatMoney(gross - line.discountMinor + lineTax)}
                           </span>
                         </div>
                       </li>
@@ -485,16 +486,16 @@ export default function Register({
               <div className="flex-none border-t border-line bg-panel">
                 <section aria-label="Sale totals">
                 <dl className="px-3 py-2.5 text-[13px]">
-                  <Row label="Subtotal" value={money(totals.subtotal)} />
+                  <Row label="Subtotal" value={formatMoney(totals.subtotal)} />
                   {totals.discount > 0 ? (
-                    <Row label="Discount" value={`−${money(totals.discount)}`} tone="warn" />
+                    <Row label="Discount" value={`−${formatMoney(totals.discount)}`} tone="warn" />
                   ) : null}
-                  <Row label="Tax" value={money(totals.tax)} />
+                  <Row label="Tax" value={formatMoney(totals.tax)} />
                   <div className="mt-1.5 flex items-baseline justify-between border-t border-line-10 pt-1.5">
                     <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-45">
                       Total
                     </span>
-                    <Metric value={money(totals.total)} size="sm" />
+                    <Metric value={formatMoney(totals.total)} size="sm" />
                   </div>
                 </dl>
                 </section>
@@ -509,7 +510,7 @@ export default function Register({
                     {settled ? 'Settled' : remaining < 0 ? 'Over-tendered' : 'Remaining'}
                   </span>
                   <Metric
-                    value={money(Math.abs(remaining))}
+                    value={formatMoney(Math.abs(remaining))}
                     tone={settled ? 'good' : remaining < 0 ? 'bad' : 'accent'}
                   />
                 </div>
@@ -535,8 +536,8 @@ export default function Register({
                         : accountNeedsMember
                           ? 'Attach a member to charge an account'
                           : settled
-                            ? `Take ${money(totals.total)}`
-                            : `${money(Math.abs(remaining))} still to ${remaining < 0 ? 'return' : 'collect'}`}
+                            ? `Take ${formatMoney(totals.total)}`
+                            : `${formatMoney(Math.abs(remaining))} still to ${remaining < 0 ? 'return' : 'collect'}`}
                   </Button>
                 </div>
               </div>
@@ -763,7 +764,7 @@ function Receipt({ detail, onNewSale }: { detail: PosOrderDetail; onNewSale: () 
           </Display>
         </div>
         <p className="mt-1 text-[13px] text-foam-80">
-          Receipt {detail.order.reference} · {money(detail.order.totalMinor)} recorded.
+          Receipt {detail.order.reference} · {formatMoney(detail.order.totalMinor)} recorded.
         </p>
         {detail.order.invoiceId ? (
           <p className="mt-1 text-[12px] text-foam-65">
@@ -778,7 +779,7 @@ function Receipt({ detail, onNewSale }: { detail: PosOrderDetail; onNewSale: () 
             <li key={line.id} className="flex items-center gap-2 border-b border-line-10 px-3 py-2 text-[13px]">
               <span className="w-8 tabular-nums text-foam-45">{line.quantity}×</span>
               <span className="min-w-0 flex-1 truncate">{line.name}</span>
-              <span className="tabular-nums">{money(line.totalMinor)}</span>
+              <span className="tabular-nums">{formatMoney(line.totalMinor)}</span>
             </li>
           ))}
         </ul>
@@ -792,7 +793,7 @@ function Receipt({ detail, onNewSale }: { detail: PosOrderDetail; onNewSale: () 
                 {TENDER_LABEL[tender.method]}
                 {tender.reference ? ` · ${tender.reference}` : ''}
               </span>
-              <span className="tabular-nums">{money(tender.amountMinor)}</span>
+              <span className="tabular-nums">{formatMoney(tender.amountMinor)}</span>
             </li>
           ))}
         </ul>

@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { Branch, Viewer } from '@shark/contracts';
 import { forgetPassCards } from './pass';
-import { PREDATOR_COPY, type CopyKey, type CopySurface, type Register, registerFor } from '@shark/design-tokens';
+import { type CopyKey, type CopySurface, type Register, registerFor } from '@shark/design-tokens';
+import { PREDATOR_VOICE_LOCALES, translatorFor, useT, type T } from './i18n';
 import { ApiError, OfflineError, api, auth, onSessionExpired } from './api';
 import { queryClient } from './query-client';
 import {
@@ -214,6 +215,21 @@ export function useActiveBranch(): Branch | null {
 }
 
 /**
+ * The zone the member's times are read in: their home branch's, from the
+ * `/me/branches` list the session already holds (and restores offline).
+ * Before that list arrives, or for a member with no branch on it, the tenant
+ * default zone stands in, `Asia/Kolkata`, the same fallback the API uses
+ * when a branch has no zone.
+ */
+export function useMemberTimeZone(): string {
+  return useSession((s) => {
+    const homeId = s.viewer?.homeBranchId ?? s.activeBranchId;
+    const home = s.branches.find((b) => b.id === homeId) ?? s.branches[0];
+    return home?.timezone ?? 'Asia/Kolkata';
+  });
+}
+
+/**
  * Copy in the member's chosen register.
  *
  * Pass a `surface` when the screen is money-, safety- or privacy-related and
@@ -222,13 +238,14 @@ export function useActiveBranch(): Branch | null {
  */
 export function useCopy(surface: CopySurface): (key: CopyKey) => string {
   const preference = (useSession((s) => s.viewer?.preferences.register) ?? 'predator') as Register;
-  return copyFor(preference, surface);
+  return copyFor(preference, surface, useT());
 }
 
 /** The pure half of `useCopy`, so the plain-only rule is testable without React. */
-export function copyFor(preference: Register, surface: CopySurface): (key: CopyKey) => string {
-  const register = registerFor(preference, surface);
-  return (key: CopyKey) => PREDATOR_COPY[key][register];
+export function copyFor(preference: Register, surface: CopySurface, t: T = translatorFor('en')): (key: CopyKey) => string {
+  // The predator voice exists only in the languages it has been written for.
+  const register = PREDATOR_VOICE_LOCALES.includes(t.locale) ? registerFor(preference, surface) : 'plain';
+  return (key: CopyKey) => t(`tone.${key}.${register}`);
 }
 
 /* — Active workout. Lives here rather than in server cache because it must

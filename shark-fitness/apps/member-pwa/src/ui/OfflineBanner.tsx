@@ -1,9 +1,12 @@
+import { formatTime } from '@shark/domain/format';
 import { useOnline } from '../lib/realtime';
+import { useMemberTimeZone } from '../lib/store';
+import { useT } from '../lib/i18n';
 import { useCacheMeta } from '../lib/persisted-cache';
 
-/** 24-hour clock, the member's local time: "07:42". */
-export function savedAtLabel(savedAt: number): string {
-  return new Date(savedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+/** 24-hour clock in the member's branch zone: "07:42". */
+export function savedAtLabel(savedAt: number, timeZone: string): string {
+  return formatTime(savedAt, timeZone, '24h');
 }
 
 /**
@@ -13,6 +16,8 @@ export function savedAtLabel(savedAt: number): string {
 export function OfflineBanner() {
   const online = useOnline();
   const savedAt = useCacheMeta((s) => s.savedAt);
+  const timeZone = useMemberTimeZone();
+  const t = useT();
   if (online) return null;
   return (
     <div
@@ -24,7 +29,7 @@ export function OfflineBanner() {
         !
       </span>
       <span>
-        {savedAt ? `Offline — showing what was saved at ${savedAtLabel(savedAt)}` : 'Offline — showing what this phone has saved'}
+        {savedAt ? t('shell.offline.savedAt', { time: savedAtLabel(savedAt, timeZone) }) : t('shell.offline.saved')}
       </span>
     </div>
   );
