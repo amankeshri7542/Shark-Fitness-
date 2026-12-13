@@ -10,6 +10,11 @@ For the product as it is now, read:
 - Strings: add copy to `apps/<app>/src/i18n/en.ts` and render with `useT()` (docs/adr/0005-i18n-foundation.md).
   Money, numbers and dates: `@shark/domain/format` only.
 - Demo accounts below are SAMPLE logins on SAMPLE data (seeded gym "Shark Fitness", second tenant "Reef Athletic").
+- Tenant isolation (S02, `docs/adr/0006-tenant-scope-on-sqlite.md`): the database stays SQLite (Aman, 8 Dec). Every
+  Drizzle query is compiled for the request's tenant and fails closed without one; bypass only with a named
+  `asSystem(reason, …)` in a file listed in `eslint.config.js` `TENANT_SCOPE_BOUNDARY`. Database triggers refuse rows
+  that point at another gym's row. A new table or `*_id` column must be classified in
+  `apps/api/src/db/tenant-references.ts` and get a guard migration (`pnpm -F @shark/api db:tenant-guards`).
 </current_state>
 
 <mission>
