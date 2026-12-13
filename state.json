@@ -1,10 +1,10 @@
 {
   "phases": {
     "S01": {
-      "state": "hardening",
+      "state": "pr",
       "started": "2026-12-08 10:27 IST",
-      "note": "fixing failed checks (round 2)",
-      "checks": "install:pass typecheck:pass lint:pass test:FAIL test-integration:skip build:pass e2e:pass secrets-scan:pass tree-clean:FAIL"
+      "note": "",
+      "checks": "install:pass typecheck:pass lint:pass test:pass test-integration:skip build:pass e2e:pass secrets-scan:pass tree-clean:pass"
     }
   },
   "pushes": {
