@@ -25,6 +25,29 @@ This document describes the production security boundaries: the Phase 1 baseline
 - Sign-out revokes the exact current session before clearing cookies.
 - Bearer authentication is disabled in production unless `SHARK_ALLOW_BEARER_AUTH=true` is deliberately set for a controlled non-browser client.
 
+## Tenant isolation (S02, ADR 0006)
+
+Every gym's data lives in one SQLite database. Isolation is enforced in three layers, so a missing `where tenant_id`
+in a service is no longer a leak:
+
+1. **The request's scope.** The first middleware opens a scope for the request; it is bound to exactly one gym when the
+   request learns whose it is (the session in `authenticate`; the slug for the public website; the reader's gym for a
+   door scan; the link or challenge for activation, recovery and OTP; the provider ids for a webhook). A second,
+   different binding is refused. Until bound, every query on gym data throws (`TenantScopeError` → 500, reported).
+2. **The query compiler.** Every Drizzle query is rewritten for the scope: the tenant predicate on every table read,
+   joined, updated or deleted; inserts must belong to the scope. Raw SQL, relational queries, and sub-queries or
+   prepared statements compiled in another scope are refused. Bypasses (`asSystem`, with a reason) are allowed only in
+   the files listed in `eslint.config.js` `TENANT_SCOPE_BOUNDARY`: the session lookup by token hash, sign-in and link
+   resolution, the platform console (after `platformOnly`), scheduled jobs, the global outbox sequence, metrics, and
+   scripts.
+3. **The database.** Triggers refuse a row that points at another gym's row (generated from
+   `apps/api/src/db/tenant-references.ts`), and `tenant_id` can never change. A refused write answers 404, like a read
+   of an id from another gym, and is reported so the service can be fixed to refuse first.
+
+Operators: the triggers also apply in the `sqlite3` shell. Moving data between gyms means dropping the relevant
+`*_tenant_*` trigger deliberately inside a transaction and recreating it from `pnpm -F @shark/api db:tenant-guards`.
+Backups (`pnpm db:backup`) copy the database file, triggers included; a restore keeps the guards.
+
 ## Tenant-scoped authentication
 
 Password sign-in requires `tenantSlug`, and user lookup is constrained by both tenant and normalized email. OTP challenges are also created and verified within one tenant. This prevents the same email in another gym from being selected accidentally.
