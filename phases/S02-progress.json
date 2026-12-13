@@ -65,8 +65,8 @@
   {
    "id": 11,
    "text": "Deny-mode entry-point test",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "3bd8e06; tenant-scope-entrypoints.integration.test.ts 25/25 under setUnscopedPolicy('deny'): sign-in, member+staff reads, OTP, public site, door, webhook, 17 jobs, realtime socket"
   },
   {
    "id": 12,
