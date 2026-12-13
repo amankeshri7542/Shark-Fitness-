@@ -1,6 +1,15 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { and, Column, eq, is, isNull, or, Param, SQL, Table } from 'drizzle-orm';
-import { SQLiteSyncDialect, SQLiteTable } from 'drizzle-orm/sqlite-core';
+import { and, Column, eq, is, isNull, or, Param, sql, SQL, Subquery, Table } from 'drizzle-orm';
+import {
+  BaseSQLiteDatabase,
+  SQLiteDeleteBase,
+  SQLiteInsertBase,
+  SQLiteSelectBase,
+  SQLiteSelectQueryBuilderBase,
+  SQLiteSyncDialect,
+  SQLiteTable,
+  SQLiteUpdateBase,
+} from 'drizzle-orm/sqlite-core';
 
 /**
  * Tenant scope: the SQLite stand-in for Postgres row-level security (ADR 0006).
@@ -234,6 +243,96 @@ function tenantFor(tables: unknown[], statement: string): string | null {
   throw new TenantScopeError(`${statement} on ${names} refused: ${effective.why}.`);
 }
 
+/* ——— Things compiled ahead of time ——————————————————————————— */
+
+/**
+ * The scope a query compiled now is compiled for, as a comparable key.
+ *
+ * Most builders compile when they run, under the scope in force then. Three
+ * things compile when they are *built*: a `.as('sq')` sub-query, a
+ * `$with(...).as(...)` CTE and a `.prepare()`d statement. Each is tagged with
+ * the scope it was compiled in and refused anywhere else: a sub-query built
+ * as the system and used in a gym's scope would carry every gym's rows into it.
+ */
+function scopeKey(): string {
+  const effective = effectiveScope();
+  return effective.mode === 'tenant' ? `tenant:${effective.tenantId}` : effective.mode;
+}
+
+const compiledIn = new WeakMap<object, string>();
+
+/** Refuses a FROM/JOIN/CTE source this scope cannot vouch for. */
+function guardDerivedSources(sources: unknown[], statement: string): void {
+  if (effectiveScope().mode === 'system') return;
+  for (const source of sources) {
+    if (source === undefined || source === null || is(source, SQLiteTable)) continue;
+    if (is(source, Subquery)) {
+      const builtIn = compiledIn.get(source as object);
+      if (builtIn !== scopeKey()) {
+        throw new TenantScopeError(
+          `${statement} from a sub-query compiled in another scope (${builtIn ?? 'unknown'}); build it in the scope that uses it.`,
+        );
+      }
+      continue;
+    }
+    // Raw SQL or a view in FROM/JOIN names tables the dialect cannot see.
+    throw new TenantScopeError(`${statement} from raw SQL or a view is not tenant-scoped; it is allowed only in a system scope.`);
+  }
+}
+
+/** A caller's condition, parenthesised: `and()` does not, so a raw `a or b`
+ *  would otherwise bind looser than the tenant predicate beside it. */
+const grouped = (condition: SQL | undefined): SQL | undefined => (condition ? sql`(${condition})` : undefined);
+
+type Prototype = { prototype: Record<string, unknown> };
+
+function tagOnBuild(): void {
+  const selectProto = (SQLiteSelectQueryBuilderBase as unknown as Prototype).prototype;
+  const as = selectProto.as as (this: unknown, alias: string) => object;
+  selectProto.as = function (this: unknown, alias: string) {
+    const subquery = as.call(this, alias);
+    compiledIn.set(subquery, scopeKey());
+    return subquery;
+  };
+
+  const dbProto = (BaseSQLiteDatabase as unknown as Prototype).prototype;
+  const $with = dbProto.$with as (this: unknown, alias: string) => { as: (qb: unknown) => object };
+  dbProto.$with = function (this: unknown, alias: string) {
+    const builder = $with.call(this, alias);
+    return {
+      as: (qb: unknown) => {
+        const cte = builder.as(qb);
+        compiledIn.set(cte, scopeKey());
+        return cte;
+      },
+    };
+  };
+
+  for (const builder of [SQLiteSelectBase, SQLiteInsertBase, SQLiteUpdateBase, SQLiteDeleteBase] as unknown as Prototype[]) {
+    const prepare = builder.prototype.prepare as (this: unknown, ...args: unknown[]) => object;
+    builder.prototype.prepare = function (this: unknown, ...args: unknown[]) {
+      const key = scopeKey();
+      const prepared = prepare.apply(this, args);
+      return new Proxy(prepared, {
+        get(target, property, receiver) {
+          const value = Reflect.get(target, property, receiver) as unknown;
+          if (typeof value !== 'function' || !['all', 'get', 'run', 'values', 'execute'].includes(String(property))) return value;
+          return (...callArgs: unknown[]) => {
+            if (scopeKey() !== key) {
+              throw new TenantScopeError(`a prepared statement runs only in the scope it was prepared in (${key}).`);
+            }
+            return (value as (...a: unknown[]) => unknown).apply(target, callArgs);
+          };
+        },
+      });
+    };
+  }
+}
+
+// Installed once, when the data layer loads. Drizzle's SQLite builders are
+// used only through `db` in this process.
+tagOnBuild();
+
 /* ——— The dialect ——————————————————————————————————————————— */
 
 type SelectConfig = Parameters<SQLiteSyncDialect['buildSelectQuery']>[0];
@@ -252,20 +351,23 @@ const SQL_EXPRESSION = Symbol('sql-expression');
 export class TenantScopedDialect extends SQLiteSyncDialect {
   override buildSelectQuery(config: SelectConfig): SQL {
     const joins = config.joins ?? [];
-    const tenantId = tenantFor([config.table, ...joins.map((join) => join.table)], 'SELECT');
+    const sources = [config.table, ...joins.map((join) => join.table)];
+    guardDerivedSources([...sources, ...(config.withList ?? [])], 'SELECT');
+    const tenantId = tenantFor(sources, 'SELECT');
     if (tenantId === null) return super.buildSelectQuery(config);
     return super.buildSelectQuery({
       ...config,
-      where: and(predicateFor(config.table, tenantId, 'read'), config.where),
+      where: and(predicateFor(config.table, tenantId, 'read'), grouped(config.where)),
       joins: config.joins?.map((join) => {
         const predicate = predicateFor(join.table, tenantId, 'read');
-        return predicate ? { ...join, on: and(join.on, predicate) } : join;
+        return predicate ? { ...join, on: and(grouped(join.on), predicate) } : join;
       }),
     });
   }
 
   override buildUpdateQuery(config: UpdateConfig): SQL {
     const joins = config.joins ?? [];
+    guardDerivedSources([config.from, ...joins.map((join) => join.table), ...(config.withList ?? [])], 'UPDATE');
     const tenantId = tenantFor([config.table, config.from, ...joins.map((join) => join.table)], 'UPDATE');
     if (tenantId === null) return super.buildUpdateQuery(config);
     const tenancy = tenancyOf(config.table);
@@ -280,18 +382,19 @@ export class TenantScopedDialect extends SQLiteSyncDialect {
     }
     return super.buildUpdateQuery({
       ...config,
-      where: and(predicateFor(config.table, tenantId, 'write'), config.where),
+      where: and(predicateFor(config.table, tenantId, 'write'), grouped(config.where)),
       joins: config.joins?.map((join) => {
         const predicate = predicateFor(join.table, tenantId, 'read');
-        return predicate ? { ...join, on: and(join.on, predicate) } : join;
+        return predicate ? { ...join, on: and(grouped(join.on), predicate) } : join;
       }),
     });
   }
 
   override buildDeleteQuery(config: DeleteConfig): SQL {
+    guardDerivedSources(config.withList ?? [], 'DELETE');
     const tenantId = tenantFor([config.table], 'DELETE');
     if (tenantId === null) return super.buildDeleteQuery(config);
-    return super.buildDeleteQuery({ ...config, where: and(predicateFor(config.table, tenantId, 'write'), config.where) });
+    return super.buildDeleteQuery({ ...config, where: and(predicateFor(config.table, tenantId, 'write'), grouped(config.where)) });
   }
 
   override buildInsertQuery(config: InsertConfig): SQL {

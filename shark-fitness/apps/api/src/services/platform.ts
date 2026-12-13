@@ -221,7 +221,7 @@ export function tenantDetail(_ctx: RequestContext, tenantId: string): TenantDeta
     recentActions: db
       .select({ at: schema.auditLog.at, actorName: schema.auditLog.actorName, action: schema.auditLog.action, reason: schema.auditLog.reason })
       .from(schema.auditLog)
-      .where(and(eq(schema.auditLog.tenantId, tenantId), sql`${schema.auditLog.action} like 'platform.%' or ${schema.auditLog.action} like 'support.%'`))
+      .where(and(eq(schema.auditLog.tenantId, tenantId), sql`(${schema.auditLog.action} like 'platform.%' or ${schema.auditLog.action} like 'support.%')`))
       .orderBy(desc(schema.auditLog.at))
       .limit(20)
       .all()
