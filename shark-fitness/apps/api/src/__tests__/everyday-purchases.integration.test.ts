@@ -116,8 +116,13 @@ describe('manual renewal confirmation', () => {
     const body = { productId: 'prd_daypass', quoteToken: current.quoteToken };
     expect((await request(reception, `/admin/billing/members/${memberId}/renew`, body, key)).status).toBe(201);
     expect((await request(reception, `/admin/billing/members/${memberId}/renew`, body, key, 'br_ind')).status).toBe(403);
-    const foreignId = newMember();
-    db.update(schema.members).set({ tenantId: 'other-tenant' }).where(eq(schema.members.id, foreignId)).run();
+    // Moving a member between gyms is refused by the database now (S02), so
+    // the foreign member is a genuine one of the second gym.
+    const moved = newMember();
+    expect(() => db.update(schema.members).set({ tenantId: 'ten_reef' }).where(eq(schema.members.id, moved)).run()).toThrow(/TENANT_(IMMUTABLE|MISMATCH)/);
+    const foreignId = unique('reef-member');
+    const reefTemplate = db.select().from(schema.members).where(eq(schema.members.tenantId, 'ten_reef')).get()!;
+    db.insert(schema.members).values({ ...reefTemplate, id: foreignId, userId: null, memberNo: foreignId, email: null, emailNormalized: null, phone: null, phoneNormalized: null, trainerId: null, version: 1 }).run();
     expect((await request(owner, `/admin/billing/members/${foreignId}/renewal-quote`)).status).toBe(404);
   });
 });

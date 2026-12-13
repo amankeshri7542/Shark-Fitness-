@@ -240,8 +240,10 @@ describe('Phase 8 — equipment and facility operations', () => {
     const equipmentId = id('eqp');
     db.insert(schema.equipment).values({
       id: equipmentId,
-      tenantId: id('ten'),
-      branchId: 'br_kor',
+      // A real second gym's asset: a row pointing at this gym's branch
+      // from another tenant is refused by the database (S02).
+      tenantId: 'ten_reef',
+      branchId: 'brn_reef_main',
       name: 'Other tenant asset',
       assetTag: uniqueTag('OTHER'),
       area: 'Other floor',
@@ -540,8 +542,10 @@ describe('Phase 8 — equipment and facility operations', () => {
     const foreignId = id('eqp');
     db.insert(schema.equipment).values({
       id: foreignId,
-      tenantId: id('ten'),
-      branchId: 'br_kor',
+      // A real second gym's asset: a row pointing at this gym's branch
+      // from another tenant is refused by the database (S02).
+      tenantId: 'ten_reef',
+      branchId: 'brn_reef_main',
       name: 'Other tenant asset',
       assetTag: uniqueTag('OTHER-RTS'),
       area: 'Other floor',

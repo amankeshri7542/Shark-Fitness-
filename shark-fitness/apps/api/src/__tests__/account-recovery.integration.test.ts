@@ -40,6 +40,15 @@ function account(role: Role = 'member', branchId = gym.branchId) {
   return { userId, recordId, email, target: role === 'member' ? { memberId: recordId } : { staffId: recordId } };
 }
 
+/** A member with an account in the seeded second gym (Reef), consistent with it. */
+function reefMember(): string {
+  const userId = randomUUID(); const recordId = randomUUID(); const at = Date.now();
+  const email = `${userId}@recovery.test`;
+  db.insert(schema.users).values({ id: userId, tenantId: 'ten_reef', name: 'Synthetic Reef', initials: 'SR', email, role: 'member', accountState: 'active', passwordHash: hashPassword(password), preferences: {}, createdAt: at, updatedAt: at }).run();
+  db.insert(schema.members).values({ id: recordId, tenantId: 'ten_reef', userId, homeBranchId: 'brn_reef_main', memberNo: recordId, firstName: 'Synthetic', lastName: 'Reef', initials: 'SR', email, tags: [], lifecycle: 'expired', joinedOn: '2026-01-01', createdAt: at, updatedAt: at }).run();
+  return recordId;
+}
+
 function request(path: string, body?: unknown, session?: ReturnType<typeof createSession>, headers: Record<string, string> = {}) {
   return app.request(`/v1${path}`, { method: body === undefined ? 'GET' : 'POST', headers: {
     origin, 'content-type': 'application/json', ...(session ? { cookie: `shark_session=${session.token}; shark_csrf=test-csrf`, 'x-csrf-token': 'test-csrf' } : {}), ...headers,
@@ -150,10 +159,14 @@ it('enforces tenant and branch scope and prevents recovery from weakening first-
   const before = snapshot();
   expect((await request('/auth/recovery/issue', { ...target.target, currentPassword: password, identityVerified: true, reason }, owner)).status).toBe(404);
   expect(snapshot()).toEqual(before);
+  // This used to move one of the gym's member records into another tenant.
+  // The database now refuses that outright (tenant_id is immutable, S02); the
+  // request below names a record that genuinely lives in another gym instead.
   const own = account();
-  db.update(schema.members).set({ tenantId: 'other-tenant' }).where(eq(schema.members.id, own.recordId)).run();
+  expect(() => db.update(schema.members).set({ tenantId: 'ten_reef' }).where(eq(schema.members.id, own.recordId)).run()).toThrow(/TENANT_(IMMUTABLE|MISMATCH)/);
+  const foreign = reefMember();
   const other = snapshot();
-  expect((await request('/auth/recovery/issue', { ...own.target, currentPassword: password, identityVerified: true, reason }, owner)).status).toBe(404);
+  expect((await request('/auth/recovery/issue', { memberId: foreign, currentPassword: password, identityVerified: true, reason }, owner)).status).toBe(404);
   expect(snapshot()).toEqual(other);
   const existing = account();
   expect((await request('/auth/activation/issue', existing.target, owner)).status).toBe(422);

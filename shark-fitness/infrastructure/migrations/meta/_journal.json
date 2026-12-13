@@ -169,6 +169,20 @@
       "when": 1795635974839,
       "tag": "0023_engagement_ops",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1797148796435,
+      "tag": "0024_tenant_scoped_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1797152297642,
+      "tag": "0025_tenant_guards",
+      "breakpoints": true
     }
   ]
 }

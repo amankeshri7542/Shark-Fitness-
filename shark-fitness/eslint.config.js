@@ -17,6 +17,37 @@ import noLiteralCopy from './eslint-rules/no-literal-copy.js';
  * In these files hard-coded copy in JSX is an error. The list only grows:
  * add a file in the same change that converts it.
  */
+/**
+ * Files that may change or bypass the tenant scope (asSystem, withTenant,
+ * bindRequestTenant, runInRequestScope, setUnscopedPolicy) or hold the raw
+ * SQLite connection, and why (docs/adr/0006-tenant-scope-on-sqlite.md).
+ * apps/api/src/__tests__/tenant-scope-boundary.test.ts fails on a stale entry.
+ */
+export const TENANT_SCOPE_BOUNDARY = {
+  'apps/api/src/db/client.ts': 'builds the scoped Drizzle handle over the connection',
+  'apps/api/src/db/migrate.ts': 'migrations run as the database owner',
+  'apps/api/src/db/seed.ts': 'the SAMPLE seed writes every gym',
+  'apps/api/src/db/bootstrap.ts': 'operator CLI creates a tenant, then writes inside it',
+  'apps/api/src/db/e2e-accounts.ts': 'e2e fixture, bound to the SAMPLE gym',
+  'apps/api/src/db/mfa-fixture.ts': 'test fixture enrolling staff of every SAMPLE gym',
+  'apps/api/src/middleware/index.ts': 'opens the request scope, binds the session tenant; platformOnly runs as system',
+  'apps/api/src/routes/auth.ts': 'gym picker; activation link names its gym; step-up of a support operator',
+  'apps/api/src/routes/public.ts': 'public website binds the gym named by the slug',
+  'apps/api/src/services/auth.ts': 'session lookup by token hash; sign-in and OTP resolve their gym',
+  'apps/api/src/services/account-recovery.ts': 'a recovery link names its gym',
+  'apps/api/src/services/public-site.ts': 'resolves a gym by its public slug',
+  'apps/api/src/services/access.ts': 'a signed pass names its gym (door readers have no session)',
+  'apps/api/src/services/payments/webhooks.ts': 'Razorpay events are matched to a gym by provider ids',
+  'apps/api/src/services/platform.ts': 'platform console: support sessions and audit written into the gym',
+  'apps/api/src/services/metrics.ts': 'deployment-wide gauges (outbox backlog, database size)',
+  'apps/api/src/services/media.ts': 'refuses provider calls inside an open transaction (sqlite.inTransaction)',
+  'apps/api/src/lib/events.ts': 'the outbox sequence is global across gyms',
+  'apps/api/src/lib/step-up.ts': 'a support operator re-proves themselves from the platform tenant',
+  'apps/api/src/lib/readiness.ts': 'checks the schema with the raw connection',
+  'apps/api/src/realtime/hub.ts': 'a socket is not an HTTP request: it binds its own scope',
+  'apps/api/src/jobs/scheduler.ts': 'jobs sweep due rows across gyms',
+};
+
 const I18N_CONVERTED = [
   'apps/member-pwa/src/main.tsx',
   'apps/member-pwa/src/ui/shell.tsx',
@@ -134,6 +165,34 @@ export default tseslint.config(
             { group: ['react', 'react/*', 'react-dom', 'react-dom/*', '@tanstack/*', 'zustand', 'zustand/*'], message: 'Shared packages have no UI library imports.' },
             { group: ['hono', 'hono/*', '@hono/*'], message: 'Shared packages have no HTTP framework imports.' },
             { group: ['better-sqlite3', 'drizzle-orm', 'drizzle-orm/*', 'pg', 'postgres'], message: 'Database access lives in apps/api, not in a shared package.' },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Tenant scope boundary (docs/adr/0006-tenant-scope-on-sqlite.md). Every
+  // query is compiled for the tenant in scope; these imports change the scope
+  // or bypass it, so each file allowed to use them is listed with its reason
+  // in TENANT_SCOPE_BOUNDARY and a new one is a reviewed change.
+  {
+    files: ['apps/api/src/**/*.ts', 'apps/api/scripts/**/*.ts'],
+    ignores: ['apps/api/src/__tests__/**', ...Object.keys(TENANT_SCOPE_BOUNDARY)],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/tenant-scope.js'],
+              importNames: ['asSystem', 'withTenant', 'bindRequestTenant', 'runInRequestScope', 'setUnscopedPolicy'],
+              message: 'Changing or bypassing the tenant scope is allowed only in the files listed in TENANT_SCOPE_BOUNDARY (eslint.config.js), each with its reason. See docs/adr/0006-tenant-scope-on-sqlite.md.',
+            },
+            {
+              group: ['**/db/client.js', './client.js'],
+              importNames: ['sqlite'],
+              message: 'The raw SQLite connection is not tenant-scoped. Use `db`; a file that needs the connection itself goes in TENANT_SCOPE_BOUNDARY with its reason.',
+            },
           ],
         },
       ],

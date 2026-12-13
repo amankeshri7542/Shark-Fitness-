@@ -121,6 +121,13 @@ export const errorHandler = (thrown: unknown, c: Context): Response => {
   }
 
   const message = err instanceof Error ? err.message : String(err);
+  // A write that named another gym's row (ADR 0006). The database refused it;
+  // to the caller that row does not exist, which is the answer a read gives
+  // too. A service let a foreign id through, so the team still hears of it.
+  if (message.includes('TENANT_MISMATCH')) {
+    reportException(err, { requestId: requestIdValue, route: c.req.routePath || 'unmatched', kind: 'tenant_reference_refused' });
+    return c.json({ error: { code: 'NOT_FOUND', message: 'That record was not found.', requestId: requestIdValue } }, 404);
+  }
   if (message.includes('CAPACITY_EXHAUSTED')) {
     return c.json(
       { error: { code: 'CAPACITY_EXHAUSTED', message: 'That class filled up while you were deciding.', requestId: requestIdValue } },

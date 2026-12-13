@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import type { MuscleGroup, PrescribedSet } from '@shark/contracts';
 
@@ -26,7 +27,15 @@ export const exercises = sqliteTable(
     /** Archived exercises stay resolvable — history must not break (PF-WORK). */
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
   },
-  (t) => ({ slugUq: uniqueIndex('exercises_slug_uq').on(t.slug) }),
+  (t) => ({
+    // A slug is unique within the shared library and within one gym's own
+    // additions, never across gyms: a global index let one gym's custom slug
+    // block another's and answer "already exists" about a row the second gym
+    // cannot see (S02, ADR 0006). Creation still refuses a slug the shared
+    // library already uses.
+    sharedSlugUq: uniqueIndex('exercises_shared_slug_uq').on(t.slug).where(sql`tenant_id is null`),
+    tenantSlugUq: uniqueIndex('exercises_tenant_slug_uq').on(t.tenantId, t.slug).where(sql`tenant_id is not null`),
+  }),
 );
 
 export const programs = sqliteTable(

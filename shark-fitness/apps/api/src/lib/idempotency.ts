@@ -1,10 +1,16 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db, schema, transact } from '../db/client.js';
 import type { RequestContext } from './context.js';
 import { conflict } from './errors.js';
 import { requestHash } from './crypto.js';
 
-/** Store and replay successful responses for retryable writes. */
+/**
+ * Store and replay successful responses for retryable writes.
+ *
+ * Keys are per gym (`PRIMARY KEY (tenant_id, key)`, S02): the same key sent by
+ * two gyms is two unrelated requests, and one gym can neither block nor learn
+ * about another's.
+ */
 export function runIdempotently<T>(
   ctx: RequestContext,
   route: string,
@@ -15,18 +21,18 @@ export function runIdempotently<T>(
   if (!key) return operation();
 
   const hash = requestHash(requestBody);
-  const existing = db.select().from(schema.idempotencyKeys).where(eq(schema.idempotencyKeys.key, key)).get();
+  const existing = findKey(ctx.tenantId, key);
   if (existing) {
-    if (existing.tenantId !== ctx.tenantId || existing.route !== route || existing.requestHash !== hash) {
+    if (existing.route !== route || existing.requestHash !== hash) {
       throw conflict('This idempotency key was already used for a different request.');
     }
     return existing.responseBody as T;
   }
 
   return transact(() => {
-    const raced = db.select().from(schema.idempotencyKeys).where(eq(schema.idempotencyKeys.key, key)).get();
+    const raced = findKey(ctx.tenantId, key);
     if (raced) {
-      if (raced.tenantId !== ctx.tenantId || raced.route !== route || raced.requestHash !== hash) {
+      if (raced.route !== route || raced.requestHash !== hash) {
         throw conflict('This idempotency key was already used for a different request.');
       }
       return raced.responseBody as T;
@@ -38,4 +44,12 @@ export function runIdempotently<T>(
       .run();
     return body;
   });
+}
+
+function findKey(tenantId: string, key: string) {
+  return db
+    .select()
+    .from(schema.idempotencyKeys)
+    .where(and(eq(schema.idempotencyKeys.tenantId, tenantId), eq(schema.idempotencyKeys.key, key)))
+    .get();
 }

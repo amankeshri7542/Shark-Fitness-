@@ -70,6 +70,22 @@ export const post = (session: Session, path: string, body?: unknown, extra: Reco
 
 /** A membership snapshot copied from a seeded all-day plan, so fixtures carry
  *  real product terms rather than a hand-written approximation. */
+/**
+ * The template's plan, as a plan of `tenantId`. A membership in another gym
+ * must name that gym's own plan: the database refuses a row that points at
+ * another tenant's product (S02 reference guards). The seed gives the second
+ * gym no plans, so the first gym's is copied into it once.
+ */
+function productIn(tenantId: string, productId: string): string {
+  if (tenantId === TENANT) return productId;
+  const copyId = `${productId}_${tenantId}`;
+  const existing = db.select({ id: schema.products.id }).from(schema.products).where(eq(schema.products.id, copyId)).get();
+  if (existing) return copyId;
+  const source = db.select().from(schema.products).where(eq(schema.products.id, productId)).get()!;
+  db.insert(schema.products).values({ ...source, id: copyId, tenantId }).run();
+  return copyId;
+}
+
 function allDayTemplate() {
   const row = db
     .select()
@@ -183,6 +199,7 @@ export function createMember(input: {
         id: membershipId,
         tenantId,
         memberId,
+        productId: productIn(tenantId, template.productId),
         state,
         startedOn: '2026-01-01',
         endsOn: state === 'grace' ? graceEnded : '2099-12-31',

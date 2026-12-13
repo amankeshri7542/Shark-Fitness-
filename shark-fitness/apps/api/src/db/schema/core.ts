@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /* ============================================================================
    Conventions (Engineering PRD §"Database conventions")
@@ -352,7 +352,7 @@ export const outboxEvents = sqliteTable(
 export const idempotencyKeys = sqliteTable(
   'idempotency_keys',
   {
-    key: text('key').primaryKey(),
+    key: text('key').notNull(),
     tenantId: text('tenant_id').notNull(),
     route: text('route').notNull(),
     requestHash: text('request_hash').notNull(),
@@ -360,7 +360,13 @@ export const idempotencyKeys = sqliteTable(
     statusCode: integer('status_code').notNull().default(200),
     createdAt: integer('created_at').notNull(),
   },
-  (t) => ({ byCreatedAt: index('idempotency_created_idx').on(t.createdAt) }),
+  (t) => ({
+    // Keyed per gym (ENGINEERING-STANDARDS §1/§2). A global key let one gym's
+    // key collide with another's: a 409 that confirmed the other gym had used
+    // it, and a way to make a retry in that gym fail (S02).
+    pk: primaryKey({ columns: [t.tenantId, t.key] }),
+    byCreatedAt: index('idempotency_created_idx').on(t.createdAt),
+  }),
 );
 
 export const notifications = sqliteTable(
