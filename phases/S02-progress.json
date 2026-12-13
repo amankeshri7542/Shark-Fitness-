@@ -5,8 +5,8 @@
   {
    "id": 1,
    "text": "ADR 0006 (stay on SQLite; tenant scope design; Postgres path; risks; rollback) + ADR index",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "0a565e9 docs/adr/0006-tenant-scope-on-sqlite.md + README index"
   },
   {
    "id": 2,
@@ -83,8 +83,8 @@
   {
    "id": 14,
    "text": "Docs: GAP-ANALYSIS rows, KNOWN-ISSUES, SECURITY/backup notes, PHASE-NOTES, context.md pointer",
-   "status": "todo",
-   "evidence": ""
+   "status": "in_progress",
+   "evidence": "84c6a9c SECURITY/GAP-ANALYSIS/KNOWN-ISSUES; PHASE-NOTES + context.md pending"
   },
   {
    "id": 15,
