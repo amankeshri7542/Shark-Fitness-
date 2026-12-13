@@ -2,6 +2,7 @@ import { statfsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { and, inArray, isNull, sql } from 'drizzle-orm';
 import { db, schema, sqlite } from '../db/client.js';
+import { asSystem } from '../db/tenant-scope.js';
 import { SCHEDULED_JOB_NAMES } from '../jobs/scheduler.js';
 import { runtimeConfig } from '../lib/config.js';
 import type { ScrapeGauges } from '../lib/metrics.js';
@@ -16,8 +17,10 @@ export function collectScrapeGauges(): ScrapeGauges {
     .groupBy(schema.jobRuns.job)
     .all();
 
-  const undelivered =
-    db.select({ n: sql<number>`count(*)` }).from(schema.outboxEvents).where(isNull(schema.outboxEvents.deliveredAt)).get()?.n ?? 0;
+  // One number for the whole deployment: the scrape is an operator's view.
+  const undelivered = asSystem('metrics: outbox backlog across gyms', () =>
+    db.select({ n: sql<number>`count(*)` }).from(schema.outboxEvents).where(isNull(schema.outboxEvents.deliveredAt)).get()?.n ?? 0,
+  );
 
   const pageCount = Number(sqlite.pragma('page_count', { simple: true }));
   const pageSize = Number(sqlite.pragma('page_size', { simple: true }));

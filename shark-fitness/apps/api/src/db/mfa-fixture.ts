@@ -1,5 +1,6 @@
 import { and, inArray, isNull } from 'drizzle-orm';
 import { db, schema, sqlite } from './client.js';
+import { asSystem } from './tenant-scope.js';
 import { MFA_MANDATORY_ROLES, enrolWithKnownSecret } from '../services/mfa.js';
 
 /**
@@ -17,6 +18,10 @@ import { MFA_MANDATORY_ROLES, enrolWithKnownSecret } from '../services/mfa.js';
  */
 
 export function enrolFixture(secret: string, target: { emails: string[] } | 'all-required'): string[] {
+  return asSystem('test fixture: MFA enrolment across the seeded gyms', () => enrol(secret, target));
+}
+
+function enrol(secret: string, target: { emails: string[] } | 'all-required'): string[] {
   const users =
     target === 'all-required'
       ? db.select().from(schema.users).where(and(inArray(schema.users.role, [...MFA_MANDATORY_ROLES]), isNull(schema.users.deletedAt))).all()

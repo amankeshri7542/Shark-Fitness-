@@ -1,6 +1,7 @@
 import type { MiddlewareHandler } from 'hono';
 import { eq } from 'drizzle-orm';
 import { db, schema } from '../db/client.js';
+import { asSystem } from '../db/tenant-scope.js';
 import { audit } from './audit.js';
 import type { RequestContext } from './context.js';
 import { AppError } from './errors.js';
@@ -28,8 +29,21 @@ export function stepUpUserId(ctx: RequestContext): string {
   return ctx.impersonatorId ?? ctx.userId;
 }
 
-function needsTotp(userId: string): boolean {
-  return Boolean(db.select({ confirmedAt: schema.userMfa.confirmedAt }).from(schema.userMfa).where(eq(schema.userMfa.userId, userId)).get()?.confirmedAt);
+/**
+ * Runs `fn` where the step-up principal's own records are visible. During a
+ * support session that principal is the operator, whose account and
+ * authenticator live in the platform's tenant; the session itself is scoped to
+ * the gym and cannot see them (ADR 0006). Their rows are read by id only.
+ */
+export function asStepUpPrincipal<T>(ctx: RequestContext, fn: () => T): T {
+  return ctx.impersonatorId ? asSystem('step-up: the support operator re-proves themselves', fn) : fn();
+}
+
+function needsTotp(ctx: RequestContext): boolean {
+  const userId = stepUpUserId(ctx);
+  return asStepUpPrincipal(ctx, () =>
+    Boolean(db.select({ confirmedAt: schema.userMfa.confirmedAt }).from(schema.userMfa).where(eq(schema.userMfa.userId, userId)).get()?.confirmedAt),
+  );
 }
 
 export function hasFreshAuth(ctx: RequestContext, maxAgeSec = STEP_UP_MAX_AGE_SEC): boolean {
@@ -52,7 +66,7 @@ export function requireFreshAuth(ctx: RequestContext, action: string, maxAgeSec 
     reason: `Held until the person re-authenticates: ${action}`,
   });
   throw new AppError('STEP_UP_REQUIRED', 'For your security, confirm it’s you before doing this.', {
-    details: { mfa: needsTotp(stepUpUserId(ctx)), maxAgeSec, action },
+    details: { mfa: needsTotp(ctx), maxAgeSec, action },
   });
 }
 

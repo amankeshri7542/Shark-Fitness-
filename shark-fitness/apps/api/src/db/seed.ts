@@ -29,6 +29,7 @@ import { backfillRollups } from '../services/reports.js';
 import { FITNESS_SERVICE_CODE, recordTaxDocument } from '../services/tax-invoice.js';
 import { EXERCISES } from './seed/exercises.js';
 import { makeRandom } from './seed/random.js';
+import { setUnscopedPolicy } from './tenant-scope.js';
 import { wipeSeedTables } from './seed-tables.js';
 import {
   ACHIEVEMENTS_SEED,
@@ -39,6 +40,9 @@ import {
   RETAIL,
   STAFF_SEED,
 } from './seed/people.js';
+
+// The seed is the database administrator: it writes every SAMPLE gym (ADR 0006).
+setUnscopedPolicy('system', 'seed script');
 
 const rng = makeRandom();
 const TZ = 'Asia/Kolkata';

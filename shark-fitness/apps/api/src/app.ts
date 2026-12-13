@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { runtimeConfig } from './lib/config.js';
 import { readinessCheck } from './lib/readiness.js';
-import { authenticate, errorHandler, logger, memberOnly, rateLimit, requestId, requireHeldSession, sessionIfAny, staffOnly } from './middleware/index.js';
+import { authenticate, errorHandler, logger, memberOnly, rateLimit, requestId, requireHeldSession, sessionIfAny, staffOnly, tenantScope } from './middleware/index.js';
 import { streamedBodyLimit } from './middleware/body-limit.js';
 import { allowedOrigins, csrfProtection, securityHeaders } from './lib/security.js';
 
@@ -94,6 +94,7 @@ const authenticatedApiLimit = rateLimit(600, 60_000, {
   bucket: 'authenticated-api',
 });
 
+app.use('*', tenantScope);
 app.use('*', requestId);
 app.use('*', logger);
 app.use('*', securityHeaders);

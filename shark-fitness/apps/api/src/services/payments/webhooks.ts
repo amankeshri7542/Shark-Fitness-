@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { db, schema, transact } from '../../db/client.js';
+import { asSystem, withTenant } from '../../db/tenant-scope.js';
 import { AppError, invalid, precondition } from '../../lib/errors.js';
 import { id } from '../../lib/ids.js';
 import { log } from '../../lib/observability.js';
@@ -105,30 +106,42 @@ export async function handleRazorpayWebhook(input: {
   const linkEntity = entity(payload, 'payment_link');
   const payment = paymentEntity ? toPayment(paymentEntity) : null;
   const orderId = payment?.orderId ?? (typeof orderEntity?.id === 'string' ? orderEntity.id : null);
-  const intent =
-    findIntent('providerLinkId', typeof linkEntity?.id === 'string' ? linkEntity.id : null) ?? findIntent('providerOrderId', orderId);
   const refund = refundEntity ? toRefund(refundEntity) : null;
-  const refundRow = refund
-    ? db
-        .select({ tenantId: schema.refunds.tenantId })
-        .from(schema.refunds)
-        .where(and(eq(schema.refunds.provider, 'razorpay'), eq(schema.refunds.providerRefundId, refund.id)))
-        .get() ??
-      (refund.notes.refund_id
-        ? db.select({ tenantId: schema.refunds.tenantId }).from(schema.refunds).where(eq(schema.refunds.id, refund.notes.refund_id)).get()
-        : undefined)
-    : undefined;
+  // One Razorpay account serves the deployment, so an event names no gym: the
+  // provider ids it carries are matched across tenants (a named system read),
+  // and everything after runs in the scope of the gym that owns the match
+  // (ADR 0006).
+  const { intent, refundRow } = asSystem('razorpay webhook: match provider ids to a gym', () => ({
+    intent:
+      findIntent('providerLinkId', typeof linkEntity?.id === 'string' ? linkEntity.id : null) ?? findIntent('providerOrderId', orderId),
+    refundRow: refund
+      ? db
+          .select({ tenantId: schema.refunds.tenantId })
+          .from(schema.refunds)
+          .where(and(eq(schema.refunds.provider, 'razorpay'), eq(schema.refunds.providerRefundId, refund.id)))
+          .get() ??
+        (refund.notes.refund_id
+          ? db.select({ tenantId: schema.refunds.tenantId }).from(schema.refunds).where(eq(schema.refunds.id, refund.notes.refund_id)).get()
+          : undefined)
+      : undefined,
+  }));
   // One Razorpay account serves this deployment; the tenant is whoever owns
   // the intent or refund the event is about. Events that match nothing here
   // are kept with an empty tenant.
   const tenantId = intent?.tenantId ?? refundRow?.tenantId ?? '';
+  const inScope = <T>(work: () => T): T =>
+    tenantId ? withTenant(tenantId, work, 'razorpay webhook') : asSystem('razorpay webhook: event matching no gym', work);
 
-  const stored = transact(() => {
-    const existing = db
-      .select()
-      .from(schema.providerEvents)
-      .where(and(eq(schema.providerEvents.provider, 'razorpay'), eq(schema.providerEvents.providerEventId, eventId)))
-      .get();
+  const stored = inScope(() => transact(() => {
+    // The event id is unique per provider across every gym, so the replay
+    // check reads it that way.
+    const existing = asSystem('razorpay webhook: dedupe by provider event id', () =>
+      db
+        .select()
+        .from(schema.providerEvents)
+        .where(and(eq(schema.providerEvents.provider, 'razorpay'), eq(schema.providerEvents.providerEventId, eventId)))
+        .get(),
+    );
     if (existing) return existing;
     const row = {
       id: id('pev'),
@@ -145,20 +158,22 @@ export async function handleRazorpayWebhook(input: {
     };
     db.insert(schema.providerEvents).values(row).run();
     return row;
-  });
+  }));
   if (stored.processedAt !== null) return { eventId, duplicate: true, handled: HANDLED_EVENTS.has(type) };
 
   try {
-    const note = await processEvent(type, intent, payment, refund);
-    transact(() =>
-      db.update(schema.providerEvents)
-        .set({ processedAt: now(), processingError: note })
-        .where(eq(schema.providerEvents.id, stored.id))
-        .run(),
+    const note = await inScope(() => processEvent(type, intent, payment, refund));
+    inScope(() =>
+      transact(() =>
+        db.update(schema.providerEvents)
+          .set({ processedAt: now(), processingError: note })
+          .where(eq(schema.providerEvents.id, stored.id))
+          .run(),
+      ),
     );
   } catch (error) {
     const message = error instanceof Error ? error.message.slice(0, 500) : String(error).slice(0, 500);
-    transact(() => db.update(schema.providerEvents).set({ processingError: message }).where(eq(schema.providerEvents.id, stored.id)).run());
+    inScope(() => transact(() => db.update(schema.providerEvents).set({ processingError: message }).where(eq(schema.providerEvents.id, stored.id)).run()));
     log('error', 'razorpay_webhook_processing_failed', { eventId, type, error: message });
     // Razorpay retries on any non-2xx; the stored event is processed again.
     throw new AppError('PROVIDER_UNAVAILABLE', 'The event could not be processed yet. It will be retried.', { retryAfterSec: 60 });

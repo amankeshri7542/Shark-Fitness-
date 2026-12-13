@@ -1,6 +1,7 @@
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { PublicClassesQuery, PublicLeadInput, PublicTrialRequestInput } from '@shark/contracts';
 import { AppError } from '../lib/errors.js';
+import { bindRequestTenant } from '../db/tenant-scope.js';
 import { allowedOrigins } from '../lib/security.js';
 import { capBody } from './client-errors.js';
 import { clientIp, rateLimit } from '../middleware/index.js';
@@ -32,7 +33,10 @@ export const PUBLIC_FORM_TENANT_WINDOW_MS = 60 * 60_000;
 const PUBLIC_BODY_MAX_BYTES = 16 * 1024;
 
 const resolveTenant: MiddlewareHandler = async (c, next) => {
-  c.set('publicTenant', resolvePublicTenant(c.req.param('tenantSlug') ?? ''));
+  const tenant = resolvePublicTenant(c.req.param('tenantSlug') ?? '');
+  // Everything after this speaks for the gym the URL names, and only it (ADR 0006).
+  bindRequestTenant(tenant.id);
+  c.set('publicTenant', tenant);
   await next();
 };
 

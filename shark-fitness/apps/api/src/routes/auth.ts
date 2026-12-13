@@ -20,7 +20,7 @@ import {
   viewerFor,
 } from '../services/auth.js';
 import { isMfaEnrolled, verifyTotp } from '../services/mfa.js';
-import { STEP_UP_MAX_AGE_SEC, stepUpUserId } from '../lib/step-up.js';
+import { STEP_UP_MAX_AGE_SEC, asStepUpPrincipal, stepUpUserId } from '../lib/step-up.js';
 import { constantTimeEqual, hashPassword, hashToken, verifyPassword } from '../lib/crypto.js';
 import { id, token } from '../lib/ids.js';
 import { invalid, forbidden } from '../lib/errors.js';
@@ -29,6 +29,7 @@ import { loadMemberInScope } from '../services/members.js';
 import { loadStaffInScope } from '../services/staff.js';
 import { audit } from '../lib/audit.js';
 import { db, schema } from '../db/client.js';
+import { asSystem, bindRequestTenant } from '../db/tenant-scope.js';
 import { DAY, now } from '../lib/time.js';
 import {
   CSRF_COOKIE,
@@ -82,6 +83,12 @@ authRoutes.post('/activation/redeem', rateLimit(10, 60_000), validate('json', z.
   activationId: z.string().min(1), token: z.string().min(32).max(256), password: z.string().min(12).max(128),
 })), (c) => {
   const body = c.req.valid('json');
+  // The activation id names its gym; the rest runs in that gym's scope (ADR 0006).
+  const tenantId = asSystem('activation: find link by id', () =>
+    db.select({ tenantId: schema.otpChallenges.tenantId }).from(schema.otpChallenges).where(eq(schema.otpChallenges.id, body.activationId)).get()?.tenantId,
+  );
+  if (!tenantId) throw invalid('This activation link is invalid or expired. Ask reception for a new link.');
+  bindRequestTenant(tenantId);
   const result = db.transaction(() => {
     const challenge = db.select().from(schema.otpChallenges).where(eq(schema.otpChallenges.id, body.activationId)).get();
     if (!challenge || !challenge.identifier.startsWith('activation:') || challenge.consumedAt !== null || challenge.expiresAt <= now() || !constantTimeEqual(challenge.codeHash, hashToken(`${body.activationId}:${body.token}`))) {
@@ -141,7 +148,8 @@ const dropSessionCookies: MiddlewareHandler = async (c, next) => {
 };
 
 authRoutes.get('/tenants', gymListLimit, (c) => {
-  const rows = db
+  // The gym picker on the sign-in screen: public names of operational gyms.
+  const rows = asSystem('sign-in gym picker', () => db
     .select({ slug: schema.tenants.slug, displayName: schema.tenants.displayName, currency: schema.tenants.currency })
     .from(schema.tenants)
     .where(
@@ -150,7 +158,7 @@ authRoutes.get('/tenants', gymListLimit, (c) => {
         inArray(schema.tenants.status, OPERATIONAL_TENANT_STATUSES),
       ),
     )
-    .all();
+    .all());
   return c.json({ items: rows });
 });
 
@@ -223,7 +231,7 @@ authRoutes.post(
   (c) => {
     const ctx = ctxOf(c);
     const body = c.req.valid('json');
-    const user = db.select().from(schema.users).where(eq(schema.users.id, stepUpUserId(ctx))).get();
+    const user = asStepUpPrincipal(ctx, () => db.select().from(schema.users).where(eq(schema.users.id, stepUpUserId(ctx))).get());
     if (!user) throw invalid('That password is not right.');
     const fail = (reason: string, fields?: Array<{ path: string; code: string; message: string }>): never => {
       audit(ctx, { action: 'auth.step_up_failed', entityType: 'session', entityId: ctx.sessionId, entityLabel: user.name, reason });
@@ -232,10 +240,10 @@ authRoutes.post(
     if (!user.passwordHash || !verifyPassword(body.password, user.passwordHash)) {
       fail('Wrong password', [{ path: 'password', code: 'invalid', message: 'That password is not right.' }]);
     }
-    if (isMfaEnrolled(user.id)) {
+    if (asStepUpPrincipal(ctx, () => isMfaEnrolled(user.id))) {
       if (!body.code) fail('Authenticator code missing', [{ path: 'code', code: 'required', message: 'Enter the 6-digit code from your authenticator app.' }]);
       try {
-        verifyTotp(ctx, user, body.code!);
+        asStepUpPrincipal(ctx, () => verifyTotp(ctx, user, body.code!));
       } catch (error) {
         audit(ctx, { action: 'auth.step_up_failed', entityType: 'session', entityId: ctx.sessionId, entityLabel: user.name, reason: 'Wrong authenticator code' });
         throw error;

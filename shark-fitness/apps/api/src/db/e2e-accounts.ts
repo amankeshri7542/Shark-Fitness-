@@ -1,5 +1,6 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { db, schema, sqlite } from './client.js';
+import { withTenant } from './tenant-scope.js';
 import { hashPassword } from '../lib/crypto.js';
 import { runtimeConfig } from '../lib/config.js';
 
@@ -26,7 +27,7 @@ export function giveSeededMembersPassword(password: string): number {
   // One statement carries every condition, so nothing can change between choosing a row and writing it.
   // `active` only: erasure and a deletion request leave deletedAt empty, and an invited, disabled or
   // legally held account cannot sign in, so a credential there is a credential nobody should hold.
-  const result = db
+  const result = withTenant(SAMPLE_TENANT_ID, () => db
     .update(schema.users)
     .set({ passwordHash: hash })
     .where(
@@ -38,7 +39,7 @@ export function giveSeededMembersPassword(password: string): number {
         isNull(schema.users.deletedAt),
       ),
     )
-    .run();
+    .run(), 'e2e fixture');
   return result.changes;
 }
 

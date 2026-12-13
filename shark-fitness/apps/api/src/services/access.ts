@@ -3,6 +3,7 @@ import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { channels, type BranchState } from '@shark/contracts';
 import { DENIAL_COPY, branchTrades, decideAccess, occupancyLabel } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
+import { withTenant } from '../db/tenant-scope.js';
 import { openWindow, policyValue } from '../lib/policy.js';
 import type { RequestContext } from '../lib/context.js';
 import { audit } from '../lib/audit.js';
@@ -71,6 +72,20 @@ export function scanSignedPass(input: {
     return deniedToken('denied_wrong_tenant');
   }
 
+  // The signed pass names its gym. A door reader's request has no session, so
+  // the decision runs in that gym's scope (ADR 0006); a desk scan is already
+  // bound to the same gym by the check above.
+  return withTenant(tenantId, () => decideScan(input, verified, tenantId, memberId, window), 'pass scan');
+}
+
+function decideScan(
+  input: Parameters<typeof scanSignedPass>[0],
+  verified: ReturnType<typeof verifyPassToken>,
+  tenantId: string,
+  memberId: string,
+  window: number,
+): ScanResult {
+  const staff = input.staff;
   const member = db
     .select()
     .from(schema.members)

@@ -16,6 +16,7 @@ import {
 } from '@shark/contracts';
 import { formatMoney, planSoldAt, ratePercent, taxOn } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
+import { asSystem } from '../db/tenant-scope.js';
 import { audit } from '../lib/audit.js';
 import type { RequestContext } from '../lib/context.js';
 import { AppError, invalid } from '../lib/errors.js';
@@ -56,8 +57,12 @@ type BranchRow = typeof schema.branches.$inferSelect;
 
 /** Unknown, suspended, archived and platform tenants all look the same: absent. */
 export function resolvePublicTenant(slug: string): PublicTenant {
+  // The slug is the only thing a public request knows, so finding its gym is
+  // the one read above every tenant; the route then binds the request to it.
   const tenant = /^[a-z0-9-]{1,64}$/.test(slug)
-    ? db.select().from(schema.tenants).where(eq(schema.tenants.slug, slug)).get()
+    ? asSystem('public website: resolve gym by slug', () =>
+        db.select().from(schema.tenants).where(eq(schema.tenants.slug, slug)).get(),
+      )
     : undefined;
   if (!tenant || tenant.kind !== 'customer' || !PUBLIC_TENANT_STATUSES.has(tenant.status)) {
     throw new AppError('NOT_FOUND', 'That endpoint does not exist.');

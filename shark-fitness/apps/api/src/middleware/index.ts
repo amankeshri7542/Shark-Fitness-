@@ -14,6 +14,7 @@ import { log, reportException } from '../lib/observability.js';
 import { recordHttpRequest } from '../lib/metrics.js';
 import type { RequestContext } from '../lib/context.js';
 import { bodyLimitRefusal } from './body-limit.js';
+import { asSystem, bindRequestTenant, runInRequestScope } from '../db/tenant-scope.js';
 
 declare module 'hono' {
   interface ContextVariableMap {
@@ -25,6 +26,15 @@ declare module 'hono' {
 export function ctxOf(c: Context): RequestContext {
   return c.get('ctx');
 }
+
+/**
+ * Opens the request's tenant scope (ADR 0006). It starts unbound: until
+ * something binds the request to a tenant (a session, a door reader's key, a
+ * public site's slug), any query on a tenant-owned table is refused rather than
+ * run across every gym. Must be the first middleware.
+ */
+export const tenantScope: MiddlewareHandler = (c, next) =>
+  runInRequestScope(`${c.req.method} ${c.req.path.slice(0, 120)}`, () => next());
 
 export const requestId: MiddlewareHandler = async (c, next) => {
   const supplied = c.req.header('x-request-id');
@@ -181,6 +191,9 @@ function sessionFrom(c: Context, allowPartial: boolean): RequestContext {
     );
   }
   const ctx = resolution.ctx;
+  // From here on the request speaks for this session's gym, and only it
+  // (ADR 0006): every query later in the request is compiled for this tenant.
+  bindRequestTenant(ctx.tenantId);
   ctx.authMethod = bearer ? 'bearer' : 'cookie';
   // Members are on a 30-day *sliding* session: when the server extends it,
   // the cookie's own lifetime has to move too, or the browser drops it 30
@@ -307,7 +320,11 @@ export function platformOnly(permission: 'platform.admin' | 'platform.impersonat
     if (!can(ctx.role, permission)) {
       throw new AppError('FORBIDDEN', 'Your role does not include this action.');
     }
-    await next();
+    // The platform console is the one place allowed to look past a tenant, so
+    // it is the one place that runs as the system (ADR 0006) — and only after
+    // the three refusals above. Writes into a gym re-enter that gym's scope
+    // (services/platform.ts).
+    await asSystem(`platform console (${permission})`, () => next());
   };
 }
 

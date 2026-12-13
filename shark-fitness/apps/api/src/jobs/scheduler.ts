@@ -5,6 +5,7 @@ import { and, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
 import { DAY_KEYS, hoursFor } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
+import { asSystem } from '../db/tenant-scope.js';
 import { runtimeConfig } from '../lib/config.js';
 import { emit } from '../lib/events.js';
 import { processDueDeliveries, runDueAutomations } from '../services/automations.js';
@@ -358,7 +359,11 @@ export function executeJob(job: Job, clock: () => number = now): void | Promise<
 
   let result: unknown;
   try {
-    result = job.run();
+    // Every job sweeps due rows across all gyms, so it runs as the system
+    // (ADR 0006). Its queries keep their explicit tenant predicates, and the
+    // cross-tenant reference triggers still refuse a row pointing at another
+    // gym's data. An async job keeps this scope across its awaits.
+    result = asSystem(`scheduled job ${job.name}`, () => job.run());
   } catch (error) {
     fail(error);
   }

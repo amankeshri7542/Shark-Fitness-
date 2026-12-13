@@ -2,6 +2,7 @@ import { and, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import { STAFF_IDLE_TIMEOUT_MINUTES, type MfaState, type Role, type SessionEndReason, type SessionTiming, type Viewer } from '@shark/contracts';
 import { TENANT_STATUSES, containImpersonatedPermissions, permissionsFor, type TenantStatus } from '@shark/domain';
 import { db, schema } from '../db/client.js';
+import { asSystem, withTenant } from '../db/tenant-scope.js';
 import { runtimeConfig } from '../lib/config.js';
 import { hashPassword, hashToken, verifyPassword } from '../lib/crypto.js';
 import { id, initialsOf, normalizeEmail, normalizePhone, otpCode, token } from '../lib/ids.js';
@@ -58,6 +59,10 @@ function maskIdentifier(value: string): string {
  * they typed — so naming the state leaks nothing they could not infer.
  */
 function tenantFor(slug?: string) {
+  return asSystem('sign-in: resolve gym by slug', () => findSignInTenant(slug));
+}
+
+function findSignInTenant(slug?: string) {
   if (slug) {
     const tenant = db.select().from(schema.tenants).where(eq(schema.tenants.slug, slug)).get();
     if (!tenant) throw invalid('That gym could not be found.');
@@ -138,6 +143,15 @@ export async function startOtp(args: { identifier: string; tenantSlug?: string; 
   const phoneDigits = emailN ? null : normalizePhone(identifier);
   const phoneN = phoneDigits && phoneDigits.length === 10 ? phoneDigits : null;
   const tenant = tenantFor(args.tenantSlug);
+  return withTenant(tenant.id, () => startOtpFor(tenant, identifier, emailN, phoneN), 'otp start');
+}
+
+async function startOtpFor(
+  tenant: typeof schema.tenants.$inferSelect,
+  identifier: string,
+  emailN: string | null,
+  phoneN: string | null,
+) {
   const channel: OtpChannel = identifier.includes('@') ? 'email' : 'sms';
   const sender = otpSenders()[channel];
 
@@ -256,13 +270,19 @@ export async function startOtp(args: { identifier: string; tenantSlug?: string; 
 }
 
 export function verifyOtp(args: { challengeId: string; code: string; ip: string; userAgent: string }) {
-  const challenge = db
-    .select()
-    .from(schema.otpChallenges)
-    .where(eq(schema.otpChallenges.id, args.challengeId))
-    .get();
+  // The challenge id is the only key the caller holds; its row names the gym.
+  const challenge = asSystem('otp verify: find challenge by id', () =>
+    db.select().from(schema.otpChallenges).where(eq(schema.otpChallenges.id, args.challengeId)).get(),
+  );
 
   if (!challenge) throw invalid('That code has expired. Ask for a new one.');
+  return withTenant(challenge.tenantId, () => verifyChallenge(challenge, args), 'otp verify');
+}
+
+function verifyChallenge(
+  challenge: typeof schema.otpChallenges.$inferSelect,
+  args: { code: string; ip: string; userAgent: string },
+) {
   if (challenge.consumedAt) throw invalid('That code has already been used.');
   if (challenge.expiresAt < now()) throw invalid('That code has expired. Ask for a new one.');
   if (challenge.attempts >= OTP_MAX_ATTEMPTS) throw rateLimited(600);
@@ -328,13 +348,17 @@ export function signInWithPassword(args: {
   userAgent: string;
 }) {
   const tenant = tenantFor(args.tenantSlug);
+  return withTenant(tenant.id, () => passwordSignIn(tenant.id, args), 'password sign-in');
+}
+
+function passwordSignIn(tenantId: string, args: { email: string; password: string; ip: string; userAgent: string }) {
   const emailN = normalizeEmail(args.email)!;
   const user = db
     .select()
     .from(schema.users)
     .where(
       and(
-        eq(schema.users.tenantId, tenant.id),
+        eq(schema.users.tenantId, tenantId),
         eq(schema.users.email, emailN),
         isNull(schema.users.deletedAt),
       ),
@@ -536,20 +560,25 @@ export function resolveSession(rawToken: string): RequestContext | null {
   return resolution.status === 'active' ? resolution.ctx : null;
 }
 
+/**
+ * A session token names its tenant only once the row is found, so the lookup
+ * itself is the one cross-tenant read here (a hash of a 256-bit secret, unique
+ * across tenants). Everything after it runs inside the session's own tenant.
+ */
 export function resolveSessionToken(rawToken: string): SessionResolution {
-  const session = db
-    .select()
-    .from(schema.sessions)
-    .where(eq(schema.sessions.tokenHash, hashToken(rawToken)))
-    .get();
-  return session ? resolveSessionRow(session) : { status: 'unknown' };
+  const session = asSystem('session lookup by token hash', () =>
+    db.select().from(schema.sessions).where(eq(schema.sessions.tokenHash, hashToken(rawToken))).get(),
+  );
+  return session ? withTenant(session.tenantId, () => resolveSessionRow(session), 'session resolution') : { status: 'unknown' };
 }
 
 /** A full session's context by id, or null (realtime and tickets use this). */
 export function resolveSessionById(sessionId: string): RequestContext | null {
-  const session = db.select().from(schema.sessions).where(eq(schema.sessions.id, sessionId)).get();
+  const session = asSystem('session lookup by id', () =>
+    db.select().from(schema.sessions).where(eq(schema.sessions.id, sessionId)).get(),
+  );
   if (!session) return null;
-  const resolution = resolveSessionRow(session);
+  const resolution = withTenant(session.tenantId, () => resolveSessionRow(session), 'session resolution');
   return resolution.status === 'active' ? resolution.ctx : null;
 }
 
