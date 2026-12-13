@@ -112,3 +112,9 @@ owed for unchanged screens; the walkthrough step is recorded as not applicable w
 
 ## Log
 - 08:34 Baseline API tests: 1480 passed, 2 failed (suspension timeouts; see above).
+- 13 Dec, sessions restarted twice (subagents lost; relaunched with "write the file early" briefs).
+- a7745bc scope core; 14c158f guards (0024/0025), registry, lint boundary, per-table + introspection tests (801 pass).
+- 170300e HTTP two-tenant suite (194) found 7 services accepting another gym's ids (stopped only by triggers) + door reader
+  branch-id oracle; fixed, and the suite now fails if a refusal comes from the DB backstop.
+- 63d1a58 compiler suite (75) found: raw-SQL OR precedence escape, build-time compiled sub-queries/CTEs/prepared statements
+  carrying their scope, raw SQL FROM treated as global; plus live platform-console audit leak (support.* rows of every gym).

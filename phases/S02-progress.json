@@ -41,8 +41,8 @@
   {
    "id": 7,
    "text": "Unit tests for the scope compiler",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "63d1a58; tenant-scope.test.ts 75/75 + phase13-platform 45/45 (pnpm test 2 files = 120/120); found 3 compiler holes + platform audit leak, fixed"
   },
   {
    "id": 8,
