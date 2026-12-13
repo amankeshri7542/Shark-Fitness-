@@ -59,8 +59,8 @@
   {
    "id": 10,
    "text": "HTTP two-tenant isolation suite per repository area (lists, search, export, aggregates, FK-by-body)",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "170300e; tenant-isolation-http.integration.test.ts 194/194 + 7 area suites = 334/334 (pnpm test 8 files); found 7 service gaps + door reader branch oracle, fixed"
   },
   {
    "id": 11,
