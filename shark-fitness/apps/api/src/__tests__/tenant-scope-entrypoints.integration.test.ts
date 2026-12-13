@@ -193,7 +193,9 @@ describe('scheduled jobs under the server policy (deny)', () => {
     );
     expect(last?.error ?? '').not.toContain('TENANT_SCOPE');
     expect(last?.status).toBe('succeeded');
-  });
+    // A job sweeps every gym's due rows; on the full suite's database a few
+    // take longer than vitest's 5 s default on a loaded box.
+  }, 60_000);
 });
 
 describe('a realtime socket under the server policy (deny)', () => {

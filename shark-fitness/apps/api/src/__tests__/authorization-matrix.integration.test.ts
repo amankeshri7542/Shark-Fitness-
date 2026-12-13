@@ -128,6 +128,9 @@ function bodyFor(key: string, caller: { branchId: string }): Record<string, unkn
       return { decision: 'refuse', note: 'matrix check' };
     case 'POST /v1/admin/billing/credit-packs/:packId/refund':
       return { reason: 'matrix check' };
+    // The service re-reads `reason` (S02: reached once a commission line exists in the run).
+    case 'POST /v1/admin/staff/commission/:lineId/correct':
+      return { reason: 'matrix check' };
     case 'POST /v1/admin/community/content/:targetType/:targetId':
       return { action: 'hide', reason: 'matrix check' };
     case 'POST /v1/admin/schedule/session/:id/cancel':
