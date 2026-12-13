@@ -23,20 +23,20 @@
   {
    "id": 4,
    "text": "Per-tenant idempotency keys and per-tenant exercise slugs (schema + generated migration)",
-   "status": "in_progress",
-   "evidence": ""
+   "status": "done",
+   "evidence": "14c158f; migration 0024 (idempotency PK (tenant_id,key), exercise slug partial uniques); db:check-drift none"
   },
   {
    "id": 5,
    "text": "DB guards migration: unique (tenant_id, key), tenant_id immutability, cross-tenant reference triggers + registry",
-   "status": "in_progress",
-   "evidence": ""
+   "status": "done",
+   "evidence": "14c158f; migration 0025 generated from db/tenant-references.ts: 120 unique (tenant_id,key) idx, 121 immutability + 2x registry ref triggers"
   },
   {
    "id": 6,
    "text": "Lint rule shark/tenant-scope-boundary with tests and allowlist",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "14c158f; eslint no-restricted-imports + TENANT_SCOPE_BOUNDARY allowlist; probe file importing asSystem/sqlite -> 2 errors"
   },
   {
    "id": 7,
@@ -47,14 +47,14 @@
   {
    "id": 8,
    "text": "Exhaustive per-table two-tenant isolation test (121 tables)",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "14c158f; tenant-isolation-tables.integration.test.ts on private DB copy: part of 801/801 (pnpm test 4 files)"
   },
   {
    "id": 9,
    "text": "DB guard introspection tests",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "14c158f; tenant-guards.integration.test.ts 9 tests pass (registry coverage caught xp_ledger.member_id)"
   },
   {
    "id": 10,
