@@ -108,3 +108,7 @@ Only then set "status":"done" in the progress JSON and make a final commit.
 1. Pull-request description: write /workspace/shark-fitness-orchestration/pr/{{ID}}.md with the first line "# <one-line title>", then Summary, What changed (modules, schema, API, UI), Tradeoffs, Security and tenant isolation (what was attacked and how it held), Self-review ratings (before and after table), Sample data (what is SAMPLE), How to test (exact commands), Test results (real numbers), Screenshots, Known limitations and follow-ups, Open decisions for Aman.
 2. Final message: a concise plain-text report with status (done, partially done, or blocked), checklist results, the verification commands with pass/fail counts, the before and after ratings, decisions and tradeoffs, and the open decisions Aman must make.
 </output>
+
+<subagents_required>
+Aman asked (13 Dec) that every session actively uses subagents to move faster. Before starting work, split it into independent pieces and launch several subagents in the same turn (Task tool) — e.g. implementer, ui-designer, qa-tester, security-attacker, reviewer — instead of doing everything serially yourself. Keep at most one subagent running heavy builds/browser e2e at a time to avoid overloading the box. You remain responsible for integrating and verifying their work.
+</subagents_required>
