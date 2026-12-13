@@ -11,5 +11,6 @@ stay where they are because code comments and other documents link to them.
 | 003 | Payments behind a `PaymentProvider` interface | [`../ADR-003-payment-provider.md`](../ADR-003-payment-provider.md) | P02 |
 | 004 | Staff two-step sign-in with TOTP | [`../ADR-004-mfa-totp.md`](../ADR-004-mfa-totp.md) | P06 |
 | 0005 | i18n foundation: `@shark/i18n`, ICU-subset catalogues, Hindi as a scaffold | [`0005-i18n-foundation.md`](0005-i18n-foundation.md) | S01 |
+| 0006 | Tenant isolation on SQLite: scoped query compiler, database guards, path to Postgres RLS | [`0006-tenant-scope-on-sqlite.md`](0006-tenant-scope-on-sqlite.md) | S02 |
 
 A record is changed only to mark it superseded; a new decision gets a new record.
