@@ -5,7 +5,8 @@ import { validate } from '../middleware/validate.js';
 import { clientIp, rateLimit } from '../middleware/index.js';
 import { runtimeConfig, type ReaderConfig } from '../lib/config.js';
 import { AppError } from '../lib/errors.js';
-import { scanSignedPass } from '../services/access.js';
+import { readerTenantId, scanSignedPass } from '../services/access.js';
+import { bindRequestTenant } from '../db/tenant-scope.js';
 
 const ScanBody = z.object({
   token: z.string().min(20).max(4096),
@@ -29,11 +30,18 @@ doorRoutes.post('/scan', rateLimit(120, 60_000, { bucket: 'door-scan' }), valida
     throw new AppError('UNAUTHENTICATED', 'Reader authentication failed.');
   }
 
+  // A reader is installed in one gym: its request speaks for that gym only
+  // (ADR 0006), and a pass from any other gym is refused before anything is
+  // looked up, so the door learns nothing about the other gym's branches.
+  const tenantId = readerTenantId(reader.tenantSlug);
+  if (tenantId) bindRequestTenant(tenantId);
+
   const body = c.req.valid('json');
   return c.json(
     scanSignedPass({
       rawToken: body.token,
       branchId: body.branchId,
+      allowedTenantId: tenantId,
       allowedTenantSlug: reader.tenantSlug,
       allowedBranchSlugs: reader.branchSlugs,
       actor: {

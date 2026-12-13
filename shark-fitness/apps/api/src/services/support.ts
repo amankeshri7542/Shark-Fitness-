@@ -44,6 +44,7 @@ import { id } from '../lib/ids.js';
 import { notifyNewMessage } from './notifications.js';
 import { isoDate, localMinutes, now } from '../lib/time.js';
 import { loadMemberInScope, memberBranchIds } from './members.js';
+import { requireOwnRow } from '../lib/tenant-refs.js';
 
 /**
  * Support, feedback and retention (PF-SUP-001…006).
@@ -1359,6 +1360,8 @@ export function recordFeedback(ctx: RequestContext, input: FeedbackCreateInput) 
     }
   }
 
+  requireFeedbackSubject(ctx.tenantId, input.subjectType ?? null, input.subjectId ?? null);
+
   const feedbackId = id('fbk');
   transact(() => {
     db.insert(schema.feedback)
@@ -1715,7 +1718,23 @@ export interface InterventionCreateInput {
   ticketId?: string | null;
 }
 
+/** Feedback about a class, a coach, a membership or a branch names one of the gym's own. */
+function requireFeedbackSubject(tenantId: string, subjectType: string | null, subjectId: string | null): void {
+  if (!subjectId) return;
+  const tables = {
+    class_session: schema.classSessions,
+    staff: schema.staff,
+    membership: schema.memberships,
+    branch: schema.branches,
+  } as const;
+  const table = subjectType && subjectType in tables ? tables[subjectType as keyof typeof tables] : null;
+  // `subjectType` is free text; for a kind not listed here the database's
+  // reference guard still refuses another gym's row in any of these tables.
+  if (table) requireOwnRow(tenantId, table, subjectId, 'What this feedback is about');
+}
+
 export function createIntervention(ctx: RequestContext, input: InterventionCreateInput) {
+  requireOwnRow(ctx.tenantId, schema.tickets, input.ticketId, 'That ticket');
   requirePermission(ctx, 'support.manage');
   const at = now();
 

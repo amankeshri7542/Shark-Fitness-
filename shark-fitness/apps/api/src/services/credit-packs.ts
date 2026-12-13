@@ -13,6 +13,7 @@ import { allocatePackForInvoice, creditBalance, packLot, revokeLotForRefund, spe
 import { loadMemberInScope } from './members.js';
 import { requestProviderRefund } from './payments/refunds.js';
 import { resolvePaymentProvider } from '../lib/payment-provider.js';
+import { requireOwnRow } from '../lib/tenant-refs.js';
 
 /**
  * Credit packs (decision 11; PF-CAT-001/004/005; PRD 02 §14.2).
@@ -490,6 +491,7 @@ export function recordPtSession(
 ) {
   requirePermission(ctx, 'member.edit');
   const member = loadMemberInScope(ctx, memberId);
+  requireOwnRow(ctx.tenantId, schema.staff, input.trainerId, 'That coach');
   const trainerId = input.trainerId ?? ctx.staffId ?? member.trainerId;
   if (!trainerId) throw invalid('Choose the coach who ran the session.');
   return transact(() => {

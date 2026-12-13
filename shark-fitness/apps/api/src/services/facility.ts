@@ -7,6 +7,7 @@ import { emit } from '../lib/events.js';
 import { forbidden, invalid, notFound } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
 import { now } from '../lib/time.js';
+import { requireOwnPerson } from '../lib/tenant-refs.js';
 
 /**
  * Equipment registry, work orders and recurring facility tasks (PF-FAC).
@@ -738,6 +739,7 @@ export function createWorkOrder(ctx: RequestContext, input: CreateWorkOrderInput
   assertActiveBranch(ctx, branchId);
   if (input.branchId && input.branchId !== branchId) throw invalid('The report branch must match its equipment branch.');
   assertAssignee(ctx, input.assigneeId, branchId);
+  requireOwnPerson(ctx.tenantId, input.reportedById, 'That person');
 
   const duplicate = db
     .select({ id: schema.workOrders.id })

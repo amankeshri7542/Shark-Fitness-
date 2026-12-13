@@ -1377,12 +1377,40 @@ function summarise(scope: MemberScope, workoutId: string) {
   };
 }
 
+/**
+ * A logged session may cite the member's own programme only: an assignment of
+ * this member, and a day of that assignment's programme (or, without an
+ * assignment, a day of a programme in this gym). Anything else answers as a
+ * read of it would: not found.
+ */
+function requireOwnProgramme(scope: MemberScope, assignmentId: string | null, programDayId: string | null): void {
+  let programId: string | null = null;
+  if (assignmentId) {
+    const assignment = db
+      .select({ programId: schema.assignments.programId })
+      .from(schema.assignments)
+      .where(and(eq(schema.assignments.id, assignmentId), eq(schema.assignments.tenantId, scope.tenantId), eq(schema.assignments.memberId, scope.memberId)))
+      .get();
+    if (!assignment) throw notFound('That programme');
+    programId = assignment.programId;
+  }
+  if (programDayId) {
+    const day = db
+      .select({ programId: schema.programDays.programId })
+      .from(schema.programDays)
+      .where(and(eq(schema.programDays.id, programDayId), eq(schema.programDays.tenantId, scope.tenantId)))
+      .get();
+    if (!day || (programId !== null && day.programId !== programId)) throw notFound('That programme day');
+  }
+}
+
 trainingRoutes.post('/workouts', validate('json', WorkoutDraft), (c) => {
   const ctx = ctxOf(c);
   const scope = scopeOf(ctx);
   const draft = c.req.valid('json');
 
   if (draft.branchId) requireBranch(ctx, draft.branchId);
+  requireOwnProgramme(scope, draft.assignmentId ?? null, draft.programDayId ?? null);
 
   const startedAt = Date.parse(draft.startedAt);
   const finishedAt = draft.finishedAt ? Date.parse(draft.finishedAt) : null;

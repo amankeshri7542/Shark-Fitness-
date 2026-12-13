@@ -16,6 +16,7 @@ import { ctxOf } from '../../middleware/index.js';
 import { audit } from '../../lib/audit.js';
 import { id } from '../../lib/ids.js';
 import { invalid, notFound } from '../../lib/errors.js';
+import { requireVisibleExercise } from '../../lib/tenant-refs.js';
 import {
   DAY,
   HOUR,
@@ -1081,6 +1082,7 @@ progressRoutes.post('/goals', validate('json', GoalInput), (c) => {
   const goalId = id('gol');
   const at = now();
 
+  requireVisibleExercise(ctx.tenantId, body.refExerciseId, 'That exercise');
   db.insert(schema.goals)
     .values({
       id: goalId,

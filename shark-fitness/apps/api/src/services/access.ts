@@ -3,12 +3,12 @@ import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { channels, type BranchState } from '@shark/contracts';
 import { DENIAL_COPY, branchTrades, decideAccess, occupancyLabel } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
-import { withTenant } from '../db/tenant-scope.js';
+import { asSystem, withTenant } from '../db/tenant-scope.js';
 import { openWindow, policyValue } from '../lib/policy.js';
 import type { RequestContext } from '../lib/context.js';
 import { audit } from '../lib/audit.js';
 import { emit } from '../lib/events.js';
-import { notFound } from '../lib/errors.js';
+import { AppError, notFound } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
 import { verifyPassToken } from '../lib/pass-token.js';
 import { HOUR, localMinutes, now } from '../lib/time.js';
@@ -45,10 +45,26 @@ export interface ScanResult {
   graceEndsOn: string | null;
 }
 
+/**
+ * The gym a door reader is configured for, by its slug, or null for the
+ * development reader that serves every gym (`*`). An unknown slug is a
+ * misconfigured reader and is refused like a wrong key.
+ */
+export function readerTenantId(tenantSlug: string): string | null {
+  if (tenantSlug === '*') return null;
+  const tenant = asSystem('door reader: resolve its gym by slug', () =>
+    db.select({ id: schema.tenants.id }).from(schema.tenants).where(eq(schema.tenants.slug, tenantSlug)).get(),
+  );
+  if (!tenant) throw new AppError('UNAUTHENTICATED', 'Reader authentication failed.');
+  return tenant.id;
+}
+
 export function scanSignedPass(input: {
   rawToken: string;
   branchId: string;
   actor: ScanActor;
+  /** The gym a door reader is installed in (null: a development reader for any gym). */
+  allowedTenantId?: string | null;
   allowedTenantSlug?: string;
   allowedBranchSlugs?: string[];
   /** A member of staff scanning at the desk: the code must belong to their
@@ -71,6 +87,9 @@ export function scanSignedPass(input: {
     auditEarlyDenial(staff, input.branchId, 'denied_wrong_tenant', null);
     return deniedToken('denied_wrong_tenant');
   }
+  // A door reader of another gym: the same answer, before any lookup, so the
+  // reply does not depend on which branch id the reader sent.
+  if (input.allowedTenantId && tenantId !== input.allowedTenantId) return deniedToken('denied_wrong_tenant');
 
   // The signed pass names its gym. A door reader's request has no session, so
   // the decision runs in that gym's scope (ADR 0006); a desk scan is already

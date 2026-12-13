@@ -265,9 +265,11 @@ describe('reader credentials are tenant-bound', () => {
         body: JSON.stringify({ token: pass.token, branchId }),
       });
       expect(response.status).toBe(200);
+      // S02: a reader installed in one gym refuses another gym's pass before
+      // looking at the branch, with the reason the desk gives for the same scan.
       expect(await response.json()).toMatchObject({
         granted: false,
-        decision: 'denied_branch_not_permitted',
+        decision: 'denied_wrong_tenant',
         memberName: null,
         branchName: null,
       });
