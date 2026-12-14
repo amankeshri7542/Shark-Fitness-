@@ -128,7 +128,7 @@ type ScheduleTab = 'day' | 'series' | 'rules';
  */
 export default function ScheduleScreen() {
   const t = useT();
-  const { tab } = useSearch({ from: '/console/schedule' });
+  const { tab, create } = useSearch({ from: '/console/schedule' });
   const navigate = useNavigate({ from: '/schedule' });
   const tabs: Array<{ key: ScheduleTab; label: string }> = [
     { key: 'day', label: 'Day' },
@@ -151,7 +151,10 @@ export default function ScheduleScreen() {
         </Page>
       ) : tab === 'series' ? (
         <Page title="Schedule" kicker="Recurring classes">
-          <SeriesSurface />
+          <SeriesSurface
+            createRequested={create === 1}
+            onCreateHandled={() => void navigate({ search: () => ({ tab: 'series' as const }), replace: true })}
+          />
         </Page>
       ) : (
         <DayGrid />

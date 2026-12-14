@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -208,5 +209,41 @@ describe('Series', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }));
     await screen.findByRole('table', { name: 'Occurrences' });
     expect(screen.queryByRole('button', { name: 'Cancel classes' })).toBeNull();
+  });
+  /* K-22, K-23 (S07). */
+  it('opens the form when the palette asks while the tab is already open, and clears the request', async () => {
+    const onCreateHandled = vi.fn();
+    // Stands in for the screen: the address gains create=1 while the tab is open.
+    function Screen() {
+      const [requested, setRequested] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setRequested(true)}>Palette: create class</button>
+          <SeriesSurface createRequested={requested} onCreateHandled={onCreateHandled} />
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    renderPanel(<Screen />);
+    await screen.findByRole('table', { name: 'Recurring classes' });
+    expect(screen.getByRole('button', { name: 'New recurring class' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Palette: create class' }));
+    expect(await screen.findByRole('button', { name: 'Close' })).toBeInTheDocument();
+    expect(onCreateHandled).toHaveBeenCalledTimes(1);
+  });
+
+  it('says rooms and coaches could not be read instead of opening an empty form, and retries', async () => {
+    const user = userEvent.setup();
+    routeApi({
+      '/admin/schedule/resources': () =>
+        refuse(new ApiError(500, { error: { code: 'INTERNAL', message: 'Rooms are unavailable.', requestId: 'req_res' } })),
+    });
+    renderPanel(<SeriesSurface />);
+    await user.click(await screen.findByRole('button', { name: 'New recurring class' }));
+    expect(await screen.findByRole('heading', { name: 'Rooms and coaches could not be read' })).toBeInTheDocument();
+    expect(screen.getByText('Ref req_res')).toBeInTheDocument();
+    routeApi();
+    await user.click(screen.getByRole('button', { name: /try again/i }));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Rooms and coaches could not be read' })).toBeNull());
   });
 });
