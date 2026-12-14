@@ -117,6 +117,8 @@ export const products = sqliteTable(
       .$type<{ minAge: number | null; maxAge: number | null; corporateOnly: boolean; requiresApproval: boolean }>()
       .notNull(),
     branchIds: text('branch_ids', { mode: 'json' }).$type<string[]>().notNull(),
+    /** S07: a PT pack (`pt_credits`) bound to one trainer; null is any trainer. */
+    trainerId: text('trainer_id'),
     status: text('status').notNull().default('active'),
     /**
      * Listed on the public website (`GET /v1/public/:tenant/site`). Opt-in:

@@ -32,6 +32,8 @@ has an easy way round.
 | K-60 | Low | `apps/api/src/routes/admin/leads.ts` `POST /` (`ownerId`), console New lead form's Owner picker (`screens/Leads.tsx`) | Creating a lead with an owner other than yourself needs only `lead.manage`, so reception can still start a lead in a colleague's name. Since K-58 the edit route needs `lead.assign` for that; create was left as it was because the front desk and reception use the picker today and the role rule for it is the owner's | S06 follow-up (role decision) |
 | K-62 | Low | `apps/api/src/services/class-rules.ts` `applyNoShowRule`, `services/schedule.ts` `markAttendance` | Correcting a no-show back to attended does not lift a booking pause that the no-show started; a manager lifts it in Schedule → Rules and spots with a reason | S07 follow-up |
 | K-63 | Low | `apps/member-pwa/src/screens/book/CalendarFeed.tsx`, `apps/api/src/services/calendar-feed.ts` | The API has no public-origin setting, so the calendar link is built in the member app from `VITE_API_ORIGIN` or the page's own origin. A deployment that serves the API elsewhere without setting `VITE_API_ORIGIN` hands out a link that does not work | S12 (deployment config) |
+| K-66 | Medium | `apps/member-pwa` (no PT screen); API at `/v1/member/pt` and `/v1/member/training/diet-plan` | Members can see trainers, open slots and their PT sessions, and book or cancel ahead, through the API only. The member app has no screen for it yet, and no diet plan screen. S07 builder B was kept out of the member app while its main chunk sits at the precache limit (K-61) | S07 follow-up (after K-61) |
+| K-69 | Low | `infrastructure/migrations/0034_s07_pt_trainer.sql` triggers `appointments_pt_no_double_booking_*` | The database refuses an overlapping PT row for a trainer only when it is a booking (`source = 'booking'`). Sessions logged after the fact (`source = 'log'`, the older billing route and its `/pt` alias) are not checked against bookings or each other, so a log can overlap a booked slot | S07 follow-up |
 
 ## Staff console
 
@@ -40,14 +42,13 @@ Found by the P08 test pass (26 Nov) and still open. File and line are as of that
 | # | Severity | Where | What | Owner |
 |---|---|---|---|---|
 | K-20 | Medium | `settings/BranchPane.tsx` ~307, ~400, ~541 | Saving hours, holidays or overrides clears the draft before the server answers; a failed save loses the edit without a message, and a failed room add is silent | S12 |
-| K-21 | Medium | `TrainingBuilder.tsx` ~85 (and `mutate` ~42) | Errors from adding a day or an exercise appear in the banner behind the dialog; `DayForm` never shows a pending state | S07, S12 |
 | K-24 | Low | `members/BulkActions.tsx` ~283 | "Could not load trainers." has no retry | S12 |
 | K-25 | Low | `Billing.tsx` ~774 | A failed dunning read makes the section disappear without a word | S04 |
 | K-26 | Low | `Billing.tsx` ~165, `Schedule.tsx` ~362, `CommandCenter.tsx` ~103 | Error copy always says "The API did not answer", even when the server gave a reason (a 403, for example) | S12 |
-| K-27 | Low | `TrainingBuilder.tsx` ~75 | "1 exercises" (now straightforward with an ICU plural in the catalogue) | S07 |
 | K-28 | Low (a11y) | `Schedule.tsx` ~416 | Day buttons are announced as "Thu26" | S12 |
 | K-29 | Low (a11y) | `CommandCenter.tsx` ~149 | A button inside a link | S12 |
 | K-30 | Low (a11y) | `ui/console.tsx` `Tabs`, loading placeholders (~523; `settings/Branches.tsx` ~54, `Privacy.tsx` ~68/219/350, `Setup.tsx` ~27, `staff/Commission.tsx` ~198) | `aria-controls` points at panels that are never rendered; loading placeholders are `aria-hidden` with no label | S12 |
+| K-67 | Medium | `apps/admin-web` (no screen); API at `/v1/admin/pt/availability*` and `POST /v1/admin/pt/bookings` | The trainer console closes PT sessions and shows the day, but no console screen sets a trainer's weekly windows or days off, or books PT for a member. Until one exists a trainer has no open slots unless availability is added through the API, and the demo seed adds none | S07 follow-up |
 
 ## Tests and tooling
 
@@ -57,3 +58,4 @@ Found by the P08 test pass (26 Nov) and still open. File and line are as of that
 | K-41 | Low | `apps/admin-web` `ui/__tests__/CommandPalette.test.tsx` ~131 | Races the palette's real search debounce; has failed once in a full run | S12 |
 | K-42 | Low | `e2e/specs` | No Playwright spec covers waitlist seat offers or plan purchase end to end (they are covered by API integration tests and component tests). `member-class-booking.spec.ts` (S07) covers booking, joining a waitlist and cancelling, but was only typechecked: it has not run in a browser yet | S04, S07 |
 | K-43 | Low | `docs/PERFORMANCE-BASELINE.md` | The committed p50/p95 numbers were measured on 27 Aug 2026 and were not re-run on this branch | S11 |
+| K-68 | Low | `apps/admin-web/src/screens/__tests__/Trainer.test.tsx` | The trainer console's 360 px layout is checked in jsdom by class assertions (no table, nothing fixed wider than 360 px, 44 px targets), not by a browser that lays the page out. No Playwright spec covers it | S07 follow-up |

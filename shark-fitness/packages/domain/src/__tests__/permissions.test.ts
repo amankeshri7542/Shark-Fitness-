@@ -58,6 +58,15 @@ describe('role permissions', () => {
     expect(trainer).not.toContain('community');
     expect(trainer).not.toContain('marketing');
 
+    // S07: Today is the trainer's own day; it is not a manager's module.
+    expect(trainer).toContain('trainer');
+    expect(owner).not.toContain('trainer');
+    expect(navFor('branch_manager').map((m) => m.key)).not.toContain('trainer');
+    expect(can('trainer', 'staff.commission.own')).toBe(true);
+    expect(can('trainer', 'staff.commission')).toBe(false);
+    expect(can('reception', 'training.notes.private')).toBe(false);
+    expect(can('branch_manager', 'training.notes.private')).toBe(true);
+
     const accountant = navFor('accountant').map((m) => m.key);
     expect(accountant).toContain('tasks');
     expect(accountant).not.toContain('inbox');

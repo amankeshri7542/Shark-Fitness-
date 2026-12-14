@@ -26,6 +26,7 @@ export const SEED_WIPE_TABLES = [
   'stock_ledger', 'retail_products', 'retail_product_groups', 'suppliers',
   // S07: class fees and booking blocks name bookings; a calendar feed names a member.
   'class_fees', 'booking_blocks', 'calendar_feeds',
+  'trainer_notes', 'diet_plans', 'trainer_availability_exceptions', 'trainer_availability',
   'appointments', 'waitlist_entries', 'bookings', 'class_sessions', 'class_series', 'rooms', 'class_types',
   'used_access_windows', 'check_ins', 'access_tokens',
   'payment_reconciliation_exceptions', 'payment_intents',

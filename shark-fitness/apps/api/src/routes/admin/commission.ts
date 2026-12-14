@@ -10,6 +10,7 @@ import {
   commissionRules,
   correctCommission,
   markCommissionPaid,
+  myCommission,
   pendingCommission,
 } from '../../services/commission.js';
 
@@ -44,6 +45,10 @@ const PeriodQuery = z.object({
 commissionRoutes.get('/rules', (c) => c.json(commissionRules(ctxOf(c))));
 
 commissionRoutes.get('/pending', (c) => c.json(pendingCommission(ctxOf(c))));
+
+/** S07: the caller's own lines only (`staff.commission.own`), read only. */
+const MinePeriodQuery = PeriodQuery.pick({ periodStart: true, periodEnd: true }).strict();
+commissionRoutes.get('/mine', validate('query', MinePeriodQuery), (c) => c.json(myCommission(ctxOf(c), c.req.valid('query'))));
 
 commissionRoutes.get('/', validate('query', PeriodQuery), (c) =>
   c.json(commissionReport(ctxOf(c), c.req.valid('query'))),

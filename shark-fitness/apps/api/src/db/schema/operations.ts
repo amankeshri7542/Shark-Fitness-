@@ -536,10 +536,33 @@ export const appointments = sqliteTable(
     endsAt: integer('ends_at').notNull(),
     state: text('state').notNull().default('confirmed'),
     creditsUsed: integer('credits_used').notNull().default(0),
+    /** The session log: what happened, written by the trainer on completion. */
     notes: text('notes'),
     createdAt: integer('created_at').notNull(),
+    /** S07: `log` (a session recorded after the fact, the pre-S07 path) or
+     *  `booking` (booked ahead against the trainer's availability). Only
+     *  bookings are held to the no-double-booking trigger (migration 0034). */
+    source: text('source').notNull().default('log'),
+    /** member | staff, for a booking. */
+    bookedBy: text('booked_by'),
+    bookedByUserId: text('booked_by_user_id'),
+    idempotencyKey: text('idempotency_key'),
+    /** reserved (at booking) → spent (on completion) | refunded (cancelled in
+     *  time) | forfeited (cancelled inside the gym's late-cancel window). */
+    creditState: text('credit_state'),
+    bookingNote: text('booking_note'),
+    cancelledAt: integer('cancelled_at'),
+    cancelledByUserId: text('cancelled_by_user_id'),
+    cancelReason: text('cancel_reason'),
+    completedAt: integer('completed_at'),
+    completedByUserId: text('completed_by_user_id'),
+    updatedAt: integer('updated_at'),
   },
-  (t) => ({ byTrainer: index('appointments_trainer_idx').on(t.trainerId, t.startsAt) }),
+  (t) => ({
+    byTrainer: index('appointments_trainer_idx').on(t.trainerId, t.startsAt),
+    byMember: index('appointments_member_idx').on(t.tenantId, t.memberId, t.startsAt),
+    idemUq: uniqueIndex('appointments_idem_uq').on(t.tenantId, t.idempotencyKey),
+  }),
 );
 
 /**
