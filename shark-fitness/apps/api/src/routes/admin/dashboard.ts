@@ -411,8 +411,17 @@ dashboardRoutes.get('/', (c) => {
         inArray(schema.classSessions.branchId, scope),
         sql`${schema.classSessions.state} != 'cancelled'`,
         gte(schema.classSessions.startsAt, now()),
-        sql`(select count(*) from bookings b where b.session_id = ${schema.classSessions.id}
-               and b.state in ('held', 'confirmed', 'attended')) > ${schema.classSessions.capacity}`,
+        // Live bookings counted by a query-builder sub-query, so the tenant
+        // scope compiles into it (ADR 0006).
+        sql`${db
+          .select({ n: sql`count(*)` })
+          .from(schema.bookings)
+          .where(
+            and(
+              eq(schema.bookings.sessionId, schema.classSessions.id),
+              inArray(schema.bookings.state, ['held', 'confirmed', 'attended']),
+            ),
+          )} > ${schema.classSessions.capacity}`,
       ),
     )
     .orderBy(schema.classSessions.startsAt)

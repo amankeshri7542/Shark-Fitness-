@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { is } from 'drizzle-orm';
 import { getTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { sqlite } from '../db/client.js';
@@ -154,6 +156,37 @@ describe('the reference registry', () => {
             .get() as { n: number };
           if (row.n > 0) offenders.push(`${table}.${column} → ${parent}: ${row.n}`);
         }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('raw SQL in app code', () => {
+  // The scoped compiler refuses a tenant table interpolated into raw SQL
+  // (`${schema.members}`), but a table written as plain text in a raw chunk
+  // (`sql\`select count(*) from bookings\``) is invisible to it. App code
+  // writes sub-queries with the query builder; only the system-scope jobs
+  // below may write raw table names.
+  const ALLOWED = new Set(['src/services/maintenance.ts']);
+  const root = resolve(import.meta.dirname, '..');
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) return name === '__tests__' ? [] : files(path);
+      return path.endsWith('.ts') ? [path] : [];
+    });
+
+  it('names no tenant table as text inside a raw sql template', () => {
+    const tables = tenantTables().map((table) => table.name).join('|');
+    const tableInRaw = new RegExp(`\\b(from|join)\\s+"?(${tables})"?\\b`, 'i');
+    const offenders: string[] = [];
+    for (const file of files(root)) {
+      const name = relative(resolve(root, '..'), file);
+      if (ALLOWED.has(name) || name.startsWith('src/db/')) continue;
+      const text = readFileSync(file, 'utf8');
+      for (const match of text.matchAll(/sql(?:<[^>]*>)?`([^`]*)`/g)) {
+        if (tableInRaw.test(match[1]!)) offenders.push(`${name}: ${match[1]!.replace(/\s+/g, ' ').slice(0, 100)}`);
       }
     }
     expect(offenders).toEqual([]);

@@ -76,7 +76,14 @@ const clock = (minutes: number): string =>
 
 const minutes = (clockValue: string): number => {
   const [h, m] = clockValue.split(':').map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
+  const value = (h ?? 0) * 60 + (m ?? 0);
+  // The contract's ^\d{2}:\d{2}$ also matches 99:99. A clock no day has made
+  // the stale check-in sweep, which runs across every gym, throw for every
+  // branch after this one (S02).
+  if (!Number.isInteger(h) || !Number.isInteger(m) || (m ?? 0) > 59 || value > 24 * 60) {
+    throw invalid(`${clockValue} is not a time of day. Use 00:00 to 23:59, or 24:00 for midnight.`);
+  }
+  return value;
 };
 
 function tenantRow(tenantId: string) {

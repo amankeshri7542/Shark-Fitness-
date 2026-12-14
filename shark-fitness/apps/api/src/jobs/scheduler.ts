@@ -5,7 +5,7 @@ import { and, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
 import { DAY_KEYS, hoursFor } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
-import { asSystem } from '../db/tenant-scope.js';
+import { asSystem, withTenant } from '../db/tenant-scope.js';
 import { runtimeConfig } from '../lib/config.js';
 import { emit } from '../lib/events.js';
 import { processDueDeliveries, runDueAutomations } from '../services/automations.js';
@@ -69,40 +69,53 @@ function closingInstant(
 function closeStaleCheckIns(atMs = now()): JobSummary {
   const branches = db.select().from(schema.branches).all();
   let checkInsClosed = 0;
+  let branchesFailed = 0;
 
   for (const branch of branches) {
-    const open = db
-      .select()
-      .from(schema.checkIns)
-      .where(
-        and(
-          eq(schema.checkIns.branchId, branch.id),
-          isNull(schema.checkIns.exitedAt),
-          eq(schema.checkIns.decision, 'granted'),
-        ),
-      )
-      .all()
-      .filter((row) => closingInstant(branch, row.enteredAt) <= atMs);
-
-    for (const row of open) {
-      db.update(schema.checkIns)
-        .set({ exitedAt: atMs, autoClosed: true })
-        .where(eq(schema.checkIns.id, row.id))
-        .run();
-    }
-
-    if (open.length > 0) {
-      checkInsClosed += open.length;
-      emit({
-        tenantId: branch.tenantId,
-        branchId: branch.id,
-        channel: channels.branch(branch.id),
-        topic: 'occupancy.changed',
-        payload: { branchId: branch.id, autoClosed: open.length },
-      });
+    // One branch at a time, inside its own gym's scope (ADR 0006): a branch
+    // whose stored hours are not a clock must not stop the sweep for every
+    // gym after it (S02 hardening). Its failure is reported and counted.
+    try {
+      checkInsClosed += withTenant(branch.tenantId, () => closeBranchStaleCheckIns(branch, atMs), 'close-stale-check-ins');
+    } catch (error) {
+      branchesFailed += 1;
+      reportException(error, { job: 'close-stale-check-ins', tenantId: branch.tenantId, branchId: branch.id });
     }
   }
-  return { checkInsClosed };
+  return { checkInsClosed, branchesFailed };
+}
+
+function closeBranchStaleCheckIns(branch: typeof schema.branches.$inferSelect, atMs: number): number {
+  const open = db
+    .select()
+    .from(schema.checkIns)
+    .where(
+      and(
+        eq(schema.checkIns.branchId, branch.id),
+        isNull(schema.checkIns.exitedAt),
+        eq(schema.checkIns.decision, 'granted'),
+      ),
+    )
+    .all()
+    .filter((row) => closingInstant(branch, row.enteredAt) <= atMs);
+
+  for (const row of open) {
+    db.update(schema.checkIns)
+      .set({ exitedAt: atMs, autoClosed: true })
+      .where(eq(schema.checkIns.id, row.id))
+      .run();
+  }
+
+  if (open.length > 0) {
+    emit({
+      tenantId: branch.tenantId,
+      branchId: branch.id,
+      channel: channels.branch(branch.id),
+      topic: 'occupancy.changed',
+      payload: { branchId: branch.id, autoClosed: open.length },
+    });
+  }
+  return open.length;
 }
 
 /** A waitlist offer that is not taken up inside its window passes on: the

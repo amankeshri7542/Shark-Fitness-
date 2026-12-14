@@ -1728,9 +1728,18 @@ function requireFeedbackSubject(tenantId: string, subjectType: string | null, su
     branch: schema.branches,
   } as const;
   const table = subjectType && subjectType in tables ? tables[subjectType as keyof typeof tables] : null;
-  // `subjectType` is free text; for a kind not listed here the database's
-  // reference guard still refuses another gym's row in any of these tables.
-  if (table) requireOwnRow(tenantId, table, subjectId, 'What this feedback is about');
+  if (table) {
+    requireOwnRow(tenantId, table, subjectId, 'What this feedback is about');
+    return;
+  }
+  // `subjectType` is free text. The id must still be one of this gym's rows
+  // the column may name: left to the database guard, another gym's id was
+  // refused while an id that exists nowhere was stored, which told a caller
+  // which ids exist in other gyms (S02).
+  const own = Object.values(tables).some((candidate) =>
+    db.select({ id: candidate.id }).from(candidate).where(and(eq(candidate.id, subjectId), eq(candidate.tenantId, tenantId))).get(),
+  );
+  if (!own) throw notFound('What this feedback is about');
 }
 
 export function createIntervention(ctx: RequestContext, input: InterventionCreateInput) {

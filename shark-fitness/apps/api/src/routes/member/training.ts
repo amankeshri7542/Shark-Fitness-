@@ -1419,6 +1419,11 @@ trainingRoutes.post('/workouts', validate('json', WorkoutDraft), (c) => {
   const exercises = exercisesByIds(scope.tenantId, draft.sets.map((s) => s.exerciseId));
   const missing = draft.sets.find((s) => !exercises.has(s.exerciseId));
   if (missing) throw notFound('One of the exercises in that session');
+  // A swap names two exercises this gym can see (its own or the shared
+  // library). Stored as JSON, it has no database reference guard (S02).
+  const swapped = draft.substitutions.flatMap((s) => [s.fromExerciseId, s.toExerciseId]);
+  const swappable = exercisesByIds(scope.tenantId, swapped);
+  if (swapped.some((exerciseId) => !swappable.has(exerciseId))) throw notFound('One of the exercises in that session');
 
   const working = draft.sets.filter((s) => !s.isWarmup && s.reps > 0);
   const volumeKg = sessionVolumeKg(

@@ -1,6 +1,6 @@
 import { reconcileMembershipDates } from '../../services/membership-dates.js';
 import { Hono } from 'hono';
-import { and, desc, eq, gte, inArray, isNull, like, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, exists, gte, inArray, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { channels } from '@shark/contracts';
@@ -83,15 +83,25 @@ membersRoutes.get(
   }
   if (q.expiring) {
     const through = addDays(today, q.expiring);
-    filters.push(sql`exists (
-      select 1 from ${schema.memberships} drill_membership
-      where drill_membership.member_id = ${schema.members.id}
-        and drill_membership.tenant_id = ${ctx.tenantId}
-        and drill_membership.state = 'active'
-        and drill_membership.auto_renew = 0
-        and drill_membership.ends_on >= ${today}
-        and drill_membership.ends_on <= ${through}
-    )`);
+    // A query-builder sub-query, so the tenant scope compiles into it too
+    // (a table written inside raw SQL is refused in a tenant scope, ADR 0006).
+    filters.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(schema.memberships)
+          .where(
+            and(
+              eq(schema.memberships.memberId, schema.members.id),
+              eq(schema.memberships.tenantId, ctx.tenantId),
+              eq(schema.memberships.state, 'active'),
+              eq(schema.memberships.autoRenew, false),
+              gte(schema.memberships.endsOn, today),
+              lte(schema.memberships.endsOn, through),
+            ),
+          ),
+      ),
+    );
   }
 
   if (q.q) {

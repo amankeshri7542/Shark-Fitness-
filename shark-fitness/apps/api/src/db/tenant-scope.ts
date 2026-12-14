@@ -280,6 +280,42 @@ function guardDerivedSources(sources: unknown[], statement: string): void {
   }
 }
 
+/**
+ * Refuses raw SQL that names a tenant-owned table outside the system scope.
+ *
+ * The dialect scopes the tables a builder knows about (FROM, JOIN, sub-query
+ * builders). A table interpolated into a raw chunk (`sql\`(select count(*)
+ * from ${table})\``) compiles as a bare name it never sees, so it would read
+ * every gym. Write such sub-queries with the query builder instead.
+ */
+function guardEmbeddedTables(nodes: unknown[], statement: string): void {
+  if (effectiveScope().mode === 'system') return;
+  const found = new Set<string>();
+  const seen = new Set<unknown>();
+  const visit = (node: unknown): void => {
+    if (node === null || typeof node !== 'object' || seen.has(node)) return;
+    seen.add(node);
+    if (is(node, SQLiteTable)) {
+      const tenancy = tenancyOf(node);
+      if (tenancy.kind !== 'global') found.add(tenancy.name);
+      return;
+    }
+    if (is(node, Column) || is(node, Subquery)) return;
+    if (is(node, SQL)) return node.queryChunks.forEach(visit);
+    if (is(node, SQL.Aliased)) return visit(node.sql);
+    if (Array.isArray(node)) return node.forEach(visit);
+    // Selection maps (`{ id: col, n: sql… }`) are plain objects; builders are
+    // compiled through this dialect on their own and are not walked.
+    if (Object.getPrototypeOf(node) === Object.prototype) Object.values(node).forEach(visit);
+  };
+  nodes.forEach(visit);
+  if (found.size > 0) {
+    throw new TenantScopeError(
+      `${statement} with raw SQL naming ${[...found].join(', ')} is not tenant-scoped; write the sub-query with the query builder.`,
+    );
+  }
+}
+
 /** A caller's condition, parenthesised: `and()` does not, so a raw `a or b`
  *  would otherwise bind looser than the tenant predicate beside it. */
 const grouped = (condition: SQL | undefined): SQL | undefined => (condition ? sql`(${condition})` : undefined);
@@ -353,6 +389,7 @@ export class TenantScopedDialect extends SQLiteSyncDialect {
     const joins = config.joins ?? [];
     const sources = [config.table, ...joins.map((join) => join.table)];
     guardDerivedSources([...sources, ...(config.withList ?? [])], 'SELECT');
+    guardEmbeddedTables([config.fields, config.where, config.having, config.orderBy, config.groupBy, ...joins.map((join) => join.on)], 'SELECT');
     const tenantId = tenantFor(sources, 'SELECT');
     if (tenantId === null) return super.buildSelectQuery(config);
     return super.buildSelectQuery({
@@ -368,6 +405,7 @@ export class TenantScopedDialect extends SQLiteSyncDialect {
   override buildUpdateQuery(config: UpdateConfig): SQL {
     const joins = config.joins ?? [];
     guardDerivedSources([config.from, ...joins.map((join) => join.table), ...(config.withList ?? [])], 'UPDATE');
+    guardEmbeddedTables([config.set, config.where, ...joins.map((join) => join.on)], 'UPDATE');
     const tenantId = tenantFor([config.table, config.from, ...joins.map((join) => join.table)], 'UPDATE');
     if (tenantId === null) return super.buildUpdateQuery(config);
     const tenancy = tenancyOf(config.table);
@@ -392,12 +430,14 @@ export class TenantScopedDialect extends SQLiteSyncDialect {
 
   override buildDeleteQuery(config: DeleteConfig): SQL {
     guardDerivedSources(config.withList ?? [], 'DELETE');
+    guardEmbeddedTables([config.where], 'DELETE');
     const tenantId = tenantFor([config.table], 'DELETE');
     if (tenantId === null) return super.buildDeleteQuery(config);
     return super.buildDeleteQuery({ ...config, where: and(predicateFor(config.table, tenantId, 'write'), grouped(config.where)) });
   }
 
   override buildInsertQuery(config: InsertConfig): SQL {
+    if (!config.select) guardEmbeddedTables([config.values], 'INSERT');
     const tenantId = tenantFor([config.table], 'INSERT');
     if (tenantId === null) return super.buildInsertQuery(config);
     const tenancy = tenancyOf(config.table);
