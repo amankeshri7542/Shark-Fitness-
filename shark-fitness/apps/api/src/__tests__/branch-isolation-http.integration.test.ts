@@ -728,6 +728,7 @@ describe('branch isolation — figures count branch X only', () => {
     '/v1/admin/reports/retention',
     '/v1/admin/store/reports',
     '/v1/admin/billing/dunning',
+    '/v1/admin/billing/ageing',
     '/v1/admin/staff/commission',
     '/v1/admin/support/feedback',
   ];

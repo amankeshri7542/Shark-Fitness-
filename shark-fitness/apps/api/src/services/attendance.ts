@@ -13,6 +13,7 @@ import { id } from '../lib/ids.js';
 import { DAY, HOUR, isoDate, localMinutes, now, localHour } from '../lib/time.js';
 import { loadMemberInScope, memberBranchIds } from './members.js';
 import { emitIntegrationEvent } from './integration-events.js';
+import { networkFacts, networkVisitsSummary } from './access-network.js';
 
 /**
  * Front desk attendance (PF-ATT).
@@ -209,6 +210,9 @@ interface DeskDecision {
   outstandingMinor: number;
   graceEndsOn: string | null;
   membershipState: string | null;
+  /** S04: why a grant was given. Null on a refusal. */
+  basis: string | null;
+  networkVisits: { used: number; allowed: number; period: 'week' | 'month' } | null;
 }
 
 function decideForDesk(
@@ -277,10 +281,13 @@ function decideForDesk(
   const hours = openWindow(branch, atMs);
   const graceAllowsEntry = policyValue(tenantId, branch.id, 'graceAllowsEntry', false);
   const antiPassbackSeconds = policyValue(tenantId, branch.id, 'antiPassbackSeconds', 90);
+  const permittedBranchIds = memberBranchIds(member);
+  // Plan network rules and visit caps (S04), counted exactly as the door counts them.
+  const network = networkFacts(tenantId, member, permittedBranchIds, membership?.productSnapshot.access, atMs);
 
   const outcome = decideAccess({
     membershipState: (membership?.state ?? 'expired') as 'active',
-    permittedBranchIds: memberBranchIds(member),
+    permittedBranchIds,
     branchId: branch.id,
     branchTrading: branchTrades(branch.state as BranchState),
     nowMinutes: localMinutes(atMs, branch.timezone),
@@ -302,6 +309,8 @@ function decideForDesk(
       opts.ignoreAntiPassback || !lastCheckIn ? null : Math.round((atMs - lastCheckIn.enteredAt) / 1000),
     antiPassbackSeconds: Number(antiPassbackSeconds),
     alreadyInside: false,
+    network: { member: network.member, rules: network.rules, visitsElsewhereUsed: network.visitsElsewhereUsed },
+    weeklyVisits: network.weeklyVisits,
   });
 
   return {
@@ -311,6 +320,8 @@ function decideForDesk(
     outstandingMinor: outstanding?.total ?? 0,
     graceEndsOn: membership?.graceEndsOn ?? null,
     membershipState: membership?.state ?? null,
+    basis: outcome.granted ? (outcome.basis ?? null) : null,
+    networkVisits: networkVisitsSummary(network, outcome),
   };
 }
 
@@ -369,6 +380,10 @@ export interface DeskCheckInResult {
   occupancy: BranchOccupancy | null;
   outstandingMinor: number;
   graceEndsOn: string | null;
+  /** S04: why a grant was given (home, listed, all branches, a staff grant, a visit elsewhere). */
+  basis?: string | null;
+  /** S04: the plan's visits elsewhere this period, when this entry used one or was refused for them. */
+  networkVisits?: { used: number; allowed: number; period: 'week' | 'month' } | null;
 }
 
 /**
@@ -447,7 +462,13 @@ export function manualCheckIn(
       entityLabel: member.memberNo,
       reason: verdict.granted ? null : verdict.decision,
       branchId: branch.id,
-      after: { checkInId, method: input.method ?? 'staff', decision: verdict.decision },
+      after: {
+        checkInId,
+        method: input.method ?? 'staff',
+        decision: verdict.decision,
+        basis: verdict.basis,
+        networkVisits: verdict.networkVisits,
+      },
     });
 
     emit({
@@ -500,6 +521,8 @@ export function manualCheckIn(
     occupancy: occupancy ?? occupancyByBranch(ctx.tenantId, [branch.id], atMs)[0] ?? null,
     outstandingMinor: verdict.outstandingMinor,
     graceEndsOn: verdict.graceEndsOn,
+    basis: verdict.basis,
+    networkVisits: verdict.networkVisits,
   };
 }
 

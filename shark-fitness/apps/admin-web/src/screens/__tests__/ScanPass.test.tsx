@@ -128,6 +128,38 @@ describe('ScanPass', () => {
     expect(screen.queryByRole('button', { name: 'Let them in' })).not.toBeInTheDocument();
   });
 
+  it('names an S04 network refusal and how many visits elsewhere were used', async () => {
+    apiMock.mockResolvedValue(
+      result({
+        granted: false,
+        outcome: 'denied',
+        decision: 'denied_network_visits_used',
+        overridable: true,
+        canOverride: true,
+        denialCheckInId: 'chk_n',
+        message: 'You have used all the visits your plan allows at other branches for now. Your home branch is open to you as usual.',
+        networkVisits: { used: 4, allowed: 4, period: 'month' },
+      }),
+    );
+    renderScan();
+    await userEvent.type(screen.getByLabelText('Pass code'), `${CODE}{Enter}`);
+    expect(await screen.findByRole('heading', { name: 'Refused: Visits at other branches used up' })).toBeInTheDocument();
+    expect(screen.getByText('4 of 4 visits at other branches used this month')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Let them in' })).toBeInTheDocument();
+  });
+
+  it('says why a member was let in at another branch, and names the weekly cap', async () => {
+    apiMock.mockResolvedValueOnce(result({ basis: 'network_visit', networkVisits: { used: 1, allowed: 2, period: 'week' } }));
+    renderScan();
+    await userEvent.type(screen.getByLabelText('Pass code'), `${CODE}{Enter}`);
+    expect(await screen.findByText('Visit at another branch')).toBeInTheDocument();
+    expect(screen.getByText('1 of 2 visits at other branches used this week')).toBeInTheDocument();
+
+    apiMock.mockResolvedValueOnce(result({ granted: false, outcome: 'denied', decision: 'denied_weekly_visit_limit', overridable: true, denialCheckInId: 'chk_w' }));
+    await userEvent.type(screen.getByLabelText('Pass code'), `${CODE}{Enter}`);
+    expect(await screen.findByRole('heading', { name: 'Refused: Weekly visit limit reached' })).toBeInTheDocument();
+  });
+
   it('a forged code names nobody', async () => {
     apiMock.mockResolvedValue(
       result({ granted: false, outcome: 'denied', decision: 'denied_token_invalid', memberName: null, memberNo: null, initials: null, occupancy: null }),

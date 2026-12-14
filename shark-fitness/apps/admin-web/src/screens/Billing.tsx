@@ -10,6 +10,7 @@ import { ConfirmDialog, Drawer, Modal } from '../ui/overlay';
 import { useIdempotentAttempt } from '../lib/idempotent-attempt';
 import { PaymentLinkSection, type PaymentLinkView } from './billing/PaymentLinkSection';
 import { RECONCILIATION_KEY, ReconciliationPanel } from './billing/ReconciliationPanel';
+import { AGEING_KEY, AgeingPanel } from './billing/AgeingPanel';
 
 interface Summary {
   /** Null for a role without report.financial: withheld, not zero. */
@@ -173,6 +174,7 @@ export default function BillingScreen() {
     void queryClient.invalidateQueries({ queryKey: ['billing-summary'] });
     void queryClient.invalidateQueries({ queryKey: ['dunning'] });
     void queryClient.invalidateQueries({ queryKey: RECONCILIATION_KEY });
+    void queryClient.invalidateQueries({ queryKey: AGEING_KEY });
     if (selectedInvoiceId) void queryClient.invalidateQueries({ queryKey: ['invoice', selectedInvoiceId] });
   };
 
@@ -225,6 +227,8 @@ export default function BillingScreen() {
           </ul>
         </Panel>
       ) : null}
+
+      <AgeingPanel canView={canView} />
 
       <ReconciliationPanel onOpenInvoice={setSelectedInvoiceId} />
 

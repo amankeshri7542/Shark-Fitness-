@@ -1,4 +1,5 @@
 import { reconcileMembershipDates } from '../../services/membership-dates.js';
+import { reservedPauseDays } from '../../services/membership-pauses.js';
 import { Hono } from 'hono';
 import { and, desc, eq, exists, gte, inArray, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -578,7 +579,8 @@ membersRoutes.post('/:memberId/freeze', validate('json', FreezeBody), (c) => {
   const outcome = applyFreeze({
     endsOn: membership.endsOn,
     freezeDays: days,
-    daysUsed: membership.freezeDaysUsed,
+    // Days a scheduled pause holds are spoken for (S04 pause wallet).
+    daysUsed: membership.freezeDaysUsed + reservedPauseDays(ctx.tenantId, membership.id),
     maxDaysPerTerm: rules.maxDaysPerTerm,
     minDaysPerFreeze: rules.minDaysPerFreeze,
     extendsExpiry: rules.extendsExpiry,

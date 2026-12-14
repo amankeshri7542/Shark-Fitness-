@@ -35,6 +35,47 @@ export const invoices = sqliteTable(
   }),
 );
 
+/**
+ * GST credit notes (S04, CGST Act s.34). Issued when a downgrade or a cheaper
+ * branch plan lowers the value of a supply already invoiced. Frozen at issue
+ * like `invoice_tax_documents`: the figures, the original invoice and the
+ * supplier's GSTIN are written once and the triggers in migration 0028 refuse
+ * every update and delete. Numbered in their own series per gym and financial
+ * year (`CN/2026-27/00001`). A credit note is never a cash refund: money goes
+ * back only through the refund flow, by a person who chooses to.
+ */
+export const creditNotes = sqliteTable(
+  'credit_notes',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    branchId: text('branch_id').notNull(),
+    memberId: text('member_id').notNull(),
+    /** The invoice whose taxable value this note reduces. */
+    invoiceId: text('invoice_id').notNull(),
+    membershipId: text('membership_id'),
+    number: text('number').notNull(),
+    /** gst_credit_note | credit_note */
+    kind: text('kind').notNull(),
+    issuedOn: text('issued_on').notNull(),
+    currency: text('currency').notNull().default('INR'),
+    taxableMinor: integer('taxable_minor').notNull(),
+    taxRateBp: integer('tax_rate_bp').notNull(),
+    taxMinor: integer('tax_minor').notNull(),
+    totalMinor: integer('total_minor').notNull(),
+    reason: text('reason').notNull(),
+    /** Supplier, place of supply, the original invoice and the tax split, as issued. */
+    document: text('document', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    issuedById: text('issued_by_id'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => ({
+    numberUq: uniqueIndex('credit_notes_number_uq').on(t.tenantId, t.number),
+    byMember: index('credit_notes_member_idx').on(t.tenantId, t.memberId),
+    byInvoice: index('credit_notes_invoice_idx').on(t.tenantId, t.invoiceId),
+  }),
+);
+
 /** Immutable once the invoice leaves draft. Corrections are credit notes. */
 export const invoiceLines = sqliteTable(
   'invoice_lines',

@@ -176,8 +176,16 @@ export const AccessDecision = z.enum([
   'denied_token_replayed',
   'denied_token_expired',
   'denied_wrong_tenant',
+  /** S04: the plan's visits at other branches for this period are used up. */
+  'denied_network_visits_used',
+  /** S04: the plan's `visitsPerWeek` is used up. */
+  'denied_weekly_visit_limit',
 ]);
 export type AccessDecision = z.infer<typeof AccessDecision>;
+
+/** Why an entry was allowed (S04): the grant's counterpart to a denial code. */
+export const AccessBasis = z.enum(['home_branch', 'listed_branch', 'all_branches', 'granted_branch', 'network_visit']);
+export type AccessBasis = z.infer<typeof AccessBasis>;
 
 export const WorkoutState = z.enum(['in_progress', 'completed', 'abandoned']);
 export type WorkoutState = z.infer<typeof WorkoutState>;

@@ -1,5 +1,5 @@
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import type { AccessRules, CancellationPolicy, FreezeRules, Product } from '@shark/contracts';
+import type { AccessRules, CancellationPolicy, FreezeRules, PlanChangeRules, Product, TransferRules } from '@shark/contracts';
 
 export const members = sqliteTable(
   'members',
@@ -83,6 +83,17 @@ export const products = sqliteTable(
     access: text('access', { mode: 'json' }).$type<AccessRules>().notNull(),
     freeze: text('freeze', { mode: 'json' }).$type<FreezeRules>().notNull(),
     cancellation: text('cancellation', { mode: 'json' }).$type<CancellationPolicy>().notNull(),
+    /** Branch and person transfer terms (S04). The default allows nothing:
+     *  every number here is the owner's decision (PRD-v3 §13). */
+    transfer: text('transfer', { mode: 'json' })
+      .$type<TransferRules>()
+      .notNull()
+      .default({ branch: { allowed: false, maxPerTerm: 0, minGapDays: 0, feeMinor: 0 }, person: { allowed: false, feeMinor: 0 } }),
+    /** Mid-term plan changes (S04). Read from the plan being left. */
+    planChange: text('plan_change', { mode: 'json' })
+      .$type<PlanChangeRules>()
+      .notNull()
+      .default({ upgradeAllowed: false, downgradeAllowed: false }),
     eligibility: text('eligibility', { mode: 'json' })
       .$type<{ minAge: number | null; maxAge: number | null; corporateOnly: boolean; requiresApproval: boolean }>()
       .notNull(),
@@ -148,6 +159,95 @@ export const membershipEvents = sqliteTable(
     effectiveAt: integer('effective_at').notNull(),
   },
   (t) => ({ byMembership: index('membership_events_idx').on(t.membershipId, t.effectiveAt) }),
+);
+
+/**
+ * The pause-days wallet (S04). One row per pause, scheduled or immediate.
+ * While a pause runs, the membership is `frozen` and carries the same dates in
+ * `freeze_started_on`/`freeze_ends_on`, which date reconciliation reads; this
+ * row keeps what the wallet and the audit trail need: the chosen day, the days
+ * planned and used, the extension granted and any override.
+ */
+export const membershipPauses = sqliteTable(
+  'membership_pauses',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    membershipId: text('membership_id').notNull(),
+    memberId: text('member_id').notNull(),
+    /** scheduled | active | completed | resumed_early | cancelled */
+    state: text('state').notNull(),
+    /** The chosen day: access continues through it (end-of-day start). */
+    startOn: text('start_on').notNull(),
+    /** First day without access. */
+    pausedFrom: text('paused_from').notNull(),
+    /** First day with access again, as planned. */
+    resumesOn: text('resumes_on').notNull(),
+    days: integer('days').notNull(),
+    /** Set when the pause ends: the days actually taken. */
+    daysUsed: integer('days_used'),
+    /** Days added to the membership's end date when it started. */
+    extendedDays: integer('extended_days').notNull().default(0),
+    /** The instant the pause takes effect: local midnight after `start_on`. */
+    effectiveAt: integer('effective_at').notNull(),
+    override: integer('override', { mode: 'boolean' }).notNull().default(false),
+    overrideReason: text('override_reason'),
+    reason: text('reason'),
+    /** staff | member | system */
+    source: text('source').notNull(),
+    actorId: text('actor_id'),
+    actorName: text('actor_name').notNull(),
+    startedAt: integer('started_at'),
+    endedAt: integer('ended_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => ({
+    byMembership: index('membership_pauses_membership_idx').on(t.tenantId, t.membershipId, t.state),
+    byDue: index('membership_pauses_due_idx').on(t.tenantId, t.state, t.effectiveAt),
+  }),
+);
+
+/**
+ * The record of a membership moving (S04): to another branch, to another
+ * person, or to another plan. Counts branch transfers per term and holds the
+ * money each change raised.
+ */
+export const membershipChanges = sqliteTable(
+  'membership_changes',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    /** branch_transfer | person_transfer | plan_change */
+    kind: text('kind').notNull(),
+    membershipId: text('membership_id').notNull(),
+    memberId: text('member_id').notNull(),
+    fromBranchId: text('from_branch_id'),
+    toBranchId: text('to_branch_id'),
+    fromProductId: text('from_product_id'),
+    toProductId: text('to_product_id'),
+    /** Person transfer: who received the membership, and the term they got. */
+    toMemberId: text('to_member_id'),
+    newMembershipId: text('new_membership_id'),
+    invoiceId: text('invoice_id'),
+    creditNoteId: text('credit_note_id'),
+    chargeMinor: integer('charge_minor').notNull().default(0),
+    creditMinor: integer('credit_minor').notNull().default(0),
+    feeMinor: integer('fee_minor').notNull().default(0),
+    daysRemaining: integer('days_remaining').notNull().default(0),
+    /** Branch-local day the change took effect. */
+    effectiveOn: text('effective_on').notNull(),
+    reason: text('reason').notNull(),
+    /** staff | member */
+    source: text('source').notNull(),
+    actorId: text('actor_id'),
+    actorName: text('actor_name').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => ({
+    byMembership: index('membership_changes_membership_idx').on(t.tenantId, t.membershipId, t.kind, t.effectiveOn),
+    byMember: index('membership_changes_member_idx').on(t.tenantId, t.memberId),
+  }),
 );
 
 /** Entitlements are tracked apart from payments so a failed or refunded

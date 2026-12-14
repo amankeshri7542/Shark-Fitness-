@@ -49,7 +49,17 @@ const QUERY = {
   '/v1/admin/training/exercises': 'archived=false',
   '/v1/admin/schedule/clashes': 'branchId=br_kor&startsAt={{tomorrowNoonIso}}&endsAt={{tomorrowOnePmIso}}',
   '/v1/admin/staff/commission': 'periodStart={{from}}&periodEnd={{to}}',
+  '/v1/admin/billing/members/:memberId/transfer-quote': 'targetBranchId=br_ind',
+  '/v1/admin/billing/members/:memberId/plan-change-quote': 'productId=prd_elite_annual',
+  '/v1/member/billing/membership/transfer-quote': 'targetBranchId=br_ind',
 };
+/* Quotes for a change the plan's owner-set rules decide (S04). The demo plans
+   allow none, so a refusal (412, with the rule's code) is a right answer. */
+const POLICY_GATED = new Set([
+  '/v1/admin/billing/members/:memberId/transfer-quote',
+  '/v1/admin/billing/members/:memberId/plan-change-quote',
+  '/v1/member/billing/membership/transfer-quote',
+]);
 /* Routes whose :id the seed has no row for: 404 is the right answer. */
 const ABSENT = new Set(['/v1/admin/privacy/requests/:id', '/v1/admin/privacy/requests/:id/export']);
 /* Routes that act on a record without needing a body. In the empty-body sweep
@@ -64,6 +74,7 @@ const ACTS_WITHOUT_BODY = new Set([
   'POST /v1/admin/schedule/booking/:id/release',
   'POST /v1/admin/training/programs/:programId/version',
   'POST /v1/admin/automations/:automationId/run',
+  'DELETE /v1/admin/billing/members/:memberId/pause',
 ]);
 /* The check-in refusals that only mean "not at this hour". */
 const CLOSED_DECISIONS = ['denied_outside_hours', 'denied_branch_closed'];
@@ -406,17 +417,18 @@ export async function generate({ baseUrl, outDir, password, readOnly }) {
     if (method !== 'GET' || SKIP_GET.has(path)) continue;
     const { filled, absent } = fill(path);
     const query = QUERY[path];
-    const own = (allowed) => (absent ? [404] : allowed);
+    const gated = POLICY_GATED.has(path) ? [412] : [];
+    const own = (allowed) => (absent ? [404] : [...allowed, ...gated]);
     if (path.startsWith('/v1/admin/')) {
       getSweep.push(request(`owner GET ${path}`, 'GET', filled, { role: 'owner', query, allowed: own([200]) }));
       for (const role of ['manager', 'reception', 'trainer', 'accountant']) {
-        getSweep.push(request(`${role} GET ${path}`, 'GET', filled, { role, query, allowed: [200, 403, 404, 422] }));
+        getSweep.push(request(`${role} GET ${path}`, 'GET', filled, { role, query, allowed: [200, 403, 404, 422, ...gated] }));
       }
       getSweep.push(request(`member GET ${path}`, 'GET', filled, { role: 'member', query, allowed: [403] }));
       getSweep.push(request(`reef GET ${path}`, 'GET', filled, { role: 'reef', query, allowed: path.includes(':') ? [403, 404] : [200, 403, 404, 422] }));
     } else if (path.startsWith('/v1/member/')) {
       getSweep.push(request(`member GET ${path}`, 'GET', filled, { role: 'member', query, allowed: own([200]) }));
-      getSweep.push(request(`member2 GET ${path}`, 'GET', filled, { role: 'member2', query, allowed: [200, 403, 404] }));
+      getSweep.push(request(`member2 GET ${path}`, 'GET', filled, { role: 'member2', query, allowed: [200, 403, 404, ...gated] }));
       getSweep.push(request(`owner GET ${path}`, 'GET', filled, { role: 'owner', query, allowed: [403, 404] }));
     } else if (path.startsWith('/v1/me')) {
       for (const role of ['owner', 'member']) getSweep.push(request(`${role} GET ${path}`, 'GET', filled, { role, query, allowed: [200] }));

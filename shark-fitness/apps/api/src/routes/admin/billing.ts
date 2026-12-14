@@ -3,7 +3,7 @@ import { taxDocumentKind } from '../../services/tax-invoice.js';
 import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
-import { BillingCadence, ProductKind } from '@shark/contracts';
+import { BillingCadence, PlanChangeRules, ProductKind, TransferRules } from '@shark/contracts';
 import { can, formatMoney, planSoldAt } from '@shark/domain';
 import { db, schema } from '../../db/client.js';
 import { ctxOf } from '../../middleware/index.js';
@@ -22,6 +22,20 @@ export const billingRoutes = new Hono();
 
 /* — Products (Plans catalogue, UX-A06) ————————————————————————— */
 
+/** Where the plan lets a member in (S04), as opposed to where it is sold.
+ *  Optional: a plan without it is home branch only, as before. */
+const NetworkAccessBody = z
+  .object({
+    mode: z.enum(['home', 'listed', 'all']),
+    branchIds: z.array(z.string().min(1)).max(200).default([]),
+    visitsElsewhere: z
+      .object({ visits: z.number().int().min(1).max(100), period: z.enum(['week', 'month']) })
+      .strict()
+      .nullable()
+      .default(null),
+  })
+  .strict();
+
 const AccessRulesBody = z.object({
   allBranches: z.boolean(),
   branchIds: z.array(z.string().min(1)),
@@ -31,6 +45,7 @@ const AccessRulesBody = z.object({
   guestPassesPerMonth: z.number().int(),
   classPriorityTier: z.number().int(),
   bookingWindowHours: z.number().int(),
+  network: NetworkAccessBody.optional(),
 });
 
 const FreezeRulesBody = z.object({
@@ -67,6 +82,9 @@ const ProductBody = z.object({
     .object({ minAge: z.number().int().nullable(), maxAge: z.number().int().nullable(), corporateOnly: z.boolean(), requiresApproval: z.boolean() })
     .default({ minAge: null, maxAge: null, corporateOnly: false, requiresApproval: false }),
   branchIds: z.array(z.string().min(1)).optional(),
+  /** S04: the owner's transfer and plan-change rules. Left out, nothing is allowed. */
+  transfer: TransferRules.optional(),
+  planChange: PlanChangeRules.optional(),
 });
 
 type CatalogueAccess = z.infer<typeof AccessRulesBody>;
@@ -121,7 +139,29 @@ function catalogueBranchAccess(
     }
   }
 
-  return { access: { ...access, branchIds: canonicalBranchIds }, branchIds: canonicalBranchIds };
+  return { access: { ...access, branchIds: canonicalBranchIds, ...networkAccess(access.network, activeTenantBranchIds) }, branchIds: canonicalBranchIds };
+}
+
+/** Check a plan's network rules against this gym's branches (S04). */
+function networkAccess(
+  network: CatalogueAccess['network'],
+  activeTenantBranchIds: string[],
+): { network?: NonNullable<CatalogueAccess['network']> } {
+  if (!network) return {};
+  const branchIds = [...new Set(network.branchIds)];
+  if (branchIds.length !== network.branchIds.length) throw invalid('Choose each network branch once.');
+  if (network.mode === 'listed') {
+    if (branchIds.length === 0) throw invalid('Listed-branch access needs at least one branch.');
+    if (!branchIds.every((branchId) => activeTenantBranchIds.includes(branchId))) {
+      throw invalid('Choose network branches that are open in this gym.');
+    }
+  } else if (branchIds.length > 0) {
+    throw invalid('Only listed-branch access names branches.');
+  }
+  if (network.mode === 'all' && network.visitsElsewhere) {
+    throw invalid('A plan open at every branch has no visits elsewhere to count.');
+  }
+  return { network: { ...network, branchIds } };
 }
 
 billingRoutes.get('/products', (c) => {
@@ -153,6 +193,8 @@ billingRoutes.get('/products', (c) => {
       freeze: p.freeze,
       cancellation: p.cancellation,
       eligibility: p.eligibility,
+      transfer: p.transfer,
+      planChange: p.planChange,
       branchIds: p.branchIds,
       status: p.status,
       public: p.isPublic,
@@ -186,6 +228,8 @@ billingRoutes.post('/products', validate('json', ProductBody), (c) => {
       freeze: body.freeze,
       cancellation: body.cancellation,
       eligibility: body.eligibility,
+      ...(body.transfer ? { transfer: body.transfer } : {}),
+      ...(body.planChange ? { planChange: body.planChange } : {}),
       branchIds: normalizedAccess.branchIds,
       status: 'draft',
       createdAt: now(),
@@ -227,7 +271,14 @@ billingRoutes.patch('/products/:productId', validate('json', ProductEditBody), (
     .where(and(eq(schema.products.id, productId), eq(schema.products.tenantId, ctx.tenantId)))
     .run();
 
-  audit(ctx, { action: 'product.updated', entityType: 'product', entityId: productId, entityLabel: product.name, before: { status: product.status }, after: { status: body.status ?? product.status } });
+  audit(ctx, {
+    action: 'product.updated',
+    entityType: 'product',
+    entityId: productId,
+    entityLabel: product.name,
+    before: { status: product.status, network: product.access.network ?? null },
+    after: { status: body.status ?? product.status, network: (normalizedAccess?.access ?? product.access).network ?? null },
+  });
   return c.json({ ok: true });
 });
 
@@ -279,6 +330,8 @@ billingRoutes.post('/products/:productId/duplicate', (c) => {
       freeze: product.freeze,
       cancellation: product.cancellation,
       eligibility: product.eligibility,
+      transfer: product.transfer,
+      planChange: product.planChange,
       branchIds: product.branchIds,
       status: 'draft',
       createdAt: now(),

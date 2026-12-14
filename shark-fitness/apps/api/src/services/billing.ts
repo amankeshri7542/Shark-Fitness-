@@ -58,7 +58,48 @@ export interface CreateInvoiceInput {
  *  collect, so there is nothing to gate activation on. */
 export function createInvoiceForProduct(input: CreateInvoiceInput): { invoiceId: string; totalMinor: number; state: string } {
   const { ctx, memberId, branchId, product, refType, refId } = input;
-  const totals = totalsFor([{ quantity: 1, unitMinor: product.priceMinor, taxRateBp: product.taxRateBp }]);
+  return createInvoiceForCharges({
+    ctx,
+    memberId,
+    branchId,
+    currency: product.currency,
+    refType,
+    refId,
+    charges: [{
+      description: product.name,
+      unitMinor: product.priceMinor,
+      taxRateBp: product.taxRateBp,
+      productId: refType === 'membership' || refType === 'credit_pack' ? product.id : null,
+    }],
+  });
+}
+
+/** One line of an invoice: a taxable amount and the rate it is taxed at. */
+export interface InvoiceCharge {
+  description: string;
+  unitMinor: number;
+  taxRateBp: number;
+  productId: string | null;
+}
+
+/**
+ * Raises an invoice for one or more service charges (a plan, a plan change, a
+ * transfer fee), tax per line, numbered in the gym's series and with its tax
+ * document frozen in the same transaction. Call inside the caller's
+ * transaction. A total of zero is raised already `paid`.
+ */
+export function createInvoiceForCharges(input: {
+  ctx: RequestContext;
+  memberId: string;
+  branchId: string;
+  currency: string;
+  charges: InvoiceCharge[];
+  refType: string;
+  refId: string;
+}): { invoiceId: string; totalMinor: number; state: string } {
+  const { ctx, memberId, branchId, charges, refType, refId } = input;
+  if (charges.length === 0) throw invalid('An invoice needs at least one line.');
+  const totals = totalsFor(charges.map((charge) => ({ quantity: 1, unitMinor: charge.unitMinor, taxRateBp: charge.taxRateBp })));
   const invoiceId = id('inv');
   // The branch that raised it, not the server and not a literal. An invoice
   // dated by the wrong zone is dated by the wrong *day* either side of
@@ -78,7 +119,7 @@ export function createInvoiceForProduct(input: CreateInvoiceInput): { invoiceId:
       state,
       issuedOn,
       dueOn,
-      currency: product.currency,
+      currency: input.currency,
       subtotalMinor: totals.subtotalMinor,
       discountMinor: totals.discountMinor,
       taxMinor: totals.taxMinor,
@@ -94,21 +135,24 @@ export function createInvoiceForProduct(input: CreateInvoiceInput): { invoiceId:
     })
     .run();
 
-  db.insert(schema.invoiceLines)
-    .values({
-      id: id('ivl'),
-      tenantId: ctx.tenantId,
-      invoiceId,
-      description: product.name,
-      quantity: 1,
-      unitMinor: product.priceMinor,
-      discountMinor: 0,
-      taxRateBp: product.taxRateBp,
-      taxMinor: totals.taxMinor,
-      totalMinor: totals.totalMinor,
-      productId: refType === 'membership' || refType === 'credit_pack' ? product.id : null,
-    })
-    .run();
+  for (const charge of charges) {
+    const line = totalsFor([{ quantity: 1, unitMinor: charge.unitMinor, taxRateBp: charge.taxRateBp }]);
+    db.insert(schema.invoiceLines)
+      .values({
+        id: id('ivl'),
+        tenantId: ctx.tenantId,
+        invoiceId,
+        description: charge.description,
+        quantity: 1,
+        unitMinor: charge.unitMinor,
+        discountMinor: 0,
+        taxRateBp: charge.taxRateBp,
+        taxMinor: line.taxMinor,
+        totalMinor: line.totalMinor,
+        productId: charge.productId,
+      })
+      .run();
+  }
 
   // Frozen with the invoice: the GSTIN, address and state it was raised under.
   recordTaxDocument(ctx.tenantId, invoiceId, FITNESS_SERVICE_CODE);

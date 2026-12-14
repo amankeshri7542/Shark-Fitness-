@@ -6,9 +6,13 @@ import { emit } from '../lib/events.js';
 import { id } from '../lib/ids.js';
 import { addDays, isoDate, now } from '../lib/time.js';
 import { branchTimeZone } from '../lib/branch-time.js';
+import { completeEndedPauses, startDuePauses } from './membership-pauses.js';
 
 /** Reconcile on reads as well as the scheduler: a missed job cannot extend access. */
 export function reconcileMembershipDates(memberId?: string): number {
+  // A scheduled pause whose first day has begun starts before the dates are
+  // judged, so the term it extends is the one reconciled.
+  startDuePauses(memberId ? { memberId } : {});
   const rows = db.select().from(schema.memberships).where(and(
     memberId ? eq(schema.memberships.memberId, memberId) : undefined,
     sql`${schema.memberships.state} in ('active','grace','frozen','cancel_scheduled')`,
@@ -45,5 +49,6 @@ export function reconcileMembershipDates(memberId?: string): number {
       payload: { membershipId: membership.id, from: membership.state, to: next } });
     changed += 1;
   }
+  completeEndedPauses(memberId);
   return changed;
 }

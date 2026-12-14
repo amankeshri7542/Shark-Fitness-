@@ -16,6 +16,7 @@ import { generateTasks } from '../services/tasks.js';
 import { expireChallengeInvitations } from '../services/engagement-admin.js';
 import { extendActiveSeries } from '../services/schedule-series.js';
 import { runDueDunning } from '../services/dunning.js';
+import { startDuePauses } from '../services/membership-pauses.js';
 import { reconcilePayments } from '../services/payments/reconciliation.js';
 import { deliverDuePushes } from '../services/notifications.js';
 import { pushConfigured } from '../services/push.js';
@@ -260,6 +261,8 @@ const JOBS: Job[] = [
   { name: 'deliver-push-queue', everyMs: MINUTE, run: sweepPushQueue },
   { name: 'run-automations', everyMs: HOUR, run: runAutomations },
   { name: 'expire-memberships', everyMs: 6 * HOUR, run: expireMemberships },
+  // A pause chosen "from" a day starts at that branch's midnight; a quarter hour late at most.
+  { name: 'start-scheduled-pauses', everyMs: 15 * MINUTE, run: () => ({ pausesStarted: startDuePauses() }) },
   { name: 'roll-up-metrics', everyMs: 6 * HOUR, run: rollUpMetrics },
   { name: 'close-stale-check-ins', everyMs: 30 * MINUTE, run: closeStaleCheckIns },
   { name: 'expire-waitlist-offers', everyMs: MINUTE, run: expireWaitlistOffers },

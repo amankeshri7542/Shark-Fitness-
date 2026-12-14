@@ -64,6 +64,8 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/platform/TenantPlan.tsx',
   'apps/admin-web/src/screens/platform/NewTenant.tsx',
   'apps/admin-web/src/screens/platform/shared.tsx',
+  'apps/admin-web/src/screens/billing/AgeingPanel.tsx',
+  'apps/admin-web/src/screens/settings/BillingSettings.tsx',
 ];
 
 export default tseslint.config(

@@ -1,6 +1,7 @@
 import type { AccessDecision } from '@shark/contracts';
 import { isEntitled } from './membership.js';
-import type { MembershipState } from '@shark/contracts';
+import type { AccessBasis, MembershipState } from '@shark/contracts';
+import { networkVerdict, weeklyLimitReached, type NetworkMember, type NetworkRules } from './access-network.js';
 
 /**
  * Door decisions — PF-ATT-002. Every check runs server-side, in this order.
@@ -32,6 +33,19 @@ export interface AccessInput {
   secondsSinceLastCheckIn: number | null;
   antiPassbackSeconds: number;
   alreadyInside: boolean;
+  /**
+   * Plan network rules (S04). When given, the branch step reads them instead
+   * of `permittedBranchIds`, and a grant states its `basis`. Absent: the
+   * pre-S04 rule, `permittedBranchIds` only.
+   */
+  network?: {
+    member: NetworkMember;
+    rules: NetworkRules;
+    /** Entries let in this period at branches outside the unlimited set. */
+    visitsElsewhereUsed: number;
+  };
+  /** The plan's weekly cap (`access.visitsPerWeek`) and entries this week. */
+  weeklyVisits?: { limit: number | null; used: number };
 }
 
 export interface AccessOutcome {
@@ -39,6 +53,8 @@ export interface AccessOutcome {
   granted: boolean;
   /** Staff with the right permission may override a denial with a reason. */
   overridable: boolean;
+  /** Why a grant was given. Present when the network rules were supplied. */
+  basis?: AccessBasis;
 }
 
 export function decideAccess(i: AccessInput): AccessOutcome {
@@ -63,7 +79,12 @@ export function decideAccess(i: AccessInput): AccessOutcome {
     return { decision: 'denied_membership_inactive', granted: false, overridable: true };
   }
 
-  if (!i.permittedBranchIds.includes(i.branchId)) {
+  let basis: AccessBasis | undefined;
+  if (i.network) {
+    const verdict = networkVerdict(i.network.member, i.network.rules, i.branchId, i.network.visitsElsewhereUsed);
+    if (!verdict.allowed) return { decision: verdict.reason, granted: false, overridable: true };
+    basis = verdict.basis;
+  } else if (!i.permittedBranchIds.includes(i.branchId)) {
     return { decision: 'denied_branch_not_permitted', granted: false, overridable: true };
   }
 
@@ -75,6 +96,12 @@ export function decideAccess(i: AccessInput): AccessOutcome {
   const windowEnd = i.windowEndMin ?? i.closesMinutes;
   if (i.nowMinutes < windowStart || i.nowMinutes >= windowEnd) {
     return { decision: 'denied_outside_hours', granted: false, overridable: true };
+  }
+
+  // A weekly cap counts entries at every branch. Overridable: reception may
+  // let a member in for a reason, and that entry counts like any other.
+  if (i.weeklyVisits && weeklyLimitReached(i.weeklyVisits.limit, i.weeklyVisits.used)) {
+    return { decision: 'denied_weekly_visit_limit', granted: false, overridable: true };
   }
 
   // Re-entry by someone already inside is a check-out, handled by the caller —
@@ -91,7 +118,7 @@ export function decideAccess(i: AccessInput): AccessOutcome {
     return { decision: 'denied_capacity', granted: false, overridable: true };
   }
 
-  return { decision: 'granted', granted: true, overridable: false };
+  return basis ? { decision: 'granted', granted: true, overridable: false, basis } : { decision: 'granted', granted: true, overridable: false };
 }
 
 /** Member-facing copy for a denial. Explains what to do without exposing
@@ -102,6 +129,9 @@ export const DENIAL_COPY: Record<Exclude<AccessDecision, 'granted'>, string> = {
   denied_grace_outstanding:
     'There is an unpaid balance on your account. Settle it here or at reception to get back in.',
   denied_branch_not_permitted: 'Your plan does not include this branch yet.',
+  denied_network_visits_used:
+    'You have used all the visits your plan allows at other branches for now. Your home branch is open to you as usual.',
+  denied_weekly_visit_limit: 'You have used all the visits your plan allows this week. Reception can help if this looks wrong.',
   denied_branch_closed: 'This branch is closed right now. Check with your gym before travelling here.',
   denied_outside_hours: 'Your plan does not cover this time of day.',
   denied_capacity: 'The gym is at capacity right now. Try again shortly.',
