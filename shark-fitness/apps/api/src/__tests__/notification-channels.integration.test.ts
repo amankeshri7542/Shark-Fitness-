@@ -18,6 +18,8 @@ import {
   queueNotification,
   type NotifyInput,
 } from '../services/notifications/service.js';
+import { meterPeriod } from '../services/usage-meters.js';
+import { now } from '../lib/time.js';
 import { blockedRequests } from './helpers/network-guard.js';
 import { memberIdFor, setConsent, userIdFor } from './helpers/session.js';
 
@@ -274,6 +276,71 @@ describe('real drivers against local fakes', () => {
     await processNotificationQueue(NOON_IST);
     expect(row(queued.deliveryId)).toMatchObject({ state: 'queued', attempts: 1 });
     expect(row(queued.deliveryId).reason).toContain('Resend did not answer');
+  });
+});
+
+describe('usage meters (S03)', () => {
+  // A meter counts in the month the provider accepted the message, which is
+  // the real clock when the queue runs later than the message's own time.
+  const used = (meter: string) => db.select({ used: schema.usageMeters.used, limitValue: schema.usageMeters.limitValue })
+    .from(schema.usageMeters)
+    .where(and(eq(schema.usageMeters.tenantId, TENANT), eq(schema.usageMeters.meter, meter), eq(schema.usageMeters.period, meterPeriod(Math.max(now(), NOON_IST)))))
+    .get();
+
+  it('counts SMS and WhatsApp a provider accepted, and nothing else', async () => {
+    const smsBefore = used('sms')?.used ?? 0;
+    const whatsappBefore = used('whatsapp')?.used ?? 0;
+
+    // Default log driver: recorded, not delivered, so not counted.
+    queueNotification(message({ purpose: 'transactional' }), NOON_IST);
+    await processNotificationQueue(NOON_IST);
+    expect(used('sms')?.used ?? 0).toBe(smsBefore);
+
+    setNotificationDrivers({
+      email: resendDriver({ apiKey: 're_test', from: 'Shark <hello@example.test>' }, fetch, fake.url),
+      sms: twilioDriver({ accountSid: 'ACtest', authToken: 'tok', from: '+15550001111' }, fetch, fake.url),
+      whatsapp: whatsappCloudDriver({ accessToken: 'wa_test', phoneNumberId: '1234', language: 'en' }, fetch, fake.url),
+    });
+    fake.reset([
+      { status: 201, body: { sid: 'SM_meter_1' } },
+      { status: 201, body: { sid: 'SM_meter_2' } },
+      { status: 200, body: { messages: [{ id: 'wamid.meter' }] } },
+      { status: 200, body: { id: 're_meter' } },
+      { status: 400, body: { message: 'refused' } },
+    ]);
+    for (const dedupeKey of ['meter-a', 'meter-b']) {
+      queueNotification(message({ purpose: 'transactional', dedupeKey }), NOON_IST);
+      await processNotificationQueue(NOON_IST);
+    }
+    queueNotification(message({ channel: 'whatsapp', purpose: 'transactional', providerTemplate: 'class_moved', dedupeKey: 'meter-w' }), NOON_IST);
+    await processNotificationQueue(NOON_IST);
+    queueNotification(message({ channel: 'email', purpose: 'transactional', dedupeKey: 'meter-e' }), NOON_IST);
+    await processNotificationQueue(NOON_IST);
+    // A provider refusal is not a send and is not counted.
+    queueNotification(message({ purpose: 'transactional', dedupeKey: 'meter-c' }), NOON_IST);
+    await processNotificationQueue(NOON_IST);
+
+    expect(used('sms')?.used).toBe(smsBefore + 2);
+    expect(used('whatsapp')?.used).toBe(whatsappBefore + 1);
+    expect(used('email')).toBeUndefined();
+  });
+
+  it('starts a new month with the plan\'s SMS quota as its ceiling', async () => {
+    const nextMonth = Date.UTC(2027, 0, 12, 6, 30);
+    const period = meterPeriod(nextMonth);
+    db.delete(schema.usageMeters).where(and(eq(schema.usageMeters.tenantId, TENANT), eq(schema.usageMeters.period, period))).run();
+    const quota = (db.select({ quotas: schema.tenants.quotas }).from(schema.tenants).where(eq(schema.tenants.id, TENANT)).get()?.quotas as Record<string, number> | null)?.smsPerMonth;
+
+    setNotificationDrivers({ sms: twilioDriver({ accountSid: 'ACtest', authToken: 'tok', from: '+15550001111' }, fetch, fake.url) });
+    fake.reset([{ status: 201, body: { sid: 'SM_month' } }]);
+    queueNotification(message({ purpose: 'transactional', dedupeKey: 'meter-month' }), nextMonth);
+    await processNotificationQueue(nextMonth);
+
+    const row = db.select().from(schema.usageMeters)
+      .where(and(eq(schema.usageMeters.tenantId, TENANT), eq(schema.usageMeters.meter, 'sms'), eq(schema.usageMeters.period, period))).get();
+    expect(row?.used).toBe(1);
+    expect(row?.limitValue).toBe(typeof quota === 'number' ? quota : expect.any(Number));
+    db.delete(schema.usageMeters).where(and(eq(schema.usageMeters.tenantId, TENANT), eq(schema.usageMeters.period, period))).run();
   });
 });
 

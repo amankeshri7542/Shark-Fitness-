@@ -16,6 +16,7 @@ machine cannot download a browser), so CI on the pull request is the e2e proof.
 | Platform console: licence editor, limits editor, usage, new-gym form with one-time owner activation link | `routes/platform.ts`, `services/platform.ts`, `db/bootstrap.ts` (`insertGym`); admin-web `screens/platform/{TenantPlan,NewTenant}.tsx` |
 | Regions: owner-only; a regional manager's branches follow the region; refuses changes that strand anyone | `services/regions.ts`, `routes/admin/settings.ts`; admin-web `screens/settings/Regions.tsx`, `screens/staff/StaffRegions.tsx` |
 | Not-included screens and hidden nav for unlicensed areas (English and Hindi) | admin-web `ui/NotLicensed.tsx`, `lib/modules.ts`; member-pwa `ui/NotLicensed.tsx`, `lib/modules.ts` |
+| Usage meters counted on real provider sends | `services/usage-meters.ts`, `services/notifications/service.ts` |
 | K-02 fixed: `GET /v1/auth/tenants` (public list of every gym) removed | `routes/auth.ts` |
 | Tests | `s03-licences.integration.test.ts` (27), domain `modules.test.ts` (19), admin-web Regions/StaffRegions/NotLicensed/modules/TenantPlan/NewTenant, member-pwa NotLicensed; IDOR and authorization gates map `regionId` |
 
@@ -41,5 +42,5 @@ machine cannot download a browser), so CI on the pull request is the e2e proof.
 
 - Playwright e2e not run locally (no browser download allowed here); relies on CI.
 - Hindi strings for the new screens were machine-drafted and need a native speaker's review.
-- Usage meters (SMS, WhatsApp counts) are still not incremented by sends (K-04, remaining part).
+- Usage meters now count SMS and WhatsApp messages a provider accepted (not logged, failed or suppressed ones), per gym per UTC month; a new month starts with the plan's SMS quota. Broadcasts still don't check the quota before sending (K-04, S06).
 - The PT commission tab in staff detail is not hidden separately; the API refuses it when PT is not licensed.
