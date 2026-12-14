@@ -144,7 +144,14 @@ an offline start. Test: `src/lib/__tests__/query-client.test.ts` (offline start 
 
 ### Not done or not tested
 
-- No Playwright e2e for the move menu, pool, renewals or referrals (browsers are not installed locally).
+- Playwright: `e2e/specs/crm-lead-to-member.spec.ts` (@admin, as the branch manager, so no TOTP window) creates a lead
+  with its own name and phone, moves it new → contacted → qualified with the keyboard "Move to…" menu, converts it, and
+  checks the member's profile ("Came from") and `origin` through the API; opens the renewal desk's 7, 15 and 30 day
+  tabs (a list or the empty state, whichever today holds); and saves a campaign on the SAMPLE SMS template, dry-runs
+  it, and checks it is still a draft with no delivery report and SMS on the log driver. It was typechecked and its
+  selectors read against the screens, but **not run here** (browsers are not installed locally); CI runs it. The
+  pool and referrals screens still have no e2e.
 - Two claims at once are tested through the API, where SQLite serialises them; the conditional update is the guard.
 - No drag and drop on the board: the menu is the way to move a card.
-- Hindi copy is a draft.
+- Hindi copy is a draft, the member app's referral card (`pack.referral.*`) included.
+- Creating a lead in a colleague's name still needs only `lead.manage` (K-60).

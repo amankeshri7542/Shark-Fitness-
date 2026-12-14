@@ -107,7 +107,8 @@ Every write is audited: `campaign.created`, `.updated`, `.dry_run`, `.approval_r
 
 - DLT is not checked for automations, dunning or one-to-one SMS, and the DLT ids are not passed to the SMS driver (no
   real driver is used). Real providers need the template ID on each send.
-- No Playwright e2e for campaigns or the Sales tab (browsers are not installed here).
+- A campaign dry run on the SAMPLE template is covered by `e2e/specs/crm-lead-to-member.spec.ts` (not run here: browsers
+  are not installed; CI runs it). Sending, scheduling and the Sales tab have no Playwright e2e.
 - Campaign results count deliveries; there is no click or reply tracking, and attribution is by campaign code only.
 - `tenants.feature_flags`, which K-04 also mentioned, is still stored and read by nothing; module licences replaced it.
   K-04 is closed for the SMS quota; the flags column can be dropped in a later clean-up.
