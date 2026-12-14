@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, gte, inArray, isNull, lt, or } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, inArray, isNull, lt, lte, or } from 'drizzle-orm';
 import type {
   ClockBoard,
   ClockBoardRow,
@@ -25,9 +25,10 @@ import { branchTimeZone } from '../lib/branch-time.js';
    owner's setting (`tenants.policy.staffClock.lateAfterMinutes`, off).
 
    Shift tie: clocking in at a branch picks the person's own shift there that
-   has not ended yet and started (or starts) on today's branch-local date,
-   planned or confirmed, and marks it in progress; clocking out marks that
-   shift completed. No early or late window is invented to match a shift.
+   has not ended yet and is either under way now (a night shift that began
+   before midnight counts) or starts on today's branch-local date, planned or
+   confirmed, and marks it in progress; clocking out marks that shift
+   completed. No early or late window is invented to match a shift.
    ========================================================================= */
 
 type Entry = typeof schema.staffClockEntries.$inferSelect;
@@ -123,7 +124,8 @@ function matchingShift(tenantId: string, staffId: string, branchId: string, atMs
         eq(schema.shifts.staffId, staffId),
         eq(schema.shifts.branchId, branchId),
         inArray(schema.shifts.state, ['planned', 'confirmed']),
-        gte(schema.shifts.startsAt, dayStart),
+        // Under way now, or starting later today.
+        or(gte(schema.shifts.startsAt, dayStart), lte(schema.shifts.startsAt, atMs)),
         lt(schema.shifts.startsAt, dayStart + DAY),
         gt(schema.shifts.endsAt, atMs),
       ),

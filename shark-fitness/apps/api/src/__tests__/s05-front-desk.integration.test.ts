@@ -480,6 +480,22 @@ describe('S05 staff clock-in/out', () => {
     expect(actions).toEqual(expect.arrayContaining(['staff.clocked_in', 'staff.clocked_out']));
   });
 
+  it('ties a night shift that began before midnight and is still under way', async () => {
+    await post(reception, '/v1/admin/access/clock/out');
+    // Began half an hour before today's midnight in Kolkata (the seeded branches' zone), so
+    // always on yesterday's date whatever hour this runs, and has not ended.
+    const istMidnight = now() - ((now() + 330 * MINUTE) % DAY);
+    const startsAt = istMidnight - 30 * MINUTE;
+    const shiftId = id('sft');
+    db.insert(schema.shifts)
+      .values({ id: shiftId, tenantId: TENANT, branchId: KOR, staffId: receptionStaffId(), startsAt, endsAt: now() + HOUR, role: 'reception', state: 'planned', coveredByStaffId: null, note: null, createdAt: now() })
+      .run();
+    const mine = await json<Mine>(await post(reception, '/v1/admin/access/clock/in', { branchId: KOR }));
+    expect(mine.open).toMatchObject({ branchId: KOR, shiftId });
+    await post(reception, '/v1/admin/access/clock/out');
+    expect(db.select().from(schema.shifts).where(eq(schema.shifts.id, shiftId)).get()!.state).toBe('completed');
+  });
+
   it('refuses a second open entry at another branch', async () => {
     await post(trainer, '/v1/admin/access/clock/out');
     expect((await post(trainer, '/v1/admin/access/clock/in', { branchId: KOR })).status).toBe(200);
