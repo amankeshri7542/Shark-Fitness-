@@ -252,6 +252,43 @@ describe('follow-up pool', () => {
     expect((await post(reefOwner, `/v1/admin/leads/${leadId}/claim`)).status).toBe(404);
   });
 
+  it('needs lead.assign to give a lead to someone else or clear its owner through the edit route (K-58)', async () => {
+    const staff = db
+      .select({ id: schema.staff.id, email: schema.users.email })
+      .from(schema.staff)
+      .innerJoin(schema.users, eq(schema.users.id, schema.staff.userId))
+      .where(eq(schema.staff.tenantId, TENANT))
+      .all();
+    const receptionStaff = staff.find((s) => s.email === 'reception@sharkfitness.in')!;
+    const managerStaff = staff.find((s) => s.email === 'manager@sharkfitness.in')!;
+
+    // Reception (lead.manage, not lead.assign): taking a lead, leaving the owner as it is, editing other fields.
+    const leadId = await unownedLead();
+    expect((await send(reception, 'PATCH', `/v1/admin/leads/${leadId}`, { ownerId: receptionStaff.id })).status).toBe(200);
+    expect(leadRow(leadId).ownerId).toBe(receptionStaff.id);
+    expect((await send(reception, 'PATCH', `/v1/admin/leads/${leadId}`, { ownerId: receptionStaff.id, nextActionLabel: 'Call back' })).status).toBe(200);
+    expect((await send(reception, 'PATCH', `/v1/admin/leads/${leadId}`, { nextActionLabel: 'Call again' })).status).toBe(200);
+    expect(leadRow(leadId).nextActionLabel).toBe('Call again');
+
+    // …but not handing it to someone else or leaving it with nobody; nothing changes.
+    const toOther = await send(reception, 'PATCH', `/v1/admin/leads/${leadId}`, { ownerId: managerStaff.id, nextActionLabel: 'Sneaky' });
+    expect(await refusal(toOther)).toMatchObject({ status: 403, code: 'LEAD_ASSIGN_REQUIRED' });
+    expect(await refusal(await send(reception, 'PATCH', `/v1/admin/leads/${leadId}`, { ownerId: null }))).toMatchObject({ status: 403, code: 'LEAD_ASSIGN_REQUIRED' });
+    expect(leadRow(leadId)).toMatchObject({ ownerId: receptionStaff.id, nextActionLabel: 'Call again' });
+
+    // An unowned lead left unowned is no change.
+    const unowned = await unownedLead();
+    expect((await send(reception, 'PATCH', `/v1/admin/leads/${unowned}`, { ownerId: null, nextActionLabel: 'Still nobody' })).status).toBe(200);
+    expect((await send(reception, 'PATCH', `/v1/admin/leads/${unowned}`, { ownerId: managerStaff.id })).status).toBe(403);
+    expect(leadRow(unowned).ownerId).toBeNull();
+
+    // A manager (lead.assign) may do both.
+    expect((await send(manager, 'PATCH', `/v1/admin/leads/${leadId}`, { ownerId: managerStaff.id })).status).toBe(200);
+    expect(leadRow(leadId).ownerId).toBe(managerStaff.id);
+    expect((await send(manager, 'PATCH', `/v1/admin/leads/${leadId}`, { ownerId: null })).status).toBe(200);
+    expect(leadRow(leadId).ownerId).toBeNull();
+  });
+
   it('follows the owner-set hours per stage, and only the owner may set them', async () => {
     const before = await json<LeadSlaPolicyView>(await get(reception, '/v1/admin/leads/sla-policy'));
     expect(before.slaHoursByStage).toBeNull();

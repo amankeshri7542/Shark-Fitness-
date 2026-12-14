@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { and, desc, eq, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { can } from '@shark/domain';
 import { validate, queryFlag } from '../../middleware/validate.js';
 import { AssignLeadBody, channels, LeadSlaHoursBody, LeadSource, LeadStage, LinkLeadMemberBody, StaffLeadSource } from '@shark/contracts';
 import { db, schema, transact } from '../../db/client.js';
@@ -556,6 +557,17 @@ leadsRoutes.patch('/:leadId', validate('json', EditBody), (c) => {
   const body = c.req.valid('json');
 
   const lead = loadLeadInScope(ctx, leadId);
+
+  // K-58: handing a lead to someone else, or leaving it with nobody, is
+  // assigning, which needs `lead.assign` as on POST /:leadId/assign. Taking it
+  // yourself, or leaving the owner as it is, needs only `lead.manage`.
+  if (body.ownerId !== undefined && body.ownerId !== lead.ownerId && (body.ownerId === null || body.ownerId !== ctx.staffId)) {
+    if (!can(ctx.role, 'lead.assign')) {
+      throw new AppError('FORBIDDEN', 'Your role can take a lead yourself but cannot give it to someone else or leave it unowned.', {
+        details: { code: 'LEAD_ASSIGN_REQUIRED' },
+      });
+    }
+  }
 
   if (body.ownerId) assertValidOwner(ctx.tenantId, body.ownerId, lead.branchId);
 

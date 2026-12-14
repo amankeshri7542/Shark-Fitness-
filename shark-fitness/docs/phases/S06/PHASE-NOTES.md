@@ -36,6 +36,7 @@ when staff press "Make a code".
 | `GET /v1/admin/leads/pool?branchId` | `lead.view` | `{serverNow, items, total, canAssign}`: open, unowned leads in scope, soonest due first |
 | `POST /v1/admin/leads/:leadId/claim` | `lead.manage` | `{leadId, ownerId}`; 412 `NOT_STAFF`; 409 `LEAD_CLOSED`, `LEAD_ALREADY_YOURS`, `LEAD_ALREADY_CLAIMED` (a conditional update: one claim wins) |
 | `POST /v1/admin/leads/:leadId/assign` `{ownerId}` | `lead.assign` | `{leadId, ownerId}`; 422 an owner who cannot work that branch |
+| `PATCH /v1/admin/leads/:leadId` `{ownerId}` (changed) | `lead.manage`; `lead.assign` to give the lead to someone else or clear its owner | `{ok}`; 403 `LEAD_ASSIGN_REQUIRED` |
 | `GET` / `PUT /v1/admin/leads/sla-policy` `{slaHoursByStage}` | `lead.view` / `settings.manage` | `LeadSlaPolicyView`; 422 hours outside 1–720 or a closed stage |
 | `GET /v1/admin/renewals?within=7\|15\|30&branchId` | `lead.view` | `{within, today, items}` with risk, reasons, last call; dues only with `billing.view` |
 | `GET /v1/admin/renewals/lapsed?days=30\|60\|90&branchId` | `lead.view` | `{days, today, items}` with any open win-back lead |
@@ -89,8 +90,11 @@ The bounds (1–720 hours, 1–100 credits, 1–730 days) are input validation, 
 - **Win-back** is a lead with source `win_back` tied to the member; converting it marks it won against that member and
   enrols nobody. Opening one twice returns the open one.
 - **Pool** due times use the same rule as the board and the task generator. Countdowns run from `serverNow`.
-  `PATCH /leads/:id {ownerId}` with `lead.manage` still changes the owner as before; `lead.assign` guards the new
-  assign route only (K-58).
+  `PATCH /leads/:id {ownerId}` (K-58, closed): taking the lead yourself or sending the owner unchanged needs only
+  `lead.manage`; giving it to someone else or clearing the owner needs `lead.assign` (403 `LEAD_ASSIGN_REQUIRED`,
+  nothing changed), the same as `POST /:leadId/assign`. The console has no form that sends this PATCH (owners change
+  through the pool's Assign and Claim), so there is no console 403 to handle. Creating a lead in someone else's name is
+  unchanged (K-60).
 - **Staff lead create** no longer accepts `website` (the public site's) or `win_back` (the renewal desk's); the list
   filter accepts every source. This fixes the mismatch where the filter allowed `website` and create did not say so.
 - **Referral reward** is credits on the referrer's credit ledger (class or PT), never money; one grant per referral.
@@ -110,7 +114,7 @@ The bounds (1–720 hours, 1–100 credits, 1–730 days) are input validation, 
 
 ### Tests
 
-- API: `s06-crm-pipeline.integration.test.ts` (17: link refusals, cross-gym and cross-branch members, wrong role,
+- API: `s06-crm-pipeline.integration.test.ts` (18, with the K-58 edit-route owner rule: link refusals, cross-gym and cross-branch members, wrong role,
   licence off; convert origin and converting twice; pool countdown, two claims at once, assign permissions, SLA hours;
   renewal windows, scope, call log, lapsed, win-back idempotent and converting without enrolling; referral code
   idempotent and keeping a code shared before S06; desk and website referrals, self-referral, conversion; approve with the rule off, two approvals at once
