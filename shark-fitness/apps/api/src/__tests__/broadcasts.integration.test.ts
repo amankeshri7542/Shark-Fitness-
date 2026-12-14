@@ -200,7 +200,8 @@ describe('owner approval above the threshold', () => {
     } finally {
       await setEngagement({ broadcastApprovalThreshold: 100_000 });
     }
-  });
+    // A step-up (password hash) and three sends: over 5 s on a busy CI runner (PR #42).
+  }, 20_000);
 
   it('needs a fresh re-authentication to raise the approval threshold, not to lower it', async () => {
     const ownerId = userIdFor('owner@sharkfitness.in');
