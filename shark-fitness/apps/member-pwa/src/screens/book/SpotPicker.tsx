@@ -6,7 +6,9 @@ import { Button, Display, cx } from '../../ui/primitives';
 export interface ClassSpot {
   id: string;
   label: string;
+  /** From 0. */
   row: number;
+  /** From 0. */
   col: number;
   taken: boolean;
 }
@@ -72,7 +74,8 @@ export function SpotSheet({ name, time, spots, busy, onConfirm, onClose }: {
             {spots.spots.map((spot) => (
               <label
                 key={spot.id}
-                style={{ gridRow: spot.row, gridColumn: spot.col }}
+                // Rows and columns count from 0 on the wire; CSS grid lines from 1.
+                style={{ gridRow: spot.row + 1, gridColumn: spot.col + 1 }}
                 className={cx(
                   'relative flex min-h-11 min-w-11 items-center justify-center border font-utility text-[13px] font-semibold',
                   spot.taken

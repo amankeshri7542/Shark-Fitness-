@@ -39,10 +39,10 @@ const spots = {
   rows: 2,
   cols: 2,
   spots: [
-    { id: 'A1', label: 'A1', row: 1, col: 1, taken: true },
-    { id: 'A2', label: 'A2', row: 1, col: 2, taken: false },
-    { id: 'B1', label: 'B1', row: 2, col: 1, taken: true },
-    { id: 'B2', label: 'B2', row: 2, col: 2, taken: false },
+    { id: 'A1', label: 'A1', row: 0, col: 0, taken: true },
+    { id: 'A2', label: 'A2', row: 0, col: 1, taken: false },
+    { id: 'B1', label: 'B1', row: 1, col: 0, taken: true },
+    { id: 'B2', label: 'B2', row: 1, col: 1, taken: false },
   ],
 };
 
