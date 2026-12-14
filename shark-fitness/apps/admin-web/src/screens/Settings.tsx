@@ -13,6 +13,8 @@ import Privacy from './settings/Privacy';
 import Setup from './settings/Setup';
 import Security from './settings/Security';
 import Integrations from './settings/Integrations';
+import BillingSettings from './settings/BillingSettings';
+import BillingPolicies from './settings/BillingPolicies';
 
 /* ============================================================================
    Settings — tenant, branches and policy (PF-TEN).
@@ -37,6 +39,9 @@ const TABS = [
   { key: 'privacy', label: 'Privacy' },
   { key: 'security', label: 'Security' },
   { key: 'integrations', label: 'Integrations' },
+  // S04: payment reminders, and (round 2) branch settlement and test-mode
+  // autopay; the label comes from the catalogue (settings.tabs.billing).
+  { key: 'billing', label: null },
   { key: 'setup', label: 'Setup' },
 ] as const;
 
@@ -45,7 +50,8 @@ export type SettingsTab = (typeof TABS)[number]['key'];
 export default function SettingsScreen() {
   const canManage = usePermission('settings.manage');
   const t = useT();
-  const labelOf = (item: (typeof TABS)[number]): string => item.label ?? t('settings.tabs.regions');
+  const labelOf = (item: (typeof TABS)[number]): string =>
+    item.label ?? (item.key === 'billing' ? t('settings.tabs.billing') : t('settings.tabs.regions'));
   const { tab } = useSearch({ from: '/console/settings' });
   const navigate = useNavigate({ from: '/settings' });
 
@@ -99,6 +105,12 @@ export default function SettingsScreen() {
       {tab === 'privacy' ? <Privacy canManage={canManage} /> : null}
       {tab === 'security' ? <Security canManage={canManage} /> : null}
       {tab === 'integrations' ? <Integrations canManage={canManage} /> : null}
+      {tab === 'billing' ? (
+        <>
+          <BillingSettings canManage={canManage} />
+          <BillingPolicies canManage={canManage} />
+        </>
+      ) : null}
       {tab === 'setup' ? <Setup canManage={canManage} /> : null}
     </Page>
   );

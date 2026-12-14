@@ -12,7 +12,7 @@ vi.mock('../../lib/api', async (importOriginal) => {
 
 import SettingsScreen from '../Settings';
 
-const TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'setup'];
+const TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'billing', 'setup'];
 const screens = [
   {
     path: '/settings',
@@ -127,5 +127,20 @@ describe('Settings', () => {
     await userEvent.click(await screen.findByRole('tab', { name: 'Regions' }));
     await waitFor(() => expect(router.state.location.search).toMatchObject({ tab: 'regions' }));
     expect(await screen.findByText('No regions yet')).toBeInTheDocument();
+  });
+
+  it('opens the Billing tab with the payment reminder schedule (S04)', async () => {
+    respond();
+    const base = api.getMockImplementation()!;
+    api.mockImplementation((path: string, options?: unknown) => {
+      if (path === '/admin/billing/dunning-schedule') {
+        return Promise.resolve({ offsetsDays: [0, 3, 7, 14], source: 'default', defaultOffsetsDays: [0, 3, 7, 14], maxSteps: 6, maxOffsetDays: 60, openCases: 0 });
+      }
+      return base(path, options);
+    });
+    const { router } = renderScreen('/settings', screens);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Billing' }));
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ tab: 'billing' }));
+    expect(await screen.findByText('Payment reminders')).toBeInTheDocument();
   });
 });

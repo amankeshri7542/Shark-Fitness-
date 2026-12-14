@@ -125,6 +125,8 @@ const DECISION_LABEL: Record<string, string> = {
   denied_token_expired: 'Code expired',
   denied_token_replayed: 'Code reused',
   denied_wrong_tenant: 'Pass from another gym',
+  denied_network_visits_used: 'Visits at other branches used up',
+  denied_weekly_visit_limit: 'Weekly visit limit reached',
 };
 
 export default function FloorScreen() {

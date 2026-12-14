@@ -16,6 +16,8 @@ import { generateTasks } from '../services/tasks.js';
 import { expireChallengeInvitations } from '../services/engagement-admin.js';
 import { extendActiveSeries } from '../services/schedule-series.js';
 import { runDueDunning } from '../services/dunning.js';
+import { runAutopay } from '../services/autopay.js';
+import { startDuePauses } from '../services/membership-pauses.js';
 import { reconcilePayments } from '../services/payments/reconciliation.js';
 import { deliverDuePushes } from '../services/notifications.js';
 import { pushConfigured } from '../services/push.js';
@@ -216,6 +218,16 @@ function advanceDunning(): JobSummary {
   return safeSummary(result);
 }
 
+/** Autopay renewals (test mode). Claims each debit before it is bought and
+ *  keys the provider by the debit, so overlapping ticks cannot charge twice. */
+async function renewByAutopay(): Promise<JobSummary> {
+  const result = await runAutopay();
+  if (result.notified + result.debited + result.failed + result.skipped + result.errors > 0) {
+    log('info', 'scheduler_autopay_completed', { ...result });
+  }
+  return safeSummary(result);
+}
+
 /** Roll every active recurring class forward to the horizon.
  *
  *  Idempotent by construction — occurrence identity is a unique index — so a
@@ -260,11 +272,17 @@ const JOBS: Job[] = [
   { name: 'deliver-push-queue', everyMs: MINUTE, run: sweepPushQueue },
   { name: 'run-automations', everyMs: HOUR, run: runAutomations },
   { name: 'expire-memberships', everyMs: 6 * HOUR, run: expireMemberships },
+  // A pause chosen "from" a day starts at that branch's midnight; a quarter hour late at most.
+  { name: 'start-scheduled-pauses', everyMs: 15 * MINUTE, run: () => ({ pausesStarted: startDuePauses() }) },
   { name: 'roll-up-metrics', everyMs: 6 * HOUR, run: rollUpMetrics },
   { name: 'close-stale-check-ins', everyMs: 30 * MINUTE, run: closeStaleCheckIns },
   { name: 'expire-waitlist-offers', everyMs: MINUTE, run: expireWaitlistOffers },
   { name: 'release-expired-holds', everyMs: MINUTE, run: releaseExpiredHolds },
   { name: 'run-dunning', everyMs: 15 * MINUTE, run: advanceDunning },
+  /* UPI autopay, test mode only (S04 round 2, ADR 0007): the pre-debit notice
+     a day ahead, then the renewal debit through the mock provider. A no-op
+     unless a gym turned autopay on, and in production (no mandate provider). */
+  { name: 'run-autopay', everyMs: 15 * MINUTE, run: renewByAutopay },
   { name: 'extend-class-series', everyMs: 6 * HOUR, run: extendSeriesHorizon },
   { name: 'prune-operational-data', everyMs: DAY, run: pruneOperationalRows },
   { name: 'reconcile-payments', everyMs: 6 * HOUR, run: reconcileProviderPayments },

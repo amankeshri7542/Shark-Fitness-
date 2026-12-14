@@ -1,4 +1,6 @@
 import { reconcileMembershipDates } from '../../services/membership-dates.js';
+import { assertNotDependent } from '../../services/family-links.js';
+import { reservedPauseDays } from '../../services/membership-pauses.js';
 import { Hono } from 'hono';
 import { and, desc, eq, exists, gte, inArray, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -573,12 +575,15 @@ membersRoutes.post('/:memberId/freeze', validate('json', FreezeBody), (c) => {
     )
     .get();
   if (!membership) throw notFound('An active membership');
+  // A family dependent's membership follows the payer's dates (S04 round 2).
+  assertNotDependent(membership, 'be frozen');
 
   const rules = membership.productSnapshot.freeze;
   const outcome = applyFreeze({
     endsOn: membership.endsOn,
     freezeDays: days,
-    daysUsed: membership.freezeDaysUsed,
+    // Days a scheduled pause holds are spoken for (S04 pause wallet).
+    daysUsed: membership.freezeDaysUsed + reservedPauseDays(ctx.tenantId, membership.id),
     maxDaysPerTerm: rules.maxDaysPerTerm,
     minDaysPerFreeze: rules.minDaysPerFreeze,
     extendsExpiry: rules.extendsExpiry,
@@ -671,6 +676,8 @@ membersRoutes.post('/:memberId/unfreeze', validate('json', z.object({ reason: z.
     )
     .get();
   if (!membership) throw notFound('A frozen membership');
+  // A family dependent's membership follows the payer's dates (S04 round 2).
+  assertNotDependent(membership, 'be unfrozen');
 
   transact(() => {
     db.update(schema.memberships)

@@ -49,6 +49,25 @@ export type MemberProfile = z.infer<typeof MemberProfile>;
 
 /* — Catalogue ——————————————————————————————————————————————— */
 
+/**
+ * Where a plan lets a member in (S04), separate from where it is sold
+ * (`allBranches`/`branchIds`). Optional so every plan and purchase stored
+ * before S04 stays valid; absent means home branch only, as before.
+ */
+export const NetworkPeriod = z.enum(['week', 'month']);
+export type NetworkPeriod = z.infer<typeof NetworkPeriod>;
+
+export const NetworkAccess = z.object({
+  /** `home`: home branch only; `listed`: home plus `branchIds`; `all`: every branch of the gym. */
+  mode: z.enum(['home', 'listed', 'all']),
+  branchIds: z.array(Id).max(200),
+  /** Visits allowed at any other branch per period. Null: none. */
+  visitsElsewhere: z
+    .object({ visits: z.number().int().min(1).max(100), period: NetworkPeriod })
+    .nullable(),
+});
+export type NetworkAccess = z.infer<typeof NetworkAccess>;
+
 export const AccessRules = z.object({
   allBranches: z.boolean(),
   branchIds: z.array(Id),
@@ -59,6 +78,7 @@ export const AccessRules = z.object({
   guestPassesPerMonth: z.number().int(),
   classPriorityTier: z.number().int(),
   bookingWindowHours: z.number().int(),
+  network: NetworkAccess.optional(),
 });
 export type AccessRules = z.infer<typeof AccessRules>;
 
@@ -71,6 +91,63 @@ export const FreezeRules = z.object({
   feeMinor: Money,
 });
 export type FreezeRules = z.infer<typeof FreezeRules>;
+
+/**
+ * Moving a membership (S04, PRD-v3 §5 "Transfer"). Every number is the gym
+ * owner's decision (PRD-v3 §13); the defaults allow nothing and charge nothing.
+ * Read through `transferRulesOf` in @shark/domain, which supplies the defaults
+ * for a membership bought before these rules existed.
+ */
+export const BranchTransferRules = z.object({
+  /** May the member's home branch change during a term? */
+  allowed: z.boolean(),
+  /** How many branch transfers one term allows. */
+  maxPerTerm: z.number().int().min(0),
+  /** Whole days that must pass between two transfers of one term. */
+  minGapDays: z.number().int().min(0),
+  /** Charged (plus tax at the plan's rate) on every transfer. */
+  feeMinor: Money.min(0),
+});
+export type BranchTransferRules = z.infer<typeof BranchTransferRules>;
+
+export const PersonTransferRules = z.object({
+  /** May staff give the rest of this membership to another person? */
+  allowed: z.boolean(),
+  /** Charged to the member giving the membership away. */
+  feeMinor: Money.min(0),
+});
+export type PersonTransferRules = z.infer<typeof PersonTransferRules>;
+
+export const TransferRules = z.object({
+  branch: BranchTransferRules,
+  person: PersonTransferRules,
+});
+export type TransferRules = z.infer<typeof TransferRules>;
+
+/** Changing plan mid-term (S04). Read from the plan being left. */
+export const PlanChangeRules = z.object({
+  /** To a plan whose remaining term costs at least as much. */
+  upgradeAllowed: z.boolean(),
+  /** To a cheaper plan; the difference is a GST credit note, never cash. */
+  downgradeAllowed: z.boolean(),
+});
+export type PlanChangeRules = z.infer<typeof PlanChangeRules>;
+
+/**
+ * Family and couple plans (S04, PRD-v3 §5 "family/couple plans: shared
+ * billing, separate passes"). The payer's membership is the primary; staff
+ * link up to `maxMembers - 1` other members of the gym to it, and each gets a
+ * linked membership that shares the primary's dates. How many people a plan
+ * covers, and its price, are the owner's decisions (PRD-v3 §13): the default
+ * covers the payer alone. The plan's own price is the family price; linking
+ * a dependent charges nothing more. 20 is a technical bound, not a business one.
+ */
+export const FamilyRules = z.object({
+  allowed: z.boolean(),
+  /** People one membership covers, the payer included. */
+  maxMembers: z.number().int().min(1).max(20),
+});
+export type FamilyRules = z.infer<typeof FamilyRules>;
 
 export const CancellationPolicy = z.object({
   noticeDays: z.number().int(),
@@ -97,6 +174,11 @@ export const Product = z.object({
   access: AccessRules,
   freeze: FreezeRules,
   cancellation: CancellationPolicy,
+  /** Absent on terms bought before S04: read as "nothing allowed". */
+  transfer: TransferRules.optional(),
+  planChange: PlanChangeRules.optional(),
+  /** Absent on terms bought before S04 round 2: read as "the payer alone". */
+  family: FamilyRules.optional(),
   eligibility: z.object({
     minAge: z.number().int().nullable(),
     maxAge: z.number().int().nullable(),

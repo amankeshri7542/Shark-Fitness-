@@ -94,18 +94,26 @@ export interface DunningStep {
   createsStaffTask: boolean;
 }
 
-export function dunningPlan(preferredChannels: string[]): DunningStep[] {
+/**
+ * The steps of one dunning case. `offsetsDays` is the owner's schedule in
+ * force when the case opened (dues.ts `dunningScheduleAt`); it defaults to the
+ * shipped [0, 3, 7, 14]. The last step hands the debt to staff.
+ */
+export function dunningPlan(
+  preferredChannels: string[],
+  offsetsDays: readonly number[] = DUNNING_OFFSETS_DAYS,
+): DunningStep[] {
   const pick = (i: number): DunningStep['channel'] => {
     const allowed = preferredChannels.filter((c) =>
       ['email', 'sms', 'in_app', 'whatsapp'].includes(c),
     ) as DunningStep['channel'][];
     return allowed[i % Math.max(1, allowed.length)] ?? 'in_app';
   };
-  return DUNNING_OFFSETS_DAYS.map((offsetDays, i) => ({
+  return offsetsDays.map((offsetDays, i) => ({
     attempt: i + 1,
     offsetDays,
     channel: pick(i),
-    createsStaffTask: i === DUNNING_OFFSETS_DAYS.length - 1,
+    createsStaffTask: i === offsetsDays.length - 1,
   }));
 }
 

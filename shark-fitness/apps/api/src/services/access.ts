@@ -14,6 +14,8 @@ import { verifyPassToken } from '../lib/pass-token.js';
 import { HOUR, localMinutes, now } from '../lib/time.js';
 import { emitIntegrationEvent } from './integration-events.js';
 import { assertLicensed } from './licences.js';
+import { networkFacts, networkVisitsSummary } from './access-network.js';
+import { recordSettlementEntry } from './settlement.js';
 
 export interface ScanActor {
   requestId: string;
@@ -44,6 +46,10 @@ export interface ScanResult {
   message: string | null;
   resolution: { kind: string; amountMinor: number | null; invoiceId: string | null; message: string } | null;
   graceEndsOn: string | null;
+  /** S04: why a grant was given (home, listed, all branches, a staff grant, a visit elsewhere). */
+  basis: string | null;
+  /** S04: the plan's visits elsewhere this period, when this scan used one or was refused for them. */
+  networkVisits: { used: number; allowed: number; period: 'week' | 'month' } | null;
 }
 
 /**
@@ -227,6 +233,10 @@ function decideScan(
     .orderBy(desc(schema.checkIns.enteredAt))
     .get();
 
+  // Plan network rules and visit caps (S04): which branches the plan opens,
+  // the visits elsewhere used this period and the visits this week.
+  const network = networkFacts(tenantId, member, extraBranches, membership?.productSnapshot.access, now());
+
   // Branch-resolved, not tenant-wide. Door hardware differs by site, and the
   // settings screen lets a branch override both of these (PF-TEN-003).
   const hours = openWindow(branch, now());
@@ -286,6 +296,8 @@ function decideScan(
       message: 'Already checked in.',
       resolution: null,
       graceEndsOn: membership?.graceEndsOn ?? null,
+      basis: null,
+      networkVisits: null,
     };
   }
 
@@ -313,6 +325,8 @@ function decideScan(
         secondsSinceLastCheckIn: lastCheckIn ? Math.round((now() - lastCheckIn.enteredAt) / 1000) : null,
         antiPassbackSeconds: Number(antiPassbackSeconds),
         alreadyInside: Boolean(openSession),
+        network: { member: network.member, rules: network.rules, visitsElsewhereUsed: network.visitsElsewhereUsed },
+        weeklyVisits: network.weeklyVisits,
       });
 
   const checkInId = id('chk');
@@ -362,6 +376,18 @@ function decideScan(
         visitNumber,
       })
       .run();
+
+    if (outcome.granted) {
+      recordSettlementEntry({
+        tenantId,
+        checkInId,
+        memberId,
+        homeBranchId: member.homeBranchId,
+        branchId: branch.id,
+        basis: 'basis' in outcome ? outcome.basis : null,
+        enteredAt: now(),
+      });
+    }
   });
 
   const auditCtx: RequestContext = staff ?? readerContext(input.actor, tenantId, branch.id);
@@ -373,6 +399,11 @@ function decideScan(
     entityLabel: member.memberNo,
     reason: outcome.granted ? null : outcome.decision,
     branchId: branch.id,
+    after: {
+      decision: outcome.decision,
+      basis: outcome.granted && 'basis' in outcome ? (outcome.basis ?? null) : null,
+      networkVisits: networkVisitsSummary(network, outcome),
+    },
   });
 
   emit({
@@ -429,6 +460,8 @@ function decideScan(
           }
         : null,
     graceEndsOn: membership?.graceEndsOn ?? null,
+    basis: outcome.granted ? (('basis' in outcome ? outcome.basis : undefined) ?? null) : null,
+    networkVisits: networkVisitsSummary(network, outcome),
   };
 }
 
@@ -452,6 +485,8 @@ function deniedToken(decision: 'denied_token_invalid' | 'denied_branch_not_permi
     message: DENIAL_COPY[decision],
     resolution: null,
     graceEndsOn: null,
+    basis: null,
+    networkVisits: null,
   };
 }
 

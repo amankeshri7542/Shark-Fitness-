@@ -183,6 +183,7 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'automationId', schema.automations],
   [/./, 'invoiceId', schema.invoices],
   [/./, 'memberId', schema.members],
+  [/./, 'dependentMemberId', schema.members],
   [/./, 'paymentId', schema.payments],
   [/./, 'exceptionId', schema.paymentReconciliationExceptions],
   [/./, 'broadcastId', schema.broadcasts],

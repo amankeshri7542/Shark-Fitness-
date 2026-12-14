@@ -790,51 +790,86 @@ export function releaseBooking(ctx: RequestContext, bookingId: string, reason: s
     session.cancelDeadlineAt === null ? null : new Date(session.cancelDeadlineAt),
   );
 
-  const promoted = transact(() => {
-    db.update(schema.bookings)
-      .set({ state: outcome.state, cancelledAt: atMs })
-      .where(eq(schema.bookings.id, booking.id))
-      .run();
-
-    db.update(schema.classSessions)
-      .set({
-        booked: sql`max(0, ${schema.classSessions.booked} - 1)`,
-        updatedAt: atMs,
-        version: sql`${schema.classSessions.version} + 1`,
-      })
-      .where(eq(schema.classSessions.id, session.id))
-      .run();
-
-    if (outcome.refundCredit) restoreBookingCredits(ctx.tenantId, booking, 'Booking cancelled at the desk', atMs);
-
-    audit(ctx, {
-      action: outcome.state === 'late_cancelled' ? 'booking.late_cancelled' : 'booking.cancelled',
-      entityType: 'booking',
-      entityId: booking.id,
-      reason,
-      branchId: session.branchId,
-      before: { state: booking.state },
-      after: { state: outcome.state, byStaff: true },
-    });
-
-    emit({
-      tenantId: ctx.tenantId,
-      branchId: session.branchId,
-      channel: channels.branch(session.branchId),
-      topic: 'booking.cancelled',
-      payload: { bookingId: booking.id, sessionId: session.id, memberId: booking.memberId, state: outcome.state },
-    });
-    emitIntegrationEvent({
-      tenantId: ctx.tenantId,
-      branchId: session.branchId,
-      type: 'class.cancelled',
-      data: { bookingId: booking.id, classSessionId: session.id, memberId: booking.memberId, cancelledBy: 'staff', lateCancel: outcome.state === 'late_cancelled' },
-    });
-
-    return offerFreedSeats(ctx, session.id, atMs)[0] ?? null;
-  });
+  const promoted = transact(() =>
+    closeLiveBooking(ctx, { booking, session, state: outcome.state, refundCredit: outcome.refundCredit, reason, creditReason: 'Booking cancelled at the desk', cancelledBy: 'staff', atMs }),
+  );
 
   return { state: outcome.state, creditsReturned: outcome.refundCredit ? booking.creditsUsed : 0, promoted };
+}
+
+/**
+ * A seat the member gives up through no choice at the class itself: a pause
+ * that starts before it (S04), a membership that moves on. Never a late
+ * cancellation, so credits always go back; the freed seat goes to the
+ * waitlist through the same path as any other release. Call inside the
+ * transaction that made the change.
+ */
+export function releaseBookingWithoutFault(
+  ctx: RequestContext,
+  booking: typeof schema.bookings.$inferSelect,
+  session: typeof schema.classSessions.$inferSelect,
+  reason: string,
+  atMs: number,
+) {
+  if (!LIVE_BOOKING_STATES.includes(booking.state as 'confirmed')) return null;
+  return closeLiveBooking(ctx, { booking, session, state: 'cancelled', refundCredit: true, reason, creditReason: reason, cancelledBy: 'system', atMs });
+}
+
+function closeLiveBooking(
+  ctx: RequestContext,
+  input: {
+    booking: typeof schema.bookings.$inferSelect;
+    session: typeof schema.classSessions.$inferSelect;
+    state: 'cancelled' | 'late_cancelled';
+    refundCredit: boolean;
+    reason: string | null;
+    creditReason: string;
+    cancelledBy: 'staff' | 'system';
+    atMs: number;
+  },
+) {
+  const { booking, session, atMs } = input;
+  db.update(schema.bookings)
+    .set({ state: input.state, cancelledAt: atMs })
+    .where(eq(schema.bookings.id, booking.id))
+    .run();
+
+  db.update(schema.classSessions)
+    .set({
+      booked: sql`max(0, ${schema.classSessions.booked} - 1)`,
+      updatedAt: atMs,
+      version: sql`${schema.classSessions.version} + 1`,
+    })
+    .where(eq(schema.classSessions.id, session.id))
+    .run();
+
+  if (input.refundCredit) restoreBookingCredits(ctx.tenantId, booking, input.creditReason, atMs);
+
+  audit(ctx, {
+    action: input.state === 'late_cancelled' ? 'booking.late_cancelled' : 'booking.cancelled',
+    entityType: 'booking',
+    entityId: booking.id,
+    reason: input.reason,
+    branchId: session.branchId,
+    before: { state: booking.state },
+    after: { state: input.state, ...(input.cancelledBy === 'staff' ? { byStaff: true } : { bySystem: true }) },
+  });
+
+  emit({
+    tenantId: ctx.tenantId,
+    branchId: session.branchId,
+    channel: channels.branch(session.branchId),
+    topic: 'booking.cancelled',
+    payload: { bookingId: booking.id, sessionId: session.id, memberId: booking.memberId, state: input.state },
+  });
+  emitIntegrationEvent({
+    tenantId: ctx.tenantId,
+    branchId: session.branchId,
+    type: 'class.cancelled',
+    data: { bookingId: booking.id, classSessionId: session.id, memberId: booking.memberId, cancelledBy: input.cancelledBy, lateCancel: input.state === 'late_cancelled' },
+  });
+
+  return offerFreedSeats(ctx, session.id, atMs)[0] ?? null;
 }
 
 /**

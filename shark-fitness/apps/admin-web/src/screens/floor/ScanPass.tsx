@@ -29,6 +29,25 @@ export interface ScanResult {
   message: string | null;
   visitNumber: number | null;
   occupancy: { inside: number; capacity: number; label: string } | null;
+  /** Why an entry was allowed (S04 network rules); absent from older servers. */
+  basis?: 'home_branch' | 'granted_branch' | 'listed_branch' | 'all_branches' | 'network_visit' | null;
+  /** The member's allowance of visits at other branches, this one included. */
+  networkVisits?: { used: number; allowed: number; period: 'week' | 'month' } | null;
+}
+
+/** Why the door opened, for the desk (S04). */
+export const SCAN_BASIS_LABEL: Record<string, string> = {
+  home_branch: 'Home branch',
+  granted_branch: 'Branch added for this member',
+  listed_branch: 'Branch included in the plan',
+  all_branches: 'Plan covers every branch',
+  network_visit: 'Visit at another branch',
+};
+
+/** "2 of 4 visits at other branches used this month", or null. */
+export function networkVisitsLine(visits: ScanResult['networkVisits']): string | null {
+  if (!visits) return null;
+  return `${visits.used} of ${visits.allowed} visits at other branches used this ${visits.period}`;
 }
 
 export const SCAN_DECISION_LABEL: Record<string, string> = {
@@ -45,6 +64,8 @@ export const SCAN_DECISION_LABEL: Record<string, string> = {
   denied_token_expired: 'Code expired',
   denied_token_replayed: 'Code already used',
   denied_wrong_tenant: 'Pass from another gym',
+  denied_network_visits_used: 'Visits at other branches used up',
+  denied_weekly_visit_limit: 'Weekly visit limit reached',
 };
 
 type CameraState = 'off' | 'starting' | 'scanning' | 'denied' | 'unavailable';
@@ -384,6 +405,12 @@ function ScanOutcome({
           </p>
           {result.outcome === 'admitted' && result.visitNumber ? (
             <p className="mt-1 text-[12px] text-foam-65">Visit {result.visitNumber}</p>
+          ) : null}
+          {result.outcome === 'admitted' && result.basis && SCAN_BASIS_LABEL[result.basis] ? (
+            <p className="mt-1 text-[12px] text-foam-65">{SCAN_BASIS_LABEL[result.basis]}</p>
+          ) : null}
+          {networkVisitsLine(result.networkVisits) ? (
+            <p className="mt-1 text-[12px] text-foam-65">{networkVisitsLine(result.networkVisits)}</p>
           ) : null}
           {result.outcome === 'denied' && result.message ? (
             <p className="mt-1 text-[12px] leading-relaxed text-foam-65">Tell the member: “{result.message}”</p>

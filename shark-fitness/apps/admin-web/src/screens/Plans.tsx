@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { AccessRules, FamilyRules, PlanChangeRules, TransferRules } from '@shark/contracts';
 import { ApiError, api } from '../lib/api';
+import { useT } from '../lib/i18n';
 import { useAdmin, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
 import { Button, Checkbox, Chip, Display, EmptyState, ErrorState, Field, Panel, PermissionState, SelectField, Skeleton, type Tone } from '../ui/console';
 import { ConfirmDialog, Modal } from '../ui/overlay';
+import { PlanRulesFields, PlanRulesSheet, defaultPlanRules, planRulesPayload, planRulesProblem } from './billing/PlanRules';
 
 interface ProductRow {
   id: string;
@@ -17,7 +20,12 @@ interface ProductRow {
   cadence: string;
   durationDays: number | null;
   credits: number | null;
-  access: { allBranches: boolean; branchIds: string[] };
+  access: AccessRules;
+  /** S04: absent on a plan saved before the rules existed, which allows nothing. */
+  transfer?: TransferRules;
+  planChange?: PlanChangeRules;
+  /** S04 round 2: absent on a plan saved before family plans, which covers one person. */
+  family?: FamilyRules;
   freeze: { allowed: boolean; maxDaysPerTerm: number };
   cancellation: { noticeDays: number; refundable: boolean; description: string };
   branchIds: string[];
@@ -35,6 +43,8 @@ export default function PlansScreen() {
   const queryClient = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
   const [retireTarget, setRetireTarget] = useState<ProductRow | null>(null);
+  const [rulesTarget, setRulesTarget] = useState<ProductRow | null>(null);
+  const t = useT();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['products'],
@@ -147,6 +157,11 @@ export default function PlansScreen() {
                   <Button variant="outline" onClick={() => duplicate.mutate(p)} disabled={duplicate.isPending}>
                     Duplicate
                   </Button>
+                  {p.kind === 'membership' && p.status !== 'retired' ? (
+                    <Button variant="outline" onClick={() => setRulesTarget(p)}>
+                      {t('planRules.edit')}
+                    </Button>
+                  ) : null}
                   {p.status !== 'retired' ? (
                     <Button variant="danger" onClick={() => setRetireTarget(p)}>
                       Retire
@@ -161,6 +176,7 @@ export default function PlansScreen() {
 
       {showCreate ? <CreateProductSheet onClose={() => setShowCreate(false)} onDone={invalidate} /> : null}
       {retireTarget ? <RetireSheet product={retireTarget} onClose={() => setRetireTarget(null)} onDone={invalidate} /> : null}
+      {rulesTarget ? <PlanRulesSheet product={rulesTarget} onClose={() => setRulesTarget(null)} onDone={invalidate} /> : null}
     </Page>
   );
 }
@@ -224,12 +240,19 @@ function CreateProductSheet({ onClose, onDone }: { onClose: () => void; onDone: 
   const [noticeDays, setNoticeDays] = useState('7');
   const [refundable, setRefundable] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
+  const [rules, setRules] = useState(defaultPlanRules);
+  const t = useT();
+  const withRules = kind === 'membership';
 
   const create = useMutation({
     mutationFn: () =>
       api<{ id: string }>('/admin/billing/products', {
         method: 'POST',
         body: {
+          // S04: only a membership carries transfer, plan-change and network rules; all off unless set.
+          ...(withRules
+            ? { transfer: planRulesPayload(rules).transfer, planChange: planRulesPayload(rules).planChange, family: planRulesPayload(rules).family }
+            : {}),
           kind,
           name: name.trim(),
           description: description.trim(),
@@ -243,10 +266,11 @@ function CreateProductSheet({ onClose, onDone }: { onClose: () => void; onDone: 
             branchIds: allBranches ? [] : branchIds,
             windowStartMin: null,
             windowEndMin: null,
-            visitsPerWeek: null,
+            visitsPerWeek: withRules ? planRulesPayload(rules).visitsPerWeek : null,
             guestPassesPerMonth: 0,
             classPriorityTier: 1,
             bookingWindowHours: 24,
+            ...(withRules ? { network: planRulesPayload(rules).network } : {}),
           },
           freeze: { allowed: freezeAllowed, maxDaysPerTerm: freezeAllowed ? Number(maxFreezeDays || 0) : 0, minDaysPerFreeze: 1, extendsExpiry: true, feeMinor: 0 },
           cancellation: { noticeDays: Number(noticeDays || 0), commitmentMonths: 0, earlyExitFeeMinor: 0, refundable, description: refundable ? 'Refundable per policy.' : 'Non-refundable once purchased.' },
@@ -265,6 +289,8 @@ function CreateProductSheet({ onClose, onDone }: { onClose: () => void; onDone: 
     if (!name.trim()) return setFieldError('Name is required.');
     if (!priceMajor.trim() || Number(priceMajor) < 0) return setFieldError('Set a price of 0 or more.');
     if (!allBranches && branchIds.length === 0) return setFieldError('Choose at least one branch, or allow all branches.');
+    const rulesProblem = withRules ? planRulesProblem(t, rules) : null;
+    if (rulesProblem) return setFieldError(rulesProblem);
     create.mutate();
   };
 
@@ -341,9 +367,11 @@ function CreateProductSheet({ onClose, onDone }: { onClose: () => void; onDone: 
             </div>
           </div>
 
+          {withRules ? <PlanRulesFields draft={rules} onChange={setRules} /> : null}
+
           {fieldError ? (
             <Panel tone="bad">
-              <p className="px-3 py-2.5 text-[12px] leading-relaxed">{fieldError}</p>
+              <p role="alert" className="px-3 py-2.5 text-[12px] leading-relaxed">{fieldError}</p>
             </Panel>
           ) : null}
           {apiErrorMessage ? (

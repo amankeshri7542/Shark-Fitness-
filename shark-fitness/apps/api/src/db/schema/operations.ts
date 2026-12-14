@@ -35,6 +35,47 @@ export const invoices = sqliteTable(
   }),
 );
 
+/**
+ * GST credit notes (S04, CGST Act s.34). Issued when a downgrade or a cheaper
+ * branch plan lowers the value of a supply already invoiced. Frozen at issue
+ * like `invoice_tax_documents`: the figures, the original invoice and the
+ * supplier's GSTIN are written once and the triggers in migration 0028 refuse
+ * every update and delete. Numbered in their own series per gym and financial
+ * year (`CN/2026-27/00001`). A credit note is never a cash refund: money goes
+ * back only through the refund flow, by a person who chooses to.
+ */
+export const creditNotes = sqliteTable(
+  'credit_notes',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    branchId: text('branch_id').notNull(),
+    memberId: text('member_id').notNull(),
+    /** The invoice whose taxable value this note reduces. */
+    invoiceId: text('invoice_id').notNull(),
+    membershipId: text('membership_id'),
+    number: text('number').notNull(),
+    /** gst_credit_note | credit_note */
+    kind: text('kind').notNull(),
+    issuedOn: text('issued_on').notNull(),
+    currency: text('currency').notNull().default('INR'),
+    taxableMinor: integer('taxable_minor').notNull(),
+    taxRateBp: integer('tax_rate_bp').notNull(),
+    taxMinor: integer('tax_minor').notNull(),
+    totalMinor: integer('total_minor').notNull(),
+    reason: text('reason').notNull(),
+    /** Supplier, place of supply, the original invoice and the tax split, as issued. */
+    document: text('document', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    issuedById: text('issued_by_id'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => ({
+    numberUq: uniqueIndex('credit_notes_number_uq').on(t.tenantId, t.number),
+    byMember: index('credit_notes_member_idx').on(t.tenantId, t.memberId),
+    byInvoice: index('credit_notes_invoice_idx').on(t.tenantId, t.invoiceId),
+  }),
+);
+
 /** Immutable once the invoice leaves draft. Corrections are credit notes. */
 export const invoiceLines = sqliteTable(
   'invoice_lines',
@@ -247,6 +288,39 @@ export const checkIns = sqliteTable(
     byBranchTime: index('checkins_branch_time_idx').on(t.branchId, t.enteredAt),
     byMember: index('checkins_member_idx').on(t.memberId, t.enteredAt),
     openSessions: index('checkins_open_idx').on(t.branchId, t.exitedAt),
+  }),
+);
+
+/**
+ * Cross-branch settlement ledger (S04 round 2). One row per admitted visit at
+ * a branch that is not the member's home branch, while the owner's
+ * `tenants.policy.settlement` is on: the home branch (`owing`) owes the
+ * visited branch (`owed`) `amount_minor`. Append-only (migration 0029 refuses
+ * update and delete); no money moves. `month` and `visit_on` are the visited
+ * branch's local calendar at the visit.
+ */
+export const settlementEntries = sqliteTable(
+  'settlement_entries',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    checkInId: text('check_in_id').notNull(),
+    memberId: text('member_id').notNull(),
+    owingBranchId: text('owing_branch_id').notNull(),
+    owedBranchId: text('owed_branch_id').notNull(),
+    /** listed_branch | all_branches | granted_branch | network_visit */
+    basis: text('basis').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    currency: text('currency').notNull().default('INR'),
+    /** YYYY-MM at the visited branch. */
+    month: text('month').notNull(),
+    visitOn: text('visit_on').notNull(),
+    enteredAt: integer('entered_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => ({
+    oneForEachVisit: uniqueIndex('settlement_entries_check_in_uq').on(t.tenantId, t.checkInId),
+    byMonth: index('settlement_entries_month_idx').on(t.tenantId, t.month, t.owingBranchId, t.owedBranchId),
   }),
 );
 

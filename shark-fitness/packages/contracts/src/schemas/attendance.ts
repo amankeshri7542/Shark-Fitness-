@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AccessDecision, CheckInMethod } from '../enums.js';
+import { AccessBasis, AccessDecision, CheckInMethod } from '../enums.js';
 import { Id, IsoDateTime } from './identity.js';
 
 /** A rotating entry token. The client holds a short-lived secret and derives
@@ -53,6 +53,15 @@ export const ScanResult = z.object({
     })
     .nullable(),
   canOverride: z.boolean(),
+  /** S04: why a grant was given (home, listed, all branches, a staff grant,
+   *  or one of the plan's visits elsewhere). */
+  basis: AccessBasis.nullable().optional(),
+  /** S04: the plan's visits elsewhere this period, when this entry counts
+   *  against them or was refused for them. `used` includes this entry. */
+  networkVisits: z
+    .object({ used: z.number().int(), allowed: z.number().int(), period: z.enum(['week', 'month']) })
+    .nullable()
+    .optional(),
 });
 export type ScanResult = z.infer<typeof ScanResult>;
 

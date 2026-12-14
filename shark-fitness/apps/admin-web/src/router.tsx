@@ -303,7 +303,7 @@ const supportRoute = createRoute({
     ...(typeof search.ticket === 'string' && search.ticket.length > 0 ? { ticket: search.ticket } : {}),
   }),
 });
-const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'setup'] as const;
+const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'billing', 'setup'] as const;
 type SettingsSearch = { tab: (typeof SETTINGS_TABS)[number] };
 
 const settingsRoute = createRoute({

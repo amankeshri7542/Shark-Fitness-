@@ -12,6 +12,9 @@ import { MemberEditor } from './MemberEditor';
 import { MemberPurchases } from './MemberPurchases';
 import { MemberCredits } from './members/MemberCredits';
 import { MemberPhotos } from './members/MemberPhotos';
+import { MembershipActions } from './members/MembershipActions';
+import { FamilySection } from './members/FamilySection';
+import { AutopaySection } from './members/AutopaySection';
 import { AccountRecovery } from '../ui/AccountRecovery';
 import { AccountActivation } from '../ui/AccountActivation';
 import { RecordPaymentSheet } from './Billing';
@@ -178,6 +181,17 @@ export default function MemberDetailScreen() {
       {canEdit ? <MemberEditor key={`${memberId}:${m.version}`} member={m} onSaved={() => { void queryClient.invalidateQueries({ queryKey: ['member', memberId] }); void queryClient.invalidateQueries({ queryKey: ['members'] }); }} /> : null}
       <AccountRecovery key={`recovery:${memberId}`} memberId={memberId} />
       {canManage ? <MemberPurchases key={`purchases:${memberId}`} memberId={memberId} /> : null}
+      {/* S04: pause days, transfers and plan changes, once the first payment has started the membership. */}
+      {canManage && data.membership && data.membership.state !== 'pending_payment' ? (
+        <MembershipActions key={`membership-actions:${memberId}`} memberId={memberId} memberName={m.name} />
+      ) : null}
+      {/* S04 round 2: who shares the plan, and the test-mode autopay mandate. Each checks its own permission. */}
+      {data.membership && data.membership.state !== 'pending_payment' ? (
+        <>
+          <FamilySection key={`family:${memberId}`} memberId={memberId} />
+          <AutopaySection key={`autopay:${memberId}`} memberId={memberId} />
+        </>
+      ) : null}
       <MemberCredits key={`credits:${memberId}`} memberId={memberId} />
       <MemberPhotos key={`photos:${memberId}`} memberId={memberId} />
       <Seam className="border-b border-line">

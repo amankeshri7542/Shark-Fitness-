@@ -1,6 +1,6 @@
 # ADR-003: Payment provider port — Razorpay first, Stripe as a contract only, no mandates
 
-- **Status:** Accepted
+- **Status:** Accepted. Decision 7 superseded in part by [ADR 0007](adr/0007-upi-autopay-test-mode-mock.md) (a test-mode mock only; no real mandates).
 - **Date:** 2026-11-25
 - **Decision owners:** Shark Fitness engineering (P02)
 

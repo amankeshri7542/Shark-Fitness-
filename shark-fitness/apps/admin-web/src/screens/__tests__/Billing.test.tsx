@@ -76,6 +76,8 @@ function routeApi(overrides: Record<string, Handler> = {}) {
     '/admin/billing/invoices': () => ({ total: 2, items: [overdue, paid], hasMore: false }),
     '/admin/billing/dunning': () => ({ items: [] }),
     '/admin/billing/reconciliation': () => ({ onlinePayment: false, items: [] }),
+    '/admin/billing/ageing': () => noDues,
+    '/admin/billing/settlements': () => noSettlement,
     '/admin/billing/invoices/inv_1': () => detail,
     ...overrides,
   };
@@ -85,6 +87,27 @@ function routeApi(overrides: Record<string, Handler> = {}) {
     return Promise.resolve().then(() => handler(options));
   });
 }
+
+/** S04: the dues-by-age panel with nothing owed. */
+const noCell = { count: 0, amountMinor: 0 };
+const noBuckets = { current: noCell, d1_30: noCell, d31_60: noCell, d61_90: noCell, d90_plus: noCell };
+const noDues = {
+  currency: 'INR',
+  buckets: [],
+  branches: [{ branchId: 'br_kor', branchName: 'Koramangala', asOf: '2026-12-14', buckets: noBuckets, total: noCell }],
+  total: { buckets: noBuckets, total: noCell },
+};
+
+/** S04 round 2: the branch settlement panel, off and empty. */
+const noSettlement = {
+  currency: 'INR',
+  fromMonth: '2026-12',
+  toMonth: '2026-12',
+  settings: { mode: 'off', perVisitMinor: 0 },
+  rows: [],
+  pairs: [],
+  total: { visits: 0, amountMinor: 0 },
+};
 
 const STATES = ['', 'outstanding', 'open', 'partially_paid', 'overdue', 'paid', 'void', 'partially_refunded', 'refunded'];
 const screens = [
@@ -118,7 +141,17 @@ describe('Billing', () => {
     let release: () => void = () => undefined;
     const gate = new Promise<void>((r) => (release = r));
     apiMock.mockImplementation((path: string) =>
-      path === '/admin/billing/summary' ? gate.then(() => summary) : Promise.resolve(path.startsWith('/admin/billing/invoices') ? { total: 0, items: [], hasMore: false } : { items: [] }),
+      path === '/admin/billing/summary'
+        ? gate.then(() => summary)
+        : Promise.resolve(
+            path.startsWith('/admin/billing/invoices')
+              ? { total: 0, items: [], hasMore: false }
+              : path === '/admin/billing/ageing'
+                ? noDues
+                : path.startsWith('/admin/billing/settlements')
+                  ? noSettlement
+                  : { items: [] },
+          ),
     );
     renderScreen('/billing', screens);
     expect(await screen.findByText('Loading')).toBeInTheDocument();

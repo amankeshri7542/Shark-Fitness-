@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, isNull, lte, or } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
 import type { NotificationChannel } from '@shark/domain';
 import { queueNotification } from './notifications/service.js';
-import { DUNNING_OFFSETS_DAYS, dunningPlan, formatMoney, insideQuietHours } from '@shark/domain';
+import { dunningPlan, formatMoney, insideQuietHours } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
 import { branchScope, requirePermission, type RequestContext } from '../lib/context.js';
 import { audit } from '../lib/audit.js';
@@ -15,6 +15,7 @@ import { branchPolicy } from '../lib/policy.js';
 import { NO_PROVIDER, NO_STORED_MANDATE, resolvePaymentProvider, submitRetry } from '../lib/payment-provider.js';
 import { notifyUser } from './notifications.js';
 import { licenceCheckerFor } from './licences.js';
+import { caseDunningOffsets, currentDunningOffsets } from './dunning-schedule.js';
 
 /**
  * Dunning (PF-BILL-005) — the internal state machine.
@@ -86,10 +87,12 @@ export function openDunning(
     .get();
   if (existing) return { opened: false, attempt: existing.attempt };
 
-  const plan = dunningPlan(preferredChannels(ctx.tenantId, invoice.branchId));
+  // The owner's schedule in force now (S04). The case keeps it for its life,
+  // whatever the schedule says by the time its later steps fall due.
+  const plan = dunningPlan(preferredChannels(ctx.tenantId, invoice.branchId), currentDunningOffsets(ctx.tenantId));
   const first = plan[0]!;
 
-  scheduleStep(ctx.tenantId, input.invoiceId, first.attempt, first.channel, atMs);
+  scheduleStep(ctx.tenantId, input.invoiceId, first.attempt, first.channel, atMs + first.offsetDays * DAY);
   return { opened: true, attempt: first.attempt };
 }
 
@@ -293,8 +296,8 @@ function advanceStep(step: DunningAttempt, atMs: number, result: DunningRunResul
   });
   if (!retry.submitted) result.retriesUnavailable += 1;
 
-  const plan = dunningPlan(preferredChannels(invoice.tenantId, invoice.branchId));
-  const isFinal = step.attempt >= DUNNING_OFFSETS_DAYS.length;
+  const plan = dunningPlan(preferredChannels(invoice.tenantId, invoice.branchId), caseDunningOffsets(invoice.tenantId, invoice.id));
+  const isFinal = step.attempt >= plan.length;
 
   transact(() => {
     const notificationId = notifyMember(invoice, step, outstandingMinor, retry.submitted, isFinal, atMs);
@@ -547,7 +550,7 @@ export function dunningForInvoice(ctx: RequestContext, invoiceId: string) {
     invoiceId,
     outstandingMinor: invoice.totalMinor - invoice.paidMinor,
     currency: invoice.currency,
-    totalSteps: DUNNING_OFFSETS_DAYS.length,
+    totalSteps: caseDunningOffsets(invoice.tenantId, invoice.id).length,
     attempts: attempts.map((row) => ({
       attempt: row.attempt,
       channel: row.channel,

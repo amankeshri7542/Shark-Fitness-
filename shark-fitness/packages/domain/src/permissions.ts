@@ -16,6 +16,9 @@ export const PERMISSIONS = [
   'member.delete',
   'member.notes.private',
   'membership.manage',
+  /** Lift a plan's pause limits (minimum, maximum, balance) for one member,
+   *  with a reason and an override audit entry (S04). Owner only by default. */
+  'membership.override',
   'product.manage',
   'billing.view',
   'billing.record_payment',
