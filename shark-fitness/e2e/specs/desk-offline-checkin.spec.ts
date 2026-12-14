@@ -21,6 +21,10 @@ interface PassPayload {
 }
 
 test('a pass scanned offline is queued, survives a reload, and syncs once when the connection returns @admin @single', async ({ page, context, baseURL }, testInfo) => {
+  // A cold run installs the console's worker, reloads three times and waits for
+  // a sync: in CI the first try ran past the default two minutes while every
+  // step was still passing (the retry, warm, took one).
+  test.slow();
   // A new SAMPLE member on an active plan, made for this run: a seeded member's
   // state moves with the date (one is frozen, another in grace) and then has no code.
   const owner = await apiSession(baseURL!, DEMO.owner.email);
@@ -54,11 +58,6 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
       expect(match, 'a code for the current window').toBeDefined();
       return match!.token;
     };
-
-    // Kept for the failure message: what the console logged during the run.
-    const consoleLines: string[] = [];
-    page.on('console', (message) => consoleLines.push(`${message.type()}: ${message.text().slice(0, 300)}`));
-    page.on('pageerror', (error) => consoleLines.push(`pageerror: ${error.message.slice(0, 300)}`));
 
     // One online visit with the worker in control: the shell and the Floor's code are kept.
     await signInToConsole(page);
@@ -100,14 +99,8 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
     // Back online: one sync, judged as of the scan. Any sync result first, so a
     // refusal fails with its reason in the message rather than "not found".
     const synced = page.getByText(/^Synced: /).first();
-    try {
-      await expect(synced).toBeVisible({ timeout: 30_000 });
-      await expect(synced).toHaveText('Synced: admitted');
-    } catch (error) {
-      const queue = await page.locator('main').innerText().catch(() => '(page not readable)');
-      console.log(`[desk-offline] the desk after reconnect:\n${queue.slice(0, 1500)}\n[desk-offline] browser console:\n${consoleLines.slice(-20).join('\n')}`);
-      throw error;
-    }
+    await expect(synced).toBeVisible({ timeout: 30_000 });
+    await expect(synced).toHaveText('Synced: admitted');
     const after = await member.get<PassPayload>(`/v1/member/pass?branchId=${branch.id}`);
     expect(after.openSession, 'the member is inside after the sync').not.toBeNull();
 
