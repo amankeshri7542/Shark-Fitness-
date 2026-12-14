@@ -13,6 +13,7 @@ import { id } from '../lib/ids.js';
 import { verifyPassToken } from '../lib/pass-token.js';
 import { HOUR, localMinutes, now } from '../lib/time.js';
 import { emitIntegrationEvent } from './integration-events.js';
+import { assertLicensed } from './licences.js';
 
 export interface ScanActor {
   requestId: string;
@@ -90,6 +91,11 @@ export function scanSignedPass(input: {
   // A door reader of another gym: the same answer, before any lookup, so the
   // reply does not depend on which branch id the reader sent.
   if (input.allowedTenantId && tenantId !== input.allowedTenantId) return deniedToken('denied_wrong_tenant');
+
+  // Access module (S03): a gym without it has no pass scanning. The door is
+  // told so plainly rather than given a member-shaped denial, and no visit is
+  // recorded. Scans fail closed: the door stays shut.
+  assertLicensed(tenantId, 'access');
 
   // The signed pass names its gym. A door reader's request has no session, so
   // the decision runs in that gym's scope (ADR 0006); a desk scan is already

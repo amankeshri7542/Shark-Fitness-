@@ -1,6 +1,12 @@
 import { and, desc, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type {
+  CreateTenantInput,
+  CreateTenantResult,
   EntitlementsInput,
+  LicenceInput,
+  TenantLicence,
+  TenantLicencesInput,
+  TenantUsage,
   ImpersonateInput,
   ImpersonationSession,
   PlatformHealth,
@@ -21,7 +27,20 @@ import {
   meterPercent,
   nextTenantStatuses,
   suspensionNotice,
+  LIMIT_KEYS,
+  MODULES,
+  SELLABLE_MODULES,
+  isModuleKey,
+  licenceState,
+  missingDependencies,
+  type ModuleKey,
 } from '@shark/domain';
+import { insertGym, type GymLicence } from '../db/bootstrap.js';
+import { hashToken } from '../lib/crypto.js';
+import { id, token } from '../lib/ids.js';
+import { DAY, isValidTimeZone } from '../lib/time.js';
+import { invalid } from '../lib/errors.js';
+import { licenceRecords, quotaOf, usageOf } from './licences.js';
 import { db, schema, transact } from '../db/client.js';
 import { asSystem, withTenant } from '../db/tenant-scope.js';
 import { audit } from '../lib/audit.js';
@@ -202,6 +221,8 @@ export function tenantDetail(_ctx: RequestContext, tenantId: string): TenantDeta
 
   return {
     ...toSummary(row),
+    licences: licencesFor(tenantId),
+    usage: usageFor(tenantId),
     timezone: row.timezone,
     locale: row.locale,
     featureFlags: row.featureFlags ?? {},
@@ -356,6 +377,140 @@ const METER_FOR_QUOTA: Record<string, string> = {
   videoMinutesPerMonth: 'video_minutes',
   aiCallsPerMonth: 'ai_calls',
 };
+
+/* ——— Module licences, limits and new gyms (S03) ———————————————— */
+
+const LIMIT_LABELS: Record<TenantUsage['key'], string> = {
+  branches: 'Branches',
+  staffSeats: 'Staff seats',
+  activeMembers: 'Active members',
+};
+
+function licencesFor(tenantId: string): TenantLicence[] {
+  const records = new Map(licenceRecords(tenantId).map((r) => [r.module, r]));
+  const at = now();
+  return SELLABLE_MODULES.map((module) => {
+    const record = records.get(module);
+    return {
+      module,
+      label: MODULES[module].label,
+      status: record?.status ?? null,
+      state: record ? licenceState(record, at) : 'none',
+      trialEndsAt: record?.trialEndsAt ? iso(record.trialEndsAt) : null,
+      expiresAt: record?.expiresAt ? iso(record.expiresAt) : null,
+      dependsOn: MODULES[module].dependsOn.filter((d) => d !== 'core'),
+    };
+  });
+}
+
+function usageFor(tenantId: string): TenantUsage[] {
+  const used = usageOf(tenantId);
+  return LIMIT_KEYS.map((key) => ({ key, label: LIMIT_LABELS[key], used: used[key], max: quotaOf(tenantId, key) || null }));
+}
+
+/** Checks a whole licence set before it is written. Picking which modules a
+ *  gym gets, and for how long, is the operator's decision: nothing is filled
+ *  in on their behalf, so a trial must carry its own end date. */
+function parseLicences(input: LicenceInput[], at = now()): GymLicence[] {
+  const seen = new Set<string>();
+  const out: GymLicence[] = [];
+  for (const licence of input) {
+    if (!isModuleKey(licence.module) || licence.module === 'core') throw invalid(`${licence.module} is not a module that can be licensed.`);
+    if (seen.has(licence.module)) throw invalid(`${MODULES[licence.module].label} is listed twice.`);
+    seen.add(licence.module);
+    const trialEndsAt = licence.trialEndsAt ? Date.parse(licence.trialEndsAt) : null;
+    const expiresAt = licence.expiresAt ? Date.parse(licence.expiresAt) : null;
+    if (licence.status === 'trial' && (trialEndsAt === null || trialEndsAt <= at)) {
+      throw invalid(`${MODULES[licence.module].label} is on trial, so it needs a trial end date in the future.`);
+    }
+    out.push({ module: licence.module, status: licence.status, trialEndsAt: licence.status === 'trial' ? trialEndsAt : null, expiresAt });
+  }
+  const missing = missingDependencies([...seen] as ModuleKey[]);
+  if (missing.length) {
+    throw invalid(`Some modules need others to work. Add: ${missing.map((m) => MODULES[m].label).join(', ')}.`);
+  }
+  return out;
+}
+
+export function setLicences(ctx: RequestContext, tenantId: string, input: TenantLicencesInput): TenantDetail {
+  const row = tenantRow(tenantId);
+  const before = licencesFor(tenantId);
+  const next = parseLicences(input.licences);
+  const at = now();
+  transact(() => {
+    withTenant(tenantId, () => {
+      db.delete(schema.tenantModuleLicences).where(eq(schema.tenantModuleLicences.tenantId, tenantId)).run();
+      for (const licence of next) {
+        db.insert(schema.tenantModuleLicences)
+          .values({ id: `lic_${tenantId}_${licence.module}`, tenantId, ...licence, createdAt: at, updatedAt: at })
+          .run();
+      }
+    }, 'platform: set licences');
+    auditIntoTenant(ctx, tenantId, {
+      action: 'platform.licences.updated',
+      entityType: 'tenant',
+      entityId: tenantId,
+      entityLabel: row.displayName,
+      reason: input.reason,
+      before: { licences: before.filter((l) => l.status).map((l) => `${l.module}:${l.status}`) },
+      after: { licences: next.map((l) => `${l.module}:${l.status}`) },
+    });
+  });
+  return tenantDetail(ctx, tenantId);
+}
+
+const clockMinutes = (value: string): number => {
+  const [h, m] = value.split(':').map(Number);
+  return h! * 60 + m!;
+};
+
+/**
+ * Opens a new gym from the platform console. The owner is created *invited*,
+ * with no password: the operator gets a one-day activation link to hand over,
+ * and the owner sets their own password (and two-step sign-in) on first use.
+ * Nobody at the platform ever knows a gym owner's password.
+ */
+export function createTenant(ctx: RequestContext, input: CreateTenantInput): CreateTenantResult {
+  if (!isValidTimeZone(input.timezone)) throw invalid('Use an IANA time zone, such as Asia/Kolkata.');
+  const opensMinutes = clockMinutes(input.branch.opensAt);
+  const closesMinutes = clockMinutes(input.branch.closesAt);
+  if (closesMinutes <= opensMinutes) throw invalid('The branch closes after it opens. For a site open past midnight, close at 24:00.');
+  const slugTaken = db.select({ id: schema.tenants.id }).from(schema.tenants).where(eq(schema.tenants.slug, input.slug)).get();
+  if (slugTaken) throw conflict('Another gym already uses that web address name.');
+  const licences = parseLicences(input.licences);
+  const limits = Object.fromEntries(Object.entries(input.limits).filter((entry): entry is [string, number] => entry[1] !== undefined));
+
+  const gym = insertGym({
+    slug: input.slug, legalName: input.legalName, displayName: input.displayName, timezone: input.timezone,
+    status: input.status,
+    owner: { name: input.owner.name, email: input.owner.email, passwordHash: null },
+    branch: {
+      name: input.branch.name, slug: input.branch.slug, addressLine: input.branch.addressLine,
+      city: input.branch.city, capacity: input.branch.capacity, opensMinutes, closesMinutes,
+    },
+    licences, limits,
+    audit: { actorId: ctx.userId, actorName: ctx.name, actorRole: ctx.role, reason: input.reason },
+  });
+
+  const activationId = id('otp');
+  const raw = token(32);
+  const at = now();
+  withTenant(gym.tenantId, () => {
+    db.insert(schema.otpChallenges).values({
+      id: activationId, tenantId: gym.tenantId, identifier: `activation:${gym.ownerId}`,
+      codeHash: hashToken(`${activationId}:${raw}`), attempts: 0, createdAt: at, expiresAt: at + DAY, consumedAt: null,
+    }).run();
+  }, 'platform: owner activation');
+  auditIntoTenant(ctx, gym.tenantId, {
+    action: 'account.activation_issued', entityType: 'user', entityId: gym.ownerId, entityLabel: input.owner.name,
+    reason: 'New gym: owner activation link',
+  });
+
+  return {
+    tenant: tenantDetail(ctx, gym.tenantId),
+    activation: { activationId, token: raw, expiresAt: iso(at + DAY), tenantSlug: gym.tenantSlug, email: input.owner.email.trim().toLowerCase() },
+  };
+}
 
 /* ——— Support access (PF-PLAT-004) ————————————————————————— */
 

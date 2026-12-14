@@ -3,6 +3,9 @@ import { z } from 'zod';
 import {
   BranchInput,
   BranchPatch,
+  BranchRegionInput,
+  RegionInput,
+  StaffRegionsInput,
   BranchStateInput,
   BusinessProfilePatch,
   RoomInput,
@@ -25,6 +28,7 @@ import {
   inUseTimezones,
   updateBusinessProfile,
 } from '../../services/settings.js';
+import { createRegion, deleteRegion, listRegions, renameRegion, setBranchRegion, setStaffRegions } from '../../services/regions.js';
 
 /**
  * Tenant and branch configuration (PF-TEN). A thin adapter: validate,
@@ -83,6 +87,21 @@ settingsRoutes.post('/branches/:branchId/state', validate('json', BranchStateInp
 
 settingsRoutes.post('/branches/:branchId/rooms', validate('json', RoomInput), (c) =>
   c.json(createRoom(ctxOf(c), c.req.param('branchId'), c.req.valid('json')), 201),
+);
+
+/* — Regions (S03): tenant → region → branch, region-scoped staff ————— */
+
+settingsRoutes.get('/regions', (c) => c.json(listRegions(ctxOf(c))));
+settingsRoutes.post('/regions', validate('json', RegionInput), (c) => c.json(createRegion(ctxOf(c), c.req.valid('json')), 201));
+settingsRoutes.patch('/regions/:regionId', validate('json', RegionInput), (c) =>
+  c.json(renameRegion(ctxOf(c), c.req.param('regionId'), c.req.valid('json'))),
+);
+settingsRoutes.delete('/regions/:regionId', (c) => c.json(deleteRegion(ctxOf(c), c.req.param('regionId'))));
+settingsRoutes.put('/branches/:branchId/region', validate('json', BranchRegionInput), (c) =>
+  c.json(setBranchRegion(ctxOf(c), c.req.param('branchId'), c.req.valid('json').regionId)),
+);
+settingsRoutes.put('/staff/:staffId/regions', validate('json', StaffRegionsInput), (c) =>
+  c.json(setStaffRegions(ctxOf(c), c.req.param('staffId'), c.req.valid('json').regionIds)),
 );
 
 settingsRoutes.delete('/rooms/:roomId', (c) => c.json(deleteRoom(ctxOf(c), c.req.param('roomId'))));

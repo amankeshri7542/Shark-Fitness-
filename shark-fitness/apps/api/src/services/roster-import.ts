@@ -13,6 +13,7 @@ import { runIdempotently } from '../lib/idempotency.js';
 import { now } from '../lib/time.js';
 import { contactConflict, enrollmentBranch, enrollMember } from './member-enrollment.js';
 import { profileChanged } from './member-operations.js';
+import { assertWithinLimit } from './licences.js';
 
 /** Bounded RFC4180-style CSV: quoted commas/newlines/escaped quotes, CRLF and BOM. */
 export function parseRosterCsv(csv: string): string[][] {
@@ -93,6 +94,8 @@ export function commitRoster(ctx: RequestContext, raw: z.infer<typeof CommitRost
     const { rows, people } = inspect(ctx, input);
     const [expiryText, signature, extra] = body.previewToken.split('.'); const expiry = Number(expiryText);
     if (extra || !Number.isSafeInteger(expiry) || expiry <= now() || !signature || !constantTimeEqual(signature, fingerprint(ctx, input, rows, expiry))) throw conflict('The preview expired, changed or belongs to another operator. Preview again before confirming.');
+    // Plan limit (S03): the whole import fits, or none of it is imported.
+    assertWithinLimit(ctx.tenantId, 'activeMembers', rows.filter((row) => row.status === 'ready').length);
     const importId = id('imp');
     const results = rows.map((row, index): RosterRowResult => {
       if (row.status !== 'ready') return row;

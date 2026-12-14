@@ -150,12 +150,11 @@ afterAll(() => {
 });
 
 describe('tenant operational state is enforced at the session boundary', () => {
-  it('discovers operational customer gyms without exposing the platform tenant', async () => {
+  it('does not publish the list of customer gyms to anyone who asks (K-02)', async () => {
     const response = await app.request('/v1/auth/tenants');
-    expect(response.status).toBe(200);
-    const body = (await response.json()) as { items: Array<{ slug: string }> };
-    expect(body.items.map((item) => item.slug).sort()).toEqual(['reef', 'shark']);
-    expect(body.items.some((item) => item.slug === 'platform')).toBe(false);
+    expect(response.status).toBe(404);
+    const text = await response.text();
+    for (const name of ['reef', 'shark', 'platform']) expect(text).not.toContain(`"${name}"`);
   });
 
   it('rejects a pending OTP after suspension and invalidates a session if status changes out of band', async () => {

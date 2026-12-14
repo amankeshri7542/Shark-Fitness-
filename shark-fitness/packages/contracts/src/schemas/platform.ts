@@ -53,7 +53,92 @@ export const TenantSummary = z.object({
 });
 export type TenantSummary = z.infer<typeof TenantSummary>;
 
+/* — Module licences and plan limits (S03, PRD-v3 §4) ——————————————— */
+
+export const LicenceStatus = z.enum(['active', 'trial', 'suspended']);
+/** What a licence means right now: `expired` is derived from its dates. */
+export const LicenceState = z.enum(['active', 'trial', 'expired', 'suspended', 'none']);
+export type LicenceState = z.infer<typeof LicenceState>;
+
+export const TenantLicence = z.object({
+  module: z.string(),
+  label: z.string(),
+  status: LicenceStatus.nullable(),
+  state: LicenceState,
+  trialEndsAt: IsoDateTime.nullable(),
+  expiresAt: IsoDateTime.nullable(),
+  dependsOn: z.array(z.string()),
+});
+export type TenantLicence = z.infer<typeof TenantLicence>;
+
+export const TenantUsage = z.object({
+  key: z.enum(['branches', 'staffSeats', 'activeMembers']),
+  label: z.string(),
+  used: z.number().int(),
+  /** Null: no limit on the plan. */
+  max: z.number().int().nullable(),
+});
+export type TenantUsage = z.infer<typeof TenantUsage>;
+
+export const LicenceInput = z.object({
+  module: z.string().min(1).max(40),
+  status: LicenceStatus,
+  trialEndsAt: IsoDateTime.nullable().default(null),
+  expiresAt: IsoDateTime.nullable().default(null),
+}).strict();
+export type LicenceInput = z.infer<typeof LicenceInput>;
+
+/** The gym's whole set of licences: a module left out has none. */
+export const TenantLicencesInput = z.object({
+  licences: z.array(LicenceInput).max(40),
+  reason: z.string().trim().min(4).max(400),
+}).strict();
+export type TenantLicencesInput = z.infer<typeof TenantLicencesInput>;
+
+export const PlanLimits = z.object({
+  branches: z.number().int().min(0).max(1_000).optional(),
+  staffSeats: z.number().int().min(0).max(100_000).optional(),
+  activeMembers: z.number().int().min(0).max(1_000_000).optional(),
+}).strict();
+export type PlanLimits = z.infer<typeof PlanLimits>;
+
+const Clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, 'Use a 24-hour time such as 06:00.');
+
+/** A platform admin opens a new gym. The owner sets their own password. */
+export const CreateTenantInput = z.object({
+  slug: z.string().trim().min(2).max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'lowercase letters, numbers and single hyphens'),
+  legalName: z.string().trim().min(1).max(160),
+  displayName: z.string().trim().min(1).max(160),
+  timezone: z.string().trim().min(1).max(64),
+  owner: z.object({ name: z.string().trim().min(1).max(160), email: z.string().trim().email().max(160) }).strict(),
+  branch: z.object({
+    name: z.string().trim().min(1).max(80),
+    slug: z.string().trim().min(1).max(48).regex(/^[a-z0-9-]+$/, 'lowercase letters, numbers and hyphens'),
+    addressLine: z.string().trim().min(1).max(200),
+    city: z.string().trim().min(1).max(80),
+    capacity: z.number().int().min(1).max(10_000),
+    opensAt: Clock,
+    closesAt: Clock,
+  }).strict(),
+  status: z.enum(['active', 'trial']),
+  licences: z.array(LicenceInput).max(40),
+  limits: PlanLimits.default({}),
+  reason: z.string().trim().min(4).max(400),
+}).strict();
+export type CreateTenantInput = z.infer<typeof CreateTenantInput>;
+
+export const OwnerActivation = z.object({
+  activationId: z.string(),
+  token: z.string(),
+  expiresAt: IsoDateTime,
+  tenantSlug: z.string(),
+  email: z.string(),
+});
+export type OwnerActivation = z.infer<typeof OwnerActivation>;
+
 export const TenantDetail = TenantSummary.extend({
+  licences: z.array(TenantLicence),
+  usage: z.array(TenantUsage),
   timezone: z.string(),
   locale: z.string(),
   featureFlags: z.record(z.boolean()),
@@ -70,6 +155,9 @@ export const TenantDetail = TenantSummary.extend({
   ),
 });
 export type TenantDetail = z.infer<typeof TenantDetail>;
+
+export const CreateTenantResult = z.object({ tenant: TenantDetail, activation: OwnerActivation });
+export type CreateTenantResult = z.infer<typeof CreateTenantResult>;
 
 export const TenantStatusInput = z.object({
   status: TenantStatus,

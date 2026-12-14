@@ -45,20 +45,35 @@ const BootstrapInput = z.object({
   if (missing.length) ctx.addIssue({ code: 'custom', path: ['modules'], message: `Missing modules these depend on: ${missing.join(', ')}.` });
 });
 
-/** Operator-only provisioning: no demo records, no existing tenant mutations. */
-export function bootstrapGym(input: unknown) {
-  const values = BootstrapInput.parse(input);
+export interface GymLicence { module: ModuleKey; status: 'active' | 'trial' | 'suspended'; trialEndsAt: number | null; expiresAt: number | null }
+
+export interface NewGym {
+  slug: string; legalName: string; displayName: string; timezone: string;
+  status?: 'active' | 'trial';
+  owner: { name: string; email: string; passwordHash: string | null };
+  branch: { name: string; slug: string; addressLine: string; city: string; capacity: number; opensMinutes: number; closesMinutes: number };
+  licences: GymLicence[];
+  limits: Record<string, number>;
+  /** Who did it, for the gym's own audit log. */
+  audit: { actorId: string | null; actorName: string; actorRole: string; reason: string };
+}
+
+/**
+ * Writes a new gym: tenant, first branch, owner (with a password, or invited
+ * to set one), licences and plan limits. Shared by the operator CLI below and
+ * the platform console's "new gym" (S03). Runs in its own transaction.
+ */
+export function insertGym(values: NewGym) {
   const now = Date.now();
   const tenantId = id('ten');
   const branchId = id('br');
   const userId = id('usr');
-  const passwordHash = hashPassword(values.owner.password);
   // Creating a tenant is above every tenant (system scope); everything the new
   // gym owns is then written inside its own scope, as a request would.
   return asSystem('operator bootstrap creates a tenant', () => transact(() => {
     db.insert(schema.tenants).values({
       id: tenantId, slug: values.slug, legalName: values.legalName, displayName: values.displayName,
-      timezone: values.timezone, featureFlags: { classes: true, pos: true }, quotas: Object.fromEntries(Object.entries(values.limits ?? {}).filter((entry): entry is [string, number] => entry[1] !== undefined)),
+      timezone: values.timezone, status: values.status ?? 'active', featureFlags: { classes: true, pos: true }, quotas: values.limits,
       branding: {}, policy: { allowNegativeStock: false }, createdAt: now, updatedAt: now,
     }).run();
     return withTenant(tenantId, () => {
@@ -68,7 +83,8 @@ export function bootstrapGym(input: unknown) {
       }).run();
       db.insert(schema.users).values({
         id: userId, tenantId, email: normalizeEmail(values.owner.email), name: values.owner.name,
-        initials: initialsOf(values.owner.name), role: 'owner', passwordHash,
+        initials: initialsOf(values.owner.name), role: 'owner', passwordHash: values.owner.passwordHash,
+        accountState: values.owner.passwordHash ? 'active' : 'invited',
         preferences: {}, createdAt: now, updatedAt: now,
       }).run();
       db.insert(schema.staff).values({
@@ -76,20 +92,36 @@ export function bootstrapGym(input: unknown) {
         certifications: [], commissionRules: [], joinedOn: isoDate(now, values.timezone),
         createdAt: now, updatedAt: now,
       }).run();
-      const licences = values.modules ?? SELLABLE_MODULES.map((module) => ({ module, status: 'active' as const, trialEndsAt: null, expiresAt: null }));
-      for (const licence of licences) {
+      for (const licence of values.licences) {
         db.insert(schema.tenantModuleLicences).values({
           id: `lic_${tenantId}_${licence.module}`, tenantId, ...licence, createdAt: now, updatedAt: now,
         }).run();
       }
       db.insert(schema.auditLog).values({
-        id: id('aud'), tenantId, branchId, actorId: userId, actorName: values.owner.name,
-        actorRole: 'owner', action: 'tenant.provisioned', entityType: 'tenant', entityId: tenantId,
-        entityLabel: values.displayName, reason: 'Operator bootstrap', changes: [], at: now,
+        id: id('aud'), tenantId, branchId, actorId: values.audit.actorId, actorName: values.audit.actorName,
+        actorRole: values.audit.actorRole, action: 'tenant.provisioned', entityType: 'tenant', entityId: tenantId,
+        entityLabel: values.displayName, reason: values.audit.reason, at: now,
+        changes: [
+          { field: 'licences', from: '', to: values.licences.map((l) => `${l.module}:${l.status}`).join(', ') },
+          { field: 'limits', from: '', to: JSON.stringify(values.limits) },
+        ],
       }).run();
       return { tenantId, tenantSlug: values.slug, branchId, ownerId: userId };
     }, 'operator bootstrap');
   }));
+}
+
+/** Operator-only provisioning: no demo records, no existing tenant mutations. */
+export function bootstrapGym(input: unknown) {
+  const values = BootstrapInput.parse(input);
+  const licences = values.modules ?? SELLABLE_MODULES.map((module) => ({ module, status: 'active' as const, trialEndsAt: null, expiresAt: null }));
+  return insertGym({
+    ...values,
+    owner: { name: values.owner.name, email: values.owner.email, passwordHash: hashPassword(values.owner.password) },
+    licences,
+    limits: Object.fromEntries(Object.entries(values.limits ?? {}).filter((entry): entry is [string, number] => entry[1] !== undefined)),
+    audit: { actorId: null, actorName: 'Operator bootstrap', actorRole: 'platform_admin', reason: 'Operator bootstrap' },
+  });
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

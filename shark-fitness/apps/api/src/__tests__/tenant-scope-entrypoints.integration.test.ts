@@ -70,10 +70,10 @@ describe('requests under the server policy (deny)', () => {
     expect(() => db.select().from(schema.members).limit(1).all()).toThrow(/TENANT_SCOPE/);
   });
 
-  it('health, readiness and the gym picker answer', async () => {
+  it('health and readiness answer, and no public gym list exists (K-02)', async () => {
     expect((await json('/health')).status).toBe(200);
     expect((await json('/ready')).status).toBe(200);
-    expect((await json('/v1/auth/tenants')).status).toBe(200);
+    expect((await json('/v1/auth/tenants')).status).toBe(404);
   });
 
   it('a member signs in with a password and reads their own data', async () => {

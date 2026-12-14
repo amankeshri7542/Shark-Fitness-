@@ -7,6 +7,7 @@ import { id, initialsOf, normalizeEmail, normalizePhone } from '../lib/ids.js';
 import { isoDate, now } from '../lib/time.js';
 import { branchTimeZone } from '../lib/branch-time.js';
 import { emitIntegrationEvent } from './integration-events.js';
+import { assertWithinLimit } from './licences.js';
 
 export function enrollmentBranch(ctx: RequestContext, branchId: string): void {
   requirePermission(ctx, 'member.edit');
@@ -28,6 +29,9 @@ export function contactConflict(tenantId: string, email: string | null, phone: s
 /** Must run in the caller's transaction, shared by lead conversion and CSV import. */
 export function enrollMember(ctx: RequestContext, input: { branchId: string; name: string; email: string | null; phone: string | null }) {
   enrollmentBranch(ctx, input.branchId);
+  // Plan limit (S03): a new member counts as soon as they are enrolled (trial).
+  // Renewing or re-activating someone already enrolled is never blocked here.
+  assertWithinLimit(ctx.tenantId, 'activeMembers');
   if (contactConflict(ctx.tenantId, input.email, input.phone)) throw conflict('A phone or email is already used by an account in this gym. Resolve the contact conflict; accounts are never merged automatically.');
   const userId = id('usr'); const memberId = id('mbr'); const at = now();
   const name = input.name.trim().replace(/\s+/g, ' ');

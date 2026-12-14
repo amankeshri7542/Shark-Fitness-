@@ -110,11 +110,11 @@ describe('per-surface Content-Security-Policy', () => {
     expect(await coop('/app/billing')).toBe('same-origin-allow-popups');
     expect(await coop('/admin/')).toBe('same-origin');
     expect(await coop('/')).toBe('same-origin');
-    expect(await coop('/v1/auth/tenants')).toBe('same-origin');
+    expect(await coop('/v1/auth/session')).toBe('same-origin');
   });
 
   it('makes API responses inert', async () => {
-    const { csp } = await headersFor('/v1/auth/tenants');
+    const { csp } = await headersFor('/v1/auth/session');
     expect(directives(csp).get('default-src')).toEqual(["'none'"]);
     expect(directives(csp).get('frame-ancestors')).toEqual(["'none'"]);
   });

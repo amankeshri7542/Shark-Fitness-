@@ -100,7 +100,7 @@ const LIMIT_LABEL: Record<LimitKey, string> = {
   activeMembers: 'active members',
 };
 
-function quotaOf(tenantId: string, key: LimitKey): number | undefined {
+export function quotaOf(tenantId: string, key: LimitKey): number | undefined {
   const tenant = withTenant(tenantId, () =>
     db.select({ quotas: schema.tenants.quotas }).from(schema.tenants).where(eq(schema.tenants.id, tenantId)).get(),
     'licences: quota',
