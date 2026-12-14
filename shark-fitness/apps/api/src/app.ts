@@ -72,6 +72,7 @@ import { communityRoutes } from './routes/admin/community.js';
 import { taskRoutes } from './routes/admin/tasks.js';
 import { coachingRoutes } from './routes/admin/coaching.js';
 import { broadcastRoutes } from './routes/admin/broadcasts.js';
+import { campaignRoutes } from './routes/admin/campaigns.js';
 import { searchRoutes } from './routes/admin/search.js';
 import { quickAddRoutes } from './routes/admin/quick-add.js';
 import { adminModuleGuard, memberModuleGuard, requireModule } from './services/licences.js';
@@ -252,6 +253,8 @@ app.route('/v1/admin/community', communityRoutes);
 app.route('/v1/admin/tasks', taskRoutes);
 app.route('/v1/admin/coaching', coachingRoutes);
 app.route('/v1/admin/broadcasts', broadcastRoutes);
+// S06: campaigns to members or leads (messaging licence).
+app.route('/v1/admin/campaigns', campaignRoutes);
 app.route('/v1/admin/search', searchRoutes);
 
 /* Platform administration (PF-PLAT). `staffOnly` is not enough here and is not

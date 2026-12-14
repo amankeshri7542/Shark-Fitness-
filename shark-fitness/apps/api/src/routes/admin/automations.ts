@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { ctxOf, rateLimit } from '../../middleware/index.js';
 import { validate } from '../../middleware/validate.js';
+import { DLT_APPROVAL_STATES, updateTemplateDlt } from '../../services/messaging-policy.js';
 import { runIdempotently } from '../../lib/idempotency.js';
 import {
   createAutomation,
@@ -29,6 +30,13 @@ export const automationRoutes = new Hono();
 const automationPlanTenantLimit = rateLimit(200, 60_000, { identity: 'tenant', bucket: 'automation-planning-tenant' });
 const automationPlanActorLimit = rateLimit(30, 60_000, { identity: 'actor', bucket: 'automation-planning-actor' });
 const automationRunTenantLimit = rateLimit(100, 60_000, { identity: 'tenant', bucket: 'automation-manual-run-tenant' });
+
+const DltBody = z.object({
+  dltEntityId: z.string().trim().max(40).nullable().optional(),
+  dltTemplateId: z.string().trim().max(40).nullable().optional(),
+  senderId: z.string().trim().max(12).nullable().optional(),
+  dltApprovalState: z.enum(DLT_APPROVAL_STATES).optional(),
+});
 
 const ConditionInput = z.object({
   field: z.string().trim().min(1).max(40),
@@ -109,6 +117,8 @@ automationRoutes.post(
     channel: z.enum(['in_app', 'push', 'email', 'sms', 'whatsapp']),
     subject: z.string().trim().max(160).nullable(),
     body: z.string().trim().min(1).max(2000),
+    // S06: India DLT registration of an SMS template (validated in the service).
+    ...DltBody.shape,
   })),
   (c) => {
     const ctx = ctxOf(c);
@@ -118,4 +128,12 @@ automationRoutes.post(
       201,
     );
   },
+);
+
+/**
+ * S06: record where an SMS template version's DLT registration stands. The
+ * words do not change, so this edits the version rather than adding one.
+ */
+automationRoutes.patch('/templates/:templateId/dlt', validate('json', DltBody.strict()), (c) =>
+  c.json(updateTemplateDlt(ctxOf(c), c.req.param('templateId'), c.req.valid('json'))),
 );

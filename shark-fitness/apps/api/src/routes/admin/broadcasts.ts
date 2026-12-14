@@ -11,6 +11,7 @@ import {
   cancelBroadcast,
   createBroadcast,
   dryRunBroadcast,
+  guardBroadcastSend,
   holdForApproval,
   listBroadcasts,
   previewDraft,
@@ -60,6 +61,9 @@ broadcastRoutes.post('/:broadcastId/approve', broadcastLimit, (c) => c.json(appr
 broadcastRoutes.post('/:broadcastId/send', broadcastLimit, (c) => {
   const ctx = ctxOf(c);
   const broadcastId = c.req.param('broadcastId');
+  // S06: DLT and the SMS allowance first, so an owner is not asked to approve
+  // a send that cannot go.
+  guardBroadcastSend(ctx, broadcastId);
   // Outside the idempotent transaction, so a refusal keeps "awaiting approval".
   holdForApproval(ctx, broadcastId);
   return c.json(runIdempotently(ctx, `/admin/broadcasts/${broadcastId}/send`, c.req.header('idempotency-key'), {}, () => sendBroadcast(ctx, broadcastId)));

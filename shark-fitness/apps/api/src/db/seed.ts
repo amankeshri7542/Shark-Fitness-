@@ -4075,6 +4075,67 @@ console.log('  automations, templates and consent');
 }
 
 /* ============================================================================
+   Campaigns (S06). One SAMPLE SMS template whose DLT registration is still a
+   draft (no ids: those come from the gym's own DLT portal, never from us), and
+   one SAMPLE draft campaign to new and contacted leads. Nothing is sent: a
+   campaign goes only when someone presses Send, and the SMS driver here is the
+   log driver.
+   ========================================================================= */
+
+{
+  const templateId = id('tpl');
+  db.insert(schema.messageTemplates)
+    .values({
+      id: templateId,
+      tenantId,
+      code: 'sample.trial.offer',
+      channel: 'sms',
+      version: 1,
+      locale: 'en',
+      subject: null,
+      body: 'Hi {{firstName}}, your free trial session is waiting. Reply YES and we will book it. (SAMPLE)',
+      variables: ['firstName'],
+      updatedAt: NOW,
+      dltEntityId: null,
+      dltTemplateId: null,
+      senderId: null,
+      dltApprovalState: 'draft',
+    })
+    .run();
+  db.insert(schema.campaigns)
+    .values({
+      id: 'cmp_sample_trial',
+      tenantId,
+      name: 'SAMPLE trial follow-up (not sent)',
+      code: 'sample-trial-followup',
+      channel: 'sms',
+      purpose: 'promotional',
+      templateId,
+      title: 'Your free trial',
+      audienceKind: 'leads',
+      audience: { stages: ['new', 'contacted'] },
+      branchIds: ['br_kor', 'br_ind', 'br_hsr'],
+      state: 'draft',
+      scheduledAt: null,
+      recipientCount: 0,
+      excludedCount: 0,
+      estimatedCostMinor: 0,
+      approvalRequired: false,
+      approvedRecipients: null,
+      approvedByUserId: null,
+      approvedAt: null,
+      lastDryRunAt: null,
+      sentAt: null,
+      cancelledAt: null,
+      createdByUserId: owner.userId,
+      createdAt: NOW - 2 * DAY,
+      updatedAt: NOW - 2 * DAY,
+    })
+    .run();
+  console.log('  campaigns    1 SAMPLE SMS template (DLT draft), 1 SAMPLE draft campaign');
+}
+
+/* ============================================================================
    The platform operator, and a second gym
 
    Two things the product could not be tested against before Phase 13.
