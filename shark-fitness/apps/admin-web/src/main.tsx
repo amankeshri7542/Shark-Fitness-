@@ -1,6 +1,6 @@
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { channels } from '@shark/contracts';
 import { router } from './router';
@@ -23,6 +23,12 @@ function registerConsoleWorker(): void {
   });
 }
 registerConsoleWorker();
+
+// TanStack Query starts out assuming it is online and only changes its mind on
+// an 'offline' event. A console opened with no network would then let its
+// queries fail instead of pausing, and nothing refetches when the line comes
+// back. Start from what the browser says instead.
+if (typeof navigator !== 'undefined') onlineManager.setOnline(navigator.onLine);
 
 const queryClient = new QueryClient({
   defaultOptions: {

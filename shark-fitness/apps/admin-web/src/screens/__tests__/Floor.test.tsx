@@ -209,6 +209,32 @@ describe('the desk offline (S05)', () => {
     onLine.mockRestore();
   });
 
+  it('still shows what became of offline attempts when the floor itself cannot be read', async () => {
+    // Back online after an offline start: the floor read failed, but the queue already synced.
+    const ownerKey = 'ten_shark:usr_reception:br_kor';
+    idbStore.set(`${ownerKey}:desk-1`, {
+      key: `${ownerKey}:desk-1`,
+      ownerKey,
+      clientId: 'desk-1',
+      capture: { kind: 'scan', token: 'c'.repeat(30), branchId: 'br_kor', capturedAt: '2026-12-14T04:30:00.000Z', admittedOffline: false },
+      label: null,
+      createdAt: Date.now(),
+      attempts: 1,
+      status: 'synced',
+      memberName: 'Aman Mehra',
+      reason: null,
+      lastError: null,
+    });
+    routeApi([]);
+    const routed = apiMock.getMockImplementation()!;
+    apiMock.mockImplementation((raw: unknown, ...rest: unknown[]) =>
+      String(raw).startsWith('/admin/attendance/current') ? Promise.reject(new Error('network down')) : routed(raw, ...rest),
+    );
+    renderFloor();
+    expect(await screen.findByText('Could not read the floor')).toBeInTheDocument();
+    expect(await screen.findByText('Synced: admitted')).toBeInTheDocument();
+  });
+
   it('says there is no saved member list when offline search has none', async () => {
     network.online = false;
     routeApi([]);

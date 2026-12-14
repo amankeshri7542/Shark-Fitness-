@@ -325,6 +325,8 @@ export default function FloorScreen() {
   if (current.error || !current.data) {
     return (
       <Page title="Floor">
+        {/* Attempts recorded offline keep their results on screen even when the floor itself cannot be read. */}
+        <OfflineQueue online={online} timeZone={timeZone} />
         <ErrorState
           title="Could not read the floor"
           body="The API did not answer, so this would be a guess. Nobody has been checked in or out."
