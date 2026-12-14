@@ -35,6 +35,8 @@ export interface PlanRulesDraft {
   elsewhereVisits: string;
   elsewherePeriod: NetworkPeriod;
   visitsPerWeek: string;
+  /** S07: most classes booked ahead at once; blank for no cap. */
+  maxUpcomingBookings: string;
   familyAllowed: boolean;
   familyMaxMembers: string;
 }
@@ -43,7 +45,7 @@ export interface PlanRulesSource {
   transfer?: TransferRules | undefined;
   planChange?: PlanChangeRules | undefined;
   family?: FamilyRules | undefined;
-  access?: Partial<Pick<AccessRules, 'visitsPerWeek' | 'network'>> | undefined;
+  access?: Partial<Pick<AccessRules, 'visitsPerWeek' | 'network' | 'maxUpcomingBookings'>> | undefined;
 }
 
 const majorOf = (minor: number): string => (minor > 0 ? String(minor / 100) : '0');
@@ -72,6 +74,7 @@ export function planRulesFrom(source: PlanRulesSource): PlanRulesDraft {
     elsewhereVisits: String(network?.visitsElsewhere?.visits ?? 4),
     elsewherePeriod: network?.visitsElsewhere?.period ?? 'month',
     visitsPerWeek: source.access?.visitsPerWeek == null ? '' : String(source.access.visitsPerWeek),
+    maxUpcomingBookings: source.access?.maxUpcomingBookings == null ? '' : String(source.access.maxUpcomingBookings),
     familyAllowed: source.family?.allowed ?? false,
     familyMaxMembers: String(source.family?.maxMembers ?? 1),
   };
@@ -96,6 +99,7 @@ export function planRulesProblem(t: T, draft: PlanRulesDraft): string | null {
   if (draft.networkMode === 'listed' && draft.networkBranchIds.length === 0) return t('planRules.problem.listedBranches');
   if (draft.networkMode !== 'all' && draft.elsewhereOn && !wholeIn(draft.elsewhereVisits, 1, 100)) return t('planRules.problem.elsewhere');
   if (draft.visitsPerWeek.trim() !== '' && !wholeIn(draft.visitsPerWeek, 1, 50)) return t('planRules.problem.visitsPerWeek');
+  if (draft.maxUpcomingBookings.trim() !== '' && !wholeIn(draft.maxUpcomingBookings, 1, 100)) return t('planRules.problem.maxUpcomingBookings');
   if (draft.familyAllowed && !wholeIn(draft.familyMaxMembers, 1, 20)) return t('planRules.problem.familyMaxMembers');
   return null;
 }
@@ -105,6 +109,7 @@ export function planRulesPayload(draft: PlanRulesDraft): {
   transfer: TransferRules;
   planChange: PlanChangeRules;
   visitsPerWeek: number | null;
+  maxUpcomingBookings: number | null;
   network: NetworkAccess;
   family: FamilyRules;
 } {
@@ -117,6 +122,7 @@ export function planRulesPayload(draft: PlanRulesDraft): {
     },
     planChange: { upgradeAllowed: draft.upgradeAllowed, downgradeAllowed: draft.downgradeAllowed },
     visitsPerWeek: draft.visitsPerWeek.trim() === '' ? null : Number(draft.visitsPerWeek),
+    maxUpcomingBookings: draft.maxUpcomingBookings.trim() === '' ? null : Number(draft.maxUpcomingBookings),
     network: {
       mode: draft.networkMode,
       branchIds: draft.networkMode === 'listed' ? draft.networkBranchIds : [],
@@ -221,6 +227,17 @@ export function PlanRulesFields({ draft, onChange }: { draft: PlanRulesDraft; on
         hint={t('planRules.visitsPerWeekHint')}
       />
 
+      <Field
+        label={t('planRules.maxUpcomingBookings')}
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={100}
+        value={draft.maxUpcomingBookings}
+        onChange={(e) => set({ maxUpcomingBookings: e.target.value })}
+        hint={t('planRules.maxUpcomingBookingsHint')}
+      />
+
       <div className="flex flex-col gap-2">
         <Label>{t('planRules.family.title')}</Label>
         <Checkbox
@@ -267,7 +284,7 @@ export function PlanRulesSheet({ product, onClose, onDone }: { product: RulesPro
           transfer: rules.transfer,
           planChange: rules.planChange,
           family: rules.family,
-          access: { ...product.access, visitsPerWeek: rules.visitsPerWeek, network: rules.network },
+          access: { ...product.access, visitsPerWeek: rules.visitsPerWeek, maxUpcomingBookings: rules.maxUpcomingBookings, network: rules.network },
         },
       });
     },

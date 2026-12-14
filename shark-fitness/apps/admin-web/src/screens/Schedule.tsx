@@ -24,6 +24,8 @@ import {
 } from '../ui/console';
 import { useIdempotentAttempt } from '../lib/idempotent-attempt';
 import SeriesSurface from './schedule/Series';
+import ClassRulesSurface from './schedule/ClassRules';
+import { useT } from '../lib/i18n';
 
 /**
  * Calendar and class operations — UX-A09.
@@ -114,10 +116,7 @@ const ROSTER_TONE: Record<string, 'neutral' | 'accent' | 'good' | 'warn' | 'bad'
   held: 'warn',
 };
 
-const SCHEDULE_TABS = [
-  { key: 'day', label: 'Day' },
-  { key: 'series', label: 'Recurring' },
-] as const;
+type ScheduleTab = 'day' | 'series' | 'rules';
 
 /**
  * The screen shell, and the choice of surface.
@@ -128,18 +127,29 @@ const SCHEDULE_TABS = [
  * Tuesday", and a manager is only ever asking one of them.
  */
 export default function ScheduleScreen() {
+  const t = useT();
   const { tab } = useSearch({ from: '/console/schedule' });
   const navigate = useNavigate({ from: '/schedule' });
+  const tabs: Array<{ key: ScheduleTab; label: string }> = [
+    { key: 'day', label: 'Day' },
+    { key: 'series', label: 'Recurring' },
+    // S07: the gym's class booking rules, fees, booking pauses and spot maps.
+    { key: 'rules', label: t('classes.tab') },
+  ];
 
   return (
     <>
       <Tabs
         label="Schedule"
         active={tab}
-        items={SCHEDULE_TABS.map((t) => ({ key: t.key, label: t.label }))}
-        onChange={(key) => void navigate({ search: () => ({ tab: key as 'day' | 'series' }), replace: true })}
+        items={tabs}
+        onChange={(key) => void navigate({ search: () => ({ tab: key as ScheduleTab }), replace: true })}
       />
-      {tab === 'series' ? (
+      {tab === 'rules' ? (
+        <Page title="Schedule" kicker={t('classes.kicker')}>
+          <ClassRulesSurface />
+        </Page>
+      ) : tab === 'series' ? (
         <Page title="Schedule" kicker="Recurring classes">
           <SeriesSurface />
         </Page>

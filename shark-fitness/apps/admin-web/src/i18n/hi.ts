@@ -3,6 +3,7 @@ import { hiDesk } from './hi-desk';
 import { hiFrontDesk } from './hi-front-desk';
 import { hiCrm } from './hi-crm';
 import { hiCampaigns } from './hi-campaigns';
+import { hiClasses } from './hi-classes';
 
 /**
  * Hindi for the staff console: a scaffold. Only the S03 strings (licences,
@@ -21,6 +22,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   ...hiCrm,
   // S06: campaigns, DLT on SMS templates, the Sales report (hi-campaigns.ts). Draft; needs native review.
   ...hiCampaigns,
+  // S07: class booking rules, fees, booking pauses and spot maps (hi-classes.ts). Draft; needs native review.
+  ...hiClasses,
   // S03: module licences, plan limits and regions. Needs native review.
   'licence.notIncluded.title': 'आपके प्लान में शामिल नहीं',
   'licence.notIncluded.body': '{module} इस जिम के प्लान का हिस्सा नहीं है, इसलिए यह हिस्सा बंद है। जिम के मालिक Shark सपोर्ट से इसे जुड़वा सकते हैं।',
@@ -439,12 +442,15 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'planRules.network.month': 'महीना',
   'planRules.visitsPerWeek': 'प्रति हफ़्ता विज़िट',
   'planRules.visitsPerWeekHint': 'कोई सीमा न हो तो खाली छोड़ें।',
+  'planRules.maxUpcomingBookings': 'एक साथ आगे बुक की गई क्लास',
+  'planRules.maxUpcomingBookingsHint': 'कोई सीमा न हो तो खाली छोड़ें। लागू तब होगा जब जिम शेड्यूल में प्लान के बुकिंग नियम चालू करे।',
   'planRules.problem.maxPerTerm': 'प्रति अवधि 1 से 52 बदलाव रखें।',
   'planRules.problem.minGap': 'बदलावों के बीच 0 से 365 तक पूरे दिन लिखें।',
   'planRules.problem.fee': 'शुल्क रुपये में लिखें, जैसे 500 या 499.50।',
   'planRules.problem.listedBranches': 'कम से कम एक ब्रांच चुनें, या प्रवेश का दूसरा तरीका चुनें।',
   'planRules.problem.elsewhere': 'दूसरी जगह 1 से 100 विज़िट रखें।',
   'planRules.problem.visitsPerWeek': 'हफ़्ते में 1 से 50 विज़िट रखें, या खाली छोड़ें।',
+  'planRules.problem.maxUpcomingBookings': '1 से 100 क्लास रखें, या खाली छोड़ें।',
 
   // S04 round 2: family plans, test-mode autopay, branch settlement. Drafted by the build; needs native review.
   'planRules.family.title': 'फ़ैमिली या कपल प्लान',

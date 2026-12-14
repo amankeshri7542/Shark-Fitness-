@@ -3,6 +3,7 @@ import { deskMessages } from './en-desk';
 import { frontDeskMessages } from './en-front-desk';
 import { crmMessages } from './en-crm';
 import { campaignsMessages } from './en-campaigns';
+import { classesMessages } from './en-classes';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -46,6 +47,8 @@ const messages = {
   ...crmMessages,
   // S06: campaigns, DLT on SMS templates and the Sales reports (en-campaigns.ts).
   ...campaignsMessages,
+  // S07: class booking rules, fees, booking pauses and spot maps (en-classes.ts).
+  ...classesMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',
@@ -499,12 +502,15 @@ const messages = {
   'planRules.network.month': 'Month',
   'planRules.visitsPerWeek': 'Visits per week',
   'planRules.visitsPerWeekHint': 'Blank for no limit.',
+  'planRules.maxUpcomingBookings': 'Classes booked ahead at once',
+  'planRules.maxUpcomingBookingsHint': 'Blank for no cap. Applies when the gym turns on plan booking rules in Schedule.',
   'planRules.problem.maxPerTerm': 'Allow from 1 to 52 moves a term.',
   'planRules.problem.minGap': 'Use whole days from 0 to 365 between moves.',
   'planRules.problem.fee': 'Write the fee in rupees, for example 500 or 499.50.',
   'planRules.problem.listedBranches': 'Choose at least one branch, or pick another kind of access.',
   'planRules.problem.elsewhere': 'Allow from 1 to 100 visits elsewhere.',
   'planRules.problem.visitsPerWeek': 'Use from 1 to 50 visits a week, or leave it blank.',
+  'planRules.problem.maxUpcomingBookings': 'Use from 1 to 100 classes, or leave it blank.',
   'planRules.family.title': 'Family or couple plan',
   'planRules.family.allowed': 'Let one payer’s plan cover other people',
   'planRules.family.hint': 'Your choice, and off unless you turn it on. Staff add people from the payer’s member page; they share the payer’s dates. The plan’s price is the price for everyone on it.',

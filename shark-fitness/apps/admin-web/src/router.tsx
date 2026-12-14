@@ -178,7 +178,7 @@ const floorRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/flo
 /** The day grid and the recurrence rules behind it are two surfaces on one
  *  path, and which one is open belongs in the URL for the same reasons the
  *  store's do: a manager sends a colleague "the recurring classes screen". */
-const SCHEDULE_TABS = ['day', 'series'] as const;
+const SCHEDULE_TABS = ['day', 'series', 'rules'] as const;
 export interface ScheduleSearch {
   tab: (typeof SCHEDULE_TABS)[number];
   /** Open the new-class form (command palette "Create class"). */
