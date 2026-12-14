@@ -12,6 +12,7 @@ import type { RequestContext } from '../lib/context.js';
 import { takeDestinationSend, takeIpSend } from '../lib/otp-limits.js';
 import { deliveryFailed, otpSenders, toE164, type OtpChannel } from './otp-delivery.js';
 import { signInMfaState } from './mfa.js';
+import { modulesFor } from './licences.js';
 
 const OTP_TTL = 10 * MINUTE;
 const OTP_MAX_ATTEMPTS = 5;
@@ -723,6 +724,7 @@ export function viewerFor(userId: string): Viewer {
     homeBranchId: member?.homeBranchId ?? branchIds[0] ?? null,
     permittedBranchIds: branchIds,
     permissions: permissionsFor(user.role as Role),
+    modules: modulesFor(user.tenantId),
     preferences: {
       register: (prefs.register as 'predator' | 'plain') ?? 'predator',
       unitSystem: (prefs.unitSystem as 'metric' | 'imperial') ?? (tenant?.unitSystem as 'metric') ?? 'metric',

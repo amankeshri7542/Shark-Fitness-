@@ -17,3 +17,4 @@ export * from './automation.js';
 export * from './gst.js';
 export * from './units.js';
 export * from './notifications.js';
+export * from './modules.js';

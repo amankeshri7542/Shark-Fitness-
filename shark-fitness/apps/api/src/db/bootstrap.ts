@@ -7,6 +7,7 @@ import { asSystem, withTenant } from './tenant-scope.js';
 import { hashPassword } from '../lib/crypto.js';
 import { id, initialsOf, normalizeEmail } from '../lib/ids.js';
 import { isValidTimeZone, isoDate } from '../lib/time.js';
+import { LICENCE_STATUSES, LIMIT_KEYS, SELLABLE_MODULES, missingDependencies, type ModuleKey } from '@shark/domain';
 
 const Name = z.string().trim().min(1).max(160);
 const Slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
@@ -22,7 +23,27 @@ const BootstrapInput = z.object({
     opensMinutes: z.number().int().min(0).max(1439),
     closesMinutes: z.number().int().min(1).max(1440),
   }).strict().refine((value) => value.closesMinutes > value.opensMinutes, 'Closing time must follow opening time.'),
-}).strict();
+  // S03: which modules the gym gets. Left out, the gym gets every module,
+  // active and open-ended, which is what every gym had before licences existed.
+  // Picking a plan or trial length is the operator's decision, not a default.
+  modules: z.array(z.object({
+    module: z.enum(SELLABLE_MODULES as [ModuleKey, ...ModuleKey[]]),
+    status: z.enum(LICENCE_STATUSES),
+    trialEndsAt: z.number().int().positive().nullable().default(null),
+    expiresAt: z.number().int().positive().nullable().default(null),
+  }).strict()).optional(),
+  limits: z.object(Object.fromEntries(LIMIT_KEYS.map((key) => [key, z.number().int().min(0).max(1_000_000).optional()]))).strict().optional(),
+}).strict().superRefine((value, ctx) => {
+  if (!value.modules) return;
+  const seen = new Set<string>();
+  for (const licence of value.modules) {
+    if (seen.has(licence.module)) ctx.addIssue({ code: 'custom', path: ['modules'], message: `${licence.module} is listed twice.` });
+    seen.add(licence.module);
+    if (licence.status === 'trial' && licence.trialEndsAt === null) ctx.addIssue({ code: 'custom', path: ['modules'], message: `${licence.module} is on trial, so it needs a trial end.` });
+  }
+  const missing = missingDependencies([...seen] as ModuleKey[]);
+  if (missing.length) ctx.addIssue({ code: 'custom', path: ['modules'], message: `Missing modules these depend on: ${missing.join(', ')}.` });
+});
 
 /** Operator-only provisioning: no demo records, no existing tenant mutations. */
 export function bootstrapGym(input: unknown) {
@@ -37,7 +58,7 @@ export function bootstrapGym(input: unknown) {
   return asSystem('operator bootstrap creates a tenant', () => transact(() => {
     db.insert(schema.tenants).values({
       id: tenantId, slug: values.slug, legalName: values.legalName, displayName: values.displayName,
-      timezone: values.timezone, featureFlags: { classes: true, pos: true }, quotas: {},
+      timezone: values.timezone, featureFlags: { classes: true, pos: true }, quotas: Object.fromEntries(Object.entries(values.limits ?? {}).filter((entry): entry is [string, number] => entry[1] !== undefined)),
       branding: {}, policy: { allowNegativeStock: false }, createdAt: now, updatedAt: now,
     }).run();
     return withTenant(tenantId, () => {
@@ -55,6 +76,12 @@ export function bootstrapGym(input: unknown) {
         certifications: [], commissionRules: [], joinedOn: isoDate(now, values.timezone),
         createdAt: now, updatedAt: now,
       }).run();
+      const licences = values.modules ?? SELLABLE_MODULES.map((module) => ({ module, status: 'active' as const, trialEndsAt: null, expiresAt: null }));
+      for (const licence of licences) {
+        db.insert(schema.tenantModuleLicences).values({
+          id: `lic_${tenantId}_${licence.module}`, tenantId, ...licence, createdAt: now, updatedAt: now,
+        }).run();
+      }
       db.insert(schema.auditLog).values({
         id: id('aud'), tenantId, branchId, actorId: userId, actorName: values.owner.name,
         actorRole: 'owner', action: 'tenant.provisioned', entityType: 'tenant', entityId: tenantId,

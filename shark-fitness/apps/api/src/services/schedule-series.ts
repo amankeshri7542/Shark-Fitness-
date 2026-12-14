@@ -9,6 +9,7 @@ import { id } from '../lib/ids.js';
 import { DAY, MINUTE, addDays, isoDate, localClockOnDay, now } from '../lib/time.js';
 import { branchTimeZone } from '../lib/branch-time.js';
 import { detectClashes, loadSessionInScope, cancelSessions } from './schedule.js';
+import { licenceCheckerFor } from './licences.js';
 
 /**
  * Recurring classes (PF-SCH).
@@ -936,6 +937,9 @@ export function extendActiveSeries(atMs = now()): { series: number; created: num
     .all();
 
   let created = 0;
+  // Classes module (S03): a gym without it gets no new occurrences. Ending a
+  // series whose end date has passed is clean-up, so it still runs.
+  const classesLicensed = licenceCheckerFor('classes', atMs);
   for (const series of active) {
     const tz = branchTimeZone(series.tenantId, series.branchId);
     const throughDay = addDays(isoDate(atMs, tz), SERIES_HORIZON_DAYS);
@@ -948,6 +952,7 @@ export function extendActiveSeries(atMs = now()): { series: number; created: num
         .run();
       continue;
     }
+    if (!classesLicensed(series.tenantId)) continue;
     created += generateOccurrences(series, { throughDay, atMs }).created.length;
   }
   return { series: active.length, created };

@@ -95,6 +95,12 @@ export const branches = sqliteTable(
     /** When the branch last changed lifecycle state, and why (PF-TEN-004). */
     stateChangedAt: integer('state_changed_at'),
     stateNote: text('state_note'),
+    /**
+     * The region the branch belongs to (S03, PRD-v3 §3), or null when the gym
+     * has no regions. A regional manager's reach includes every branch of the
+     * regions on their staff row.
+     */
+    regionId: text('region_id'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },
@@ -102,6 +108,45 @@ export const branches = sqliteTable(
     byTenant: index('branches_tenant_idx').on(t.tenantId),
     slugUnique: uniqueIndex('branches_tenant_slug_uq').on(t.tenantId, t.slug),
   }),
+);
+
+/**
+ * Regions group a gym's branches (S03, PRD-v3 §3: tenant → optional regions →
+ * branches). Optional: a gym with one city never sees them. Deleting a region
+ * is soft so the audit trail and old reports keep its name.
+ */
+export const regions = sqliteTable(
+  'regions',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    name: text('name').notNull(),
+    deletedAt: integer('deleted_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => ({ byTenant: index('regions_tenant_idx').on(t.tenantId) }),
+);
+
+/**
+ * One gym's licence for one sellable module (S03, PRD-v3 §4). Core has no row:
+ * it is always included. "Expired" is never stored; it is what an active row
+ * past `expires_at` or a trial past `trial_ends_at` means
+ * (`licenceState` in @shark/domain). Only a platform admin writes these.
+ */
+export const tenantModuleLicences = sqliteTable(
+  'tenant_module_licences',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    module: text('module').notNull(),
+    status: text('status').notNull(),
+    trialEndsAt: integer('trial_ends_at'),
+    expiresAt: integer('expires_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => ({ moduleUnique: uniqueIndex('tenant_module_licences_tenant_module_uq').on(t.tenantId, t.module) }),
 );
 
 export const users = sqliteTable(

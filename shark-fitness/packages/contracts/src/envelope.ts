@@ -28,6 +28,12 @@ export const ERROR_CODES = [
   /** A high-risk action needs a recent password (and TOTP) re-check. 401 so
    *  the client knows it is about credentials, not permission. */
   'STEP_UP_REQUIRED',
+  /** The gym's licence does not include the module this route belongs to (S03).
+   *  `details.module` names it, so a screen can say what is missing. */
+  'MODULE_NOT_LICENSED',
+  /** A licence limit (branches, staff seats, active members) is reached (S03).
+   *  `details` carries `limit`, `used` and `max`. */
+  'LIMIT_REACHED',
   /** The session is waiting for a TOTP code or for MFA enrolment. */
   'MFA_REQUIRED',
   'INTERNAL',
@@ -79,6 +85,8 @@ export const HTTP_STATUS_FOR: Record<ErrorCode, number> = {
   PAYLOAD_TOO_LARGE: 413,
   SIGNATURE_INVALID: 400,
   STEP_UP_REQUIRED: 401,
+  MODULE_NOT_LICENSED: 403,
+  LIMIT_REACHED: 409,
   MFA_REQUIRED: 401,
   INTERNAL: 500,
 };

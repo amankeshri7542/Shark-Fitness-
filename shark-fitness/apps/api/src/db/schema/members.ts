@@ -286,6 +286,12 @@ export const staff = sqliteTable(
     userId: text('user_id').notNull(),
     employmentStatus: text('employment_status').notNull().default('active'),
     branchIds: text('branch_ids', { mode: 'json' }).$type<string[]>().notNull(),
+    /**
+     * Regions this person covers (S03). Their reach is `branch_ids` plus every
+     * branch currently in these regions, so a branch added to a region is in
+     * reach without editing anyone's staff row.
+     */
+    regionIds: text('region_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
     specialties: text('specialties', { mode: 'json' }).$type<string[]>().notNull(),
     certifications: text('certifications', { mode: 'json' })
       .$type<Array<{ name: string; expiresOn: string | null }>>()

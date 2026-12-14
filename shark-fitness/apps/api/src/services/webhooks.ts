@@ -25,6 +25,7 @@ import { log } from '../lib/observability.js';
 import { safePost, systemResolver, urlRefusal, type Resolver, type SafeHttpPolicy } from '../lib/safe-http.js';
 import { DAY, HOUR, MINUTE, now } from '../lib/time.js';
 import { integrationChannel } from './integration-events.js';
+import { licenceCheckerFor } from './licences.js';
 
 /* ============================================================================
    Outbound webhooks (PF-INT-003). docs/SECURITY.md "Webhooks" is the
@@ -337,7 +338,11 @@ export function fanOut(at = now()): number {
     .from(schema.webhookEndpoints)
     .where(and(eq(schema.webhookEndpoints.state, 'active'), isNull(schema.webhookEndpoints.deletedAt)))
     .all();
+  // Integrations module (S03): a gym without it queues no new deliveries. Its
+  // cursor stays put, so events wait (until pruned) rather than being dropped.
+  const integrationsLicensed = licenceCheckerFor('integrations', at);
   for (const endpoint of endpoints) {
+    if (!integrationsLicensed(endpoint.tenantId)) continue;
     const events = db
       .select()
       .from(schema.outboxEvents)
