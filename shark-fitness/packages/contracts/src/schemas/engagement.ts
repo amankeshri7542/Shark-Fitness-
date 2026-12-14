@@ -96,7 +96,17 @@ export const Referral = z.object({
   code: z.string(),
   invited: z.number().int(),
   joined: z.number().int(),
-  target: z.number().int(),
+  /** Null: no gym rule sets a referral target, so the app shows no progress bar (K-56). */
+  target: z.number().int().nullable(),
+  /** The gym's referral reward for the referrer (S06 rule), or null when referrals earn nothing. */
+  reward: z
+    .object({
+      kind: z.enum(['class', 'pt']),
+      units: z.number().int().positive(),
+      validDays: z.number().int().positive().nullable(),
+      requiresApproval: z.boolean(),
+    })
+    .nullable(),
   pendingRewardMinor: Money,
   earnedRewardMinor: Money,
   expiresOn: IsoDate.nullable(),

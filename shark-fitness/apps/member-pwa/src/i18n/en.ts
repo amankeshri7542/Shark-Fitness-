@@ -274,6 +274,25 @@ const messages = {
   'autopay.approved': 'Done. Autopay is on.',
   'autopay.cancelled': 'Autopay is cancelled. Nothing more will be taken automatically.',
   'autopay.changed': 'Your autopay changed in the meantime. This is how it stands now.',
+
+  // Pack → referral card (K-56). Plain register: it is about a reward. It says only
+  // what the gym's own referral rule gives: the referrer alone, in class or PT credits.
+  'pack.referral.title': 'Refer a friend',
+  'pack.referral.joined': '{count, plural, one {# friend joined} other {# friends joined}}',
+  'pack.referral.progress': '{joined} of {target} friends joined',
+  'pack.referral.code': 'Your referral code',
+  'pack.referral.copy': 'Copy',
+  'pack.referral.share': 'Train with me at {place}. Use my code {code} when you join.',
+  'pack.referral.shareNoPlace': 'Train with me. Use my code {code} when you join.',
+  'pack.referral.note.off': 'Your gym is not offering a referral reward right now. Your code tells the gym who sent your friend.',
+  'pack.referral.note.reward.class': '{count, plural, one {You get # class credit for each friend who joins with your code.} other {You get # class credits for each friend who joins with your code.}}',
+  'pack.referral.note.reward.pt': '{count, plural, one {You get # PT session credit for each friend who joins with your code.} other {You get # PT session credits for each friend who joins with your code.}}',
+  'pack.referral.note.approval': 'Your gym approves each reward after your friend becomes a member.',
+  'pack.referral.note.automatic': 'It is added once your friend becomes a member.',
+  'pack.referral.note.yoursOnly': 'The reward is yours; your friend does not get one.',
+  'pack.referral.note.validDays': '{count, plural, one {Credits can be used for # day.} other {Credits can be used for # days.}}',
+  'pack.referral.note.noExpiry': 'Credits do not expire.',
+  'pack.referral.note.held': 'Referrals that look unusual are held for staff to check.',
 } as const;
 
 export const en = { ...tone, ...messages };

@@ -49,7 +49,20 @@ when staff press "Make a code".
 
 Changed reads: member detail adds `origin` (needs `lead.view`) and `referralCode`, both absent when the gym does not
 hold CRM; lead detail adds `winBackMemberId`; the member app's referral card shows the member's own code and counts
-converted and approved referrals as joined. The public website's lead form passes a `referralCode` on to the same
+converted and approved referrals as joined.
+
+**Member referral card (K-56, closed).** `GET /v1/member/engagement` (`referral`) and `/v1/member/engagement/referrals`
+now carry `reward` (`{kind, units, validDays, requiresApproval}` from the gym's rule, or `null` when the rule is off,
+unset, or on without a reward), `gymName` and `branchName`. `target` is `null` (no gym rule sets one; the old
+hard-coded 3 is gone) and `progressPct` is `null` with it. `shareMessage` no longer promises anyone credit ("Use my code
+… when you join", with the gym's own name instead of a hard-coded "Shark Fitness"), and `rewardNote` states the rule:
+with none, that the gym offers no reward right now; with one, how many class or PT credits the referrer gets, that the
+friend gets none, whether the gym approves each reward, and how long the credits last. The member app words the card
+itself from `reward` in English and Hindi (`pack.referral.*`; Hindi is a draft), hides the progress bar when there is
+no target, and no longer shows a rupee amount "pending" (S06 rewards are credits, never money; the amounts were on
+pre-S06 sample rows). Tests: `member-engagement-routes.integration.test.ts` (rule unset, off, on with no reward, class
+with approval and expiry, PT automatic) and `member-pwa` `Pack.test.tsx` (5 new: no rule, older server, reward with
+approval, automatic with a target, Hindi). The public website's lead form passes a `referralCode` on to the same
 recording, with a device fingerprint (hash of address and browser) for the existing same-device check.
 
 Audited: `lead.linked_to_member`, `lead.won_back`, `lead.claimed`, `lead.assigned`, `lead.win_back_opened`,
@@ -92,7 +105,8 @@ The bounds (1–720 hours, 1–100 credits, 1–730 days) are input validation, 
 
 - Follow-up hours per stage, if three days is not right.
 - Whether referrals earn anything, what (class or PT credits), how many, for how long, and whether a manager approves.
-- Whether the member app's referral copy should change while referrals earn nothing (K-56).
+- Whether a referral target (a number of friends to aim for) belongs in the rule; the member card shows none until
+  then.
 
 ### Tests
 

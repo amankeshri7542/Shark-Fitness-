@@ -263,4 +263,22 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'autopay.approved': 'हो गया। ऑटोपे चालू है।',
   'autopay.cancelled': 'ऑटोपे रद्द हो गया। अब कुछ भी अपने-आप नहीं लिया जाएगा।',
   'autopay.changed': 'इस बीच आपका ऑटोपे बदल गया। अभी की स्थिति यह है।',
+
+  // Pack → रेफ़रल कार्ड (K-56). ड्राफ़्ट: किसी हिंदी भाषी से जाँच करानी है।
+  'pack.referral.title': 'दोस्त को बुलाएँ',
+  'pack.referral.joined': '{count, plural, one {# दोस्त जुड़ा} other {# दोस्त जुड़े}}',
+  'pack.referral.progress': '{target} में से {joined} दोस्त जुड़े',
+  'pack.referral.code': 'आपका रेफ़रल कोड',
+  'pack.referral.copy': 'कॉपी करें',
+  'pack.referral.share': '{place} में मेरे साथ ट्रेनिंग करो। जुड़ते समय मेरा कोड {code} इस्तेमाल करना।',
+  'pack.referral.shareNoPlace': 'मेरे साथ ट्रेनिंग करो। जुड़ते समय मेरा कोड {code} इस्तेमाल करना।',
+  'pack.referral.note.off': 'आपका जिम अभी रेफ़रल पर कोई इनाम नहीं दे रहा है। आपका कोड जिम को बताता है कि आपके दोस्त को किसने भेजा।',
+  'pack.referral.note.reward.class': '{count, plural, one {आपके कोड से जुड़ने वाले हर दोस्त के लिए आपको # क्लास क्रेडिट मिलता है।} other {आपके कोड से जुड़ने वाले हर दोस्त के लिए आपको # क्लास क्रेडिट मिलते हैं।}}',
+  'pack.referral.note.reward.pt': '{count, plural, one {आपके कोड से जुड़ने वाले हर दोस्त के लिए आपको # पीटी सेशन क्रेडिट मिलता है।} other {आपके कोड से जुड़ने वाले हर दोस्त के लिए आपको # पीटी सेशन क्रेडिट मिलते हैं।}}',
+  'pack.referral.note.approval': 'दोस्त के मेंबर बनने के बाद आपका जिम हर इनाम को मंज़ूरी देता है।',
+  'pack.referral.note.automatic': 'दोस्त के मेंबर बनते ही यह जुड़ जाता है।',
+  'pack.referral.note.yoursOnly': 'इनाम सिर्फ़ आपका है; आपके दोस्त को नहीं मिलता।',
+  'pack.referral.note.validDays': '{count, plural, one {क्रेडिट # दिन तक इस्तेमाल किए जा सकते हैं।} other {क्रेडिट # दिन तक इस्तेमाल किए जा सकते हैं।}}',
+  'pack.referral.note.noExpiry': 'क्रेडिट की कोई समय-सीमा नहीं है।',
+  'pack.referral.note.held': 'जो रेफ़रल असामान्य लगते हैं, उन्हें स्टाफ़ जाँच के लिए रोक लेता है।',
 };
