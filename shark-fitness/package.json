@@ -23,6 +23,7 @@
     "test": "pnpm -r test && pnpm test:lint-rules && pnpm test:scripts",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
+    "verify": "bash scripts/verify-ci.sh",
     "e2e": "pnpm -F @shark/e2e e2e",
     "e2e:ui": "pnpm -F @shark/e2e e2e:ui",
     "test:lint-rules": "node --test \"eslint-rules/*.test.mjs\"",
