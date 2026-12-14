@@ -76,6 +76,12 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/members/PlanChangeSheet.tsx',
   'apps/admin-web/src/screens/members/QuoteTable.tsx',
   'apps/admin-web/src/screens/billing/PlanRules.tsx',
+  'apps/admin-web/src/screens/billing/SettlementPanel.tsx',
+  'apps/admin-web/src/screens/members/FamilySection.tsx',
+  'apps/admin-web/src/screens/members/AutopaySection.tsx',
+  'apps/admin-web/src/screens/settings/BillingPolicies.tsx',
+  'apps/member-pwa/src/screens/membership/Family.tsx',
+  'apps/member-pwa/src/screens/membership/Autopay.tsx',
 ];
 
 export default tseslint.config(

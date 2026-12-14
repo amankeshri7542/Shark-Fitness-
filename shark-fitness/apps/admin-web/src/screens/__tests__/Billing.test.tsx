@@ -77,6 +77,7 @@ function routeApi(overrides: Record<string, Handler> = {}) {
     '/admin/billing/dunning': () => ({ items: [] }),
     '/admin/billing/reconciliation': () => ({ onlinePayment: false, items: [] }),
     '/admin/billing/ageing': () => noDues,
+    '/admin/billing/settlements': () => noSettlement,
     '/admin/billing/invoices/inv_1': () => detail,
     ...overrides,
   };
@@ -95,6 +96,17 @@ const noDues = {
   buckets: [],
   branches: [{ branchId: 'br_kor', branchName: 'Koramangala', asOf: '2026-12-14', buckets: noBuckets, total: noCell }],
   total: { buckets: noBuckets, total: noCell },
+};
+
+/** S04 round 2: the branch settlement panel, off and empty. */
+const noSettlement = {
+  currency: 'INR',
+  fromMonth: '2026-12',
+  toMonth: '2026-12',
+  settings: { mode: 'off', perVisitMinor: 0 },
+  rows: [],
+  pairs: [],
+  total: { visits: 0, amountMinor: 0 },
 };
 
 const STATES = ['', 'outstanding', 'open', 'partially_paid', 'overdue', 'paid', 'void', 'partially_refunded', 'refunded'];
@@ -132,7 +144,13 @@ describe('Billing', () => {
       path === '/admin/billing/summary'
         ? gate.then(() => summary)
         : Promise.resolve(
-            path.startsWith('/admin/billing/invoices') ? { total: 0, items: [], hasMore: false } : path === '/admin/billing/ageing' ? noDues : { items: [] },
+            path.startsWith('/admin/billing/invoices')
+              ? { total: 0, items: [], hasMore: false }
+              : path === '/admin/billing/ageing'
+                ? noDues
+                : path.startsWith('/admin/billing/settlements')
+                  ? noSettlement
+                  : { items: [] },
           ),
     );
     renderScreen('/billing', screens);

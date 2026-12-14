@@ -76,15 +76,17 @@ it('links each invoice to its tax invoice, named for what it is', () => {
   expect(screen.getAllByRole('link', { name: 'Print / PDF' })[0]).toHaveAttribute('href', '/v1/member/billing/invoices/inv-gst/tax-invoice?format=html');
 });
 
-it('links an active membership to pause days, moving branch and credit notes (S04)', async () => {
+it('links an active membership to pause days, moving branch, credit notes, family and autopay (S04)', async () => {
   vi.mocked(api).mockResolvedValueOnce({
     outstandingMinor: 0, outstandingLabel: '₹0', invoices: [], receipts: [],
     membership: { id: 'membership', productName: 'Monthly', state: 'active', endsOn: '2027-01-10', autoRenew: false, priceLabel: '₹100.00' },
   });
   render(<QueryClientProvider client={new QueryClient()}><Billing /></QueryClientProvider>);
   const nav = await screen.findByRole('navigation', { name: 'Change your membership' });
-  expect(nav.querySelectorAll('a')).toHaveLength(3);
+  expect(nav.querySelectorAll('a')).toHaveLength(5);
   expect(screen.getByRole('link', { name: /Pause days/ })).toHaveAttribute('href', '/billing/pause');
   expect(screen.getByRole('link', { name: /Move branch/ })).toHaveAttribute('href', '/billing/transfer');
   expect(screen.getByRole('link', { name: /Credit notes/ })).toHaveAttribute('href', '/billing/credit-notes');
+  expect(screen.getByRole('link', { name: /Who is on my plan/ })).toHaveAttribute('href', '/billing/family');
+  expect(screen.getByRole('link', { name: /Autopay/ })).toHaveAttribute('href', '/billing/autopay');
 });

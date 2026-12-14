@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import type { AccessRules, NetworkAccess, NetworkPeriod, PlanChangeRules, TransferRules } from '@shark/contracts';
+import type { AccessRules, FamilyRules, NetworkAccess, NetworkPeriod, PlanChangeRules, TransferRules } from '@shark/contracts';
 import { ApiError, api } from '../../lib/api';
 import { useT, type T } from '../../lib/i18n';
 import { useAdmin } from '../../lib/store';
@@ -10,7 +10,8 @@ import { Modal } from '../../ui/overlay';
 /* ============================================================================
    A plan's membership rules (S04): moving branch, giving the membership to
    another person, changing plan mid-term, where the plan lets a member in,
-   and how many visits a week it allows.
+   how many visits a week it allows and (S04 round 2) whether one payer's
+   plan can cover other people.
 
    Every one of these is the gym owner's business choice (PRD-v3 §13). They
    all start off: a plan allows nothing it was not told to allow. A member's
@@ -34,11 +35,14 @@ export interface PlanRulesDraft {
   elsewhereVisits: string;
   elsewherePeriod: NetworkPeriod;
   visitsPerWeek: string;
+  familyAllowed: boolean;
+  familyMaxMembers: string;
 }
 
 export interface PlanRulesSource {
   transfer?: TransferRules | undefined;
   planChange?: PlanChangeRules | undefined;
+  family?: FamilyRules | undefined;
   access?: Partial<Pick<AccessRules, 'visitsPerWeek' | 'network'>> | undefined;
 }
 
@@ -68,6 +72,8 @@ export function planRulesFrom(source: PlanRulesSource): PlanRulesDraft {
     elsewhereVisits: String(network?.visitsElsewhere?.visits ?? 4),
     elsewherePeriod: network?.visitsElsewhere?.period ?? 'month',
     visitsPerWeek: source.access?.visitsPerWeek == null ? '' : String(source.access.visitsPerWeek),
+    familyAllowed: source.family?.allowed ?? false,
+    familyMaxMembers: String(source.family?.maxMembers ?? 1),
   };
 }
 
@@ -90,6 +96,7 @@ export function planRulesProblem(t: T, draft: PlanRulesDraft): string | null {
   if (draft.networkMode === 'listed' && draft.networkBranchIds.length === 0) return t('planRules.problem.listedBranches');
   if (draft.networkMode !== 'all' && draft.elsewhereOn && !wholeIn(draft.elsewhereVisits, 1, 100)) return t('planRules.problem.elsewhere');
   if (draft.visitsPerWeek.trim() !== '' && !wholeIn(draft.visitsPerWeek, 1, 50)) return t('planRules.problem.visitsPerWeek');
+  if (draft.familyAllowed && !wholeIn(draft.familyMaxMembers, 1, 20)) return t('planRules.problem.familyMaxMembers');
   return null;
 }
 
@@ -99,6 +106,7 @@ export function planRulesPayload(draft: PlanRulesDraft): {
   planChange: PlanChangeRules;
   visitsPerWeek: number | null;
   network: NetworkAccess;
+  family: FamilyRules;
 } {
   return {
     transfer: {
@@ -115,6 +123,8 @@ export function planRulesPayload(draft: PlanRulesDraft): {
       visitsElsewhere:
         draft.networkMode !== 'all' && draft.elsewhereOn ? { visits: Number(draft.elsewhereVisits), period: draft.elsewherePeriod } : null,
     },
+    // Off covers the payer alone: the same as a plan saved before family plans existed.
+    family: draft.familyAllowed ? { allowed: true, maxMembers: Number(draft.familyMaxMembers) } : { allowed: false, maxMembers: 1 },
   };
 }
 
@@ -210,6 +220,28 @@ export function PlanRulesFields({ draft, onChange }: { draft: PlanRulesDraft; on
         onChange={(e) => set({ visitsPerWeek: e.target.value })}
         hint={t('planRules.visitsPerWeekHint')}
       />
+
+      <div className="flex flex-col gap-2">
+        <Label>{t('planRules.family.title')}</Label>
+        <Checkbox
+          label={t('planRules.family.allowed')}
+          hint={t('planRules.family.hint')}
+          checked={draft.familyAllowed}
+          onChange={(e) => set({ familyAllowed: e.target.checked })}
+        />
+        {draft.familyAllowed ? (
+          <Field
+            label={t('planRules.family.maxMembers')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={20}
+            value={draft.familyMaxMembers}
+            onChange={(e) => set({ familyMaxMembers: e.target.value })}
+            hint={t('planRules.family.maxMembersHint')}
+          />
+        ) : null}
+      </div>
     </fieldset>
   );
 }
@@ -234,6 +266,7 @@ export function PlanRulesSheet({ product, onClose, onDone }: { product: RulesPro
         body: {
           transfer: rules.transfer,
           planChange: rules.planChange,
+          family: rules.family,
           access: { ...product.access, visitsPerWeek: rules.visitsPerWeek, network: rules.network },
         },
       });

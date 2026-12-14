@@ -40,6 +40,8 @@ const BillingScreen = lazyRouteComponent(() => import('./screens/Billing'));
 const PauseScreen = lazyRouteComponent(() => import('./screens/membership/Pause'));
 const TransferScreen = lazyRouteComponent(() => import('./screens/membership/Transfer'));
 const CreditNotesScreen = lazyRouteComponent(() => import('./screens/membership/CreditNotes'));
+const FamilyScreen = lazyRouteComponent(() => import('./screens/membership/Family'));
+const AutopayScreen = lazyRouteComponent(() => import('./screens/membership/Autopay'));
 const LibraryScreen = lazyRouteComponent(() => import('./screens/Library'));
 const ProfileScreen = lazyRouteComponent(() => import('./screens/Profile'));
 const NotificationsScreen = lazyRouteComponent(() => import('./screens/Notifications'));
@@ -158,6 +160,8 @@ const billingRoute = createRoute({
 const pauseRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/billing/pause', component: PauseScreen });
 const transferRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/billing/transfer', component: TransferScreen });
 const creditNotesRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/billing/credit-notes', component: CreditNotesScreen });
+const familyRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/billing/family', component: FamilyScreen });
+const autopayRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/billing/autopay', component: AutopayScreen });
 const libraryRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/library', component: LibraryScreen });
 const profileRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/profile', component: ProfileScreen });
 const notificationsRoute = createRoute({
@@ -200,6 +204,8 @@ const routeTree = rootRoute.addChildren([
     pauseRoute,
     transferRoute,
     creditNotesRoute,
+    familyRoute,
+    autopayRoute,
     libraryRoute,
     profileRoute,
     notificationsRoute,

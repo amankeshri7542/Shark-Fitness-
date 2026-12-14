@@ -54,6 +54,7 @@ describe('Plan rules: the rules themselves', () => {
       planChange: { upgradeAllowed: false, downgradeAllowed: false },
       visitsPerWeek: null,
       network: { mode: 'home', branchIds: [], visitsElsewhere: null },
+      family: { allowed: false, maxMembers: 1 },
     });
     expect(planRulesFrom({ access: ACCESS })).toEqual(defaultPlanRules());
     expect(planRulesProblem(t, defaultPlanRules())).toBeNull();
@@ -79,6 +80,7 @@ describe('Plan rules: the rules themselves', () => {
       planChange: { upgradeAllowed: true, downgradeAllowed: false },
       visitsPerWeek: 5,
       network: { mode: 'all', branchIds: [], visitsElsewhere: null },
+      family: { allowed: false, maxMembers: 1 },
     });
   });
 
@@ -90,8 +92,20 @@ describe('Plan rules: the rules themselves', () => {
     [{ networkMode: 'listed' as const }, 'Choose at least one branch, or pick another kind of access.'],
     [{ elsewhereOn: true, elsewhereVisits: '0' }, 'Allow from 1 to 100 visits elsewhere.'],
     [{ visitsPerWeek: '0' }, 'Use from 1 to 50 visits a week, or leave it blank.'],
+    [{ familyAllowed: true, familyMaxMembers: '0' }, 'Allow from 1 to 20 people on one plan, the payer included.'],
+    [{ familyAllowed: true, familyMaxMembers: '21' }, 'Allow from 1 to 20 people on one plan, the payer included.'],
+    [{ familyAllowed: true, familyMaxMembers: '2.5' }, 'Allow from 1 to 20 people on one plan, the payer included.'],
   ])('refuses %o', (patch, sentence) => {
     expect(planRulesProblem(t, { ...defaultPlanRules(), ...patch })).toBe(sentence);
+  });
+});
+
+describe('Plan rules: family plans', () => {
+  it('are off unless the owner turns them on, and off always means the payer alone', () => {
+    expect(planRulesFrom({ access: ACCESS, family: { allowed: true, maxMembers: 4 } })).toMatchObject({ familyAllowed: true, familyMaxMembers: '4' });
+    // A count typed while off is not sent: off is { allowed: false, maxMembers: 1 }.
+    expect(planRulesPayload({ ...defaultPlanRules(), familyAllowed: false, familyMaxMembers: '6' }).family).toEqual({ allowed: false, maxMembers: 1 });
+    expect(planRulesPayload({ ...defaultPlanRules(), familyAllowed: true, familyMaxMembers: '4' }).family).toEqual({ allowed: true, maxMembers: 4 });
   });
 });
 
@@ -129,10 +143,32 @@ describe('Plan rules: the editor', () => {
         body: {
           transfer: { branch: { allowed: true, maxPerTerm: 2, minGapDays: 0, feeMinor: 0 }, person: { allowed: false, feeMinor: 0 } },
           planChange: { upgradeAllowed: false, downgradeAllowed: true },
+          family: { allowed: false, maxMembers: 1 },
           access: { ...ACCESS, visitsPerWeek: 4, network: { mode: 'listed', branchIds: ['br_ind'], visitsElsewhere: { visits: 4, period: 'month' } } },
         },
       },
     ]);
+  });
+
+  it('saves a family plan with its number of people, and refuses a number out of range', async () => {
+    api.mockResolvedValue({ ok: true });
+    const onDone = vi.fn();
+    const user = userEvent.setup();
+    show(<PlanRulesSheet product={product} onClose={vi.fn()} onDone={onDone} />);
+    expect(screen.getByText(/Your choice, and off unless you turn it on/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('People on one plan')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: /Let one payer’s plan cover other people/ }));
+    const people = screen.getByLabelText('People on one plan');
+    await user.clear(people);
+    await user.type(people, '21');
+    await user.click(screen.getByRole('button', { name: 'Save rules' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Allow from 1 to 20 people on one plan, the payer included.');
+    expect(writes()).toHaveLength(0);
+    await user.clear(people);
+    await user.type(people, '4');
+    await user.click(screen.getByRole('button', { name: 'Save rules' }));
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect((writes()[0]?.[1] as Call).body).toMatchObject({ family: { allowed: true, maxMembers: 4 } });
   });
 
   it('shows what is set on a plan, and the server’s refusal when saving fails', async () => {

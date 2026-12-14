@@ -177,4 +177,3 @@ export const autopayDebits = sqliteTable(
     byMember: index('autopay_debits_member_idx').on(t.tenantId, t.memberId),
   }),
 );
-

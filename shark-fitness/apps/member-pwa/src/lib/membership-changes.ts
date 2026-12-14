@@ -3,8 +3,9 @@ import { ApiError, OfflineError, idempotencyKey } from './api';
 import type { MessageKey, T } from './i18n';
 
 /**
- * The member's own membership changes (S04): pause days, moving branch and
- * the credit notes a change raised. Every write here is online only: a pause
+ * The member's own membership changes (S04): pause days, moving branch, the
+ * credit notes a change raised, who is on their family plan (read only) and
+ * their test-mode autopay mandate (round 2). Every write here is online only: a pause
  * or a move changes what the member may do at the door and what they owe, so
  * it is never queued in the outbox to happen later without them seeing it.
  *
@@ -19,7 +20,12 @@ export const MEMBERSHIP_QK = {
   transferOptions: ['billing', 'membership', 'transfer-options'],
   transferQuote: (branchId: string, productId: string | null) => ['billing', 'membership', 'transfer-quote', branchId, productId ?? ''],
   creditNotes: ['billing', 'membership', 'credit-notes'],
+  family: ['billing', 'membership', 'family'],
+  autopay: ['billing', 'autopay'],
 } as const;
+
+/** The member's test-mode autopay mandate (ADR 0007). */
+export const AUTOPAY_API = '/member/billing/autopay';
 
 /** The plain sentence for each refusal the server can give (`error.details.code`). */
 const REFUSALS: Record<string, MessageKey> = {
@@ -42,6 +48,13 @@ const REFUSALS: Record<string, MessageKey> = {
   TRANSFER_PLAN_NOT_SOLD: 'refusal.transferPlanNotSold',
   TRANSFER_NEEDS_STAFF: 'refusal.transferNeedsStaff',
   CREDIT_NEEDS_PAID_INVOICE: 'refusal.creditNeedsPaidInvoice',
+  FAMILY_DEPENDENT: 'refusal.familyDependent',
+  FAMILY_HAS_DEPENDENTS: 'refusal.familyHasDependents',
+  AUTOPAY_DISABLED: 'refusal.autopayDisabled',
+  AUTOPAY_LIMIT_NOT_SET: 'refusal.autopayLimitNotSet',
+  AUTOPAY_NO_PROVIDER: 'refusal.autopayNoProvider',
+  AUTOPAY_NO_MEMBERSHIP: 'refusal.autopayNoMembership',
+  AUTOPAY_NOT_APPROVED: 'refusal.autopayNotApproved',
 };
 
 /** The refusal code the server attached to a 412, if any. */

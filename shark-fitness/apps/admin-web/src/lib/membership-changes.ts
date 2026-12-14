@@ -3,7 +3,8 @@ import type { MessageKey, T } from './i18n';
 
 /* ============================================================================
    Membership changes (S04), staff side: pause days, branch and person
-   transfers, plan changes and the credit notes they raise. The server refuses
+   transfers, plan changes and the credit notes they raise; in round 2,
+   family plans and test-mode autopay. The server refuses
    with 412 and the domain's code in `error.details.code`; this maps each code
    to a sentence in the console's language, so a refusal reads the same in
    every sheet. A code this list does not know keeps the server's own words.
@@ -19,6 +20,8 @@ export const MEMBERSHIP_CHANGE_KEYS = {
   transferQuote: (memberId: string, branchId: string, productId: string | null) =>
     ['membership-transfer-quote', memberId, branchId, productId ?? ''] as const,
   planQuote: (memberId: string, productId: string) => ['membership-plan-quote', memberId, productId] as const,
+  family: (memberId: string) => ['membership-family', memberId] as const,
+  autopay: (memberId: string) => ['member-autopay', memberId] as const,
 };
 
 const REFUSALS: Record<string, MessageKey> = {
@@ -47,6 +50,21 @@ const REFUSALS: Record<string, MessageKey> = {
   PLAN_CHANGE_STATE: 'membershipActions.refusal.planChangeState',
   PLAN_CHANGE_TERM: 'membershipActions.refusal.planChangeTerm',
   CREDIT_NEEDS_PAID_INVOICE: 'membershipActions.refusal.creditNeedsPaidInvoice',
+  // S04 round 2: family plans and test-mode autopay.
+  FAMILY_NOT_ALLOWED: 'family.refusal.notAllowed',
+  FAMILY_FULL: 'family.refusal.full',
+  FAMILY_HAS_MEMBERSHIP: 'family.refusal.hasMembership',
+  FAMILY_SELF: 'family.refusal.self',
+  FAMILY_PRIMARY_IS_DEPENDENT: 'family.refusal.primaryIsDependent',
+  FAMILY_PRIMARY_STATE: 'family.refusal.primaryState',
+  FAMILY_TERM_ENDED: 'family.refusal.termEnded',
+  FAMILY_DEPENDENT: 'family.refusal.dependent',
+  FAMILY_HAS_DEPENDENTS: 'family.refusal.hasDependents',
+  AUTOPAY_DISABLED: 'autopay.refusal.disabled',
+  AUTOPAY_LIMIT_NOT_SET: 'autopay.refusal.limitNotSet',
+  AUTOPAY_NO_PROVIDER: 'autopay.refusal.noProvider',
+  AUTOPAY_NO_MEMBERSHIP: 'autopay.refusal.noMembership',
+  AUTOPAY_NOT_APPROVED: 'autopay.refusal.notApproved',
 };
 
 /** The domain code of a 412 refusal, or null. */

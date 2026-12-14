@@ -11,6 +11,7 @@ import { useIdempotentAttempt } from '../lib/idempotent-attempt';
 import { PaymentLinkSection, type PaymentLinkView } from './billing/PaymentLinkSection';
 import { RECONCILIATION_KEY, ReconciliationPanel } from './billing/ReconciliationPanel';
 import { AGEING_KEY, AgeingPanel } from './billing/AgeingPanel';
+import { SettlementPanel } from './billing/SettlementPanel';
 
 interface Summary {
   /** Null for a role without report.financial: withheld, not zero. */
@@ -229,6 +230,8 @@ export default function BillingScreen() {
       ) : null}
 
       <AgeingPanel canView={canView} />
+
+      <SettlementPanel />
 
       <ReconciliationPanel onOpenInvoice={setSelectedInvoiceId} />
 

@@ -74,6 +74,8 @@ function MembershipChanges() {
     { to: '/billing/pause', title: t('membership.links.pause'), hint: t('membership.links.pauseHint') },
     { to: '/billing/transfer', title: t('membership.links.transfer'), hint: t('membership.links.transferHint') },
     { to: '/billing/credit-notes', title: t('membership.links.creditNotes'), hint: t('membership.links.creditNotesHint') },
+    { to: '/billing/family', title: t('membership.links.family'), hint: t('membership.links.familyHint') },
+    { to: '/billing/autopay', title: t('membership.links.autopay'), hint: t('membership.links.autopayHint') },
   ] as const;
   return (
     <nav aria-label={t('membership.links.title')}>

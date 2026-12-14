@@ -1,8 +1,9 @@
 # Phase S04: Memberships and billing v2
 
 Branch `build/S04-billing-v2`. Round 1 is commit 9caa3e8; round 2 (this file's second half) is on top of it.
-14 Dec 2026 (IST). Status: **round 2 backend built; API, domain, lint and route-coverage gates green locally**. The
-console and member-app screens for round 2 are a separate piece of work on the same branch.
+14 Dec 2026 (IST). Status: **round 2 backend and screens built; 15 of 16 `scripts/verify-ci.sh` steps pass locally.
+The whitespace step fails on a blank line at the end of `apps/api/src/db/schema/payments.ts`, committed in d0350ec;
+it needs a commit that removes it.** The e2e job is not part of that script (see "Not done or not tested").
 
 Every business number here (fees, limits, rates, member counts) is the gym owner's decision (PRD-v3 §13). Each one is
 stored per plan or per gym, and its default allows nothing, charges nothing or is off. Nothing in this phase invents a
@@ -92,9 +93,18 @@ Refusal codes: `FAMILY_NOT_ALLOWED`, `FAMILY_FULL`, `FAMILY_HAS_MEMBERSHIP`, `FA
 
 ## Not done or not tested
 
-- No console or member-app screens for round 2 in this backend piece.
-- Renewals do not carry dependents over (K-14). Settlement has no correcting entry, export or Reports screen (K-15).
+- Screens. Round 1: console pause, branch and person transfer, plan change and credit notes on the member page, and
+  the plan rules editor; member app Pause days, Move branch and Credit notes. Round 2: console Family and Autopay
+  sections on the member page (shown once the member has a membership that is not waiting for payment), family
+  rules in the plan rules editor, a Branch settlement panel on the Billing screen (billing and reports permissions)
+  and a Settings → Billing editor for settlement and autopay (owner only); member app "Who is on my plan" (read
+  only) and Autopay (consent tick, test-mode approve step, cancel). Every one has component tests; all round 2 copy
+  is in English and Hindi, and the Hindi was drafted in the build and needs a native speaker's review.
+- Autopay screens say "Test mode only" everywhere and never touch money, because the mock is all there is (ADR 0007).
+- Renewals do not carry dependents over (K-14). Settlement has no correcting entry or export, and its report is a
+  panel on the Billing screen, not a Reports screen (K-15).
 - Autopay is a mock only and absent in production (K-16). No real provider, webhooks, or RBI AFA flow.
 - The settlement entry is tested on the desk check-in and the staff pass scan; the door reader route
   (`/v1/door/scan`) runs the same `scanSignedPass` code but has no settlement test of its own.
-- Playwright e2e for these flows not written.
+- Playwright e2e: round 1 has `e2e/specs/member-pause.spec.ts` and `e2e/specs/staff-transfer.spec.ts`. The round 2
+  flows (family, settlement, autopay) have no e2e; they are covered by API and component tests only.

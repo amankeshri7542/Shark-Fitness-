@@ -104,7 +104,7 @@ export function MembershipActions({ memberId, memberName }: { memberId: string; 
   );
 }
 
-function NotLicensedLine() {
+export function NotLicensedLine() {
   const t = useT();
   return (
     <div role="status" className="flex flex-col items-start gap-1.5 p-3.5">
@@ -115,7 +115,7 @@ function NotLicensedLine() {
 }
 
 /** A failed read inside the panel: not licensed, nothing current, or an error with a retry. */
-function ReadFailure({ error, title, onRetry }: { error: unknown; title: string; onRetry: () => void }) {
+export function ReadFailure({ error, title, onRetry }: { error: unknown; title: string; onRetry: () => void }) {
   const t = useT();
   if (isNotLicensed(error)) return <NotLicensedLine />;
   if (error instanceof ApiError && error.status === 404) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AccessRules, PlanChangeRules, TransferRules } from '@shark/contracts';
+import type { AccessRules, FamilyRules, PlanChangeRules, TransferRules } from '@shark/contracts';
 import { ApiError, api } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { useAdmin, usePermission } from '../lib/store';
@@ -24,6 +24,8 @@ interface ProductRow {
   /** S04: absent on a plan saved before the rules existed, which allows nothing. */
   transfer?: TransferRules;
   planChange?: PlanChangeRules;
+  /** S04 round 2: absent on a plan saved before family plans, which covers one person. */
+  family?: FamilyRules;
   freeze: { allowed: boolean; maxDaysPerTerm: number };
   cancellation: { noticeDays: number; refundable: boolean; description: string };
   branchIds: string[];
@@ -248,7 +250,9 @@ function CreateProductSheet({ onClose, onDone }: { onClose: () => void; onDone: 
         method: 'POST',
         body: {
           // S04: only a membership carries transfer, plan-change and network rules; all off unless set.
-          ...(withRules ? { transfer: planRulesPayload(rules).transfer, planChange: planRulesPayload(rules).planChange } : {}),
+          ...(withRules
+            ? { transfer: planRulesPayload(rules).transfer, planChange: planRulesPayload(rules).planChange, family: planRulesPayload(rules).family }
+            : {}),
           kind,
           name: name.trim(),
           description: description.trim(),
