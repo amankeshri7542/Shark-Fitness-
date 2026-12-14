@@ -1,6 +1,7 @@
 # Phase S02: tenant-scoped data layer on SQLite, enforced tenant and branch scoping, two-tenant isolation tests
 
 Branch `phase/S02-tenant-isolation-sqlite`, stacked on `phase/S01-integrate-baseline`. 13–14 Dec 2026 (IST).
+Status: **done** (14 Dec 2026); the gate passed on 7e9c534 (every step), docs-only commits after it.
 
 **Database decision (binding):** Aman, 8 Dec 2026 10:39 IST: *"S02: stay on SQLite. Do NOT migrate to PostgreSQL."* The
 phase plan's Postgres/RLS bullets are replaced by its own fallback: a tenant-scoped data layer and two-tenant isolation
