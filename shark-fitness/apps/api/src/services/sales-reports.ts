@@ -101,7 +101,6 @@ interface CohortLead {
 
 const CLOSED_LOST = new Set(['lost', 'disqualified']);
 const TRIAL_INDEX = LEAD_FUNNEL_STAGES.indexOf('trial_booked');
-const WON_INDEX = LEAD_FUNNEL_STAGES.indexOf('won');
 
 function cohort(ctx: RequestContext, range: ReportRange): { leads: CohortLead[]; meta: SalesMeta } {
   requirePermission(ctx, 'report.view');
