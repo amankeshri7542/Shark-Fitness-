@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { and, eq, gte } from 'drizzle-orm';
 import { app } from '../app.js';
 import { resetRateLimitsForTest } from '../middleware/index.js';
@@ -31,6 +31,15 @@ const startedAt = now();
 let reception: Session;
 
 beforeAll(async () => {
+  // An offline capture from yesterday (IST) is refused by default, so a run in
+  // the first minutes after midnight would see a capture made "two minutes
+  // ago" refused. Start those runs a quarter of an hour into the day.
+  const at = Date.now();
+  const minutesIntoIstDay = ((at + 330 * 60_000) % 86_400_000) / 60_000;
+  if (minutesIntoIstDay < 15) {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    vi.setSystemTime(at + (15 - minutesIntoIstDay) * 60_000);
+  }
   db.update(schema.branches)
     .set({ state: 'active', opensMinutes: 0, closesMinutes: 24 * 60, hours: null, holidays: [] })
     .run();
@@ -40,6 +49,7 @@ beforeAll(async () => {
 afterAll(() => {
   db.update(schema.checkIns).set({ exitedAt: now() }).where(gte(schema.checkIns.enteredAt, startedAt)).run();
   setKioskPolicy(null);
+  vi.useRealTimers();
 });
 
 function setKioskPolicy(kiosk: { selfSearch: boolean; showRefusalReason: boolean } | null): void {
