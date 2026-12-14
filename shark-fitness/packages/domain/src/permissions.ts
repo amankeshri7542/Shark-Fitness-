@@ -53,6 +53,12 @@ export const PERMISSIONS = [
   'training.notes.private',
   'lead.view',
   'lead.manage',
+  /** Give a lead to someone else, or take it from them (S06 follow-up pool).
+   *  Claiming an unowned lead for yourself needs only `lead.manage`. Managers. */
+  'lead.assign',
+  /** Approve or reject a converted referral, which issues the gym's reward as
+   *  credits on the referrer's ledger (S06). Owner and managers. */
+  'referral.approve',
   'community.moderate',
   'support.manage',
   /** Read and reply to member conversations: the coach's own threads, the
@@ -97,7 +103,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'schedule.view', 'schedule.manage', 'booking.manage_others',
     'staff.view', 'staff.manage', 'staff.commission', 'staff.clock', 'staff.attendance.manage',
     'training.view', 'training.assign', 'training.program.manage',
-    'lead.view', 'lead.manage',
+    'lead.view', 'lead.manage', 'lead.assign', 'referral.approve',
     'community.moderate', 'support.manage',
     'inbox.view', 'task.view', 'task.manage', 'broadcast.send',
     'inventory.view', 'inventory.manage',
@@ -114,7 +120,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'schedule.view', 'schedule.manage', 'booking.manage_others',
     'staff.view', 'staff.clock', 'staff.attendance.manage',
     'training.view', 'training.assign',
-    'lead.view', 'lead.manage',
+    'lead.view', 'lead.manage', 'lead.assign', 'referral.approve',
     'community.moderate', 'support.manage',
     'inbox.view', 'task.view', 'task.manage', 'broadcast.send',
     'inventory.view', 'inventory.manage',
@@ -181,6 +187,8 @@ export const ADMIN_NAV: NavModule[] = [
   { key: 'tasks', label: 'Tasks', to: '/tasks', permission: 'task.view' },
   { key: 'inbox', label: 'Inbox', to: '/inbox', permission: 'inbox.view' },
   { key: 'leads', label: 'Leads', to: '/leads', permission: 'lead.view' },
+  { key: 'renewals', label: 'Renewals', to: '/renewals', permission: 'lead.view' },
+  { key: 'referrals', label: 'Referrals', to: '/referrals', permission: 'lead.view' },
   { key: 'members', label: 'Members', to: '/members', permission: 'member.view' },
   { key: 'memberships', label: 'Plans', to: '/plans', permission: 'product.manage' },
   { key: 'billing', label: 'Billing', to: '/billing', permission: 'billing.view' },

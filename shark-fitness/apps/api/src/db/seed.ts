@@ -2331,13 +2331,16 @@ for (const [memberId, score] of boardScores) {
     .run();
 }
 
+// One code per member (S06): the demo member's code is on their record and on every row it was used for.
+const demoReferralCode = referralCode(demoMember.firstName);
+db.update(schema.members).set({ referralCode: demoReferralCode }).where(eq(schema.members.id, demoMember.memberId)).run();
 db.insert(schema.referrals)
   .values([
     {
       id: id('ref'),
       tenantId,
       memberId: demoMember.memberId,
-      code: referralCode(demoMember.firstName),
+      code: demoReferralCode,
       inviteeName: 'Karan S.',
       inviteeContact: 'karan@example.com',
       state: 'joined',
@@ -2352,7 +2355,7 @@ db.insert(schema.referrals)
       id: id('ref'),
       tenantId,
       memberId: demoMember.memberId,
-      code: referralCode(demoMember.firstName),
+      code: demoReferralCode,
       inviteeName: 'Ritu P.',
       inviteeContact: 'ritu@example.com',
       state: 'joined',
@@ -2367,7 +2370,7 @@ db.insert(schema.referrals)
       id: id('ref'),
       tenantId,
       memberId: demoMember.memberId,
-      code: referralCode(demoMember.firstName),
+      code: demoReferralCode,
       inviteeName: 'Sahil M.',
       inviteeContact: '+91 98765 43210',
       state: 'invited',

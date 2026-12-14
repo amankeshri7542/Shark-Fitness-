@@ -158,6 +158,9 @@ export function missingDependencies(chosen: readonly ModuleKey[]): ModuleKey[] {
  */
 export const ADMIN_MOUNT_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/leads': 'crm',
+  // S06: the renewal desk, win-back and referrals.
+  '/renewals': 'crm',
+  '/referrals': 'crm',
   '/billing': 'billing',
   '/attendance': 'access',
   // S05: devices, guests and staff clock-in/out (PRD-v3 §4: staff attendance is part of access).
@@ -229,6 +232,8 @@ function longestPrefix(map: Readonly<Record<string, ModuleKey>>, path: string): 
 export const NAV_MODULES: Readonly<Record<string, ModuleKey>> = {
   inbox: 'messaging',
   leads: 'crm',
+  renewals: 'crm',
+  referrals: 'crm',
   memberships: 'billing',
   billing: 'billing',
   attendance: 'access',

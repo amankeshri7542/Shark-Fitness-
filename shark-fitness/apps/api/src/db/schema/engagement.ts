@@ -142,10 +142,26 @@ export const referrals = sqliteTable(
     deviceFingerprint: text('device_fingerprint'),
     suspiciousReason: text('suspicious_reason'),
     createdAt: integer('created_at').notNull(),
+    /* — S06: a referral made by a lead that used the member's code. ——— */
+    /** The lead that gave the code (admin capture or the public website). One referral per lead. */
+    leadId: text('lead_id'),
+    /** The member that lead became, once converted. */
+    referredMemberId: text('referred_member_id'),
+    /** Who approved or rejected the reward, and when. */
+    decidedById: text('decided_by_id'),
+    decidedAt: integer('decided_at'),
+    rejectedReason: text('rejected_reason'),
+    /** The reward issued: credits of this kind, as the grant row on the credit ledger. */
+    rewardKind: text('reward_kind'),
+    rewardUnits: integer('reward_units'),
+    rewardCreditId: text('reward_credit_id'),
+    updatedAt: integer('updated_at'),
   },
   (t) => ({
     codeUq: uniqueIndex('referrals_code_uq').on(t.tenantId, t.code, t.inviteeContact),
     byMember: index('referrals_member_idx').on(t.memberId),
+    leadUq: uniqueIndex('referrals_lead_uq').on(t.tenantId, t.leadId),
+    byState: index('referrals_state_idx').on(t.tenantId, t.state, t.createdAt),
   }),
 );
 

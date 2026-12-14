@@ -1,50 +1,19 @@
 import { and, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import type { LeadStage } from '@shark/contracts';
+import { leadSlaBreached as domainLeadSlaBreached, slaHoursOf, type LeadSlaHours } from '@shark/domain';
 import { db, schema } from '../db/client.js';
 import { branchScope } from '../lib/context.js';
 import { invalid, notFound } from '../lib/errors.js';
-import { DAY } from '../lib/time.js';
 
 /**
- * Canonical lead pipeline (PRD "Lead state machine"). `packages/domain` has no
- * equivalent — leads didn't exist when that package was written — so this
- * lives here rather than as a reimplementation inside the route handler.
+ * The lead pipeline and its follow-up rule live in `@shark/domain` (crm.ts)
+ * since S06, so the console's "Move to…" menu offers exactly the moves this
+ * server accepts. Re-exported here for the routes and jobs that used them.
  *
- * `won` is deliberately unreachable from this table. A lead only becomes
- * `won` as a side effect of `POST /:leadId/convert`, which creates the member
- * atomically in the same transaction — a bare stage move must never be able
- * to produce a "won" lead with no member behind it.
+ * `won` is unreachable from the transition table: a lead becomes `won` only
+ * by converting it or linking it to a member, in the same transaction.
  */
-export const LEAD_STAGE_TRANSITIONS: Record<LeadStage, LeadStage[]> = {
-  new: ['contacted', 'lost', 'disqualified'],
-  contacted: ['qualified', 'nurture', 'lost', 'disqualified'],
-  qualified: ['trial_booked', 'nurture', 'lost', 'disqualified'],
-  trial_booked: ['trial_completed', 'nurture', 'lost', 'disqualified'],
-  trial_completed: ['nurture', 'lost', 'disqualified'],
-  nurture: ['contacted', 'qualified', 'trial_booked', 'lost', 'disqualified'],
-  won: [],
-  lost: ['reopened'],
-  disqualified: ['reopened'],
-  reopened: ['contacted', 'qualified', 'nurture'],
-};
-
-const REASON_REQUIRED: LeadStage[] = ['lost', 'disqualified'];
-
-export function canTransitionLead(input: {
-  from: LeadStage;
-  to: LeadStage;
-  reason?: string;
-}): { ok: true } | { ok: false; message: string } {
-  if (input.from === input.to) return { ok: false, message: 'Already in that stage.' };
-  const allowed = LEAD_STAGE_TRANSITIONS[input.from] ?? [];
-  if (!allowed.includes(input.to)) {
-    return { ok: false, message: `A lead cannot move from ${input.from} to ${input.to} directly.` };
-  }
-  if (REASON_REQUIRED.includes(input.to) && !input.reason?.trim()) {
-    return { ok: false, message: 'A reason is required to mark a lead lost or disqualified.' };
-  }
-  return { ok: true };
-}
+export { LEAD_STAGE_TRANSITIONS, canTransitionLead } from '@shark/domain';
 
 /** Same-tenant phone/email match, excluding the lead itself. First-touch
  *  attribution is preserved by the caller — this only *detects*, never merges. */
@@ -133,16 +102,24 @@ export function findExistingMember(
   return row ?? null;
 }
 
-const SLA_STALE_DAYS = 3;
+/**
+ * The gym's follow-up hours per stage (`tenants.policy.crm.slaHoursByStage`,
+ * S06). Null until the owner sets any: the shipped rule then applies (an
+ * overdue next action, or three days untouched).
+ */
+export function crmSlaHours(tenantId: string): LeadSlaHours | null {
+  const tenant = db.select({ policy: schema.tenants.policy }).from(schema.tenants).where(eq(schema.tenants.id, tenantId)).get();
+  const crm = (tenant?.policy as Record<string, unknown> | undefined)?.crm;
+  return slaHoursOf(crm && typeof crm === 'object' ? (crm as Record<string, unknown>).slaHoursByStage : null);
+}
 
-/** PF-CRM-006: a lead is breaching SLA if it has an overdue next action, or
- *  has never been touched within the stale window and isn't in a terminal state. */
+/** PF-CRM-006: a lead is breaching SLA if its next action is overdue, or it
+ *  has gone untouched past its stage's window (three days unless the gym set
+ *  hours for that stage) and is not closed. */
 export function leadSlaBreached(
   lead: { stage: LeadStage; nextActionAt: number | null; lastTouchedAt: number | null; createdAt: number },
   nowMs: number,
+  slaHoursByStage: LeadSlaHours | null = null,
 ): boolean {
-  if (['won', 'lost', 'disqualified'].includes(lead.stage)) return false;
-  if (lead.nextActionAt !== null) return lead.nextActionAt < nowMs;
-  const lastTouch = lead.lastTouchedAt ?? lead.createdAt;
-  return nowMs - lastTouch > SLA_STALE_DAYS * DAY;
+  return domainLeadSlaBreached(lead, nowMs, slaHoursByStage);
 }

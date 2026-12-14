@@ -38,6 +38,17 @@ export const members = sqliteTable(
     lastVisitAt: integer('last_visit_at'),
     /** Set when a merge folded this record into another. */
     mergedIntoId: text('merged_into_id'),
+    /**
+     * The lead this person was before they joined (S06): set when a lead is
+     * converted into this member or linked to them as a duplicate, never
+     * overwritten. A win-back lead for an existing member does not set it.
+     */
+    sourceLeadId: text('source_lead_id'),
+    /**
+     * The member's own referral code (S06), made on demand and kept for good.
+     * Unique within the gym; compared upper case without spaces.
+     */
+    referralCode: text('referral_code'),
     version: integer('version').notNull().default(1),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
@@ -50,6 +61,8 @@ export const members = sqliteTable(
     byEmail: index('members_email_idx').on(t.tenantId, t.emailNormalized),
     memberNoUq: uniqueIndex('members_no_uq').on(t.tenantId, t.memberNo),
     byTrainer: index('members_trainer_idx').on(t.trainerId),
+    referralCodeUq: uniqueIndex('members_referral_code_uq').on(t.tenantId, t.referralCode),
+    bySourceLead: index('members_source_lead_idx').on(t.tenantId, t.sourceLeadId),
   }),
 );
 
@@ -313,6 +326,12 @@ export const leads = sqliteTable(
     lossReason: text('loss_reason'),
     convertedMemberId: text('converted_member_id'),
     duplicateOfId: text('duplicate_of_id'),
+    /**
+     * The existing member this lead is about (S06), for a win-back lead opened
+     * from the renewal desk. Converting such a lead marks it won against this
+     * member; it never enrols a second person.
+     */
+    memberId: text('member_id'),
     tags: text('tags', { mode: 'json' }).$type<string[]>().notNull(),
     /* — What the person told us (PRD 01 §4.3 "Lead record") ———————— */
     goal: text('goal'),
@@ -344,6 +363,8 @@ export const leads = sqliteTable(
     byEmail: index('leads_email_idx').on(t.tenantId, t.emailNormalized),
     byPhone: index('leads_phone_idx').on(t.tenantId, t.phoneNormalized),
     byOwner: index('leads_owner_idx').on(t.ownerId),
+    byMember: index('leads_member_idx').on(t.tenantId, t.memberId),
+    byConverted: index('leads_converted_idx').on(t.tenantId, t.convertedMemberId),
   }),
 );
 

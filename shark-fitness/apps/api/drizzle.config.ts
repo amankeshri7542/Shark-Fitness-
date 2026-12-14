@@ -20,6 +20,7 @@ export default {
     './src/db/schema/member-core.ts',
     './src/db/schema/engagement-ops.ts',
     './src/db/schema/front-desk.ts',
+    './src/db/schema/crm.ts',
   ],
   out: '../../infrastructure/migrations',
   dialect: 'sqlite',

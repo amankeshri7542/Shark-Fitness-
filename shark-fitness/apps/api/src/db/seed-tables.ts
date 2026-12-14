@@ -8,6 +8,7 @@ export const SEED_WIPE_TABLES = [
   'account_recoveries', 'payment_receipts', 'invoice_tax_documents',
   'membership_changes', 'membership_pauses', 'credit_notes',
   'settlement_entries', 'autopay_debits', 'autopay_mandates',
+  'renewal_contacts',
   'guest_visits', 'device_punches', 'device_enrollments', 'devices', 'staff_clock_entries',
   'media_progress', 'media_assets', 'live_sessions', 'usage_meters',
   'ticket_events', 'interventions', 'feedback',

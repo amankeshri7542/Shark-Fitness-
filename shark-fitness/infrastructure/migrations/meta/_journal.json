@@ -218,6 +218,13 @@
       "when": 1797258941126,
       "tag": "0030_s05_front_desk",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1797278831392,
+      "tag": "0031_s06_crm_pipeline_referrals",
+      "breakpoints": true
     }
   ]
 }
