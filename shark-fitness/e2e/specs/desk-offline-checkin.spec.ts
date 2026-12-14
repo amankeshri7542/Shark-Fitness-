@@ -1,7 +1,7 @@
 import { expect, test } from '../support/fixtures';
 import { DEMO, signInToConsole } from '../support/demo';
 import { apiSession } from '../support/api';
-import { memberFor } from '../support/accounts';
+import { memberOnPlan, runLabel, samplePlan } from '../support/membership-plan';
 
 /**
  * The front desk keeps checking members in with no connection (S05).
@@ -21,9 +21,13 @@ interface PassPayload {
 }
 
 test('a pass scanned offline is queued, survives a reload, and syncs once when the connection returns @admin @single', async ({ page, context, baseURL }, testInfo) => {
-  const account = memberFor('spare', testInfo);
-  const member = await apiSession(baseURL!, account.email);
+  // A new SAMPLE member on an active plan, made for this run: a seeded member's
+  // state moves with the date (one is frozen, another in grace) and then has no code.
   const owner = await apiSession(baseURL!, DEMO.owner.email);
+  const label = runLabel(testInfo);
+  const plan = await samplePlan(owner, label, {});
+  const account = await memberOnPlan(owner, baseURL!, plan.id, label);
+  const member = await apiSession(baseURL!, account.email, account.password);
   try {
     let pass = await member.get<PassPayload>('/v1/member/pass');
     const branch = pass.branch;
