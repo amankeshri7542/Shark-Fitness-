@@ -190,4 +190,8 @@ inbox.assignInbox and schedule.assertResources (all check the assignee's branche
   made during the run). Fixed in 47b2ac9.
 - Run 2 (6c4ffe0 started on 47b2ac9 + journey): stopped by me after the test step: 2600/2601, one branch-suite fixture
   (F20). Earlier attempt on 47b2ac9: 2600/2601, journey till sale sold out on that seed (F19).
-- Run 3 (7e9c534): see below.
+- Run 3 (7e9c534): all pass. install, typecheck, lint, test (API 2601/2601), build, e2e (99 passed, 0 flaky), secrets-scan,
+  tree-clean. Docs-only commits after it (cc7cfd4 and the final status commit).
+
+## Final status: done (14 Dec 2026)
+All 16 checklist items done; evidence in S02-progress.json. PR text: ../pr/S02.md.

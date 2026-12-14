@@ -1,6 +1,6 @@
 {
  "phase": "S02",
- "status": "in_progress",
+ "status": "done",
  "items": [
   {
    "id": 1,
@@ -77,8 +77,8 @@
   {
    "id": 13,
    "text": "Existing tests green (pnpm test), typecheck, lint, build, e2e",
-   "status": "in_progress",
-   "evidence": "api full run: 2581/2583, 2 harness failures fixed (eeefeaf, 33/33 rerun); pnpm run build OK; pnpm run e2e 97 passed, 2 flaky (retry-pass, timing), 0 failed, 0 TENANT_SCOPE in log. Final checks.sh pending"
+   "status": "done",
+   "evidence": "checks.sh on 7e9c534: install/typecheck/lint/test/build/e2e/secrets-scan/tree-clean all pass; API 2601/2601, domain 357, contracts 28, i18n 164, member 344, console 600, website 25(+1 skip), e2e 99 passed 0 flaky 0 failed"
   },
   {
    "id": 14,
@@ -89,14 +89,14 @@
   {
    "id": 15,
    "text": "Adversarial self-review (security-attacker + qa-tester), ratings before/after, fixes",
-   "status": "in_progress",
-   "evidence": ""
+   "status": "done",
+   "evidence": "Self-review in S02-notes.md and docs/phases/S02/PHASE-NOTES.md: F1-F20 with fix commits; ratings before 6.3 -> after 8.6 (every dimension >= 8); re-attack of changed code (5e44d8a, 47b2ac9)"
   },
   {
    "id": 16,
    "text": "checks.sh green, tree clean, pr/S02.md",
-   "status": "todo",
-   "evidence": ""
+   "status": "done",
+   "evidence": "checks.sh all pass on 7e9c534 (phases/S02-checks-run.txt); docs-only commits after; tree clean; pr/S02.md written"
   }
  ]
 }
