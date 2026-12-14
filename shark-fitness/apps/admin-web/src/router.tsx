@@ -47,6 +47,9 @@ const CommunityScreen = lazyRouteComponent(() => import('./screens/Community'));
 const TasksScreen = lazyRouteComponent(() => import('./screens/Tasks'));
 const CoachingScreen = lazyRouteComponent(() => import('./screens/Coaching'));
 const MarketingScreen = lazyRouteComponent(() => import('./screens/Marketing'));
+// S07: the trainer console (Today, My clients, My commission) and a client's page.
+const TrainerScreen = lazyRouteComponent(() => import('./screens/Trainer'));
+const TrainerClientScreen = lazyRouteComponent(() => import('./screens/TrainerClient'));
 // S05: the self-scan kiosk. Outside the console: it holds no staff session.
 const KioskScreen = lazyRouteComponent(() => import('./screens/Kiosk'));
 
@@ -119,7 +122,12 @@ const consoleRoute = createRoute({
   component: ConsoleLayout,
 });
 
-const homeRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/', component: CommandCenterScreen });
+/** A trainer lands on Today (S07), not the command centre. */
+/** A trainer lands on their console, not the Command Center. */
+export function trainerLanding(): void {
+  if (useAdmin.getState().viewer?.role === 'trainer') throw redirect({ to: '/trainer', search: { tab: 'today' } });
+}
+const homeRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/', beforeLoad: trainerLanding, component: CommandCenterScreen });
 const leadsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/leads', component: LeadsScreen });
 const leadDetailRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/leads/$leadId', component: LeadDetailScreen });
 const renewalsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/renewals', component: RenewalsScreen });
@@ -378,6 +386,19 @@ const marketingRoute = createRoute({
   component: MarketingScreen,
   validateSearch: (search: Record<string, unknown>): { tab?: 'campaigns' } => (search.tab === 'campaigns' ? { tab: 'campaigns' } : {}),
 });
+const TRAINER_TABS = ['today', 'clients', 'commission'] as const;
+export interface TrainerSearch {
+  tab: (typeof TRAINER_TABS)[number];
+}
+const trainerRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: '/trainer',
+  component: TrainerScreen,
+  validateSearch: (search: Record<string, unknown>): TrainerSearch => ({
+    tab: TRAINER_TABS.includes(search.tab as never) ? (search.tab as TrainerSearch['tab']) : 'today',
+  }),
+});
+const trainerClientRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/trainer/clients/$memberId', component: TrainerClientScreen });
 const communityRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/community', component: CommunityScreen });
 
 /** Your own sign-in: two-step and devices. Every role can open it. */
@@ -415,6 +436,8 @@ const routeTree = rootRoute.addChildren([
     tasksRoute,
     coachingRoute,
     marketingRoute,
+    trainerRoute,
+    trainerClientRoute,
   ]),
 ]);
 

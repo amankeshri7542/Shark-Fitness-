@@ -3,6 +3,7 @@ import { deskMessages } from './en-desk';
 import { frontDeskMessages } from './en-front-desk';
 import { crmMessages } from './en-crm';
 import { campaignsMessages } from './en-campaigns';
+import { trainerMessages } from './en-trainer';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -46,6 +47,8 @@ const messages = {
   ...crmMessages,
   // S06: campaigns, DLT on SMS templates and the Sales reports (en-campaigns.ts).
   ...campaignsMessages,
+  // S07: the trainer console: Today, My clients, a client's page, My commission (en-trainer.ts).
+  ...trainerMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',
