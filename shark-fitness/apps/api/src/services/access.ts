@@ -1,5 +1,5 @@
 import { reconcileMembershipDates } from './membership-dates.js';
-import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, lte, or, sql } from 'drizzle-orm';
 import { channels, type BranchState } from '@shark/contracts';
 import { DENIAL_COPY, branchTrades, decideAccess, occupancyLabel } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
@@ -77,8 +77,18 @@ export function scanSignedPass(input: {
   /** A member of staff scanning at the desk: the code must belong to their
    *  gym, and the audit names them rather than a reader. */
   staff?: RequestContext;
+  /** How the visit is recorded at the desk: `qr` (reception) or `kiosk` (self-scan tablet). */
+  deskMethod?: 'qr' | 'kiosk';
+  /**
+   * A scan the desk captured while offline (S05): it is judged as of
+   * `capturedAtMs`, the pass's rotation window included, and the visit is
+   * dated then. What cannot be known as of then (membership state, balance,
+   * branch state, whether the code was used since) is read now.
+   */
+  offline?: OfflineContext;
 }): ScanResult {
-  const verified = verifyPassToken(input.rawToken);
+  const atMs = input.offline?.capturedAtMs ?? now();
+  const verified = verifyPassToken(input.rawToken, Math.floor(atMs / 1000));
   const staff = input.staff;
 
   if (!verified.valid && verified.reason !== 'expired') {
@@ -106,7 +116,29 @@ export function scanSignedPass(input: {
   // The signed pass names its gym. A door reader's request has no session, so
   // the decision runs in that gym's scope (ADR 0006); a desk scan is already
   // bound to the same gym by the check above.
-  return withTenant(tenantId, () => decideScan(input, verified, tenantId, memberId, window), 'pass scan');
+  return withTenant(tenantId, () => decideScan(input, verified, tenantId, memberId, window, atMs), 'pass scan');
+}
+
+/** An attempt the desk recorded while it had no connection (S05). */
+export interface OfflineContext {
+  capturedAtMs: number;
+  /** The desk told the member to come in at the time (the owner's setting). */
+  admittedOffline: boolean;
+}
+
+/**
+ * Visits open at `atMs`. For a live scan (`atMs` is now) this is the plain
+ * "not tapped out" test; for an offline capture it is the room as it stood
+ * then: entered before the capture and not yet left at it.
+ */
+export function openAt(atMs: number, offline: boolean) {
+  return offline
+    ? and(
+        gt(schema.checkIns.enteredAt, atMs - 6 * HOUR),
+        lte(schema.checkIns.enteredAt, atMs),
+        or(isNull(schema.checkIns.exitedAt), gt(schema.checkIns.exitedAt, atMs)),
+      )
+    : and(isNull(schema.checkIns.exitedAt), gt(schema.checkIns.enteredAt, atMs - 6 * HOUR));
 }
 
 function decideScan(
@@ -115,8 +147,10 @@ function decideScan(
   tenantId: string,
   memberId: string,
   window: number,
+  atMs: number,
 ): ScanResult {
   const staff = input.staff;
+  const offline = input.offline ?? null;
   const member = db
     .select()
     .from(schema.members)
@@ -192,19 +226,38 @@ function decideScan(
     )
     .get();
 
-  const openSession = db
-    .select()
-    .from(schema.checkIns)
-    .where(
-      and(
-        eq(schema.checkIns.tenantId, tenantId),
-        eq(schema.checkIns.memberId, memberId),
-        eq(schema.checkIns.decision, 'granted'),
-        isNull(schema.checkIns.exitedAt),
-        gt(schema.checkIns.enteredAt, now() - 6 * HOUR),
-      ),
-    )
-    .get();
+  const openSession =
+    db
+      .select()
+      .from(schema.checkIns)
+      .where(
+        and(
+          eq(schema.checkIns.tenantId, tenantId),
+          eq(schema.checkIns.memberId, memberId),
+          eq(schema.checkIns.decision, 'granted'),
+          openAt(atMs, Boolean(offline)),
+        ),
+      )
+      .get() ??
+    // Offline: a visit opened after the capture and still open now is the same
+    // arrival recorded twice (the desk came back online and checked them in by
+    // hand), never a second visit.
+    (offline
+      ? db
+          .select()
+          .from(schema.checkIns)
+          .where(
+            and(
+              eq(schema.checkIns.tenantId, tenantId),
+              eq(schema.checkIns.memberId, memberId),
+              eq(schema.checkIns.branchId, input.branchId),
+              eq(schema.checkIns.decision, 'granted'),
+              gt(schema.checkIns.enteredAt, atMs),
+              isNull(schema.checkIns.exitedAt),
+            ),
+          )
+          .get()
+      : undefined);
 
   const inside = db
     .select({ n: sql<number>`count(*)` })
@@ -214,8 +267,7 @@ function decideScan(
         eq(schema.checkIns.tenantId, tenantId),
         eq(schema.checkIns.branchId, branch.id),
         eq(schema.checkIns.decision, 'granted'),
-        isNull(schema.checkIns.exitedAt),
-        gt(schema.checkIns.enteredAt, now() - 6 * HOUR),
+        openAt(atMs, Boolean(offline)),
       ),
     )
     .get()?.n ?? 0;
@@ -228,6 +280,7 @@ function decideScan(
         eq(schema.checkIns.tenantId, tenantId),
         eq(schema.checkIns.memberId, memberId),
         eq(schema.checkIns.decision, 'granted'),
+        offline ? lt(schema.checkIns.enteredAt, atMs) : undefined,
       ),
     )
     .orderBy(desc(schema.checkIns.enteredAt))
@@ -235,11 +288,11 @@ function decideScan(
 
   // Plan network rules and visit caps (S04): which branches the plan opens,
   // the visits elsewhere used this period and the visits this week.
-  const network = networkFacts(tenantId, member, extraBranches, membership?.productSnapshot.access, now());
+  const network = networkFacts(tenantId, member, extraBranches, membership?.productSnapshot.access, atMs, offline ? { until: atMs } : {});
 
   // Branch-resolved, not tenant-wide. Door hardware differs by site, and the
   // settings screen lets a branch override both of these (PF-TEN-003).
-  const hours = openWindow(branch, now());
+  const hours = openWindow(branch, atMs);
   const graceAllowsEntry = policyValue(tenantId, branch.id, 'graceAllowsEntry', false);
   const antiPassbackSeconds = policyValue(tenantId, branch.id, 'antiPassbackSeconds', 90);
 
@@ -275,7 +328,7 @@ function decideScan(
       entityLabel: member.memberNo,
       reason: 'already_checked_in',
       branchId: branch.id,
-      after: { checkInId: openSession.id },
+      after: { checkInId: openSession.id, ...offlineAudit(offline) },
     });
     return {
       decision: 'granted',
@@ -309,7 +362,7 @@ function decideScan(
         permittedBranchIds,
         branchId: branch.id,
         branchTrading: branchTrades(branch.state as BranchState),
-        nowMinutes: localMinutes(now(), branch.timezone),
+        nowMinutes: localMinutes(atMs, branch.timezone),
         // The day's own hours where the branch sets them, the branch's typical
         // day otherwise, and a holiday closes the door outright (PF-TEN-002).
         opensMinutes: hours.openMinutes,
@@ -322,7 +375,7 @@ function decideScan(
         capacity: branch.capacity,
         tokenValid: true,
         tokenReplayed: alreadyUsed,
-        secondsSinceLastCheckIn: lastCheckIn ? Math.round((now() - lastCheckIn.enteredAt) / 1000) : null,
+        secondsSinceLastCheckIn: lastCheckIn ? Math.round((atMs - lastCheckIn.enteredAt) / 1000) : null,
         antiPassbackSeconds: Number(antiPassbackSeconds),
         alreadyInside: Boolean(openSession),
         network: { member: network.member, rules: network.rules, visitsElsewhereUsed: network.visitsElsewhereUsed },
@@ -355,7 +408,11 @@ function decideScan(
           )
           .get();
         visitNumber = (visits?.n ?? 0) + 1;
-        db.update(schema.members).set({ lastVisitAt: now() }).where(eq(schema.members.id, memberId)).run();
+        // An offline visit synced later never moves "last visit" backwards.
+        db.update(schema.members)
+          .set({ lastVisitAt: atMs })
+          .where(and(eq(schema.members.id, memberId), offline ? or(isNull(schema.members.lastVisitAt), lt(schema.members.lastVisitAt, atMs)) : undefined))
+          .run();
       }
     }
 
@@ -365,9 +422,9 @@ function decideScan(
         tenantId,
         branchId: branch.id,
         memberId,
-        method: staff ? 'qr' : 'signed_qr',
+        method: staff ? (input.deskMethod ?? 'qr') : 'signed_qr',
         decision: outcome.decision,
-        enteredAt: now(),
+        enteredAt: atMs,
         exitedAt: null,
         autoClosed: false,
         overrideById: null,
@@ -385,7 +442,7 @@ function decideScan(
         homeBranchId: member.homeBranchId,
         branchId: branch.id,
         basis: 'basis' in outcome ? outcome.basis : null,
-        enteredAt: now(),
+        enteredAt: atMs,
       });
     }
   });
@@ -403,6 +460,8 @@ function decideScan(
       decision: outcome.decision,
       basis: outcome.granted && 'basis' in outcome ? (outcome.basis ?? null) : null,
       networkVisits: networkVisitsSummary(network, outcome),
+      ...(staff ? { method: input.deskMethod ?? 'qr' } : {}),
+      ...offlineAudit(offline),
     },
   });
 
@@ -435,7 +494,7 @@ function decideScan(
     memberId,
     memberNo: member.memberNo,
     initials: member.initials,
-    at: new Date(now()).toISOString(),
+    at: new Date(atMs).toISOString(),
     visitNumber,
     memberName: `${member.firstName} ${member.lastName}`,
     firstName: member.firstName,
@@ -508,6 +567,13 @@ function readerContext(actor: ScanActor, tenantId: string, branchId: string): Re
     userAgent: actor.userAgent,
     impersonatorId: null,
   };
+}
+
+/** What an offline capture adds to the audit: when it happened and what the desk said then. */
+export function offlineAudit(offline: OfflineContext | null | undefined): Record<string, unknown> {
+  return offline
+    ? { offline: true, capturedAt: new Date(offline.capturedAtMs).toISOString(), admittedOffline: offline.admittedOffline }
+    : {};
 }
 
 /** A refusal decided before any member is known (forged, unreadable or another

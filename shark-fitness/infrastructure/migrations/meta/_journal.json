@@ -211,6 +211,13 @@
       "when": 1797249385936,
       "tag": "0029_s04_family_settlement_autopay",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1797258941126,
+      "tag": "0030_s05_front_desk",
+      "breakpoints": true
     }
   ]
 }

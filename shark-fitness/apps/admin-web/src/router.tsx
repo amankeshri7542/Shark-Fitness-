@@ -44,6 +44,8 @@ const CommunityScreen = lazyRouteComponent(() => import('./screens/Community'));
 const TasksScreen = lazyRouteComponent(() => import('./screens/Tasks'));
 const CoachingScreen = lazyRouteComponent(() => import('./screens/Coaching'));
 const MarketingScreen = lazyRouteComponent(() => import('./screens/Marketing'));
+// S05: the self-scan kiosk. Outside the console: it holds no staff session.
+const KioskScreen = lazyRouteComponent(() => import('./screens/Kiosk'));
 
 /** Shown while a screen chunk is in flight, inside the console shell so the
  *  rail and status strip stay put instead of the pane going blank. */
@@ -106,6 +108,7 @@ const signInRoute = createRoute({
       ? { redirect: search.redirect.slice(0, 500) }
       : {},
 });
+const kioskRoute = createRoute({ getParentRoute: () => rootRoute, path: '/kiosk', component: KioskScreen });
 const consoleRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'console',
@@ -188,7 +191,7 @@ const scheduleRoute = createRoute({
 const trainingRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/training', component: TrainingScreen });
 const trainingBuilderRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/training/$programId', component: TrainingBuilderScreen });
 /** The directory and the commission ledger are two surfaces on one path. */
-const STAFF_TABS = ['directory', 'commission'] as const;
+const STAFF_TABS = ['directory', 'commission', 'clock'] as const;
 export interface StaffSearch {
   tab: (typeof STAFF_TABS)[number];
 }
@@ -303,7 +306,7 @@ const supportRoute = createRoute({
     ...(typeof search.ticket === 'string' && search.ticket.length > 0 ? { ticket: search.ticket } : {}),
   }),
 });
-const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'billing', 'setup'] as const;
+const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'billing', 'desk', 'frontDesk', 'setup'] as const;
 type SettingsSearch = { tab: (typeof SETTINGS_TABS)[number] };
 
 const settingsRoute = createRoute({
@@ -370,6 +373,7 @@ const accountRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/a
 
 const routeTree = rootRoute.addChildren([
   signInRoute,
+  kioskRoute,
   consoleRoute.addChildren([
     homeRoute,
     leadsRoute,

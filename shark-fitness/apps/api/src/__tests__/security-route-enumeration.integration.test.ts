@@ -217,6 +217,8 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'intentId', schema.paymentIntents],
   [/./, 'assetId', schema.mediaAssets],
   [/./, 'commentId', schema.comments],
+  [/./, 'deviceId', schema.devices],
+  [/\/access\/clock\/entries\/:entryId/, 'entryId', schema.staffClockEntries],
 ];
 
 /** Parameters that are not record ids of this gym, with the reason. */

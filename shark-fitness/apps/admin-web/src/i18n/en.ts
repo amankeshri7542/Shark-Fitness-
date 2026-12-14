@@ -1,4 +1,6 @@
 import { ADMIN_NAV, MODULES } from '@shark/domain';
+import { deskMessages } from './en-desk';
+import { frontDeskMessages } from './en-front-desk';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -34,6 +36,10 @@ const moduleLabels = Object.fromEntries(
 ) as Record<ModuleLabelKey, string>;
 
 const messages = {
+  // S05: offline desk queue, kiosk and desk settings (en-desk.ts).
+  ...deskMessages,
+  // S05: devices, guest passes, staff clock, walk-ins and quick sale (en-front-desk.ts).
+  ...frontDeskMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',

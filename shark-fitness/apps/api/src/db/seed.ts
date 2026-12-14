@@ -22,7 +22,7 @@ import {
   SELLABLE_MODULES,
 } from '@shark/domain';
 import { db, schema, sqlite } from './client.js';
-import { hashPassword } from '../lib/crypto.js';
+import { hashPassword, hashToken } from '../lib/crypto.js';
 import { id, initialsOf, normalizeEmail, normalizePhone, referralCode, token } from '../lib/ids.js';
 import { DAY, HOUR, MINUTE, addDays, daysBetween, isoDate, startOfWeek } from '../lib/time.js';
 import { RESPONSE_MINUTES as SUPPORT_RESPONSE_MINUTES } from '../services/support.js';
@@ -4005,6 +4005,74 @@ membersSeeded.forEach((seeded, index) => {
 });
 
 console.log('  automations, templates and consent');
+
+/* ============================================================================
+   Front desk (S05). One SAMPLE mock device at Koramangala with the demo
+   member waiting for the first sync, and finished SAMPLE clock entries for
+   yesterday (reception at Koramangala, a coach at Indiranagar). The device's intake key is random and thrown away: the
+   owner rotates it in Settings → Devices to see one. No guest visits: every
+   SAMPLE plan's guest allowance is the owner's to set.
+   ========================================================================= */
+
+{
+  const deviceId = 'dev_sample_kor';
+  db.insert(schema.devices)
+    .values({
+      id: deviceId,
+      tenantId,
+      branchId: 'br_kor',
+      vendor: 'mock_essl',
+      name: 'SAMPLE mock turnstile (no hardware)',
+      state: 'active',
+      keyHash: hashToken(token(24)),
+      keyHint: '····',
+      keyRotatedAt: NOW - 3 * DAY,
+      lastSeenAt: null,
+      lastSync: null,
+      createdById: owner.userId,
+      createdAt: NOW - 3 * DAY,
+      updatedAt: NOW - 3 * DAY,
+    })
+    .run();
+  db.insert(schema.deviceEnrollments)
+    .values({
+      id: id('den'),
+      tenantId,
+      deviceId,
+      memberId: demoMember.memberId,
+      deviceUserId: '1001',
+      state: 'pending_push',
+      lastPushedAt: null,
+      createdById: owner.userId,
+      createdAt: NOW - 3 * DAY,
+      updatedAt: NOW - 3 * DAY,
+    })
+    .run();
+  const yesterday = NOW - DAY - 2 * HOUR;
+  for (const [person, branchId] of [
+    [reception, 'br_kor'],
+    [coachRehan, 'br_ind'],
+  ] as const) {
+    db.insert(schema.staffClockEntries)
+      .values({
+        id: id('clk'),
+        tenantId,
+        staffId: person.staffId,
+        branchId,
+        shiftId: null,
+        clockInAt: yesterday,
+        clockOutAt: yesterday + 8 * HOUR,
+        source: 'self',
+        note: 'SAMPLE',
+        correctedAt: null,
+        correctedById: null,
+        createdAt: yesterday,
+        updatedAt: yesterday + 8 * HOUR,
+      })
+      .run();
+  }
+  console.log('  front desk   1 SAMPLE mock device, 2 SAMPLE clock entries');
+}
 
 /* ============================================================================
    The platform operator, and a second gym

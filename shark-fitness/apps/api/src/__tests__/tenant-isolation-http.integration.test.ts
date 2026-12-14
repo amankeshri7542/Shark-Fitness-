@@ -481,7 +481,7 @@ const AREAS: Array<[string, RegExp]> = [
   ['members', /^\/v1\/admin\/members/],
   ['leads', /^\/v1\/admin\/leads/],
   ['billing', /^\/v1\/(admin|member)\/billing/],
-  ['attendance', /^\/v1\/admin\/attendance|^\/v1\/member\/pass/],
+  ['attendance', /^\/v1\/admin\/(attendance|access)|^\/v1\/member\/pass/],
   ['schedule', /^\/v1\/(admin|member)\/schedule/],
   ['training', /^\/v1\/admin\/(training|coaching)|^\/v1\/member\/training/],
   ['progress', /^\/v1\/member\/(progress|habits|media|home)/],

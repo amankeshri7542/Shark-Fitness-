@@ -15,6 +15,9 @@ import Security from './settings/Security';
 import Integrations from './settings/Integrations';
 import BillingSettings from './settings/BillingSettings';
 import BillingPolicies from './settings/BillingPolicies';
+import DeskModeSettings from './settings/DeskModeSettings';
+import FrontDeskSettings from './settings/FrontDeskSettings';
+import Devices from './settings/Devices';
 
 /* ============================================================================
    Settings — tenant, branches and policy (PF-TEN).
@@ -42,6 +45,10 @@ const TABS = [
   // S04: payment reminders, and (round 2) branch settlement and test-mode
   // autopay; the label comes from the catalogue (settings.tabs.billing).
   { key: 'billing', label: null },
+  // S05: the offline desk and the kiosk (settings.tabs.desk).
+  { key: 'desk', label: null },
+  // S05: door devices, guest and staff-clock policy (settings.tabs.frontDesk).
+  { key: 'frontDesk', label: null },
   { key: 'setup', label: 'Setup' },
 ] as const;
 
@@ -51,7 +58,8 @@ export default function SettingsScreen() {
   const canManage = usePermission('settings.manage');
   const t = useT();
   const labelOf = (item: (typeof TABS)[number]): string =>
-    item.label ?? (item.key === 'billing' ? t('settings.tabs.billing') : t('settings.tabs.regions'));
+    item.label ??
+    (item.key === 'billing' ? t('settings.tabs.billing') : item.key === 'desk' ? t('settings.tabs.desk') : item.key === 'frontDesk' ? t('settings.tabs.frontDesk') : t('settings.tabs.regions'));
   const { tab } = useSearch({ from: '/console/settings' });
   const navigate = useNavigate({ from: '/settings' });
 
@@ -109,6 +117,13 @@ export default function SettingsScreen() {
         <>
           <BillingSettings canManage={canManage} />
           <BillingPolicies canManage={canManage} />
+        </>
+      ) : null}
+      {tab === 'desk' ? <DeskModeSettings canManage={canManage} /> : null}
+      {tab === 'frontDesk' ? (
+        <>
+          <FrontDeskSettings canManage={canManage} />
+          <Devices canManage={canManage} />
         </>
       ) : null}
       {tab === 'setup' ? <Setup canManage={canManage} /> : null}

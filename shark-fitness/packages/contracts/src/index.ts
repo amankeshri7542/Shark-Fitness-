@@ -24,3 +24,5 @@ export * from './schemas/dues.js';
 export * from './schemas/family-plans.js';
 export * from './schemas/settlement.js';
 export * from './schemas/autopay.js';
+export * from './schemas/front-desk.js';
+export * from './schemas/desk-offline.js';

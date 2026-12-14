@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import type { Branch, ImpersonationBanner, Viewer } from '@shark/contracts';
 import { can, type Permission } from '@shark/domain';
-import { ApiError, api, auth } from './api';
+import { ApiError, OfflineError, api, auth } from './api';
+import { clearOfflineBoot, readOfflineBoot, saveOfflineBoot } from './offline-boot';
+import { clearDeskData } from './desk-outbox';
 
 /** Command palette recents, one list per tenant and person (ui/CommandPalette). */
 export const PALETTE_RECENT_PREFIX = 'shark.admin.palette.recent';
@@ -123,6 +125,11 @@ export const useAdmin = create<AdminState>((set, get) => ({
         return;
       }
       const branches = await api<{ items: Branch[]; activeBranchId: string | null }>('/me/branches');
+      // Kept so a desk that reloads without a connection can still record
+      // attempts for its offline queue (lib/offline-boot.ts). Never for a
+      // support session.
+      if (impersonation) clearOfflineBoot();
+      else saveOfflineBoot(viewer, branches.items);
       set({
         viewer,
         impersonation: impersonation ?? null,
@@ -138,6 +145,24 @@ export const useAdmin = create<AdminState>((set, get) => ({
             : (branches.items.find((b) => b.id === localStorage.getItem(BRANCH_KEY))?.id ?? null),
       });
     } catch (error) {
+      // No connection at all (the server did not refuse anything): open on the
+      // last boot, so the desk can keep queueing attempts (S05).
+      const offline = error instanceof OfflineError ? readOfflineBoot() : null;
+      if (offline) {
+        set({
+          viewer: offline.viewer,
+          impersonation: null,
+          status: 'signed-in',
+          sessionEnded: null,
+          mfaPending: null,
+          branches: offline.branches,
+          activeBranchId:
+            offline.branches.length === 1
+              ? (offline.branches[0]?.id ?? null)
+              : (offline.branches.find((b) => b.id === localStorage.getItem(BRANCH_KEY))?.id ?? null),
+        });
+        return;
+      }
       // A reload in the middle of two-step sign-in: the session is real but
       // still owes a code or an enrolment, and sign-in picks up where it was.
       const pending = error instanceof ApiError && error.code === 'MFA_REQUIRED'
@@ -157,6 +182,8 @@ export const useAdmin = create<AdminState>((set, get) => ({
     auth.clear();
     localStorage.removeItem(BRANCH_KEY);
     clearPaletteRecents();
+    clearOfflineBoot();
+    void clearDeskData().catch(() => undefined);
     set({ viewer: null, impersonation: null, branches: [], activeBranchId: null, status: 'signed-out', sessionEnded: null, mfaPending: null });
   },
 }));

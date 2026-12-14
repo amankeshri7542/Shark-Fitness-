@@ -24,3 +24,5 @@ export * from './modules.js';
 export * from './family.js';
 export * from './settlement.js';
 export * from './autopay.js';
+export * from './front-desk.js';
+export * from './desk-offline.js';
