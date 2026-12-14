@@ -97,11 +97,30 @@ jobs:
 
       - name: The owner signs in to an empty gym
         run: |
+          set -euo pipefail
           jar=$(mktemp)
-          curl -fsSk -c "$jar" -H 'origin: https://localhost' -H 'content-type: application/json' \
-            -d "{\"tenantSlug\":\"pilot-ci\",\"email\":\"$OWNER_EMAIL\",\"password\":\"$OWNER_PASSWORD\"}" \
-            https://localhost/v1/auth/password -o /dev/null
-          curl -fsSk -b "$jar" -H 'origin: https://localhost' https://localhost/v1/admin/dashboard -o /dev/null
+          api() { curl -fsSk -b "$jar" -c "$jar" -H 'origin: https://localhost' -H 'content-type: application/json' "$@"; }
+          field() { node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const v=process.argv[1].split(".").reduce((o,k)=>o?.[k],JSON.parse(s));if(v===undefined)process.exit(1);console.log(v)})' "$1"; }
+          signin=$(api -d "{\"tenantSlug\":\"pilot-ci\",\"email\":\"$OWNER_EMAIL\",\"password\":\"$OWNER_PASSWORD\"}" https://localhost/v1/auth/password)
+          # Since P06 an owner must set up two-step sign-in: a new owner's
+          # password session is held at enrolment and the console refuses it.
+          test "$(field mfa.state <<<"$signin")" = enrol
+          csrf=$(field csrfToken <<<"$signin")
+          test "$(curl -sk -o /dev/null -w '%{http_code}' -b "$jar" -H 'origin: https://localhost' https://localhost/v1/admin/dashboard)" = 401
+          # Enrol as the owner would with an authenticator app. The code is
+          # RFC 6238 (SHA-1, 6 digits, 30 s) from Node's own crypto, so the
+          # runner needs no extra package.
+          secret=$(api -X POST -H "x-csrf-token: $csrf" https://localhost/v1/auth/mfa/enrol/start | field secret)
+          code=$(node -e '
+            const a="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";let bits="";
+            for (const ch of process.argv[1].replace(/=+$/,"")) bits+=a.indexOf(ch).toString(2).padStart(5,"0");
+            const key=Buffer.from(bits.match(/.{8}/g).map(b=>parseInt(b,2)));
+            const msg=Buffer.alloc(8);msg.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+            const h=require("crypto").createHmac("sha1",key).update(msg).digest();const o=h[19]&15;
+            console.log(String((h.readUInt32BE(o)&0x7fffffff)%1e6).padStart(6,"0"));' "$secret")
+          confirmed=$(api -H "x-csrf-token: $csrf" -d "{\"code\":\"$code\"}" https://localhost/v1/auth/mfa/enrol/confirm)
+          test "$(field mfa.state <<<"$confirmed")" = verified
+          api https://localhost/v1/admin/dashboard -o /dev/null
           cd "$PILOT"
           sudo docker compose exec -T app node -e '
             const D = require("./apps/api/node_modules/better-sqlite3");
