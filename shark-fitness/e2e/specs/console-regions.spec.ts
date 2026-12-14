@@ -26,7 +26,9 @@ test('an owner adds, renames and deletes a region @admin', async ({ page }, test
   // The same name in other letters is refused, and nothing is added.
   await page.getByRole('textbox', { name: 'New region' }).fill(name.toUpperCase());
   await page.getByRole('button', { name: 'Add region' }).click();
-  await expect(page.getByRole('alert').filter({ hasText: /already/i })).toBeVisible();
+  // The refusal shows under the field, in the server's own words.
+  await expect(page.getByText('Another region already has that name.')).toBeVisible();
+  await expect(table.getByRole('row').filter({ hasText: new RegExp(name, 'i') })).toHaveCount(1);
 
   await page.getByRole('button', { name: `Rename ${name}` }).click();
   const field = page.getByRole('textbox', { name: `Name for ${name}` });
