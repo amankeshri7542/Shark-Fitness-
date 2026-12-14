@@ -150,3 +150,34 @@ owed for unchanged screens; the walkthrough step is recorded as not applicable w
 | F9 | Minor | `xp_ledger.member_id` missing from the reference registry (caught by the coverage test) | 14c158f |
 | F10 | Minor | Redundant unique index generated over `idempotency_keys` primary key | 14c158f |
 | F11 | Minor (test) | HTTP-suite helpers evaluated foreign ids at load time, making several attacks vacuous; guard added so an undefined override fails | 170300e |
+| F12 | Major | A table interpolated into raw SQL (correlated sub-select / exists) compiled unscoped; two app call sites used raw sub-queries | 595eb6f (dialect refuses it; members + dashboard rewritten as builder sub-queries; source ratchet) |
+| F13 | Major | One gym could stall the stale check-in sweep for every gym (hours contract accepted 99:99; job threw on that branch) | 595eb6f (clock validation; per-branch withTenant + isolation in the job) |
+| F14 | Minor | Feedback with a free-text subject kind: another gym's id refused, a nonexistent id stored (existence oracle) | 595eb6f |
+| F15 | Minor | Workout substitutions (JSON, no DB guard) could name another gym's exercise | 595eb6f |
+| F16 | Minor (test) | Authorization-matrix lenient body missing for commission correction; job timeout on full data | eeefeaf |
+| F17 | Minor | Re-attack of the F12 guard: `sql.raw`/`sql.identifier` text is invisible to it (none in app code) | 5e44d8a (source ratchet) |
+
+Branch attack (16 tests, four branch-limited staff, 78 lists, every id route, 54 writes, aggregates): no break. The
+staff-assignee branch rule it did not probe was verified by reading facility.assertAssignee, tasks.assertAssignable,
+inbox.assignInbox and schedule.assertResources (all check the assignee's branches).
+
+### Ratings (0–10; "before" = the layer as first built in a7745bc/14c158f, before the attack suites)
+| Dimension | Before | Evidence (before) | After | Evidence (after) |
+|---|---|---|---|---|
+| Correctness | 6 | Builder queries scoped, but five compiler holes (OR precedence, build-time sub-queries/CTEs/prepared, raw FROM, raw embedded tables) and two would-be regressions (outbox seq, step-up operator) | 9 | All closed with tests (compiler suite 75); full API suite and e2e green; depends on Drizzle internals (pinned), so not 10 |
+| Security and tenant isolation | 5 | 7 services accepted another gym's ids; live platform audit leak; door branch oracle; feedback existence oracle; JSON exercise refs; one gym could stall a cross-gym job | 9 | Every finding fixed with a failing test first; per-table, per-area, branch, entry-point and whole-route-table sweeps hold; remaining gaps K-03, K-12, K-13 are named |
+| UX and visual quality | 8 | No screen changed; refusals read as plain "not found" | 8 | Same; door decision for another gym's pass is now the accurate `denied_wrong_tenant` |
+| Accessibility | 8 | No UI change (n/a) | 8 | No UI change (n/a) |
+| Performance | 7 | Not measured | 9 | 327.5 µs vs 326.7 µs per select+join (system vs scoped, 20k runs); guards add one PK lookup per reference on writes; not load-tested at 50k members |
+| Test depth | 6 | Core path only; no compiler, per-table or HTTP isolation suites | 9 | compiler 75, every table (~730), guards 11, HTTP 194, entry points 25, branch 16, hardening 12; backstop and hollow-attack assertions; source ratchets |
+| Code quality and maintainability | 7 | Prototype patching undocumented; registry hand-maintained without a coverage test | 8 | ADR 0006, generated guards with coverage test, lint boundary; still prototype patching of Drizzle and three similar fixture builders across test files (follow-up) |
+| Honesty of content | 9 | SAMPLE labels in fixtures; no invented facts | 9 | Same; docs and PR name the gaps plainly |
+| **Overall** | **6.3** | | **8.6** | |
+
+### Remaining gaps (named, with reason)
+- K-03 references are not checked for existence: triggers enforce the isolation half; composite FKs belong to the
+  Postgres move (Aman's decision).
+- K-12 jobs other than close-stale-check-ins run as system rather than per gym (larger refactor; S11).
+- K-13 ids are not UUIDs (touches every table and test; Postgres move / S11).
+- Three similar test fixture builders (`tenant-isolation-http`, `s02-harden-attacks`, `tenant-isolation-tables`) could
+  share one support module; left as is to avoid churning freshly verified suites.
