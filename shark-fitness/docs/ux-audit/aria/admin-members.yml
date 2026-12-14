@@ -1,0 +1,547 @@
+# admin /admin/members (UX-A04) at 1440x900, dark theme
+- navigation "Modules":
+  - text: Shark Shark Ops Ops
+  - link "Command":
+    - /url: /admin/
+  - link "Tasks":
+    - /url: /admin/tasks
+  - link "Inbox":
+    - /url: /admin/inbox
+  - link "Leads":
+    - /url: /admin/leads
+  - link "Members":
+    - /url: /admin/members
+  - link "Plans":
+    - /url: /admin/plans
+  - link "Billing":
+    - /url: /admin/billing
+  - link "Floor":
+    - /url: /admin/floor
+  - link "Schedule":
+    - /url: /admin/schedule
+  - link "Training":
+    - /url: /admin/training
+  - link "Nutrition & Habits":
+    - /url: /admin/coaching
+  - link "Community":
+    - /url: /admin/community
+  - link "Staff":
+    - /url: /admin/staff
+  - link "Store":
+    - /url: /admin/store
+  - link "Equipment":
+    - /url: /admin/equipment
+  - link "Marketing":
+    - /url: /admin/marketing
+  - link "Automations":
+    - /url: /admin/automations
+  - link "Reports":
+    - /url: /admin/reports
+  - link "Support":
+    - /url: /admin/support
+  - link "Settings":
+    - /url: /admin/settings
+- banner:
+  - text: Branch
+  - combobox "Active branch":
+    - option "All branches (3)" [selected]
+    - option "HSR Trench"
+    - option "Indiranagar Reef"
+    - option "Koramangala Depot"
+  - button "Search ⌘K"
+  - 'link "My tasks: 0 open"':
+    - /url: /admin/tasks?view=mine
+    - text: My tasks 0
+  - text: Live
+  - button "Switch to compact density": Comfy
+  - button "Switch to light theme": Dark
+  - link "Your account (Vikas Menon)":
+    - /url: /admin/account
+    - text: VM Vikas Menon owner
+  - button "Sign out"
+- text: Showing all 3 branches you can see.
+- heading "Members" [level=1]
+- text: 39 total
+- button "Add member"
+- text: Showing 39 High risk on this page 1 With a balance on this page 6
+- heading "Roster import" [level=2]
+- button "Import contacts"
+- text: Search
+- textbox "Search":
+  - /placeholder: Name, member number, email or phone
+- text: Lifecycle
+- group "Lifecycle":
+  - button "all" [pressed]
+  - button "active + trial"
+  - button "active"
+  - button "trial"
+  - button "frozen"
+  - button "grace"
+  - button "expired"
+  - button "former"
+- text: Risk
+- group "Risk":
+  - button "any" [pressed]
+  - button "watch"
+  - button "high"
+- table:
+  - rowgroup:
+    - row "Select all shown Member Plan Last seen Coach Balance Risk":
+      - columnheader "Select all shown":
+        - checkbox "Select all shown"
+      - columnheader "Member"
+      - columnheader "Plan"
+      - columnheader "Last seen"
+      - columnheader "Coach"
+      - columnheader "Balance"
+      - columnheader "Risk"
+  - rowgroup:
+    - row "Select Meera Joshi MJ Meera Joshi SF-40224 · Koramangala Depot active Elite Annual · ends 2027-07-19 57m ago Priya Sharma — —":
+      - cell "Select Meera Joshi":
+        - checkbox "Select Meera Joshi"
+      - cell "MJ Meera Joshi SF-40224 · Koramangala Depot":
+        - link "MJ Meera Joshi SF-40224 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qjh3ec7p
+      - cell "active Elite Annual · ends 2027-07-19"
+      - cell "57m ago"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Nikhil Verma NV Nikhil Verma SF-40241 · Koramangala Depot active Depot Monthly · ends 2026-12-30 59m ago Priya Sharma — —":
+      - cell "Select Nikhil Verma":
+        - checkbox "Select Nikhil Verma"
+      - cell "NV Nikhil Verma SF-40241 · Koramangala Depot":
+        - link "NV Nikhil Verma SF-40241 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rg8h1kcw
+      - cell "active Depot Monthly · ends 2026-12-30"
+      - cell "59m ago"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Imran Sheikh IS Imran Sheikh SF-40229 · Koramangala Depot active Depot Monthly · ends 2027-01-06 1h ago Priya Sharma — —":
+      - cell "Select Imran Sheikh":
+        - checkbox "Select Imran Sheikh"
+      - cell "IS Imran Sheikh SF-40229 · Koramangala Depot":
+        - link "IS Imran Sheikh SF-40229 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qmi2ghp5
+      - cell "active Depot Monthly · ends 2027-01-06"
+      - cell "1h ago"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Neha Sinha NS Neha Sinha SF-40247 · Indiranagar Reef active Elite Annual · ends 2027-02-15 1h ago — — —":
+      - cell "Select Neha Sinha":
+        - checkbox "Select Neha Sinha"
+      - cell "NS Neha Sinha SF-40247 · Indiranagar Reef":
+        - link "NS Neha Sinha SF-40247 · Indiranagar Reef":
+          - /url: /admin/members/mbr_0mxetr9roh09raz
+      - cell "active Elite Annual · ends 2027-02-15"
+      - cell "1h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Karthik Subramanian KS Karthik Subramanian SF-40233 · Koramangala Depot active Depot Monthly · ends 2026-12-29 1h ago Priya Sharma ₹3,538.82 —":
+      - cell "Select Karthik Subramanian":
+        - checkbox "Select Karthik Subramanian"
+      - cell "KS Karthik Subramanian SF-40233 · Koramangala Depot":
+        - link "KS Karthik Subramanian SF-40233 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9r5da2y7b
+      - cell "active Depot Monthly · ends 2026-12-29"
+      - cell "1h ago"
+      - cell "Priya Sharma"
+      - cell "₹3,538.82"
+      - cell "—"
+    - row "Select Arjun Nair AN Arjun Nair SF-40227 · Koramangala Depot early-bird active Depot Monthly · ends 2026-12-25 1h ago Priya Sharma ₹3,538.82 —":
+      - cell "Select Arjun Nair":
+        - checkbox "Select Arjun Nair"
+      - cell "AN Arjun Nair SF-40227 · Koramangala Depot early-bird":
+        - link "AN Arjun Nair SF-40227 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qk0usiyn
+        - button "early-bird"
+      - cell "active Depot Monthly · ends 2026-12-25"
+      - cell "1h ago"
+      - cell "Priya Sharma"
+      - cell "₹3,538.82"
+      - cell "—"
+    - row "Select Ananya Ghosh AG Ananya Ghosh SF-40232 · Indiranagar Reef pt-client active Elite Annual · ends 2027-04-14 1h ago Priya Sharma — —":
+      - cell "Select Ananya Ghosh":
+        - checkbox "Select Ananya Ghosh"
+      - cell "AG Ananya Ghosh SF-40232 · Indiranagar Reef pt-client":
+        - link "AG Ananya Ghosh SF-40232 · Indiranagar Reef":
+          - /url: /admin/members/mbr_0mxetr9qonblz3y
+        - button "pt-client"
+      - cell "active Elite Annual · ends 2027-04-14"
+      - cell "1h ago"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Vikram Chawla VC Vikram Chawla SF-40231 · Koramangala Depot active Depot Monthly · ends 2026-12-27 1h ago — — —":
+      - cell "Select Vikram Chawla":
+        - checkbox "Select Vikram Chawla"
+      - cell "VC Vikram Chawla SF-40231 · Koramangala Depot":
+        - link "VC Vikram Chawla SF-40231 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qnv7jqng
+      - cell "active Depot Monthly · ends 2026-12-27"
+      - cell "1h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Rahul Mehta RM Rahul Mehta SF-40235 · HSR Trench referred active Off-Peak Monthly · ends 2026-12-25 1h ago Rehan Ahmed — —":
+      - cell "Select Rahul Mehta":
+        - checkbox "Select Rahul Mehta"
+      - cell "RM Rahul Mehta SF-40235 · HSR Trench referred":
+        - link "RM Rahul Mehta SF-40235 · HSR Trench":
+          - /url: /admin/members/mbr_0mxetr9r77fremi
+        - button "referred"
+      - cell "active Off-Peak Monthly · ends 2026-12-25"
+      - cell "1h ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Yash Patil YP Yash Patil SF-40252 · Koramangala Depot active 7-Day Trial · ends 2026-12-12 · no renew 1h ago Nikhil Rao — —":
+      - cell "Select Yash Patil":
+        - checkbox "Select Yash Patil"
+      - cell "YP Yash Patil SF-40252 · Koramangala Depot":
+        - link "YP Yash Patil SF-40252 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9ryf9h3lc
+      - cell "active 7-Day Trial · ends 2026-12-12 · no renew"
+      - cell "1h ago"
+      - cell "Nikhil Rao"
+      - cell "—"
+      - cell "—"
+    - row "Select Priya Iyer PI Priya Iyer SF-40230 · HSR Trench active Off-Peak Monthly · ends 2027-01-06 1h ago — — —":
+      - cell "Select Priya Iyer":
+        - checkbox "Select Priya Iyer"
+      - cell "PI Priya Iyer SF-40230 · HSR Trench":
+        - link "PI Priya Iyer SF-40230 · HSR Trench":
+          - /url: /admin/members/mbr_0mxetr9qntaewg1
+      - cell "active Off-Peak Monthly · ends 2027-01-06"
+      - cell "1h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Gaurav Thakur GT Gaurav Thakur SF-40248 · HSR Trench active Off-Peak Monthly · ends 2027-01-06 1h ago — ₹2,358.82 —":
+      - cell "Select Gaurav Thakur":
+        - checkbox "Select Gaurav Thakur"
+      - cell "GT Gaurav Thakur SF-40248 · HSR Trench":
+        - link "GT Gaurav Thakur SF-40248 · HSR Trench":
+          - /url: /admin/members/mbr_0mxetr9rwfozuzw
+      - cell "active Off-Peak Monthly · ends 2027-01-06"
+      - cell "1h ago"
+      - cell "—"
+      - cell "₹2,358.82"
+      - cell "—"
+    - row "Select Sameer Fernandes SF Sameer Fernandes SF-40250 · Koramangala Depot pt-client active 7-Day Trial · ends 2026-12-12 · no renew 1h ago Rehan Ahmed — —":
+      - cell "Select Sameer Fernandes":
+        - checkbox "Select Sameer Fernandes"
+      - cell "SF Sameer Fernandes SF-40250 · Koramangala Depot pt-client":
+        - link "SF Sameer Fernandes SF-40250 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rx4v0wk3
+        - button "pt-client"
+      - cell "active 7-Day Trial · ends 2026-12-12 · no renew"
+      - cell "1h ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Ritika Chandra RC Ritika Chandra SF-40251 · Koramangala Depot active 7-Day Trial · ends 2026-12-09 2h ago — — —":
+      - cell "Select Ritika Chandra":
+        - checkbox "Select Ritika Chandra"
+      - cell "RC Ritika Chandra SF-40251 · Koramangala Depot":
+        - link "RC Ritika Chandra SF-40251 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rxbslvb2
+      - cell "active 7-Day Trial · ends 2026-12-09"
+      - cell "2h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Sneha Pillai SP Sneha Pillai SF-40234 · Indiranagar Reef active Elite Annual · ends 2027-08-20 2h ago Rehan Ahmed — —":
+      - cell "Select Sneha Pillai":
+        - checkbox "Select Sneha Pillai"
+      - cell "SP Sneha Pillai SF-40234 · Indiranagar Reef":
+        - link "SP Sneha Pillai SF-40234 · Indiranagar Reef":
+          - /url: /admin/members/mbr_0mxetr9r69xmfaa
+      - cell "active Elite Annual · ends 2027-08-20"
+      - cell "2h ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Ishita Banerjee IB Ishita Banerjee SF-40245 · Koramangala Depot early-bird active Depot Monthly · ends 2026-12-29 · no renew 2h ago Priya Sharma — —":
+      - cell "Select Ishita Banerjee":
+        - checkbox "Select Ishita Banerjee"
+      - cell "IB Ishita Banerjee SF-40245 · Koramangala Depot early-bird":
+        - link "IB Ishita Banerjee SF-40245 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rn4s7tof
+        - button "early-bird"
+      - cell "active Depot Monthly · ends 2026-12-29 · no renew"
+      - cell "2h ago"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Anjali Prasad AP Anjali Prasad SF-40249 · HSR Trench pt-client active Off-Peak Monthly · ends 2026-12-27 2h ago — — —":
+      - cell "Select Anjali Prasad":
+        - checkbox "Select Anjali Prasad"
+      - cell "AP Anjali Prasad SF-40249 · HSR Trench pt-client":
+        - link "AP Anjali Prasad SF-40249 · HSR Trench":
+          - /url: /admin/members/mbr_0mxetr9rwb4eamh
+        - button "pt-client"
+      - cell "active Off-Peak Monthly · ends 2026-12-27"
+      - cell "2h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Aman Mehra AM Aman Mehra SF-40219 · Koramangala Depot referred active Elite Annual · ends 2027-10-14 2h ago Rehan Ahmed — —":
+      - cell "Select Aman Mehra":
+        - checkbox "Select Aman Mehra"
+      - cell "AM Aman Mehra SF-40219 · Koramangala Depot referred":
+        - link "AM Aman Mehra SF-40219 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9ondmt14w
+        - button "referred"
+      - cell "active Elite Annual · ends 2027-10-14"
+      - cell "2h ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Devraj Rao DR Devraj Rao SF-40223 · Koramangala Depot pt-client active Depot Monthly · ends 2026-12-14 2h ago — — —":
+      - cell "Select Devraj Rao":
+        - checkbox "Select Devraj Rao"
+      - cell "DR Devraj Rao SF-40223 · Koramangala Depot pt-client":
+        - link "DR Devraj Rao SF-40223 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qiopjsz7
+        - button "pt-client"
+      - cell "active Depot Monthly · ends 2026-12-14"
+      - cell "2h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Manish Gupta MG Manish Gupta SF-40244 · Koramangala Depot active Depot Monthly · ends 2026-12-14 2h ago Rehan Ahmed — —":
+      - cell "Select Manish Gupta":
+        - checkbox "Select Manish Gupta"
+      - cell "MG Manish Gupta SF-40244 · Koramangala Depot":
+        - link "MG Manish Gupta SF-40244 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rmlymx8z
+      - cell "active Depot Monthly · ends 2026-12-14"
+      - cell "2h ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Tanvi Desai TD Tanvi Desai SF-40226 · Indiranagar Reef active Digital Only · ends 2026-12-24 2h ago — — —":
+      - cell "Select Tanvi Desai":
+        - checkbox "Select Tanvi Desai"
+      - cell "TD Tanvi Desai SF-40226 · Indiranagar Reef":
+        - link "TD Tanvi Desai SF-40226 · Indiranagar Reef":
+          - /url: /admin/members/mbr_0mxetr9qjpl7ji6
+      - cell "active Digital Only · ends 2026-12-24"
+      - cell "2h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Lakshmi Menon LM Lakshmi Menon SF-40238 · Koramangala Depot active Digital Only · ends 2026-12-25 2h ago — — —":
+      - cell "Select Lakshmi Menon":
+        - checkbox "Select Lakshmi Menon"
+      - cell "LM Lakshmi Menon SF-40238 · Koramangala Depot":
+        - link "LM Lakshmi Menon SF-40238 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rbu3z8z1
+      - cell "active Digital Only · ends 2026-12-25"
+      - cell "2h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Farhan Qureshi FQ Farhan Qureshi SF-40237 · Koramangala Depot active Off-Peak Monthly · ends 2026-12-23 · no renew 3h ago — ₹2,358.82 —":
+      - cell "Select Farhan Qureshi":
+        - checkbox "Select Farhan Qureshi"
+      - cell "FQ Farhan Qureshi SF-40237 · Koramangala Depot":
+        - link "FQ Farhan Qureshi SF-40237 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9r9y4hixd
+      - cell "active Off-Peak Monthly · ends 2026-12-23 · no renew"
+      - cell "3h ago"
+      - cell "—"
+      - cell "₹2,358.82"
+      - cell "—"
+    - row "Select Varun Malhotra VM Varun Malhotra SF-40246 · Koramangala Depot referred active Digital Only · ends 2026-12-11 3h ago — — —":
+      - cell "Select Varun Malhotra":
+        - checkbox "Select Varun Malhotra"
+      - cell "VM Varun Malhotra SF-40246 · Koramangala Depot referred":
+        - link "VM Varun Malhotra SF-40246 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rnkvda8f
+        - button "referred"
+      - cell "active Digital Only · ends 2026-12-11"
+      - cell "3h ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Siddharth Venkatesh SV Siddharth Venkatesh SF-40221 · Koramangala Depot early-bird active Elite Annual · ends 2026-12-29 yesterday Priya Sharma — —":
+      - cell "Select Siddharth Venkatesh":
+        - checkbox "Select Siddharth Venkatesh"
+      - cell "SV Siddharth Venkatesh SF-40221 · Koramangala Depot early-bird":
+        - link "SV Siddharth Venkatesh SF-40221 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qhje42o9
+        - button "early-bird"
+      - cell "active Elite Annual · ends 2026-12-29"
+      - cell "yesterday"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Divya Krishnan DK Divya Krishnan SF-40236 · Indiranagar Reef active Digital Only · ends 2026-12-20 yesterday Priya Sharma — —":
+      - cell "Select Divya Krishnan":
+        - checkbox "Select Divya Krishnan"
+      - cell "DK Divya Krishnan SF-40236 · Indiranagar Reef":
+        - link "DK Divya Krishnan SF-40236 · Indiranagar Reef":
+          - /url: /admin/members/mbr_0mxetr9r9zkxbmq
+      - cell "active Digital Only · ends 2026-12-20"
+      - cell "yesterday"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Harsh Vora HV Harsh Vora SF-40254 · Koramangala Depot frozen Off-Peak Monthly · ends 2027-01-03 yesterday Priya Sharma — —":
+      - cell "Select Harsh Vora":
+        - checkbox "Select Harsh Vora"
+      - cell "HV Harsh Vora SF-40254 · Koramangala Depot":
+        - link "HV Harsh Vora SF-40254 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rzoezani
+      - cell "frozen Off-Peak Monthly · ends 2027-01-03"
+      - cell "yesterday"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Aditya Shetty AS Aditya Shetty SF-40239 · Indiranagar Reef early-bird active Digital Only · ends 2027-01-05 2 days ago Rehan Ahmed — —":
+      - cell "Select Aditya Shetty":
+        - checkbox "Select Aditya Shetty"
+      - cell "AS Aditya Shetty SF-40239 · Indiranagar Reef early-bird":
+        - link "AS Aditya Shetty SF-40239 · Indiranagar Reef":
+          - /url: /admin/members/mbr_0mxetr9rc6tnmyz
+        - button "early-bird"
+      - cell "active Digital Only · ends 2027-01-05"
+      - cell "2 days ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Aisha Khan AK Aisha Khan SF-40253 · Koramangala Depot early-bird frozen Off-Peak Monthly · ends 2026-12-13 2 days ago — — —":
+      - cell "Select Aisha Khan":
+        - checkbox "Select Aisha Khan"
+      - cell "AK Aisha Khan SF-40253 · Koramangala Depot early-bird":
+        - link "AK Aisha Khan SF-40253 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9ryrbd4p7
+        - button "early-bird"
+      - cell "frozen Off-Peak Monthly · ends 2026-12-13"
+      - cell "2 days ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Nikita Bhat NB Nikita Bhat SF-40222 · Koramangala Depot active Depot Monthly · ends 2026-12-23 2 days ago Rehan Ahmed — —":
+      - cell "Select Nikita Bhat":
+        - checkbox "Select Nikita Bhat"
+      - cell "NB Nikita Bhat SF-40222 · Koramangala Depot":
+        - link "NB Nikita Bhat SF-40222 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qhljt1r8
+      - cell "active Depot Monthly · ends 2026-12-23"
+      - cell "2 days ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Rhea Kapoor RK Rhea Kapoor SF-40220 · Koramangala Depot active Elite Annual · ends 2027-01-30 · no renew 2 days ago Rehan Ahmed — —":
+      - cell "Select Rhea Kapoor":
+        - checkbox "Select Rhea Kapoor"
+      - cell "RK Rhea Kapoor SF-40220 · Koramangala Depot":
+        - link "RK Rhea Kapoor SF-40220 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qgmk9slb
+      - cell "active Elite Annual · ends 2027-01-30 · no renew"
+      - cell "2 days ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Pooja Agarwal PA Pooja Agarwal SF-40240 · Indiranagar Reef pt-client active Elite Annual · ends 2027-04-15 2 days ago Priya Sharma — —":
+      - cell "Select Pooja Agarwal":
+        - checkbox "Select Pooja Agarwal"
+      - cell "PA Pooja Agarwal SF-40240 · Indiranagar Reef pt-client":
+        - link "PA Pooja Agarwal SF-40240 · Indiranagar Reef":
+          - /url: /admin/members/mbr_0mxetr9rfelpi0r
+        - button "pt-client"
+      - cell "active Elite Annual · ends 2027-04-15"
+      - cell "2 days ago"
+      - cell "Priya Sharma"
+      - cell "—"
+      - cell "—"
+    - row "Select Shruti Kulkarni SK Shruti Kulkarni SF-40242 · Koramangala Depot early-bird active Off-Peak Monthly · ends 2027-01-02 · no renew 3 days ago Priya Sharma ₹2,358.82 —":
+      - cell "Select Shruti Kulkarni":
+        - checkbox "Select Shruti Kulkarni"
+      - cell "SK Shruti Kulkarni SF-40242 · Koramangala Depot early-bird":
+        - link "SK Shruti Kulkarni SF-40242 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rg9gjaoo
+        - button "early-bird"
+      - cell "active Off-Peak Monthly · ends 2027-01-02 · no renew"
+      - cell "3 days ago"
+      - cell "Priya Sharma"
+      - cell "₹2,358.82"
+      - cell "—"
+    - row "Select Rohit Bhaskar RB Rohit Bhaskar SF-40188 · Koramangala Depot grace Depot Monthly · ends 2026-12-04 · no renew 3 days ago Nikhil Rao ₹3,538.82 —":
+      - cell "Select Rohit Bhaskar":
+        - checkbox "Select Rohit Bhaskar"
+      - cell "RB Rohit Bhaskar SF-40188 · Koramangala Depot":
+        - link "RB Rohit Bhaskar SF-40188 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9pjw30bzy
+      - cell "grace Depot Monthly · ends 2026-12-04 · no renew"
+      - cell "3 days ago"
+      - cell "Nikhil Rao"
+      - cell "₹3,538.82"
+      - cell "—"
+    - row "Select Omkar Deshpande OD Omkar Deshpande SF-40256 · HSR Trench pt-client grace Elite Annual · ends 2026-12-04 · no renew 4 days ago Rehan Ahmed — —":
+      - cell "Select Omkar Deshpande":
+        - checkbox "Select Omkar Deshpande"
+      - cell "OD Omkar Deshpande SF-40256 · HSR Trench pt-client":
+        - link "OD Omkar Deshpande SF-40256 · HSR Trench":
+          - /url: /admin/members/mbr_0mxetr9s0aw422t
+        - button "pt-client"
+      - cell "grace Elite Annual · ends 2026-12-04 · no renew"
+      - cell "4 days ago"
+      - cell "Rehan Ahmed"
+      - cell "—"
+      - cell "—"
+    - row "Select Trisha Dutta TD Trisha Dutta SF-40255 · Koramangala Depot grace Digital Only · ends 2026-12-04 · no renew 6 days ago — — —":
+      - cell "Select Trisha Dutta":
+        - checkbox "Select Trisha Dutta"
+      - cell "TD Trisha Dutta SF-40255 · Koramangala Depot":
+        - link "TD Trisha Dutta SF-40255 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rzl9vhuv
+      - cell "grace Digital Only · ends 2026-12-04 · no renew"
+      - cell "6 days ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Kavya Reddy KR Kavya Reddy SF-40228 · Koramangala Depot active Depot Monthly · ends 2027-01-01 6 days ago — — —":
+      - cell "Select Kavya Reddy":
+        - checkbox "Select Kavya Reddy"
+      - cell "KR Kavya Reddy SF-40228 · Koramangala Depot":
+        - link "KR Kavya Reddy SF-40228 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9qmytmqji
+      - cell "active Depot Monthly · ends 2027-01-01"
+      - cell "6 days ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Zoya Ansari ZA Zoya Ansari SF-40243 · Koramangala Depot referred active Depot Monthly · ends 2026-12-20 · no renew 6 days ago — — —":
+      - cell "Select Zoya Ansari":
+        - checkbox "Select Zoya Ansari"
+      - cell "ZA Zoya Ansari SF-40243 · Koramangala Depot referred":
+        - link "ZA Zoya Ansari SF-40243 · Koramangala Depot":
+          - /url: /admin/members/mbr_0mxetr9rlfpqznm
+        - button "referred"
+      - cell "active Depot Monthly · ends 2026-12-20 · no renew"
+      - cell "6 days ago"
+      - cell "—"
+      - cell "—"
+      - cell "—"
+    - row "Select Nandini Raghavan NR Nandini Raghavan SF-40257 · Indiranagar Reef expired Digital Only · ends 2026-10-29 29 Oct Nikhil Rao — high 60":
+      - cell "Select Nandini Raghavan":
+        - checkbox "Select Nandini Raghavan"
+      - cell "NR Nandini Raghavan SF-40257 · Indiranagar Reef":
+        - link "NR Nandini Raghavan SF-40257 · Indiranagar Reef":
+          - /url: /admin/members/mbr_0mxetr9sf72f3yf
+      - cell "expired Digital Only · ends 2026-10-29"
+      - cell "29 Oct"
+      - cell "Nikhil Rao"
+      - cell "—"
+      - cell "high 60"
+- navigation "Member directory pages":
+  - button "Previous page" [disabled]
+  - text: 1–39 of 39
+  - button "Next page" [disabled]

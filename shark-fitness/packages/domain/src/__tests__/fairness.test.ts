@@ -12,7 +12,8 @@ import {
 } from '../gamification.js';
 import { canSendAutomatedOutreach, retentionRisk } from '../retention.js';
 import { goalPaceWarning, nutritionSafety, scanForSafety, blocksAutomation } from '../safety.js';
-import { dunningPlan, formatMoney, insideQuietHours, invoiceStateFor, totalsFor } from '../money.js';
+import { dunningPlan, insideQuietHours, invoiceStateFor, totalsFor } from '../money.js';
+import { formatMoney } from '../format.js';
 
 describe('levels', () => {
   it('places XP on the right rung and reports progress to the next', () => {
@@ -220,7 +221,11 @@ describe('money', () => {
   });
 
   it('formats Indian rupees in the Indian grouping', () => {
-    expect(formatMoney(249_900, 'INR')).toBe('₹2,499');
+    // An amount always shows its paise (an invoice and a receipt must agree to
+    // the paisa); only a catalogue price tag may drop `.00` (format.ts).
+    expect(formatMoney(249_900, 'INR')).toBe('₹2,499.00');
+    expect(formatMoney(249_900, 'INR', { dropZeroDecimals: true })).toBe('₹2,499');
+    expect(formatMoney(1_23_45_678_00, 'INR')).toBe('₹1,23,45,678.00');
   });
 
   it('derives invoice state from the money, not from a flag someone forgot to set', () => {

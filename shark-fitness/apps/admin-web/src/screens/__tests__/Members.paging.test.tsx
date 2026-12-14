@@ -8,7 +8,7 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }));
 vi.mock('../../lib/api', () => ({ api: mocks.api }));
-vi.mock('../../lib/store', () => ({ usePermission: () => true, useAdmin: () => 'branch' }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', usePermission: () => true, useAdmin: () => 'branch' }));
 vi.mock('../../ui/shell', () => ({ Page: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 import Members from '../Members';
 beforeEach(() => {

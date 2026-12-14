@@ -1,0 +1,22 @@
+{
+  "name": "@shark/e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "node run.mjs",
+    "e2e:ui": "playwright test --ui",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p audit",
+    "store-screenshots": "playwright test --config playwright.capture.config.ts store-screenshots",
+    "test": "node --test \"audit/test/*.test.mjs\"",
+    "audit": "node audit/run.mjs",
+    "walkthrough": "playwright test --config playwright.capture.config.ts ux-walkthrough"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.10.7",
+    "otpauth": "9.6.0",
+    "typescript": "5.7.3"
+  }
+}

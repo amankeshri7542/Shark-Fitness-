@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
+import { formatMoney, formatTime } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
-import { useBranchScope, usePermission } from '../lib/store';
+import { useBranchScope, useBranchTimeZone, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
 import {
   Bar,
@@ -73,7 +74,7 @@ interface DayPayload {
 }
 
 interface DetailPayload {
-  session: SessionRow & { notes: string | null; seriesId: string | null; waitlistEnabled: boolean };
+  session: SessionRow & { notes: string | null; seriesId: string | null; waitlistEnabled: boolean; timezone?: string };
   counts: { live: number; attended: number; noShow: number; cancelled: number; waitlisted: number };
   roster: Array<{
     bookingId: string;
@@ -371,7 +372,8 @@ function DayGrid() {
   const fill = totals.seats > 0 ? Math.round((totals.booked / totals.seats) * 100) : 0;
 
   return (
-    <Page title="Schedule" kicker={`${branchName} · ${day.data.dateLabel}`}>
+    // An empty branch scope comes back with no date and no label.
+    <Page title="Schedule" kicker={day.data.dateLabel ? `${branchName} · ${day.data.dateLabel}` : branchName}>
       {notice ? (
         <Panel tone="good" className="border-b border-line">
           <div className="flex items-center gap-3 px-3.5 py-2.5">
@@ -619,6 +621,7 @@ function SessionDetail({
   const [reason, setReason] = useState('');
   const [scope, setScope] = useState<'occurrence' | 'series'>('occurrence');
   const { session, counts, roster, waitlist } = data;
+  const branchTimeZone = useBranchTimeZone();
   const live = roster.filter((r) => r.state !== 'cancelled' && r.state !== 'late_cancelled');
   const cancelled = session.state === 'cancelled';
 
@@ -819,7 +822,7 @@ function SessionDetail({
               <span>
                 This class needs a class credit the member does not have.
                 {pendingCharge.dropInPriceMinor
-                  ? ` A drop-in charge of ₹${(pendingCharge.dropInPriceMinor / 100).toLocaleString('en-IN')} applies.`
+                  ? ` A drop-in charge of ${formatMoney(pendingCharge.dropInPriceMinor, 'INR', { dropZeroDecimals: true })} applies.`
                   : ''}{' '}
                 Confirm the member will pay?
               </span>
@@ -840,18 +843,18 @@ function SessionDetail({
         <div>
           <Label>Waiting · in order</Label>
           <ul className="mt-2 flex flex-col border border-line">
-            {waitlist.map((row) => (
+            {waitlist.map((row, index) => (
               <li key={row.waitlistId} className="flex items-center gap-3 border-b border-line-10 px-3 py-2 last:border-b-0">
-                <span className="w-6 flex-none font-display text-[14px] tabular-nums text-foam-45">{row.position}</span>
+                <span className="w-6 flex-none font-display text-[14px] tabular-nums text-foam-45">{index + 1}</span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[13px]">{row.name}</div>
                   <div className="font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">{row.memberNo}</div>
                 </div>
                 {row.state === 'offered' ? (
                   <Chip tone="warn">
-                    Offered
+                    Seat held
                     {row.offerExpiresAt
-                      ? ` · expires ${new Date(row.offerExpiresAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+                      ? ` · until ${formatTime(row.offerExpiresAt, session.timezone ?? branchTimeZone)}`
                       : ''}
                   </Chip>
                 ) : (
@@ -861,8 +864,9 @@ function SessionDetail({
             ))}
           </ul>
           <p className="mt-2 max-w-[68ch] text-[11px] leading-relaxed text-foam-35">
-            Releasing a seat offers it to the top of this list automatically. Eligibility is re-checked at that moment,
-            so anyone whose membership has lapsed is skipped rather than promoted into a booking that cannot work.
+            A freed seat is offered to the top of this list and held for them, so nobody else can book it meanwhile. If
+            they do not take it in time it passes to the next person. Eligibility is re-checked at each offer, so anyone
+            whose membership has lapsed is skipped rather than offered a seat they cannot use.
           </p>
         </div>
       ) : null}

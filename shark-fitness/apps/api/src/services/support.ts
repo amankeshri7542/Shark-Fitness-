@@ -41,8 +41,10 @@ import { branchScope, requireBranch, requirePermission } from '../lib/context.js
 import { conflict, invalid, notFound, precondition } from '../lib/errors.js';
 import { emit } from '../lib/events.js';
 import { id } from '../lib/ids.js';
+import { notifyNewMessage } from './notifications.js';
 import { isoDate, localMinutes, now } from '../lib/time.js';
 import { loadMemberInScope, memberBranchIds } from './members.js';
+import { requireOwnRow } from '../lib/tenant-refs.js';
 
 /**
  * Support, feedback and retention (PF-SUP-001…006).
@@ -922,6 +924,17 @@ export function replyToTicket(ctx: RequestContext, ticketId: string, input: Tick
         topic: 'message.created',
         payload: { conversationId: conversation!.id, messageId, ticketId: ticket.id, reference: ticket.reference },
       });
+      notifyNewMessage(
+        {
+          tenantId: ctx.tenantId,
+          memberId: ticket.memberId!,
+          branchId: ticket.branchId,
+          conversationId: conversation!.id,
+          messageId,
+          senderName: ctx.name,
+        },
+        at,
+      );
       emitTicketUpdated(
         ctx,
         {
@@ -1347,6 +1360,8 @@ export function recordFeedback(ctx: RequestContext, input: FeedbackCreateInput) 
     }
   }
 
+  requireFeedbackSubject(ctx.tenantId, input.subjectType ?? null, input.subjectId ?? null);
+
   const feedbackId = id('fbk');
   transact(() => {
     db.insert(schema.feedback)
@@ -1703,7 +1718,32 @@ export interface InterventionCreateInput {
   ticketId?: string | null;
 }
 
+/** Feedback about a class, a coach, a membership or a branch names one of the gym's own. */
+function requireFeedbackSubject(tenantId: string, subjectType: string | null, subjectId: string | null): void {
+  if (!subjectId) return;
+  const tables = {
+    class_session: schema.classSessions,
+    staff: schema.staff,
+    membership: schema.memberships,
+    branch: schema.branches,
+  } as const;
+  const table = subjectType && subjectType in tables ? tables[subjectType as keyof typeof tables] : null;
+  if (table) {
+    requireOwnRow(tenantId, table, subjectId, 'What this feedback is about');
+    return;
+  }
+  // `subjectType` is free text. The id must still be one of this gym's rows
+  // the column may name: left to the database guard, another gym's id was
+  // refused while an id that exists nowhere was stored, which told a caller
+  // which ids exist in other gyms (S02).
+  const own = Object.values(tables).some((candidate) =>
+    db.select({ id: candidate.id }).from(candidate).where(and(eq(candidate.id, subjectId), eq(candidate.tenantId, tenantId))).get(),
+  );
+  if (!own) throw notFound('What this feedback is about');
+}
+
 export function createIntervention(ctx: RequestContext, input: InterventionCreateInput) {
+  requireOwnRow(ctx.tenantId, schema.tickets, input.ticketId, 'That ticket');
   requirePermission(ctx, 'support.manage');
   const at = now();
 

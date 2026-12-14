@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import type { MuscleGroup, PrescribedSet } from '@shark/contracts';
 
@@ -26,7 +27,15 @@ export const exercises = sqliteTable(
     /** Archived exercises stay resolvable — history must not break (PF-WORK). */
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
   },
-  (t) => ({ slugUq: uniqueIndex('exercises_slug_uq').on(t.slug) }),
+  (t) => ({
+    // A slug is unique within the shared library and within one gym's own
+    // additions, never across gyms: a global index let one gym's custom slug
+    // block another's and answer "already exists" about a row the second gym
+    // cannot see (S02, ADR 0006). Creation still refuses a slug the shared
+    // library already uses.
+    sharedSlugUq: uniqueIndex('exercises_shared_slug_uq').on(t.slug).where(sql`tenant_id is null`),
+    tenantSlugUq: uniqueIndex('exercises_tenant_slug_uq').on(t.tenantId, t.slug).where(sql`tenant_id is not null`),
+  }),
 );
 
 export const programs = sqliteTable(
@@ -309,6 +318,12 @@ export const progressPhotos = sqliteTable(
     pending: integer('pending', { mode: 'boolean' }).notNull().default(true),
     createdAt: integer('created_at').notNull(),
     deletedAt: integer('deleted_at'),
+    /** The stored file (P05). Null until an upload lands. */
+    mediaId: text('media_id'),
+    /** The photo-consent version in force when this was uploaded. */
+    consentVersion: text('consent_version'),
+    /** Set when consent is withdrawn: the file is destroyed after this. */
+    deleteAfter: integer('delete_after'),
   },
   (t) => ({ byMember: index('photos_member_idx').on(t.memberId, t.takenOn) }),
 );
@@ -326,6 +341,9 @@ export const habits = sqliteTable(
     unit: text('unit').notNull(),
     active: integer('active', { mode: 'boolean' }).notNull().default(true),
     createdAt: integer('created_at').notNull(),
+    /** Set when a coach assigned it from a template (P07). */
+    templateKey: text('template_key'),
+    assignedByStaffId: text('assigned_by_staff_id'),
   },
   (t) => ({ byMember: index('habits_member_idx').on(t.memberId, t.active) }),
 );
@@ -408,6 +426,7 @@ export const weeklyCheckIns = sqliteTable(
     submittedAt: integer('submitted_at'),
     coachReply: text('coach_reply'),
     coachRepliedAt: integer('coach_replied_at'),
+    coachReplyByName: text('coach_reply_by_name'),
     safetyEscalated: integer('safety_escalated', { mode: 'boolean' }).notNull().default(false),
     safetySignals: text('safety_signals', { mode: 'json' }).$type<string[]>().notNull(),
   },

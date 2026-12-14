@@ -1,9 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { and, eq, sql } from 'drizzle-orm';
 import { app } from '../app.js';
-import { db, schema } from '../db/client.js';
+import { db, schema, sqlite } from '../db/client.js';
+import { tenantGuardStatements, tenantReferenceTriggerName } from '../db/tenant-guards.js';
 import { id } from '../lib/ids.js';
 import { now } from '../lib/time.js';
+import { signInRequest } from './helpers/mfa.js';
 
 interface Session {
   cookie: string;
@@ -16,7 +18,7 @@ async function signIn(email: string, tenantSlug = 'shark'): Promise<Session> {
   const cacheKey = `${tenantSlug}:${email}`;
   const cached = sessions.get(cacheKey);
   if (cached) return cached;
-  const response = await app.request('/v1/auth/password', {
+  const response = await signInRequest( {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'http://localhost:5173' },
     body: JSON.stringify({ tenantSlug, email, password: 'shark1234' }),
@@ -84,6 +86,19 @@ function insertMember(tenant: string, branchId: string, label: string): string {
     })
     .run();
   return memberId;
+}
+
+/** Runs `fn` with one table's insert reference trigger removed, then puts the
+ *  generated trigger back: the way to plant data from before the S02 guards. */
+function withoutReferenceGuard<T>(table: string, fn: () => T): T {
+  const name = tenantReferenceTriggerName(table, 'insert');
+  const statement = tenantGuardStatements().find((candidate) => candidate.includes(`"${name}"`))!;
+  sqlite.exec(`DROP TRIGGER "${name}"`);
+  try {
+    return fn();
+  } finally {
+    sqlite.exec(statement);
+  }
 }
 
 function insertRetailProduct(
@@ -271,10 +286,15 @@ describe('retail relationship isolation', () => {
     expect(unchanged.groupId).toBeNull();
     expect(unchanged.supplierId).toBeNull();
 
-    const corruptId = insertRetailProduct(tenantId('shark'), {
-      groupId: foreignGroupId,
-      supplierId: foreignSupplierId,
-    });
+    // The database refuses such a row today (S02 reference guards)…
+    expect(() => insertRetailProduct(tenantId('shark'), { groupId: foreignGroupId, supplierId: foreignSupplierId })).toThrow(
+      'TENANT_MISMATCH: retail_products.group_id',
+    );
+    // …but a row written before the guards existed may still hold such links,
+    // so hydration must stay tenant-scoped. Simulate that legacy row.
+    const corruptId = withoutReferenceGuard('retail_products', () =>
+      insertRetailProduct(tenantId('shark'), { groupId: foreignGroupId, supplierId: foreignSupplierId }),
+    );
     const corrupt = db.select().from(schema.retailProducts).where(eq(schema.retailProducts.id, corruptId)).get()!;
     const hydrated = await get(owner, `/v1/admin/store/products/barcode/${corrupt.barcode}`);
     expect(hydrated.status).toBe(200);
@@ -283,6 +303,8 @@ describe('retail relationship isolation', () => {
     };
     expect(hydratedBody.product.groupName).toBeNull();
     expect(hydratedBody.product.supplierName).toBeNull();
+    // Leave no cross-tenant row behind for suites that check the data is clean.
+    db.delete(schema.retailProducts).where(eq(schema.retailProducts.id, corruptId)).run();
   });
 
   it('creates and hydrates in-tenant supplier/group relationships', async () => {

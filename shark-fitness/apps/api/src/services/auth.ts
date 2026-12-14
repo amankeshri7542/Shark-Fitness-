@@ -1,19 +1,37 @@
 import { and, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
-import type { Role, Viewer } from '@shark/contracts';
+import { STAFF_IDLE_TIMEOUT_MINUTES, type MfaState, type Role, type SessionEndReason, type SessionTiming, type Viewer } from '@shark/contracts';
 import { TENANT_STATUSES, containImpersonatedPermissions, permissionsFor, type TenantStatus } from '@shark/domain';
 import { db, schema } from '../db/client.js';
+import { asSystem, withTenant } from '../db/tenant-scope.js';
 import { runtimeConfig } from '../lib/config.js';
 import { hashPassword, hashToken, verifyPassword } from '../lib/crypto.js';
 import { id, initialsOf, normalizeEmail, normalizePhone, otpCode, token } from '../lib/ids.js';
-import { DAY, MINUTE, now } from '../lib/time.js';
+import { DAY, HOUR, MINUTE, now } from '../lib/time.js';
 import { AppError, invalid, rateLimited, unauthenticated } from '../lib/errors.js';
 import type { RequestContext } from '../lib/context.js';
 import { takeDestinationSend, takeIpSend } from '../lib/otp-limits.js';
 import { deliveryFailed, otpSenders, toE164, type OtpChannel } from './otp-delivery.js';
+import { signInMfaState } from './mfa.js';
 
 const OTP_TTL = 10 * MINUTE;
 const OTP_MAX_ATTEMPTS = 5;
-const SESSION_TTL = 30 * DAY;
+
+/* — Session policy (PRD 02 "Identity rules", PRD 04 §10.1) ——————————————
+
+   Members: 30 days, sliding — every use pushes the end out again, so a phone
+   that opens the app weekly never signs its owner out.
+
+   Staff: 12 hours from sign-in, absolute, plus an idle timeout the gym sets
+   (15–240 minutes, default 30). Idle means no *person* at the keyboard: only
+   writes and the console's activity heartbeat move `lastActiveAt`, so a
+   dashboard left polling on a desk still times out.
+
+   Partial sessions (password accepted, MFA still owed) last 15 minutes. */
+export const MEMBER_SESSION_TTL = 30 * DAY;
+export const STAFF_SESSION_TTL = 12 * HOUR;
+export const PARTIAL_SESSION_TTL = 15 * MINUTE;
+/** How often activity is written back. Idle precision is this, not a minute. */
+const ACTIVITY_WRITE_INTERVAL = 15_000;
 
 function maskIdentifier(value: string): string {
   if (value.includes('@')) {
@@ -41,6 +59,10 @@ function maskIdentifier(value: string): string {
  * they typed — so naming the state leaks nothing they could not infer.
  */
 function tenantFor(slug?: string) {
+  return asSystem('sign-in: resolve gym by slug', () => findSignInTenant(slug));
+}
+
+function findSignInTenant(slug?: string) {
   if (slug) {
     const tenant = db.select().from(schema.tenants).where(eq(schema.tenants.slug, slug)).get();
     if (!tenant) throw invalid('That gym could not be found.');
@@ -113,9 +135,23 @@ function assertOperationalTenant(tenantId: string): void {
 export async function startOtp(args: { identifier: string; tenantSlug?: string; ip: string }) {
   takeIpSend(args.ip);
   const identifier = args.identifier.trim();
-  const emailN = normalizeEmail(identifier);
-  const phoneN = normalizePhone(identifier);
+  // One meaning per identifier, as verifyOtp reads it: an email is never also
+  // read as a phone, and a phone needs all ten digits. A short or digit-bearing
+  // string matched the *suffix* of some other member's phone, sending that
+  // person an unsolicited code at the gym's SMS cost (P09-SEC-05).
+  const emailN = identifier.includes('@') ? normalizeEmail(identifier) : null;
+  const phoneDigits = emailN ? null : normalizePhone(identifier);
+  const phoneN = phoneDigits && phoneDigits.length === 10 ? phoneDigits : null;
   const tenant = tenantFor(args.tenantSlug);
+  return withTenant(tenant.id, () => startOtpFor(tenant, identifier, emailN, phoneN), 'otp start');
+}
+
+async function startOtpFor(
+  tenant: typeof schema.tenants.$inferSelect,
+  identifier: string,
+  emailN: string | null,
+  phoneN: string | null,
+) {
   const channel: OtpChannel = identifier.includes('@') ? 'email' : 'sms';
   const sender = otpSenders()[channel];
 
@@ -144,6 +180,17 @@ export async function startOtp(args: { identifier: string; tenantSlug?: string; 
     .get();
   if ((recent?.n ?? 0) >= 4) throw rateLimited(300);
 
+  // The resend cooldown and daily cap run for every request, member or not,
+  // and before anybody is looked up. They used to run only once a member had
+  // been found, so a second request inside the cooldown answered 429 for a
+  // member and 200 for a stranger: an account-existence oracle (S01). They
+  // are keyed on what the identifier names — the normalised email, or the
+  // ten-digit phone in E.164 — and each address on file is reached by exactly
+  // one such key (an email is matched exactly, a phone by its ten-digit
+  // tail), so a member's cooldown is as tight as before and the same phone
+  // typed five ways still shares one cooldown and one code.
+  if (!echo) takeDestinationSend(emailN ?? (phoneN ? toE164(phoneN) : null) ?? `typed:${identifier.toLowerCase()}`);
+
   const user = db
     .select()
     .from(schema.users)
@@ -167,7 +214,6 @@ export async function startOtp(args: { identifier: string; tenantSlug?: string; 
       : user.phone
         ? toE164(user.phone)
         : null;
-  if (destination && !echo) takeDestinationSend(destination);
 
   const code = otpCode();
   const challengeId = id('otp');
@@ -224,13 +270,19 @@ export async function startOtp(args: { identifier: string; tenantSlug?: string; 
 }
 
 export function verifyOtp(args: { challengeId: string; code: string; ip: string; userAgent: string }) {
-  const challenge = db
-    .select()
-    .from(schema.otpChallenges)
-    .where(eq(schema.otpChallenges.id, args.challengeId))
-    .get();
+  // The challenge id is the only key the caller holds; its row names the gym.
+  const challenge = asSystem('otp verify: find challenge by id', () =>
+    db.select().from(schema.otpChallenges).where(eq(schema.otpChallenges.id, args.challengeId)).get(),
+  );
 
   if (!challenge) throw invalid('That code has expired. Ask for a new one.');
+  return withTenant(challenge.tenantId, () => verifyChallenge(challenge, args), 'otp verify');
+}
+
+function verifyChallenge(
+  challenge: typeof schema.otpChallenges.$inferSelect,
+  args: { code: string; ip: string; userAgent: string },
+) {
   if (challenge.consumedAt) throw invalid('That code has already been used.');
   if (challenge.expiresAt < now()) throw invalid('That code has expired. Ask for a new one.');
   if (challenge.attempts >= OTP_MAX_ATTEMPTS) throw rateLimited(600);
@@ -247,7 +299,8 @@ export function verifyOtp(args: { challengeId: string; code: string; ip: string;
   // An identifier has one meaning. Treating an email as a phone as well lets
   // its incidental digits match the suffix of another user's phone number.
   const emailN = challenge.identifier.includes('@') ? normalizeEmail(challenge.identifier) : null;
-  const phoneN = emailN ? null : normalizePhone(challenge.identifier);
+  const phoneDigits = emailN ? null : normalizePhone(challenge.identifier);
+  const phoneN = phoneDigits && phoneDigits.length === 10 ? phoneDigits : null;
   const user = db
     .select()
     .from(schema.users)
@@ -284,7 +337,7 @@ export function verifyOtp(args: { challengeId: string; code: string; ip: string;
       .run();
   }
 
-  return createSession(user.id, user.tenantId, args.ip, args.userAgent);
+  return signInSession(user, args.ip, args.userAgent);
 }
 
 export function signInWithPassword(args: {
@@ -295,13 +348,17 @@ export function signInWithPassword(args: {
   userAgent: string;
 }) {
   const tenant = tenantFor(args.tenantSlug);
+  return withTenant(tenant.id, () => passwordSignIn(tenant.id, args), 'password sign-in');
+}
+
+function passwordSignIn(tenantId: string, args: { email: string; password: string; ip: string; userAgent: string }) {
   const emailN = normalizeEmail(args.email)!;
   const user = db
     .select()
     .from(schema.users)
     .where(
       and(
-        eq(schema.users.tenantId, tenant.id),
+        eq(schema.users.tenantId, tenantId),
         eq(schema.users.email, emailN),
         isNull(schema.users.deletedAt),
       ),
@@ -315,7 +372,21 @@ export function signInWithPassword(args: {
     throw new AppError('UNAUTHENTICATED', 'That email and password do not match.');
   }
 
-  return createSession(user.id, user.tenantId, args.ip, args.userAgent);
+  return signInSession(user, args.ip, args.userAgent);
+}
+
+/**
+ * A session for someone who has just proved their first factor. Staff who
+ * hold an authenticator get a `challenge` session, staff who must enrol get
+ * an `enrol` session; neither reaches anything but the MFA routes until the
+ * second step is done (`completeMfa`).
+ */
+export function signInSession(
+  user: { id: string; tenantId: string; role: string },
+  ip: string,
+  userAgent: string,
+) {
+  return createSession(user.id, user.tenantId, ip, userAgent, undefined, signInMfaState(user));
 }
 
 export function createSession(
@@ -324,9 +395,10 @@ export function createSession(
   ip: string,
   userAgent: string,
   impersonatorId?: string,
+  mfaState: MfaState = impersonatorId ? 'verified' : 'none',
 ) {
   const account = db
-    .select({ accountState: schema.users.accountState, deletedAt: schema.users.deletedAt })
+    .select({ accountState: schema.users.accountState, deletedAt: schema.users.deletedAt, role: schema.users.role })
     .from(schema.users)
     .where(and(eq(schema.users.id, userId), eq(schema.users.tenantId, tenantId)))
     .get();
@@ -335,6 +407,8 @@ export function createSession(
 
   const raw = token();
   const sessionId = id('ses');
+  const at = now();
+  const partial = mfaState === 'challenge' || mfaState === 'enrol';
   db.insert(schema.sessions)
     .values({
       id: sessionId,
@@ -343,15 +417,108 @@ export function createSession(
       tokenHash: hashToken(raw),
       ip,
       userAgent,
-      createdAt: now(),
-      lastSeenAt: now(),
-      expiresAt: now() + SESSION_TTL,
+      createdAt: at,
+      lastSeenAt: at,
+      lastActiveAt: at,
+      expiresAt: at + (partial ? PARTIAL_SESSION_TTL : account!.role === 'member' ? MEMBER_SESSION_TTL : STAFF_SESSION_TTL),
       revokedAt: null,
       impersonatorId: impersonatorId ?? null,
-      impersonationExpiresAt: impersonatorId ? now() + 60 * MINUTE : null,
+      impersonationExpiresAt: impersonatorId ? at + 60 * MINUTE : null,
+      mfaState,
+      // The first factor was just proved. A partial session cannot use this
+      // until it is complete, and completing it refreshes the time anyway.
+      reauthenticatedAt: at,
     })
     .run();
-  return { sessionId, token: raw, viewer: viewerFor(userId) };
+  return { sessionId, token: raw, viewer: viewerFor(userId), mfaState };
+}
+
+/**
+ * Turns a partial session into a full one after the second step. The token
+ * is replaced, so a cookie captured before MFA was completed is worthless.
+ */
+export function completeMfa(sessionId: string): string {
+  const session = db.select().from(schema.sessions).where(eq(schema.sessions.id, sessionId)).get();
+  if (!session) throw unauthenticated();
+  const raw = token();
+  const at = now();
+  db.update(schema.sessions)
+    .set({
+      tokenHash: hashToken(raw),
+      mfaState: 'verified',
+      reauthenticatedAt: at,
+      lastActiveAt: at,
+      lastSeenAt: at,
+      // Twelve hours from the password sign-in, not from this step: setting
+      // up two-step sign-in later from Your account must not extend a session.
+      expiresAt: session.createdAt + STAFF_SESSION_TTL,
+    })
+    .where(eq(schema.sessions.id, sessionId))
+    .run();
+  return raw;
+}
+
+/** Records a successful password (+ TOTP) re-check for step-up. */
+export function markReauthenticated(sessionId: string): void {
+  const at = now();
+  db.update(schema.sessions).set({ reauthenticatedAt: at, lastActiveAt: at }).where(eq(schema.sessions.id, sessionId)).run();
+}
+
+/** The gym's staff idle timeout, clamped to the allowed range. */
+export function staffIdleTimeoutMs(tenantId: string): number {
+  const policy = (db.select({ policy: schema.tenants.policy }).from(schema.tenants).where(eq(schema.tenants.id, tenantId)).get()?.policy ?? {}) as Record<string, unknown>;
+  const minutes = Number(policy.staffIdleTimeoutMinutes);
+  const valid = Number.isInteger(minutes) && minutes >= STAFF_IDLE_TIMEOUT_MINUTES.min && minutes <= STAFF_IDLE_TIMEOUT_MINUTES.max;
+  return (valid ? minutes : STAFF_IDLE_TIMEOUT_MINUTES.default) * MINUTE;
+}
+
+type SessionRow = typeof schema.sessions.$inferSelect;
+
+/**
+ * When a staff session ends at the latest. Checked against `createdAt` as
+ * well as `expiresAt`, so staff sessions created before the 12-hour limit
+ * existed (they carry the old 30-day `expiresAt`) end on it too.
+ */
+function staffSessionEnd(session: SessionRow): number {
+  return Math.min(session.expiresAt, session.createdAt + STAFF_SESSION_TTL);
+}
+
+/** Why this session no longer works, or null while it does. */
+function endedReason(session: SessionRow, role: string | undefined, at: number): SessionEndReason | null {
+  if (session.revokedAt) return 'revoked';
+  if (session.expiresAt < at) return 'expired';
+  if (session.impersonationExpiresAt && session.impersonationExpiresAt < at) return 'expired';
+  const partial = session.mfaState === 'challenge' || session.mfaState === 'enrol';
+  if (role && role !== 'member' && !partial) {
+    if (staffSessionEnd(session) < at) return 'expired';
+    const lastActive = session.lastActiveAt ?? session.lastSeenAt;
+    if (lastActive + staffIdleTimeoutMs(session.tenantId) < at) return 'idle';
+  }
+  return null;
+}
+
+export function sessionTiming(sessionId: string): SessionTiming | null {
+  const session = db.select().from(schema.sessions).where(eq(schema.sessions.id, sessionId)).get();
+  if (!session) return null;
+  const user = db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, session.userId)).get();
+  const staff = user?.role !== 'member';
+  const lastActive = session.lastActiveAt ?? session.lastSeenAt;
+  const idleMs = staff ? staffIdleTimeoutMs(session.tenantId) : null;
+  const ends = Math.min(staff ? staffSessionEnd(session) : session.expiresAt, session.impersonationExpiresAt ?? Number.POSITIVE_INFINITY);
+  return {
+    kind: staff ? 'staff' : 'member',
+    idleTimeoutSec: idleMs === null ? null : Math.round(idleMs / 1000),
+    idleExpiresAt: idleMs === null ? null : new Date(Math.min(lastActive + idleMs, ends)).toISOString(),
+    expiresAt: new Date(ends).toISOString(),
+    lastActiveAt: new Date(lastActive).toISOString(),
+  };
+}
+
+/** A person did something. Background reads never call this. */
+export function markActivity(sessionId: string, lastActiveAt: number | null | undefined): void {
+  const at = now();
+  if (lastActiveAt && at - lastActiveAt < ACTIVITY_WRITE_INTERVAL) return;
+  db.update(schema.sessions).set({ lastActiveAt: at }).where(eq(schema.sessions.id, sessionId)).run();
 }
 
 export function revokeSession(sessionId: string): void {
@@ -379,32 +546,61 @@ export function revokeAccountChallenges(user: { id: string; tenantId: string; em
   db.update(schema.accountRecoveries).set({ consumedAt: at }).where(and(eq(schema.accountRecoveries.tenantId, user.tenantId), eq(schema.accountRecoveries.userId, user.id), isNull(schema.accountRecoveries.consumedAt))).run();
 }
 
-export function resolveSession(rawToken: string): RequestContext | null {
-  const session = db
-    .select()
-    .from(schema.sessions)
-    .where(eq(schema.sessions.tokenHash, hashToken(rawToken)))
-    .get();
+export type SessionResolution =
+  /** `renewedUntil`: a member session just slid forward; the cookie should follow. */
+  | { status: 'active'; ctx: RequestContext; renewedUntil?: number }
+  /** Password proved, MFA still owed. Only the MFA routes accept it. */
+  | { status: 'partial'; ctx: RequestContext }
+  | { status: 'ended'; reason: SessionEndReason }
+  | { status: 'unknown' };
 
-  return session ? resolveSessionById(session.id) : null;
+/** A *full* session's context, or null. Partial sessions resolve to null here. */
+export function resolveSession(rawToken: string): RequestContext | null {
+  const resolution = resolveSessionToken(rawToken);
+  return resolution.status === 'active' ? resolution.ctx : null;
 }
 
+/**
+ * A session token names its tenant only once the row is found, so the lookup
+ * itself is the one cross-tenant read here (a hash of a 256-bit secret, unique
+ * across tenants). Everything after it runs inside the session's own tenant.
+ */
+export function resolveSessionToken(rawToken: string): SessionResolution {
+  const session = asSystem('session lookup by token hash', () =>
+    db.select().from(schema.sessions).where(eq(schema.sessions.tokenHash, hashToken(rawToken))).get(),
+  );
+  return session ? withTenant(session.tenantId, () => resolveSessionRow(session), 'session resolution') : { status: 'unknown' };
+}
+
+/** A full session's context by id, or null (realtime and tickets use this). */
 export function resolveSessionById(sessionId: string): RequestContext | null {
-  const session = db.select().from(schema.sessions).where(eq(schema.sessions.id, sessionId)).get();
+  const session = asSystem('session lookup by id', () =>
+    db.select().from(schema.sessions).where(eq(schema.sessions.id, sessionId)).get(),
+  );
+  if (!session) return null;
+  const resolution = withTenant(session.tenantId, () => resolveSessionRow(session), 'session resolution');
+  return resolution.status === 'active' ? resolution.ctx : null;
+}
 
-  if (!session || session.revokedAt || session.expiresAt < now()) return null;
-  if (session.impersonationExpiresAt && session.impersonationExpiresAt < now()) return null;
-
+function resolveSessionRow(session: SessionRow): SessionResolution {
+  const at = now();
   const user = db
     .select()
     .from(schema.users)
     .where(and(eq(schema.users.id, session.userId), eq(schema.users.tenantId, session.tenantId)))
     .get();
-  if (!user || !isAuthenticatableAccount(user)) return null;
-  if (!isOperationalTenant(tenantAccess(session.tenantId))) return null;
+  const ended = endedReason(session, user?.role, at);
+  if (ended) return { status: 'ended', reason: ended };
+  if (!user || !isAuthenticatableAccount(user)) return { status: 'unknown' };
+  if (!isOperationalTenant(tenantAccess(session.tenantId))) return { status: 'unknown' };
 
-  if (now() - session.lastSeenAt > MINUTE) {
-    db.update(schema.sessions).set({ lastSeenAt: now() }).where(eq(schema.sessions.id, session.id)).run();
+  let renewedUntil: number | undefined;
+  if (at - session.lastSeenAt > MINUTE) {
+    if (user.role === 'member') renewedUntil = at + MEMBER_SESSION_TTL;
+    db.update(schema.sessions)
+      .set({ lastSeenAt: at, ...(renewedUntil !== undefined ? { expiresAt: renewedUntil } : {}) })
+      .where(eq(schema.sessions.id, session.id))
+      .run();
   }
 
   const member = db
@@ -437,7 +633,7 @@ export function resolveSessionById(sessionId: string): RequestContext | null {
           .all()
           .map((r) => r.id);
 
-  return {
+  const ctx: RequestContext = {
     requestId: id('req'),
     sessionId: session.id,
     authMethod: 'cookie',
@@ -468,7 +664,13 @@ export function resolveSessionById(sessionId: string): RequestContext | null {
     ip: session.ip,
     userAgent: session.userAgent,
     impersonatorId: session.impersonatorId,
+    mfaState: session.mfaState as MfaState,
+    reauthenticatedAt: session.reauthenticatedAt,
+    lastActiveAt: session.lastActiveAt ?? session.lastSeenAt,
   };
+  const partial = session.mfaState === 'challenge' || session.mfaState === 'enrol';
+  if (partial) return { status: 'partial', ctx };
+  return renewedUntil !== undefined ? { status: 'active', ctx, renewedUntil } : { status: 'active', ctx };
 }
 
 export function viewerFor(userId: string): Viewer {
@@ -531,18 +733,65 @@ export function viewerFor(userId: string): Viewer {
   };
 }
 
+/** "Chrome on Windows". A label for people, never an input to a decision. */
+export function deviceLabel(userAgent: string): string {
+  const ua = userAgent || '';
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /OPR\/|Opera/.test(ua)
+      ? 'Opera'
+      : /Firefox\//.test(ua)
+        ? 'Firefox'
+        : /Chrome\//.test(ua)
+          ? 'Chrome'
+          : /Safari\//.test(ua)
+            ? 'Safari'
+            : null;
+  const os = /Android/.test(ua)
+    ? 'Android'
+    : /iPhone|iPad|iPod/.test(ua)
+      ? 'iOS'
+      : /Windows/.test(ua)
+        ? 'Windows'
+        : /Mac OS X|Macintosh/.test(ua)
+          ? 'macOS'
+          : /Linux/.test(ua)
+            ? 'Linux'
+            : null;
+  if (browser && os) return `${browser} on ${os}`;
+  return browser ?? os ?? 'Unknown device';
+}
+
+/** Live, complete sessions only: an ended or half-finished sign-in is not a device. */
 export function listSessions(userId: string, currentSessionId: string) {
+  const at = now();
+  const role = db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, userId)).get()?.role;
   return db
     .select()
     .from(schema.sessions)
     .where(and(eq(schema.sessions.userId, userId), isNull(schema.sessions.revokedAt)))
     .all()
+    .filter((s) => endedReason(s, role, at) === null && s.mfaState !== 'challenge' && s.mfaState !== 'enrol')
+    .sort((a, b) => (b.lastActiveAt ?? b.lastSeenAt) - (a.lastActiveAt ?? a.lastSeenAt))
     .map((s) => ({
       id: s.id,
       createdAt: new Date(s.createdAt).toISOString(),
       lastSeenAt: new Date(s.lastSeenAt).toISOString(),
+      lastActiveAt: new Date(s.lastActiveAt ?? s.lastSeenAt).toISOString(),
+      expiresAt: new Date(s.expiresAt).toISOString(),
       userAgent: s.userAgent,
+      device: deviceLabel(s.userAgent),
       ip: s.ip,
       current: s.id === currentSessionId,
     }));
+}
+
+/** "Sign out everywhere else": every other live session this person holds. */
+export function revokeOtherSessions(userId: string, tenantId: string, keepSessionId: string): number {
+  const result = db
+    .update(schema.sessions)
+    .set({ revokedAt: now() })
+    .where(and(eq(schema.sessions.userId, userId), eq(schema.sessions.tenantId, tenantId), isNull(schema.sessions.revokedAt), sql`${schema.sessions.id} <> ${keepSessionId}`))
+    .run();
+  return result.changes;
 }

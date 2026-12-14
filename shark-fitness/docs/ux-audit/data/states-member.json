@@ -1,0 +1,2012 @@
+[
+  {
+    "app": "member",
+    "slug": "home",
+    "screen": "UX-M02",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/home/state-loaded.png",
+        "headings": [
+          "KEEP MOVING",
+          "LOWER · SQUAT FOCUS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM DEPTH 3 · APEX ZONE KEEP MOVING 4 DAY HUNT STREAK 120.6 t VOLUME / MO A8 APEX TIER TODAY'S SET Block A · Week 3 LOWER · SQUAT FOCUS 5 exercises ~60 min Rehan Ahmed LOGGED TODAY PLAN YOUR PLAN CHANGED Bench top set moved 62.5 → 65 kg Two sessions at RPE 7 or lower with every set completed, and you hit the top of the rep range both times. One step up. Rules v4.2 · reviewed by Rehan Ahmed. Estimates only — tell your coach if anything hurts. SEE THE CHANGE 06:30 NEXT Apex HIIT Nikhil Rao · Studio 1 · seat 2 of 24 › DAY HUNT STREAK 4 days 2 of 4 this week APEX TIER",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/home/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 6,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/home/state-empty.png",
+        "headings": [
+          "KEEP MOVING"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM DEPTH 3 · APEX ZONE KEEP MOVING 4 DAY HUNT STREAK 120.6 t VOLUME / MO A8 APEX TIER QUICK ACTIONS ENTRY CODE BOOK A CLASS DAILY HABITS MESSAGE COACH HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/home/state-error.png",
+        "headings": [
+          "COULD NOT LOAD YOUR DAY"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD YOUR DAY The gym's systems did not answer. Your workout data is safe on this phone. TRY AGAIN HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/home/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD YOUR DAY"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD YOUR DAY The gym's systems did not answer. Your workout data is safe on this phone. TRY AGAIN HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/home/state-offline.png",
+        "headings": [
+          "KEEP MOVING",
+          "LOWER · SQUAT FOCUS"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:13"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:13 DEPTH 3 · APEX ZONE KEEP MOVING 4 DAY HUNT STREAK 120.6 t VOLUME / MO A8 APEX TIER TODAY'S SET Block A · Week 3 LOWER · SQUAT FOCUS 5 exercises ~60 min Rehan Ahmed LOGGED TODAY PLAN YOUR PLAN CHANGED Bench top set moved 62.5 → 65 kg Two sessions at RPE 7 or lower with every set completed, and you hit the top of the rep range both times. One step up. Rules v4.2 · reviewed by Rehan Ahmed. Estimates only — tell your coach if anything hurts. SEE THE CHANGE 06:30 NEXT Apex HIIT Nikhil Rao · Studio 1 · seat 2 of 24 › DAY H"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "pass",
+    "screen": "UX-M03",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/pass/state-loaded.png",
+        "headings": [
+          "GYM PASS"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "Code changes in 12SEC"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": false,
+        "bodyText": "× GYM PASS ACCESS ✓ CHECKED IN KORAMANGALA DEPOT (HOME BRANCH) HSR TRENCH INDIRANAGAR REEF Aman Mehra · SF-40219 Koramangala Depot Code changes in 12SEC The code changes every 30 seconds and works once, so a screenshot will not get anyone in. Turn your screen brightness up if the scanner struggles. INSIDE FOR 261 min FLOOR NOW 17/120 CHECK OUT MEMBERSHIP Elite Annual FLOOR quiet RECENT VISITS Tue, 8 Dec Koramangala Depot Inside now Mon, 7 Dec Koramangala Depot 07:23 – 08:43 Sun, 6 Dec Koramangala Depot 12:39 – 13:22 Sat, 5 Dec Koramangala Depot 20:57 – 21:45 Thu, 3 Dec Koramangala Depot 17:13 ",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/pass/state-loading.png",
+        "headings": [
+          "GYM PASS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 4,
+        "busy": true,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "× GYM PASS"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/pass/state-empty.png",
+        "headings": [
+          "GYM PASS",
+          "SF-40219"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "COULD NOT GET A FRESH CODE SF-40219 Aman Mehra Reception can check you in with this number. Your entry code could not be refreshed. Try again in a moment. TRY AGAIN"
+        ],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": false,
+        "bodyText": "× GYM PASS ACCESS ✓ CHECKED IN COULD NOT GET A FRESH CODE SF-40219 Aman Mehra Reception can check you in with this number. Your entry code could not be refreshed. Try again in a moment. TRY AGAIN INSIDE FOR 261 min FLOOR NOW 17/120 CHECK OUT MEMBERSHIP Elite Annual FLOOR quiet RECENT VISITS No visits recorded yet. Your first one shows up here."
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/pass/state-error.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/pass and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/pass/state-permission.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/pass and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/pass/state-offline.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/pass and landed on /app/sign-in (the audit's saved session has ended)"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "book",
+    "screen": "UX-M04",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/book/state-loaded.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/book and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/book/state-loading.png",
+        "headings": [
+          "DOWN WHERE IT COUNTS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK DOWN WHERE IT COUNTS Your membership, your plan and your gym. GYM CODE EMAIL PASSWORD SIGN IN USE A ONE-TIME CODE INSTEAD"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/book/state-empty.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/book and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/book/state-error.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/book and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/book/state-permission.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/book and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/book/state-offline.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/book and landed on /app/sign-in (the audit's saved session has ended)"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "workout",
+    "screen": "UX-M05",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/workout/state-loaded.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/workout/state-loading.png",
+        "headings": [
+          "DOWN WHERE IT COUNTS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK DOWN WHERE IT COUNTS Your membership, your plan and your gym. GYM CODE EMAIL PASSWORD SIGN IN USE A ONE-TIME CODE INSTEAD"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/workout/state-empty.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/workout/state-error.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/workout/state-permission.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/workout/state-offline.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout and landed on /app/sign-in (the audit's saved session has ended)"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "workout-freestyle",
+    "screen": "UX-M05",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/workout-freestyle/state-loaded.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout?mode=freestyle and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/workout-freestyle/state-loading.png",
+        "headings": [
+          "DOWN WHERE IT COUNTS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK DOWN WHERE IT COUNTS Your membership, your plan and your gym. GYM CODE EMAIL PASSWORD SIGN IN USE A ONE-TIME CODE INSTEAD"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/workout-freestyle/state-empty.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout?mode=freestyle and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/workout-freestyle/state-error.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout?mode=freestyle and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/workout-freestyle/state-permission.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout?mode=freestyle and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/workout-freestyle/state-offline.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout?mode=freestyle and landed on /app/sign-in (the audit's saved session has ended)"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "summary",
+    "screen": "UX-M06",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/summary/state-loaded.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout/summary/seed-mbr_0mxetr9ondmt14w-2026-12-06-5 and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/summary/state-loading.png",
+        "headings": [
+          "DOWN WHERE IT COUNTS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK DOWN WHERE IT COUNTS Your membership, your plan and your gym. GYM CODE EMAIL PASSWORD SIGN IN USE A ONE-TIME CODE INSTEAD"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/summary/state-empty.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout/summary/seed-mbr_0mxetr9ondmt14w-2026-12-06-5 and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/summary/state-error.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout/summary/seed-mbr_0mxetr9ondmt14w-2026-12-06-5 and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/summary/state-permission.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout/summary/seed-mbr_0mxetr9ondmt14w-2026-12-06-5 and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/summary/state-offline.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/workout/summary/seed-mbr_0mxetr9ondmt14w-2026-12-06-5 and landed on /app/sign-in (the audit's saved session has ended)"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "train",
+    "screen": "UX-M07",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/train/state-loaded.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/train and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/train/state-loading.png",
+        "headings": [
+          "DOWN WHERE IT COUNTS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK DOWN WHERE IT COUNTS Your membership, your plan and your gym. GYM CODE EMAIL PASSWORD SIGN IN USE A ONE-TIME CODE INSTEAD"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/train/state-empty.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/train and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/train/state-error.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/train and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/train/state-permission.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/train and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/train/state-offline.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/train and landed on /app/sign-in (the audit's saved session has ended)"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "exercise",
+    "screen": "UX-M07",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/exercise/state-loaded.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "",
+        "error": "Error: Signed out: asked for http://127.0.0.1:3610/app/train/exercise/exr_barbell_back_squat and landed on /app/sign-in (the audit's saved session has ended)"
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/exercise/state-loading.png",
+        "headings": [
+          "DOWN WHERE IT COUNTS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK DOWN WHERE IT COUNTS Your membership, your plan and your gym. GYM CODE EMAIL PASSWORD SIGN IN USE A ONE-TIME CODE INSTEAD"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/exercise/state-empty.png",
+        "headings": [
+          "BARBELL BACK SQUAT"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM FULL BODY BARBELL BACK SQUAT · INTERMEDIATE · BARBELL TODAY 4 × 5-8 @ RPE 8 · 115 kg REST 180S LOAD EASED BACK WHILE YOU RECOVER The muscles this lift uses are about 2% recovered. Load dropped one step to 112.5 kg. WHY THIS IS IN YOUR PLAN The main lift of the block. Everything else supports it. Demonstration video is not available. The steps and cues below carry the same technique. HOW TO DO IT QUADS 2% RECOVERED · 11 SETS IN 7 DAYS Worked hard recently. Heavy loading here today is not a good idea. HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/exercise/state-error.png",
+        "headings": [
+          "COULD NOT LOAD THIS EXERCISE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD THIS EXERCISE Your plan is unchanged. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/exercise/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD THIS EXERCISE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD THIS EXERCISE Your plan is unchanged. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/exercise/state-offline.png",
+        "headings": [
+          "BARBELL BACK SQUAT"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:14"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:14 QUADS · GLUTES BARBELL BACK SQUAT · INTERMEDIATE · BARBELL TODAY 4 × 5-8 @ RPE 8 · 115 kg REST 180S LOAD EASED BACK WHILE YOU RECOVER The muscles this lift uses are about 2% recovered. Load dropped one step to 112.5 kg. WHY THIS IS IN YOUR PLAN The main lift of the block. Everything else supports it. Demonstration video is not available. The steps and cues below carry the same technique. HOW TO DO IT 1 Bar on the upper back, feet about shoulder width. 2 Sit down between your hips, keeping the whole foot loaded. 3 Sta"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "progress",
+    "screen": "UX-M08",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/progress/state-loaded.png",
+        "headings": [
+          "DEEPER EVERY WEEK"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM DEPTH CHART · 12 WEEKS DEEPER EVERY WEEK 21 Sep 28 Sep 5 Oct 12 Oct 19 Oct 26 Oct 2 Nov 9 Nov 16 Nov 23 Nov 30 Nov 7 Dec +9% TONNAGE 75% ADHERENCE 3 NEW PRS RECOVERY MAP Tap a region. Filled means still recovering. FRONT BACK Chest 100% recovered Recovered. 10 sets in the last seven days. LAST WORKED 4 DAYS AGO An estimate from logged sets and days since. Not a medical measure. PERSONAL RECORDS · BITE FORCE Conventional Deadlift 182.5 kg +7.5 kg Barbell Back Squat 145 kg +5 kg Barbell Bench Press 102.5 kg +2.5 kg Rowing Machine 7:12 / 2 km 18s faster ATTENDANC",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/progress/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 5,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/progress/state-empty.png",
+        "headings": [
+          "DEEPER EVERY WEEK",
+          "NO RECORDS YET",
+          "NO GOALS SET"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM DEPTH CHART · 12 WEEKS DEEPER EVERY WEEK +9% TONNAGE 75% ADHERENCE 3 NEW PRS RECOVERY MAP Tap a region. Filled means still recovering. FRONT BACK No sets logged yet. An estimate from logged sets and days since. Not a medical measure. PERSONAL RECORDS · BITE FORCE NO RECORDS YET Log a few sessions and your best lifts start showing up here automatically. ATTENDANCE · LAST 0 WEEKS Averaging 2.9 sessions a week against a target of 4. BODY COMPOSITION · 2026-12-08 Trainer-only fields stay private. Photos are below, private unless you share them. PROGRESS PHOTOS BEF"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/progress/state-error.png",
+        "headings": [
+          "COULD NOT LOAD YOUR PROGRESS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD YOUR PROGRESS Your logged sessions are safe on this phone and on the server. TRY AGAIN HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/progress/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD YOUR PROGRESS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD YOUR PROGRESS Your logged sessions are safe on this phone and on the server. TRY AGAIN HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/progress/state-offline.png",
+        "headings": [
+          "DEEPER EVERY WEEK"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:14"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:14 DEPTH CHART · 12 WEEKS DEEPER EVERY WEEK 21 Sep 28 Sep 5 Oct 12 Oct 19 Oct 26 Oct 2 Nov 9 Nov 16 Nov 23 Nov 30 Nov 7 Dec +9% TONNAGE 75% ADHERENCE 3 NEW PRS RECOVERY MAP Tap a region. Filled means still recovering. FRONT BACK Chest 100% recovered Recovered. 10 sets in the last seven days. LAST WORKED 4 DAYS AGO An estimate from logged sets and days since. Not a medical measure. PERSONAL RECORDS · BITE FORCE Conventional Deadlift 182.5 kg +7.5 kg Barbell Back Squat 145 kg +5 kg Barbell Bench Press 102.5 kg +2.5 kg Row"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "habits",
+    "screen": "UX-M09",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/habits/state-loaded.png",
+        "headings": [
+          "5 OF 5 DONE",
+          "PROTEIN TARGET",
+          "WATER",
+          "SLEEP 7H+",
+          "8,000 STEPS",
+          "MOBILITY 10 MIN"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM TUESDAY, 8 DEC 5 OF 5 DONE DONE TODAY 5 BEST STREAK 9 d WATER 2.9 L DAY HUNT STREAK protein PROTEIN TARGET 150 G · DAILY ◆ 9D W T F S S M T 150 / 150 G −1 +1 water WATER 3000 ML · DAILY ◆ 8D W T F S S M T 3000 / 3000 ML −1 +1 sleep SLEEP 7H+ 7 H · DAILY ◆ 3D W T F S S M T 7 / 7 H −1 +1 steps 8,000 STEPS 8000 STEPS · DAILY ◆ 4D W T F S S M T 8000 / 8000 STEPS −1 +1 mobility MOBILITY 10 MIN 10 MIN · DAILY ◆ 1D W T F S S M T 10 / 10 MIN −1 +1 WATER 2.9 OF 3.0 L − GLASS + GLASS NUTRITION CALORIES 2600 PROTEIN 150 g SET BY REHAN AHMED General guidance from your coa",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/habits/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 6,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/habits/state-empty.png",
+        "headings": [
+          "5 OF 5 DONE",
+          "NO HABITS YET"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM TUESDAY, 8 DEC 5 OF 5 DONE DONE TODAY 5 BEST STREAK 9 d WATER 2.9 L DAY HUNT STREAK NO HABITS YET Your coach sets these up with you. Ask them for one to start — a single daily habit is enough. WATER 2.9 OF 3.0 L − GLASS + GLASS NUTRITION CALORIES 2600 PROTEIN 150 g SET BY REHAN AHMED General guidance from your coach, not medical or dietetic advice. Tell them if anything here does not suit you. WEEKLY CHECK-IN 7 DEC – 13 DEC Your coach (Rehan Ahmed) reads this. It is not posted anywhere and it is not scored. ANYTHING ELSE (OPTIONAL) SEND TO REHAN AHMED HUNT PAS"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/habits/state-error.png",
+        "headings": [
+          "COULD NOT LOAD YOUR HABITS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD YOUR HABITS Anything you ticked offline is still queued and will sync. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/habits/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD YOUR HABITS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD YOUR HABITS Anything you ticked offline is still queued and will sync. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/habits/state-offline.png",
+        "headings": [
+          "5 OF 5 DONE",
+          "PROTEIN TARGET",
+          "WATER",
+          "SLEEP 7H+",
+          "8,000 STEPS",
+          "MOBILITY 10 MIN"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:52"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:52 TUESDAY, 8 DEC 5 OF 5 DONE DONE TODAY 5 BEST STREAK 9 d WATER 2.9 L DAY HUNT STREAK protein PROTEIN TARGET 150 G · DAILY ◆ 9D W T F S S M T 150 / 150 G −1 +1 water WATER 3000 ML · DAILY ◆ 8D W T F S S M T 3000 / 3000 ML −1 +1 sleep SLEEP 7H+ 7 H · DAILY ◆ 3D W T F S S M T 7 / 7 H −1 +1 steps 8,000 STEPS 8000 STEPS · DAILY ◆ 4D W T F S S M T 8000 / 8000 STEPS −1 +1 mobility MOBILITY 10 MIN 10 MIN · DAILY ◆ 1D W T F S S M T 10 / 10 MIN −1 +1 WATER 2.9 OF 3.0 L − GLASS + GLASS NUTRITION CALORIES 2600 PROTEIN 150 g SET B"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "challenge",
+    "screen": "UX-M10",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/challenge/state-loaded.png",
+        "headings": [
+          "DEEP WATER CHALLENGE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM SESSIONS DEEP WATER CHALLENGE A team target across the whole month. Ranked on sessions attended — not on what you lifted. DAYS LEFT 4 IN IT 22 YOUR RANK 10 LEAVE CHALLENGE DEPOT 130 OF 180 Depot 130 Reef 95 Trench 85 BOARD 1 DR Devraj R. 48 2 FQ Farhan Q. 33 3 NB Nikita B. 27 4 RK Rhea K. 27 5 SV Siddharth V. 24 6 HV Harsh V. 24 7 AK Aisha K. 23 8 ## Shark #8019 · PRIVATE 23 9 TD Trisha D. 22 10 YOU You 21 11 SF Sameer F. 21 12 MJ Meera J. 20 13 LM Lakshmi M. 18 14 YP Yash P. 17 15 MG Manish G. 17 16 RB Rohit B. 17 17 IS Imran S. 15 18 SK Shruti K. 14 19 NV Ni",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/challenge/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 7,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/challenge/state-empty.png",
+        "headings": [
+          "DEEP WATER CHALLENGE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM SESSIONS DEEP WATER CHALLENGE A team target across the whole month. Ranked on sessions attended — not on what you lifted. DAYS LEFT 4 IN IT 22 YOUR RANK 10 LEAVE CHALLENGE DEPOT 130 OF 180 BOARD Nobody has scored yet. First one on the board sets the pace. REWARD ₹1,000 store credit each for the winning squad RULES Ranked on sessions attended. Volume lifted and body metrics are never ranked. Private mode keeps your place on the board and replaces your name with a Shark number. Nobody, including staff, sees a different ranking. HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/challenge/state-error.png",
+        "headings": [
+          "COULD NOT LOAD THIS CHALLENGE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD THIS CHALLENGE Your score is safe on the server. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/challenge/state-permission.png",
+        "headings": [
+          "COULD NOT OPEN THIS CHALLENGE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT OPEN THIS CHALLENGE You do not have access to this. Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/challenge/state-offline.png",
+        "headings": [
+          "DEEP WATER CHALLENGE"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:52"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:52 SESSIONS DEEP WATER CHALLENGE A team target across the whole month. Ranked on sessions attended — not on what you lifted. DAYS LEFT 4 IN IT 22 YOUR RANK 10 LEAVE CHALLENGE DEPOT 130 OF 180 Depot 130 Reef 95 Trench 85 BOARD 1 DR Devraj R. 48 2 FQ Farhan Q. 33 3 NB Nikita B. 27 4 RK Rhea K. 27 5 SV Siddharth V. 24 6 HV Harsh V. 24 7 AK Aisha K. 23 8 ## Shark #8019 · PRIVATE 23 9 TD Trisha D. 22 10 YOU You 21 11 SF Sameer F. 21 12 MJ Meera J. 20 13 LM Lakshmi M. 18 14 YP Yash P. 17 15 MG Manish G. 17 16 RB Rohit B. 17 1"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "pack",
+    "screen": "UX-M11",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/pack/state-loaded.png",
+        "headings": [
+          "SWIM WITH THE PACK"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM THE PACK SWIM WITH THE PACK APEX TIER 8 Great White 1,320 / 2,800 to Megalodon DAY HUNT STREAK 4 best 11 2 of 4 this week Rest is part of the plan. You can miss 2 days without breaking the streak. DEEP WATER CHALLENGE 1 active Deep Water Challenge 4 days left Team target 180 sessions. Depot is 50 short. You joined on day 5 of 31. Your score is your rate carried across the whole challenge, so the late start is not held against you. 1 DR Devraj R. 48 2 FQ Farhan Q. 33 3 NB Nikita B. 27 4 RK Rhea K. 27 5 SV Siddharth V. 24 10 You 21 Ranked on sessions attended. V",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/pack/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 5,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/pack/state-empty.png",
+        "headings": [
+          "SWIM WITH THE PACK",
+          "NO CHALLENGE RUNNING",
+          "NOTHING POSTED YET"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM THE PACK SWIM WITH THE PACK APEX TIER 8 Great White 1,320 / 2,800 to Megalodon DAY HUNT STREAK 4 best 11 2 of 4 this week Rest is part of the plan. You can miss 2 days without breaking the streak. NO CHALLENGE RUNNING Your gym runs these monthly. When the next one opens it shows up here. REFERRAL BOUNTY 2 of 3 friends joined · ₹500 pending AMAN-4377 COPY Credit lands once your friend joins and their first payment clears. Sign-ups that look automated are held for a human to check. ACHIEVEMENTS · 2 OF 10 GYM FEED POST NOTHING POSTED YET This is your gym's own fe"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/pack/state-error.png",
+        "headings": [
+          "COULD NOT LOAD THE PACK"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD THE PACK Your own progress is unaffected. TRY AGAIN HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/pack/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD THE PACK"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD THE PACK Your own progress is unaffected. TRY AGAIN HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/pack/state-offline.png",
+        "headings": [
+          "SWIM WITH THE PACK"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:52"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:52 THE PACK SWIM WITH THE PACK APEX TIER 8 Great White 1,320 / 2,800 to Megalodon DAY HUNT STREAK 4 best 11 2 of 4 this week Rest is part of the plan. You can miss 2 days without breaking the streak. DEEP WATER CHALLENGE 1 active Deep Water Challenge 4 days left Team target 180 sessions. Depot is 50 short. You joined on day 5 of 31. Your score is your rate carried across the whole challenge, so the late start is not held against you. 1 DR Devraj R. 48 2 FQ Farhan Q. 33 3 NB Nikita B. 27 4 RK Rhea K. 27 5 SV Siddharth V."
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "messages",
+    "screen": "UX-M12",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/messages/state-loaded.png",
+        "headings": [
+          "REHAN AHMED",
+          "SUP-1054 · BOOKED SPIN CLASS WAS CANCELLED TWICE",
+          "DEEPA KUMAR"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM KORAMANGALA DEPOT · 3 THREADS NEW MESSAGE RA REHAN AHMED 5H AGO COACH · REPLIES REPLIES USUALLY WITHIN A FEW HOURS, 9AM–9PM Bench felt easy last week — I have moved sets 3 and 4 to 65 kg. Keep the last rep clean and tell me the RPE. ST SUP-1054 · BOOKED SPIN CLASS WAS CANCELLED TWICE YESTERDAY GYM TEAM · REPLIES REPLIES USUALLY WITHIN ONE WORKING DAY, 9AM–6PM Booked spin class was cancelled twice ! SUP-1054 DK DEEPA KUMAR 5 DAYS AGO RECEPTION · REPLIES REPLIES USUALLY WITHIN AN HOUR, 12AM–12AM Your guest pass for Saturday is on the system. Just bring them to t",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/messages/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 5,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/messages/state-empty.png",
+        "headings": [
+          "NO MESSAGES YET"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM KORAMANGALA DEPOT · 0 THREADS NEW MESSAGE NO MESSAGES YET Your coach and the front desk can reach you here, and you can reach them. Anything about billing or access gets answered fastest at reception. WRITE TO THE GYM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/messages/state-error.png",
+        "headings": [
+          "COULD NOT LOAD YOUR MESSAGES"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD YOUR MESSAGES Nothing you sent has been lost. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/messages/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD YOUR MESSAGES"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD YOUR MESSAGES Nothing you sent has been lost. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/messages/state-offline.png",
+        "headings": [
+          "REHAN AHMED",
+          "SUP-1054 · BOOKED SPIN CLASS WAS CANCELLED TWICE",
+          "DEEPA KUMAR"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:52"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:52 KORAMANGALA DEPOT · 3 THREADS NEW MESSAGE RA REHAN AHMED 5H AGO COACH · REPLIES REPLIES USUALLY WITHIN A FEW HOURS, 9AM–9PM Bench felt easy last week — I have moved sets 3 and 4 to 65 kg. Keep the last rep clean and tell me the RPE. ST SUP-1054 · BOOKED SPIN CLASS WAS CANCELLED TWICE YESTERDAY GYM TEAM · REPLIES REPLIES USUALLY WITHIN ONE WORKING DAY, 9AM–6PM Booked spin class was cancelled twice ! SUP-1054 DK DEEPA KUMAR 5 DAYS AGO RECEPTION · REPLIES REPLIES USUALLY WITHIN AN HOUR, 12AM–12AM Your guest pass for Sat"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "message-new",
+    "screen": "UX-M12",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/message-new/state-loaded.png",
+        "headings": [
+          "NEW MESSAGE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM NEW MESSAGE WHO TO Rehan Ahmed Coach · Replies usually within a few hours, 9am–9pm Koramangala Depot front desk Replies usually within an hour, 12am–12am ABOUT Choose a topic Training and my plan Food and habits Classes and bookings My membership Payments and invoices The gym and equipment Something else MESSAGE You can add a photo or PDF once the conversation is open. If something is urgent or you are hurt, tell the team in person. CHOOSE WHO TO WRITE TO SEND HUNT PASS STRIKE DEPTH PACK",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/message-new/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 3,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/message-new/state-empty.png",
+        "headings": [
+          "NEW MESSAGE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM NEW MESSAGE WHO TO Rehan Ahmed Coach · Replies usually within a few hours, 9am–9pm Koramangala Depot front desk Replies usually within an hour, 12am–12am ABOUT Choose a topic MESSAGE You can add a photo or PDF once the conversation is open. If something is urgent or you are hurt, tell the team in person. CHOOSE WHO TO WRITE TO SEND HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/message-new/state-error.png",
+        "headings": [
+          "COULD NOT OPEN A NEW MESSAGE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT OPEN A NEW MESSAGE Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/message-new/state-permission.png",
+        "headings": [
+          "COULD NOT OPEN A NEW MESSAGE"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT OPEN A NEW MESSAGE Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/message-new/state-offline.png",
+        "headings": [
+          "NEW MESSAGE"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:52"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:52 NEW MESSAGE WHO TO Rehan Ahmed Coach · Replies usually within a few hours, 9am–9pm Koramangala Depot front desk Replies usually within an hour, 12am–12am ABOUT Choose a topic Training and my plan Food and habits Classes and bookings My membership Payments and invoices The gym and equipment Something else MESSAGE You can add a photo or PDF once the conversation is open. If something is urgent or you are hurt, tell the team in person. CHOOSE WHO TO WRITE TO SEND HUNT PASS STRIKE DEPTH PACK"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "conversation",
+    "screen": "UX-M12",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/conversation/state-loaded.png",
+        "headings": [
+          "REHAN AHMED"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM REHAN AHMED COACH · REPLIES REPLIES USUALLY WITHIN A FEW HOURS, 9AM–9PM It is outside 9am–9pm. Your message is saved and answered from 9am tomorrow. REHAN AHMED How did the squat session land on Tuesday? 3 DAYS AGO Solid. Last set was an honest 8, no grinding. 3 DAYS AGO · READ REHAN AHMED Good. Leaving the load there one more week then. 3 DAYS AGO REHAN AHMED Bench felt easy last week — I have moved sets 3 and 4 to 65 kg. Keep the last rep clean and tell me the RPE. 5H AGO + Message SEND HUNT PASS STRIKE DEPTH PACK",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/conversation/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 6,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/conversation/state-empty.png",
+        "headings": [
+          "REHAN AHMED"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM REHAN AHMED COACH · REPLIES REPLIES USUALLY WITHIN A FEW HOURS, 9AM–9PM It is outside 9am–9pm. Your message is saved and answered from 9am tomorrow. Nothing here yet. Write the first message below. + Message SEND HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/conversation/state-error.png",
+        "headings": [
+          "COULD NOT OPEN THIS THREAD"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT OPEN THIS THREAD Nothing you sent has been lost. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/conversation/state-permission.png",
+        "headings": [
+          "COULD NOT OPEN THIS THREAD"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT OPEN THIS THREAD Nothing you sent has been lost. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/conversation/state-offline.png",
+        "headings": [
+          "REHAN AHMED"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:53"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:53 REHAN AHMED COACH · REPLIES REPLIES USUALLY WITHIN A FEW HOURS, 9AM–9PM It is outside 9am–9pm. Your message is saved and answered from 9am tomorrow. REHAN AHMED How did the squat session land on Tuesday? 3 DAYS AGO Solid. Last set was an honest 8, no grinding. 3 DAYS AGO · READ REHAN AHMED Good. Leaving the load there one more week then. 3 DAYS AGO REHAN AHMED Bench felt easy last week — I have moved sets 3 and 4 to 65 kg. Keep the last rep clean and tell me the RPE. 5H AGO + Message SEND HUNT PASS STRIKE DEPTH PACK"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "help",
+    "screen": "UX-M12",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/help/state-loaded.png",
+        "headings": [
+          "HOW CAN WE HELP",
+          "No signal on the gym floor?",
+          "Getting in",
+          "Notifications",
+          "A shared phone",
+          "Your data"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM HELP HOW CAN WE HELP TALK TO THE GYM Questions about your membership, a payment, a class or your plan go to the front desk or your coach. SEND A MESSAGE CALL KORAMANGALA DEPOT · +91 80 4000 1000 Koramangala Depot: open 00:00–24:00. 80 Feet Road, 5th Block, Bengaluru. USING THE APP No signal on the gym floor? Log your sets anyway. They are saved on this phone and upload on their own when you are back online. Home, your plan and the class list show what was last saved. Getting in Show your pass at reception. If the app is offline, give your member number; recept",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/help/state-loading.png",
+        "headings": [
+          "HOW CAN WE HELP",
+          "No signal on the gym floor?",
+          "Getting in",
+          "Notifications",
+          "A shared phone",
+          "Your data"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HELP HOW CAN WE HELP TALK TO THE GYM Questions about your membership, a payment, a class or your plan go to the front desk or your coach. SEND A MESSAGE CALL KORAMANGALA DEPOT · +91 80 4000 1000 Koramangala Depot: open 00:00–24:00. 80 Feet Road, 5th Block, Bengaluru. USING THE APP No signal on the gym floor? Log your sets anyway. They are saved on this phone and upload on their own when you are back online. Home, your plan and the class list show what was last saved. Getting in Show your pass at reception. If the app is offline, give your member number; receptio"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/help/state-empty.png",
+        "headings": [
+          "HOW CAN WE HELP",
+          "No signal on the gym floor?",
+          "Getting in",
+          "Notifications",
+          "A shared phone",
+          "Your data"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM HELP HOW CAN WE HELP TALK TO THE GYM Questions about your membership, a payment, a class or your plan go to the front desk or your coach. SEND A MESSAGE CALL KORAMANGALA DEPOT · +91 80 4000 1000 Koramangala Depot: open 00:00–24:00. 80 Feet Road, 5th Block, Bengaluru. USING THE APP No signal on the gym floor? Log your sets anyway. They are saved on this phone and upload on their own when you are back online. Home, your plan and the class list show what was last saved. Getting in Show your pass at reception. If the app is offline, give your member number; recept"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/help/state-error.png",
+        "headings": [
+          "HOW CAN WE HELP",
+          "No signal on the gym floor?",
+          "Getting in",
+          "Notifications",
+          "A shared phone",
+          "Your data"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HELP HOW CAN WE HELP TALK TO THE GYM Questions about your membership, a payment, a class or your plan go to the front desk or your coach. SEND A MESSAGE CALL KORAMANGALA DEPOT · +91 80 4000 1000 Koramangala Depot: open 00:00–24:00. 80 Feet Road, 5th Block, Bengaluru. USING THE APP No signal on the gym floor? Log your sets anyway. They are saved on this phone and upload on their own when you are back online. Home, your plan and the class list show what was last saved. Getting in Show your pass at reception. If the app is offline, give your member number; receptio"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/help/state-permission.png",
+        "headings": [
+          "HOW CAN WE HELP",
+          "No signal on the gym floor?",
+          "Getting in",
+          "Notifications",
+          "A shared phone",
+          "Your data"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HELP HOW CAN WE HELP TALK TO THE GYM Questions about your membership, a payment, a class or your plan go to the front desk or your coach. SEND A MESSAGE CALL KORAMANGALA DEPOT · +91 80 4000 1000 Koramangala Depot: open 00:00–24:00. 80 Feet Road, 5th Block, Bengaluru. USING THE APP No signal on the gym floor? Log your sets anyway. They are saved on this phone and upload on their own when you are back online. Home, your plan and the class list show what was last saved. Getting in Show your pass at reception. If the app is offline, give your member number; receptio"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/help/state-offline.png",
+        "headings": [
+          "HOW CAN WE HELP",
+          "No signal on the gym floor?",
+          "Getting in",
+          "Notifications",
+          "A shared phone",
+          "Your data"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:53"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:53 HELP HOW CAN WE HELP TALK TO THE GYM Questions about your membership, a payment, a class or your plan go to the front desk or your coach. SEND A MESSAGE CALL KORAMANGALA DEPOT · +91 80 4000 1000 Koramangala Depot: open 00:00–24:00. 80 Feet Road, 5th Block, Bengaluru. USING THE APP No signal on the gym floor? Log your sets anyway. They are saved on this phone and upload on their own when you are back online. Home, your plan and the class list show what was last saved. Getting in Show your pass at reception. If the app"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "library",
+    "screen": "UX-M13",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/library/state-loaded.png",
+        "headings": [
+          "ROWING TECHNIQUE CLINIC",
+          "DEEP WATER CONDITIONING",
+          "HIP MOBILITY FOR SQUATTERS",
+          "DEADLIFT: BRACING AND SETUP",
+          "TWENTY MINUTE FULL BODY",
+          "BENCH PRESS SETUP, PROPERLY",
+          "REEF FLOW — EVENING YOGA",
+          "TEN MINUTE COOL DOWN"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM STREAMING IS OFF This gym has not switched on video streaming. Everything is listed with its plan, coach and kit so you can still follow along on the floor. SEARCH ALL EASY MID HARD ALL 8 TECHNIQUE 3 CONDITIONING 1 MIND & BODY 1 MOBILITY 1 RECOVERY 1 STRENGTH 1 SAVED 8 SESSIONS ROWING TECHNIQUE CLINIC NIKHIL RAO · 18 MIN · BEGINNER SAVE · DUMBBELLS Streaming is not switched on for this gym yet. The plan and the coaching notes below are the useful part for now. DEEP WATER CONDITIONING NIKHIL RAO · 32 MIN · INTERMEDIATE SAVE · CAPTIONS · MAT Streaming is not swi",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/library/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 6,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/library/state-empty.png",
+        "headings": [
+          "NOTHING MATCHES THAT"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM STREAMING IS OFF This gym has not switched on video streaming. Everything is listed with its plan, coach and kit so you can still follow along on the floor. SEARCH ALL EASY MID HARD SAVED 8 SESSIONS NOTHING MATCHES THAT Try a different level or clear the search. HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/library/state-error.png",
+        "headings": [
+          "COULD NOT LOAD THE LIBRARY"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD THE LIBRARY The catalogue did not answer. Your saved sessions are safe. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/library/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD THE LIBRARY"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD THE LIBRARY The catalogue did not answer. Your saved sessions are safe. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/library/state-offline.png",
+        "headings": [
+          "ROWING TECHNIQUE CLINIC",
+          "DEEP WATER CONDITIONING",
+          "HIP MOBILITY FOR SQUATTERS",
+          "DEADLIFT: BRACING AND SETUP",
+          "TWENTY MINUTE FULL BODY",
+          "BENCH PRESS SETUP, PROPERLY",
+          "REEF FLOW — EVENING YOGA",
+          "TEN MINUTE COOL DOWN"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:53"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:53 STREAMING IS OFF This gym has not switched on video streaming. Everything is listed with its plan, coach and kit so you can still follow along on the floor. SEARCH ALL EASY MID HARD ALL 8 TECHNIQUE 3 CONDITIONING 1 MIND & BODY 1 MOBILITY 1 RECOVERY 1 STRENGTH 1 SAVED 8 SESSIONS ROWING TECHNIQUE CLINIC NIKHIL RAO · 18 MIN · BEGINNER SAVE · DUMBBELLS Streaming is not switched on for this gym yet. The plan and the coaching notes below are the useful part for now. DEEP WATER CONDITIONING NIKHIL RAO · 32 MIN · INTERMEDIAT"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "profile",
+    "screen": "UX-M14",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/profile/state-loaded.png",
+        "headings": [
+          "AMAN MEHRA"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM AM AMAN MEHRA aman@sharkfitness.in ✓ ACTIVE MORE Billing Membership, invoices and receipts › Library Exercise demos and how-tos › Messages Your coach and the front desk › Install app Open Shark from your home screen, full screen. › Help Contact the gym, opening hours, how the app works › HOW THE APP SPEAKS TONE PREDATOR PLAIN Predator is the training-floor voice. Anything about money, access or your health always stays plain, whichever you pick. UNITS KG LB THEME DARK LIGHT AUTO Haptics A short buzz when you log a set, a rest ends, reception checks you in or y",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/profile/state-loading.png",
+        "headings": [
+          "AMAN MEHRA"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 2,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM AM AMAN MEHRA aman@sharkfitness.in ✓ ACTIVE MORE Billing Membership, invoices and receipts › Library Exercise demos and how-tos › Messages Your coach and the front desk › Install app Open Shark from your home screen, full screen. › Help Contact the gym, opening hours, how the app works › HOW THE APP SPEAKS TONE PREDATOR PLAIN Predator is the training-floor voice. Anything about money, access or your health always stays plain, whichever you pick. UNITS KG LB THEME DARK LIGHT AUTO Haptics A short buzz when you log a set, a rest ends, reception checks you in or you"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/profile/state-empty.png",
+        "headings": [
+          "AMAN MEHRA"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM AM AMAN MEHRA aman@sharkfitness.in ✓ ACTIVE MORE Billing Membership, invoices and receipts › Library Exercise demos and how-tos › Messages Your coach and the front desk › Install app Open Shark from your home screen, full screen. › Help Contact the gym, opening hours, how the app works › HOW THE APP SPEAKS TONE PREDATOR PLAIN Predator is the training-floor voice. Anything about money, access or your health always stays plain, whichever you pick. UNITS KG LB THEME DARK LIGHT AUTO Haptics A short buzz when you log a set, a rest ends, reception checks you in or y"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/profile/state-error.png",
+        "headings": [
+          "AMAN MEHRA",
+          "COULD NOT LOAD YOUR PERMISSIONS",
+          "COULD NOT LOAD YOUR DEVICES"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM AM AMAN MEHRA aman@sharkfitness.in ✓ ACTIVE MORE Billing Membership, invoices and receipts › Library Exercise demos and how-tos › Messages Your coach and the front desk › Install app Open Shark from your home screen, full screen. › Help Contact the gym, opening hours, how the app works › HOW THE APP SPEAKS TONE PREDATOR PLAIN Predator is the training-floor voice. Anything about money, access or your health always stays plain, whichever you pick. UNITS KG LB THEME DARK LIGHT AUTO Haptics A short buzz when you log a set, a rest ends, reception checks you in or you"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/profile/state-permission.png",
+        "headings": [
+          "AMAN MEHRA",
+          "COULD NOT LOAD YOUR PERMISSIONS",
+          "COULD NOT LOAD YOUR DEVICES"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM AM AMAN MEHRA aman@sharkfitness.in ✓ ACTIVE MORE Billing Membership, invoices and receipts › Library Exercise demos and how-tos › Messages Your coach and the front desk › Install app Open Shark from your home screen, full screen. › Help Contact the gym, opening hours, how the app works › HOW THE APP SPEAKS TONE PREDATOR PLAIN Predator is the training-floor voice. Anything about money, access or your health always stays plain, whichever you pick. UNITS KG LB THEME DARK LIGHT AUTO Haptics A short buzz when you log a set, a rest ends, reception checks you in or you"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/profile/state-offline.png",
+        "headings": [
+          "AMAN MEHRA"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:53"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": true,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:53 AM AMAN MEHRA aman@sharkfitness.in ✓ ACTIVE MORE Billing Membership, invoices and receipts › Library Exercise demos and how-tos › Messages Your coach and the front desk › Install app Open Shark from your home screen, full screen. › Help Contact the gym, opening hours, how the app works › HOW THE APP SPEAKS TONE PREDATOR PLAIN Predator is the training-floor voice. Anything about money, access or your health always stays plain, whichever you pick. UNITS KG LB THEME DARK LIGHT AUTO Haptics A short buzz when you log a se"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "notifications",
+    "screen": "UX-M14",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/notifications/state-loaded.png",
+        "headings": [
+          "REHAN UPDATED YOUR BENCH",
+          "APEX HIIT TONIGHT AT 19:00",
+          "FOUR DAYS LEFT IN DEEP WATER"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM 2 UNREAD MARK ALL READ · UPDATE 5H AGO REHAN UPDATED YOUR BENCH Top set moved to 65 kg for this week. Tap to see why. · UPDATE 12H AGO APEX HIIT TONIGHT AT 19:00 Studio 2 with Nikhil. Free cancellation until 17:00. · UPDATE YESTERDAY FOUR DAYS LEFT IN DEEP WATER Your squad is 12 sessions short of the target. HUNT PASS STRIKE DEPTH PACK",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/notifications/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 6,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/notifications/state-empty.png",
+        "headings": [
+          "NOTHING TO READ"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM NOTHING TO READ Class changes, waitlist offers and anything to do with your membership will show up here. HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/notifications/state-error.png",
+        "headings": [
+          "COULD NOT LOAD NOTIFICATIONS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD NOTIFICATIONS Nothing has been missed — they are still on the server. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/notifications/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD NOTIFICATIONS"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD NOTIFICATIONS Nothing has been missed — they are still on the server. Try again in a moment. TRY AGAIN Ref req_audit HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/notifications/state-offline.png",
+        "headings": [
+          "REHAN UPDATED YOUR BENCH",
+          "APEX HIIT TONIGHT AT 19:00",
+          "FOUR DAYS LEFT IN DEEP WATER"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:54"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:54 2 UNREAD MARK ALL READ · UPDATE 5H AGO REHAN UPDATED YOUR BENCH Top set moved to 65 kg for this week. Tap to see why. · UPDATE 12H AGO APEX HIIT TONIGHT AT 19:00 Studio 2 with Nikhil. Free cancellation until 17:00. · UPDATE YESTERDAY FOUR DAYS LEFT IN DEEP WATER Your squad is 12 sessions short of the target. HUNT PASS STRIKE DEPTH PACK"
+      }
+    ]
+  },
+  {
+    "app": "member",
+    "slug": "billing",
+    "screen": "UX-M14 / PF-BILL",
+    "states": [
+      {
+        "state": "loaded",
+        "screenshot": "screens/member/billing/state-loaded.png",
+        "headings": [
+          "ELITE ANNUAL"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM OUTSTANDING BALANCE ₹0.00 ! TEST MODE Online payments use Razorpay test mode. No real money moves. YOUR PLAN ELITE ANNUAL ✓ ACTIVE ₹24,999.00 Term ends 2027-10-14 Renew here once this term has ended, or at reception. Automatic renewal and collection are not available. INVOICES SF-2026-00001 2026-10-14 · due 2026-10-21 ✓ PAID ₹29,498.82 Tax invoice Download Print / PDF CREDITS CLASS CREDITS 4 4 expire on 7 Apr 2027 PERSONAL TRAINING SESSIONS 6 6 expire on 16 Feb 2027 Credits are used earliest expiry first. Cancel a class before its deadline and the credit comes",
+        "cls": 0
+      },
+      {
+        "state": "loading",
+        "screenshot": "screens/member/billing/state-loading.png",
+        "headings": [],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 3,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "empty",
+        "screenshot": "screens/member/billing/state-empty.png",
+        "headings": [
+          "ELITE ANNUAL",
+          "NOTHING BILLED YET"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": false,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM OUTSTANDING BALANCE ₹0.00 ! TEST MODE Online payments use Razorpay test mode. No real money moves. YOUR PLAN ELITE ANNUAL ✓ ACTIVE ₹24,999.00 Term ends 2027-10-14 Renew here once this term has ended, or at reception. Automatic renewal and collection are not available. INVOICES NOTHING BILLED YET Invoices will appear here once you have a plan or make a purchase. CREDITS Credits are used earliest expiry first. Cancel a class before its deadline and the credit comes back with its original expiry date. A late cancellation or a missed class uses the credit. No pack"
+      },
+      {
+        "state": "error",
+        "screenshot": "screens/member/billing/state-error.png",
+        "headings": [
+          "COULD NOT LOAD BILLING"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD BILLING The connection did not answer. Nothing has changed. TRY AGAIN HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "permission",
+        "screenshot": "screens/member/billing/state-permission.png",
+        "headings": [
+          "COULD NOT LOAD BILLING"
+        ],
+        "alerts": [],
+        "statusTexts": [],
+        "retry": true,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE AM × COULD NOT LOAD BILLING The connection did not answer. Nothing has changed. TRY AGAIN HUNT PASS STRIKE DEPTH PACK"
+      },
+      {
+        "state": "offline",
+        "screenshot": "screens/member/billing/state-offline.png",
+        "headings": [
+          "ELITE ANNUAL"
+        ],
+        "alerts": [],
+        "statusTexts": [
+          "! Offline — showing what was saved at 23:54"
+        ],
+        "retry": false,
+        "skeletons": 0,
+        "busy": false,
+        "mentionsPermission": false,
+        "mentionsOffline": true,
+        "bodyText": "SHARK KORAMANGALA DEPOT LIVE 2 AM ! Offline — showing what was saved at 23:54 OUTSTANDING BALANCE ₹0.00 ! TEST MODE Online payments use Razorpay test mode. No real money moves. YOUR PLAN ELITE ANNUAL ✓ ACTIVE ₹24,999.00 Term ends 2027-10-14 Renew here once this term has ended, or at reception. Automatic renewal and collection are not available. INVOICES SF-2026-00001 2026-10-14 · due 2026-10-21 ✓ PAID ₹29,498.82 Tax invoice Download Print / PDF CREDITS CLASS CREDITS 4 4 expire on 7 Apr 2027 PERSONAL TRAINING SESSIONS 6 6 expire on 16 Feb 2027 Credits are used earliest expiry first. Cancel a cl"
+      }
+    ]
+  }
+]

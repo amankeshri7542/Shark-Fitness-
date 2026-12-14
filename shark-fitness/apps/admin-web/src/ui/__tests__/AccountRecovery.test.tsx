@@ -5,7 +5,7 @@ import { AccountRecovery } from '../AccountRecovery';
 const apiMock = vi.hoisted(() => vi.fn());
 const actor = vi.hoisted(() => ({ owner: true }));
 vi.mock('../../lib/api', async (original) => ({ ...await original<typeof import('../../lib/api')>(), api: apiMock }));
-vi.mock('../../lib/store', () => ({ useAdmin: () => actor.owner }));
+vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', useAdmin: () => actor.owner }));
 beforeEach(() => { apiMock.mockReset(); actor.owner = true; });
 
 it('does not offer recovery authorization to reception or another non-owner', () => {
@@ -27,7 +27,8 @@ it('requires explicit identity verification, reason and owner password, then cle
   fireEvent.click(issue);
   const link = await screen.findByLabelText('Private recovery link');
   expect(apiMock).toHaveBeenCalledWith('/auth/recovery/issue', { method: 'POST', body: { memberId: 'member', staffId: undefined, currentPassword: 'synthetic-owner-password', identityVerified: true, reason: 'Verified against gym records.' } });
-  expect((link as HTMLInputElement).value).toContain('/sign-in#recoveryId=synthetic&recoveryToken=synthetic-private-token&gym=gym');
+  // The member app lives at /app/ (the website owns /).
+  expect((link as HTMLInputElement).value).toBe(`${window.location.origin}/app/sign-in#recoveryId=synthetic&recoveryToken=synthetic-private-token&gym=gym`);
   expect(screen.getByLabelText('Your current owner password')).toHaveValue('');
   expect(screen.getByRole('checkbox')).not.toBeChecked();
   fireEvent.click(screen.getByRole('button', { name: 'Hide recovery link' }));

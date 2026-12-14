@@ -8,6 +8,7 @@ import { id } from '../lib/ids.js';
 import { now } from '../lib/time.js';
 import type { RequestContext } from '../lib/context.js';
 import { returnEquipmentToService } from '../services/facility.js';
+import { signInRequest } from './helpers/mfa.js';
 
 interface Session {
   cookie: string;
@@ -32,7 +33,7 @@ let uniqueCounter = 0;
 async function signIn(email: string): Promise<Session> {
   const cached = cache.get(email);
   if (cached) return cached;
-  const response = await app.request('/v1/auth/password', {
+  const response = await signInRequest( {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'http://localhost:5173' },
     body: JSON.stringify({ tenantSlug: 'shark', email, password: 'shark1234' }),
@@ -239,8 +240,10 @@ describe('Phase 8 — equipment and facility operations', () => {
     const equipmentId = id('eqp');
     db.insert(schema.equipment).values({
       id: equipmentId,
-      tenantId: id('ten'),
-      branchId: 'br_kor',
+      // A real second gym's asset: a row pointing at this gym's branch
+      // from another tenant is refused by the database (S02).
+      tenantId: 'ten_reef',
+      branchId: 'brn_reef_main',
       name: 'Other tenant asset',
       assetTag: uniqueTag('OTHER'),
       area: 'Other floor',
@@ -539,8 +542,10 @@ describe('Phase 8 — equipment and facility operations', () => {
     const foreignId = id('eqp');
     db.insert(schema.equipment).values({
       id: foreignId,
-      tenantId: id('ten'),
-      branchId: 'br_kor',
+      // A real second gym's asset: a row pointing at this gym's branch
+      // from another tenant is refused by the database (S02).
+      tenantId: 'ten_reef',
+      branchId: 'brn_reef_main',
       name: 'Other tenant asset',
       assetTag: uniqueTag('OTHER-RTS'),
       area: 'Other floor',

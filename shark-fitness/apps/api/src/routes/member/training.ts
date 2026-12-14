@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { and, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { WorkoutDraft, type MuscleGroup, type PrescribedSet } from '@shark/contracts';
@@ -27,8 +27,9 @@ import { requireBranch, type RequestContext } from '../../lib/context.js';
 import { audit } from '../../lib/audit.js';
 import { emit } from '../../lib/events.js';
 import { id as newId } from '../../lib/ids.js';
-import { DAY, HOUR, addDays, isoDate, now, relativeTime, startOfWeek } from '../../lib/time.js';
+import { DAY, HOUR, addDays, isoDate, now, relativeTime, startOfWeek, localDayIndex } from '../../lib/time.js';
 import { conflict, forbidden, notFound, precondition } from '../../lib/errors.js';
+import { emitIntegrationEvent } from '../../services/integration-events.js';
 
 /**
  * Member training (UX-M07, PF-WORK).
@@ -264,7 +265,7 @@ function liftHistory(scope: MemberScope, exerciseId: string, limit = 12): LiftSe
     sessions.push({
       workoutId,
       at: isoDate(startedAt, scope.timezone),
-      atLabel: relativeTime(startedAt),
+      atLabel: relativeTime(startedAt, now(), scope.timezone),
       startedAt,
       workingSets: working.length,
       topSetKg: top.weightKg,
@@ -401,9 +402,7 @@ trainingRoutes.get('/plan', (c) => {
   const assignment = activeAssignment(scope);
 
   const weekStart = startOfWeek(scope.today);
-  const todayIndex = Math.max(0, DAY_NAMES.indexOf(
-    new Intl.DateTimeFormat('en-GB', { timeZone: scope.timezone, weekday: 'short' }).format(now()) as 'Mon',
-  ));
+  const todayIndex = localDayIndex(now(), scope.timezone);
 
   /* Completed sessions this week, so the day strip shows what actually
      happened rather than what was scheduled. */
@@ -659,7 +658,7 @@ trainingRoutes.get('/plan', (c) => {
         rulesVersion: pending.rulesVersion,
         reviewedByName: pending.reviewedByName,
         reviewedAt: pending.reviewedAt ? new Date(pending.reviewedAt).toISOString() : null,
-        reviewedLabel: pending.reviewedAt ? relativeTime(pending.reviewedAt) : null,
+        reviewedLabel: pending.reviewedAt ? relativeTime(pending.reviewedAt, now(), scope.timezone) : null,
         memberDecision: pending.memberDecision as 'pending' | 'accepted' | 'declined',
         decidable: pending.memberDecision === 'pending',
       }
@@ -747,6 +746,54 @@ trainingRoutes.get('/plan', (c) => {
    GET /exercise/:exerciseId — technique, prescription, alternatives, history.
    ========================================================================= */
 
+/* ============================================================================
+   GET /exercises — the library, for a session the member builds themselves
+   (P05, PF-WORK-004). Each entry carries what the logger needs offline:
+   equipment, muscles, rest and the member's own last working set.
+   ========================================================================= */
+
+trainingRoutes.get('/exercises', (c) => {
+  const ctx = ctxOf(c);
+  const scope = scopeOf(ctx);
+  const rows = db
+    .select()
+    .from(schema.exercises)
+    .where(and(eq(schema.exercises.archived, false), sql`(${schema.exercises.tenantId} is null or ${schema.exercises.tenantId} = ${scope.tenantId})`))
+    .orderBy(asc(schema.exercises.name))
+    .all();
+
+  // The most recent working set per exercise, from one read.
+  const last = new Map<string, { weightKg: number; reps: number }>();
+  for (const set of db
+    .select({ exerciseId: schema.workoutSets.exerciseId, weightKg: schema.workoutSets.weightKg, reps: schema.workoutSets.reps })
+    .from(schema.workoutSets)
+    .where(and(eq(schema.workoutSets.memberId, scope.memberId), eq(schema.workoutSets.isWarmup, false), gt(schema.workoutSets.reps, 0)))
+    .orderBy(desc(schema.workoutSets.doneAt))
+    .limit(2000)
+    .all()) {
+    if (!last.has(set.exerciseId)) last.set(set.exerciseId, { weightKg: set.weightKg, reps: set.reps });
+  }
+
+  return c.json({
+    items: rows.map((row) => {
+      const previous = last.get(row.id);
+      return {
+        id: row.id,
+        name: row.name,
+        aliases: row.aliases,
+        equipment: row.equipment,
+        usesBarbell: row.usesBarbell,
+        primaryMuscles: row.primaryMuscles,
+        secondaryMuscles: row.secondaryMuscles,
+        defaultRestSec: row.defaultRestSec,
+        lastPerformance: previous
+          ? { ...previous, label: previous.weightKg > 0 ? `${previous.weightKg} kg × ${previous.reps}` : `${previous.reps} reps` }
+          : null,
+      };
+    }),
+  });
+});
+
 trainingRoutes.get('/exercise/:exerciseId', (c) => {
   const ctx = ctxOf(c);
   const scope = scopeOf(ctx);
@@ -802,9 +849,7 @@ trainingRoutes.get('/exercise/:exerciseId', (c) => {
         ? row.item.sets.map((s) => (s.isWarmup ? s : { ...s, targetWeightKg: override.loadKg }))
         : row.item.sets;
       const targetKg = targetKgOf(sets);
-      const todayIndex = Math.max(0, DAY_NAMES.indexOf(
-        new Intl.DateTimeFormat('en-GB', { timeZone: scope.timezone, weekday: 'short' }).format(now()) as 'Mon',
-      ));
+      const todayIndex = localDayIndex(now(), scope.timezone);
       prescription = {
         programItemId: row.item.id,
         programDayId: row.day.id,
@@ -878,7 +923,7 @@ trainingRoutes.get('/exercise/:exerciseId', (c) => {
       display: r.display,
       previousDisplay: r.previousDisplay,
       achievedAt: new Date(r.achievedAt).toISOString(),
-      achievedLabel: relativeTime(r.achievedAt),
+      achievedLabel: relativeTime(r.achievedAt, now(), scope.timezone),
     }));
 
   const muscleState = recoveredFor(recovery, exercise.primaryMuscles);
@@ -1332,12 +1377,40 @@ function summarise(scope: MemberScope, workoutId: string) {
   };
 }
 
+/**
+ * A logged session may cite the member's own programme only: an assignment of
+ * this member, and a day of that assignment's programme (or, without an
+ * assignment, a day of a programme in this gym). Anything else answers as a
+ * read of it would: not found.
+ */
+function requireOwnProgramme(scope: MemberScope, assignmentId: string | null, programDayId: string | null): void {
+  let programId: string | null = null;
+  if (assignmentId) {
+    const assignment = db
+      .select({ programId: schema.assignments.programId })
+      .from(schema.assignments)
+      .where(and(eq(schema.assignments.id, assignmentId), eq(schema.assignments.tenantId, scope.tenantId), eq(schema.assignments.memberId, scope.memberId)))
+      .get();
+    if (!assignment) throw notFound('That programme');
+    programId = assignment.programId;
+  }
+  if (programDayId) {
+    const day = db
+      .select({ programId: schema.programDays.programId })
+      .from(schema.programDays)
+      .where(and(eq(schema.programDays.id, programDayId), eq(schema.programDays.tenantId, scope.tenantId)))
+      .get();
+    if (!day || (programId !== null && day.programId !== programId)) throw notFound('That programme day');
+  }
+}
+
 trainingRoutes.post('/workouts', validate('json', WorkoutDraft), (c) => {
   const ctx = ctxOf(c);
   const scope = scopeOf(ctx);
   const draft = c.req.valid('json');
 
   if (draft.branchId) requireBranch(ctx, draft.branchId);
+  requireOwnProgramme(scope, draft.assignmentId ?? null, draft.programDayId ?? null);
 
   const startedAt = Date.parse(draft.startedAt);
   const finishedAt = draft.finishedAt ? Date.parse(draft.finishedAt) : null;
@@ -1346,6 +1419,11 @@ trainingRoutes.post('/workouts', validate('json', WorkoutDraft), (c) => {
   const exercises = exercisesByIds(scope.tenantId, draft.sets.map((s) => s.exerciseId));
   const missing = draft.sets.find((s) => !exercises.has(s.exerciseId));
   if (missing) throw notFound('One of the exercises in that session');
+  // A swap names two exercises this gym can see (its own or the shared
+  // library). Stored as JSON, it has no database reference guard (S02).
+  const swapped = draft.substitutions.flatMap((s) => [s.fromExerciseId, s.toExerciseId]);
+  const swappable = exercisesByIds(scope.tenantId, swapped);
+  if (swapped.some((exerciseId) => !swappable.has(exerciseId))) throw notFound('One of the exercises in that session');
 
   const working = draft.sets.filter((s) => !s.isWarmup && s.reps > 0);
   const volumeKg = sessionVolumeKg(
@@ -1720,6 +1798,14 @@ trainingRoutes.post('/workouts', validate('json', WorkoutDraft), (c) => {
         totalSets: draft.sets.length,
       },
     });
+    if (draft.state === 'completed') {
+      emitIntegrationEvent({
+        tenantId: scope.tenantId,
+        branchId: draft.branchId ?? scope.branchId,
+        type: 'workout.completed',
+        data: { workoutId, memberId: scope.memberId, totalSets: draft.sets.length },
+      });
+    }
 
     for (const pr of newRecords) {
       emit({

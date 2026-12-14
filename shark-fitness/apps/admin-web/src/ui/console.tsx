@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { formatTime } from '@shark/domain/format';
 
 /* ============================================================================
    Bridge primitives — the dense, desktop half of the Sonar system.
@@ -595,7 +596,7 @@ export function Freshness({
   return (
     <span className="inline-flex items-center gap-1.5 font-utility text-[9px] uppercase tracking-[0.12em] text-foam-35">
       <LiveDot tone={tone} />
-      {label} · {new Date(asOf).toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' })}
+      {label} · {formatTime(asOf, timeZone)}
     </span>
   );
 }

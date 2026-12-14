@@ -2,6 +2,8 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
+import astro from 'eslint-plugin-astro';
+import noLiteralCopy from './eslint-rules/no-literal-copy.js';
 
 /**
  * One flat config for the whole workspace. `pnpm lint` runs it from the
@@ -9,6 +11,53 @@ import globals from 'globals';
  * fails the build exactly like an error does. Rules are chosen for
  * correctness, not style — formatting is not enforced.
  */
+/**
+ * Files whose user-facing strings have moved to the i18n catalogue
+ * (`src/i18n/en.ts`, rendered with `t()`; docs/adr/0005-i18n-foundation.md).
+ * In these files hard-coded copy in JSX is an error. The list only grows:
+ * add a file in the same change that converts it.
+ */
+/**
+ * Files that may change or bypass the tenant scope (asSystem, withTenant,
+ * bindRequestTenant, runInRequestScope, setUnscopedPolicy) or hold the raw
+ * SQLite connection, and why (docs/adr/0006-tenant-scope-on-sqlite.md).
+ * apps/api/src/__tests__/tenant-scope-boundary.test.ts fails on a stale entry.
+ */
+export const TENANT_SCOPE_BOUNDARY = {
+  'apps/api/src/db/client.ts': 'builds the scoped Drizzle handle over the connection',
+  'apps/api/src/db/migrate.ts': 'migrations run as the database owner',
+  'apps/api/src/db/seed.ts': 'the SAMPLE seed writes every gym',
+  'apps/api/src/db/bootstrap.ts': 'operator CLI creates a tenant, then writes inside it',
+  'apps/api/src/db/e2e-accounts.ts': 'e2e fixture, bound to the SAMPLE gym',
+  'apps/api/src/db/mfa-fixture.ts': 'test fixture enrolling staff of every SAMPLE gym',
+  'apps/api/src/middleware/index.ts': 'opens the request scope, binds the session tenant; platformOnly runs as system',
+  'apps/api/src/routes/auth.ts': 'gym picker; activation link names its gym; step-up of a support operator',
+  'apps/api/src/routes/public.ts': 'public website binds the gym named by the slug',
+  'apps/api/src/services/auth.ts': 'session lookup by token hash; sign-in and OTP resolve their gym',
+  'apps/api/src/services/account-recovery.ts': 'a recovery link names its gym',
+  'apps/api/src/services/public-site.ts': 'resolves a gym by its public slug',
+  'apps/api/src/services/access.ts': 'a signed pass names its gym; a door reader names its gym by slug',
+  'apps/api/src/routes/door.ts': 'a door reader binds the request to the gym it is installed in',
+  'apps/api/src/services/payments/webhooks.ts': 'Razorpay events are matched to a gym by provider ids',
+  'apps/api/src/services/platform.ts': 'platform console: support sessions and audit written into the gym',
+  'apps/api/src/services/metrics.ts': 'deployment-wide gauges (outbox backlog, database size)',
+  'apps/api/src/services/media.ts': 'refuses provider calls inside an open transaction (sqlite.inTransaction)',
+  'apps/api/src/lib/events.ts': 'the outbox sequence is global across gyms',
+  'apps/api/src/lib/step-up.ts': 'a support operator re-proves themselves from the platform tenant',
+  'apps/api/src/lib/readiness.ts': 'checks the schema with the raw connection',
+  'apps/api/src/realtime/hub.ts': 'a socket is not an HTTP request: it binds its own scope',
+  'apps/api/src/jobs/scheduler.ts': 'jobs sweep due rows across gyms',
+};
+
+const I18N_CONVERTED = [
+  'apps/member-pwa/src/main.tsx',
+  'apps/member-pwa/src/ui/shell.tsx',
+  'apps/member-pwa/src/ui/MoreMenu.tsx',
+  'apps/member-pwa/src/ui/OfflineBanner.tsx',
+  'apps/member-pwa/src/ui/UpdateBar.tsx',
+  'apps/admin-web/src/ui/shell.tsx',
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -18,6 +67,11 @@ export default tseslint.config(
       '**/coverage/**',
       '**/*.d.ts',
       'infrastructure/**',
+      // Playwright output: generated HTML reports and traces.
+      '**/playwright-report/**',
+      '**/test-results/**',
+      // Astro's generated types.
+      '**/.astro/**',
     ],
   },
 
@@ -73,12 +127,111 @@ export default tseslint.config(
     },
   },
 
+  // One formatting module (P09, finished in S01): money, numbers and dates
+  // become text only in @shark/domain/format, so every surface writes
+  // `₹1,23,456.00`, `−₹50.00` and `26 Nov 2026` the same way and a locale can
+  // be added in one place (docs/adr/0005-i18n-foundation.md). The API's zone
+  // arithmetic (lib/time.ts) reads Intl parts, it does not format for people.
+  {
+    files: ['apps/*/src/**/*.{ts,tsx,astro}'],
+    // Tests may build an expected value with Intl as an independent oracle.
+    ignores: ['apps/api/src/lib/time.ts', '**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]',
+          message: 'Format money, numbers and dates with @shark/domain/format (formatMoney, formatNumber, formatDate, formatTime, formatCalendarDate), not toLocale*String.',
+        },
+        {
+          selector: ':matches(NewExpression, CallExpression)[callee.object.name="Intl"][callee.property.name=/Format$/]',
+          message: 'Format money, numbers and dates with @shark/domain/format, not a new Intl formatter.',
+        },
+      ],
+    },
+  },
+
+  // Module boundaries (ENGINEERING-STANDARDS §6): apps depend on packages,
+  // never the reverse, and the shared packages stay free of UI, HTTP and
+  // database libraries so the rules in them run anywhere and test without a
+  // browser or a server.
+  {
+    files: ['packages/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/apps/**', '@shark/api', '@shark/api/*', '@shark/member-pwa', '@shark/admin-web', '@shark/website', '@shark/e2e'], message: 'A package must not import from an app.' },
+            { group: ['react', 'react/*', 'react-dom', 'react-dom/*', '@tanstack/*', 'zustand', 'zustand/*'], message: 'Shared packages have no UI library imports.' },
+            { group: ['hono', 'hono/*', '@hono/*'], message: 'Shared packages have no HTTP framework imports.' },
+            { group: ['better-sqlite3', 'drizzle-orm', 'drizzle-orm/*', 'pg', 'postgres'], message: 'Database access lives in apps/api, not in a shared package.' },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Tenant scope boundary (docs/adr/0006-tenant-scope-on-sqlite.md). Every
+  // query is compiled for the tenant in scope; these imports change the scope
+  // or bypass it, so each file allowed to use them is listed with its reason
+  // in TENANT_SCOPE_BOUNDARY and a new one is a reviewed change.
+  {
+    files: ['apps/api/src/**/*.ts', 'apps/api/scripts/**/*.ts'],
+    ignores: ['apps/api/src/__tests__/**', ...Object.keys(TENANT_SCOPE_BOUNDARY)],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/tenant-scope.js'],
+              importNames: ['asSystem', 'withTenant', 'bindRequestTenant', 'runInRequestScope', 'setUnscopedPolicy'],
+              message: 'Changing or bypassing the tenant scope is allowed only in the files listed in TENANT_SCOPE_BOUNDARY (eslint.config.js), each with its reason. See docs/adr/0006-tenant-scope-on-sqlite.md.',
+            },
+            {
+              group: ['**/db/client.js', './client.js'],
+              importNames: ['sqlite'],
+              message: 'The raw SQLite connection is not tenant-scoped. Use `db`; a file that needs the connection itself goes in TENANT_SCOPE_BOUNDARY with its reason.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // The i18n ratchet (see I18N_CONVERTED above).
+  {
+    files: I18N_CONVERTED,
+    plugins: { shark: { rules: { 'no-literal-copy': noLiteralCopy } } },
+    rules: { 'shark/no-literal-copy': 'error' },
+  },
+
+  // The public website (Astro): .astro components are linted by the Astro
+  // plugin; the browser scripts they ship run in the browser.
+  ...astro.configs.recommended,
+  {
+    files: ['apps/website/src/**/*.{ts,astro}'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['apps/website/public/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
+    files: ['apps/website/scripts/**/*.mjs', 'apps/website/astro.config.mjs', 'apps/website/src/pages/**/*.ts', 'apps/website/src/lib/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+
   // Server, scripts and tooling run on Node.
   {
     files: [
       'apps/api/**/*.ts',
       'packages/**/*.ts',
       'scripts/**/*.{js,mjs}',
+      'eslint-rules/**/*.{js,mjs}',
+      'apps/api/scripts/**/*.mjs',
+      'apps/*/scripts/**/*.mjs',
       '*.config.{js,ts}',
       'apps/*/vite.config.ts',
     ],

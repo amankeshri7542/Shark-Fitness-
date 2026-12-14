@@ -1,5 +1,7 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseRuntimeConfig } from '../lib/config.js';
+import { parseRuntimeConfig, RUNTIME_ENV_KEYS } from '../lib/config.js';
 
 const STRONG_SECRET = 'A9!production-pass-secret-with-more-than-48-bytes!';
 
@@ -9,6 +11,7 @@ function productionEnv(overrides: Record<string, string | undefined> = {}): Reco
     SHARK_DB: '/var/lib/shark/shark.db',
     SHARK_PASS_SECRET: STRONG_SECRET,
     SHARK_PUBLIC_ORIGIN: 'https://fitness.example',
+    SHARK_MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
     ...overrides,
   };
 }
@@ -174,8 +177,27 @@ describe('runtime configuration', () => {
     ['bearer authentication to stay off', { SHARK_ALLOW_BEARER_AUTH: 'true' }],
     ['HTTPS origins', { SHARK_PUBLIC_ORIGIN: 'http://fitness.example' }],
     ['an HTTPS error collector', { SHARK_ERROR_REPORTING_ENDPOINT: 'http://errors.example/v1' }],
+    ['an MFA encryption key', { SHARK_MFA_ENCRYPTION_KEY: undefined }],
   ])('requires %s in production', (_case, overrides) => {
     expect(() => parseRuntimeConfig(productionEnv(overrides))).toThrow();
+  });
+
+  it('accepts only a 32-byte base64 MFA encryption key, and never echoes it', () => {
+    const key = Buffer.alloc(32, 9).toString('base64');
+    expect(parseRuntimeConfig(productionEnv({ SHARK_MFA_ENCRYPTION_KEY: key })).mfaEncryptionKey.length).toBe(32);
+    for (const bad of [Buffer.alloc(16, 1).toString('base64'), 'not base64 at all!', Buffer.alloc(48, 2).toString('base64')]) {
+      try {
+        parseRuntimeConfig(productionEnv({ SHARK_MFA_ENCRYPTION_KEY: bad }));
+        throw new Error('expected configuration parsing to fail');
+      } catch (error) {
+        expect(String(error)).toContain('SHARK_MFA_ENCRYPTION_KEY');
+        expect(String(error)).not.toContain(bad);
+      }
+    }
+    // Development falls back to a published key that only protects local data.
+    expect(parseRuntimeConfig({}).mfaEncryptionKey.length).toBe(32);
+    expect(parseRuntimeConfig({}).cspReportOnly).toBe(false);
+    expect(parseRuntimeConfig({ SHARK_CSP_REPORT_ONLY: 'true' }).cspReportOnly).toBe(true);
   });
 
   it('does not include secret values in configuration errors', () => {
@@ -203,4 +225,238 @@ describe('runtime configuration', () => {
       expect(parseRuntimeConfig(productionEnv({ SHARK_PUBLIC_ORIGIN: origin })).allowedOrigins).toContain(origin);
     },
   );
+});
+
+describe('OTP delivery configuration', () => {
+  it('defaults both channels to the log sender with the documented limits', () => {
+    const { otp } = parseRuntimeConfig({});
+    expect(otp).toMatchObject({
+      smsProvider: 'log',
+      emailProvider: 'log',
+      defaultCountryCode: '91',
+      limits: { resendCooldownMs: 30_000, perDestinationPerDay: 10, perIpPerHour: 30 },
+    });
+  });
+
+  it('treats an empty assignment as unset, as the OTP variables always have', () => {
+    expect(parseRuntimeConfig({ SHARK_OTP_SMS_PROVIDER: '', SHARK_MSG91_AUTH_KEY: '', SHARK_OTP_RESEND_COOLDOWN_SEC: '' }).otp)
+      .toMatchObject({ smsProvider: 'log', msg91: null, limits: { resendCooldownMs: 30_000 } });
+  });
+
+  it.each([
+    [{ SHARK_OTP_SMS_PROVIDER: 'msg91' }, /SHARK_MSG91_AUTH_KEY is required when SHARK_OTP_SMS_PROVIDER=msg91/],
+    [{ SHARK_OTP_SMS_PROVIDER: 'msg91', SHARK_MSG91_AUTH_KEY: 'key' }, /SHARK_MSG91_TEMPLATE_ID/],
+    [{ SHARK_OTP_SMS_PROVIDER: 'twilio', SHARK_TWILIO_ACCOUNT_SID: 'AC1' }, /SHARK_TWILIO_AUTH_TOKEN/],
+    [{ SHARK_OTP_EMAIL_PROVIDER: 'resend', SHARK_RESEND_API_KEY: 're_1' }, /SHARK_OTP_EMAIL_FROM/],
+  ])('refuses a provider selected without its credentials: %j', (environment, message) => {
+    expect(() => parseRuntimeConfig(environment)).toThrow(message);
+    expect(() => parseRuntimeConfig(productionEnv(environment))).toThrow(message);
+  });
+
+  it('refuses unknown provider and channel names', () => {
+    expect(() => parseRuntimeConfig({ SHARK_OTP_SMS_PROVIDER: 'carrier-pigeon' })).toThrow(/Unknown SHARK_OTP_SMS_PROVIDER/);
+    expect(() => parseRuntimeConfig({ SHARK_OTP_EMAIL_PROVIDER: 'msg91' })).toThrow(/Unknown SHARK_OTP_EMAIL_PROVIDER/);
+    expect(() => parseRuntimeConfig({ SHARK_TWILIO_CHANNEL: 'telegram' })).toThrow(/SHARK_TWILIO_CHANNEL/);
+    expect(() => parseRuntimeConfig({ SHARK_OTP_DEFAULT_COUNTRY_CODE: '+91' })).toThrow(/SHARK_OTP_DEFAULT_COUNTRY_CODE/);
+  });
+
+  it('builds the selected provider credentials', () => {
+    const { otp } = parseRuntimeConfig({
+      SHARK_OTP_SMS_PROVIDER: 'twilio',
+      SHARK_TWILIO_ACCOUNT_SID: 'AC1',
+      SHARK_TWILIO_AUTH_TOKEN: 'tok',
+      SHARK_TWILIO_FROM: '+15550001111',
+      SHARK_TWILIO_CHANNEL: 'whatsapp',
+      SHARK_OTP_EMAIL_PROVIDER: 'resend',
+      SHARK_RESEND_API_KEY: 're_1',
+      SHARK_OTP_EMAIL_FROM: 'Shark <no-reply@shark.in>',
+    });
+    expect(otp.twilio).toEqual({ accountSid: 'AC1', authToken: 'tok', from: '+15550001111', channel: 'whatsapp', contentSid: null });
+    expect(otp.resend).toEqual({ apiKey: 're_1', from: 'Shark <no-reply@shark.in>' });
+  });
+
+  it.each([
+    ['SHARK_OTP_RESEND_COOLDOWN_SEC', 'thirty'],
+    ['SHARK_OTP_RESEND_COOLDOWN_SEC', '0'],
+    ['SHARK_OTP_MAX_PER_DESTINATION_PER_DAY', '10.5'],
+    ['SHARK_OTP_MAX_PER_DESTINATION_PER_DAY', '-1'],
+    ['SHARK_OTP_MAX_PER_IP_PER_HOUR', 'many'],
+  ])('refuses the non-numeric or out-of-range OTP limit %s=%s', (name, value) => {
+    expect(() => parseRuntimeConfig({ [name]: value })).toThrow(new RegExp(name));
+  });
+
+  it('parses valid OTP limits into milliseconds and counts', () => {
+    expect(parseRuntimeConfig({
+      SHARK_OTP_RESEND_COOLDOWN_SEC: '45',
+      SHARK_OTP_MAX_PER_DESTINATION_PER_DAY: '5',
+      SHARK_OTP_MAX_PER_IP_PER_HOUR: '100',
+    }).otp.limits).toEqual({ resendCooldownMs: 45_000, perDestinationPerDay: 5, perIpPerHour: 100 });
+  });
+});
+
+describe('error reporting and metrics configuration', () => {
+  const DSN = 'https://abc123public@errors.example/42';
+
+  it('resolves auto to the DSN, then the endpoint, then console in development, otherwise none', () => {
+    expect(parseRuntimeConfig({ SHARK_ERROR_DSN: DSN, SHARK_ERROR_REPORTING_ENDPOINT: 'https://hook.example/x' }).errorReporter)
+      .toBe('sentry');
+    expect(parseRuntimeConfig({ SHARK_ERROR_REPORTING_ENDPOINT: 'https://hook.example/x' }).errorReporter).toBe('http');
+    expect(parseRuntimeConfig({}).errorReporter).toBe('console');
+    expect(parseRuntimeConfig({ NODE_ENV: 'test' }).errorReporter).toBe('none');
+    expect(parseRuntimeConfig(productionEnv()).errorReporter).toBe('none');
+    expect(parseRuntimeConfig({ SHARK_ERROR_REPORTER: 'none', SHARK_ERROR_DSN: DSN }).errorReporter).toBe('none');
+  });
+
+  it('refuses an unknown reporter name', () => {
+    expect(() => parseRuntimeConfig({ SHARK_ERROR_REPORTER: 'datadog' })).toThrow(/Unknown SHARK_ERROR_REPORTER/);
+    expect(() => parseRuntimeConfig({ SHARK_ERROR_REPORTER: 'Sentry' })).toThrow(/SHARK_ERROR_REPORTER/);
+  });
+
+  it('refuses an explicit reporter without what it needs', () => {
+    expect(() => parseRuntimeConfig({ SHARK_ERROR_REPORTER: 'sentry' })).toThrow(/SHARK_ERROR_DSN/);
+    expect(() => parseRuntimeConfig({ SHARK_ERROR_REPORTER: 'http' })).toThrow(/SHARK_ERROR_REPORTING_ENDPOINT/);
+  });
+
+  it('derives the envelope URL and public key from the DSN, including a path prefix', () => {
+    expect(parseRuntimeConfig({ SHARK_ERROR_DSN: DSN }).errorDsn).toMatchObject({
+      publicKey: 'abc123public',
+      envelopeUrl: 'https://errors.example/api/42/envelope/',
+    });
+    expect(parseRuntimeConfig({ SHARK_ERROR_DSN: 'https://key@glitchtip.example:8443/errors/7' }).errorDsn?.envelopeUrl)
+      .toBe('https://glitchtip.example:8443/errors/api/7/envelope/');
+  });
+
+  it.each([
+    ['not a URL', 'sentry-dsn'],
+    ['no public key', 'https://errors.example/42'],
+    ['no project id', 'https://key@errors.example/'],
+    ['a non-numeric project id', 'https://key@errors.example/project'],
+    ['a non-HTTP scheme', 'ftp://key@errors.example/42'],
+  ])('refuses a malformed DSN: %s', (_case, dsn) => {
+    expect(() => parseRuntimeConfig({ SHARK_ERROR_DSN: dsn })).toThrow(/SHARK_ERROR_DSN/);
+  });
+
+  it('refuses a non-HTTPS DSN in production but allows it in development', () => {
+    expect(() => parseRuntimeConfig(productionEnv({ SHARK_ERROR_DSN: 'http://key@errors.example/42' })))
+      .toThrow(/SHARK_ERROR_DSN must use HTTPS/);
+    expect(parseRuntimeConfig(productionEnv({ SHARK_ERROR_DSN: DSN })).errorReporter).toBe('sentry');
+    expect(parseRuntimeConfig({ SHARK_ERROR_DSN: 'http://key@127.0.0.1:9999/1' }).errorDsn?.protocol).toBe('http:');
+  });
+
+  it('keeps the DSN key out of configuration errors', () => {
+    try {
+      parseRuntimeConfig(productionEnv({ SHARK_ERROR_DSN: 'http://do-not-print-this-key@errors.example/42' }));
+      throw new Error('expected configuration parsing to fail');
+    } catch (error) {
+      expect(String(error)).not.toContain('do-not-print-this-key');
+    }
+  });
+
+  it('disables metrics without a token and refuses a short token in production', () => {
+    expect(parseRuntimeConfig({}).metricsToken).toBeNull();
+    expect(parseRuntimeConfig({ SHARK_METRICS_TOKEN: 'short-dev-token' }).metricsToken).toBe('short-dev-token');
+    expect(() => parseRuntimeConfig(productionEnv({ SHARK_METRICS_TOKEN: 'x'.repeat(31) }))).toThrow(/SHARK_METRICS_TOKEN/);
+    expect(parseRuntimeConfig(productionEnv({ SHARK_METRICS_TOKEN: 'x'.repeat(32) })).metricsToken).toBe('x'.repeat(32));
+  });
+});
+
+describe('end-to-end fixture switch', () => {
+  // src/db/e2e-accounts.ts gives SAMPLE members a known password and refuses
+  // unless this is exactly 'true' (set only by e2e/global-setup.ts for its
+  // fixture scripts). Anything else, including '1' or a typo, means off.
+  it('is on only for the exact string true', () => {
+    expect(parseRuntimeConfig({}).e2eFixtures).toBe(false);
+    expect(parseRuntimeConfig({ SHARK_E2E_FIXTURES: 'true' }).e2eFixtures).toBe(true);
+    for (const value of ['1', 'TRUE', 'yes', ' true', 'false', '']) {
+      expect(parseRuntimeConfig({ SHARK_E2E_FIXTURES: value }).e2eFixtures).toBe(false);
+    }
+  });
+});
+
+describe('environment variable inventory', () => {
+  const apiSource = resolve(import.meta.dirname, '..');
+
+  function sourceFiles(directory: string): string[] {
+    return readdirSync(directory).flatMap((name) => {
+      const path = join(directory, name);
+      if (statSync(path).isDirectory()) return name === '__tests__' ? [] : sourceFiles(path);
+      return /\.(ts|tsx|js|mjs)$/.test(name) && !/\.test\./.test(name) ? [path] : [];
+    });
+  }
+
+  it('reads process.env only in lib/config.ts', () => {
+    const offenders = sourceFiles(apiSource)
+      .filter((path) => relative(apiSource, path) !== join('lib', 'config.ts'))
+      .filter((path) => /process\s*\.\s*env|process\s*\[\s*['"]env['"]\s*\]/.test(readFileSync(path, 'utf8')))
+      .map((path) => relative(apiSource, path));
+    expect(offenders).toEqual([]);
+  });
+
+  it('documents every declared variable in shark-fitness/.env.example', () => {
+    const example = readFileSync(resolve(apiSource, '../../../.env.example'), 'utf8');
+    const documented = new Set([...example.matchAll(/^#?\s*([A-Z][A-Z0-9_]*)=/gm)].map((match) => match[1]));
+    expect(RUNTIME_ENV_KEYS.length).toBeGreaterThan(40);
+    expect(RUNTIME_ENV_KEYS.filter((key) => !documented.has(key))).toEqual([]);
+  });
+});
+
+describe('web push and Android app links configuration', () => {
+  const PUBLIC = 'BAQenkvqVtXvVxiX9KyqR5kCY5ie5dDK54FMIXJIdEvAqV4yF6-A3kJAKZA8_6UXuJCXWFhl3KznxMYlzPOUybg';
+  // Test-only pair generated for this file; it signs nothing anywhere.
+  const PRIVATE = '3pYXG6vs8wLR-StqkQcEHbUC5HnLnBKQjZd82XhC8lU';
+  const FINGERPRINT = '14:6D:E9:83:C5:73:06:50:D8:EE:B9:95:2F:34:FC:64:16:A0:83:42:E6:1D:BE:A8:8A:04:96:B2:3F:CF:44:E5';
+
+  it('leaves push off when no VAPID variable is set', () => {
+    expect(parseRuntimeConfig({}).push).toEqual({ vapid: null, extraEndpointOrigins: [] });
+    expect(parseRuntimeConfig({ SHARK_VAPID_PUBLIC_KEY: '', SHARK_VAPID_PRIVATE_KEY: '', SHARK_VAPID_SUBJECT: '' }).push.vapid).toBeNull();
+  });
+
+  it('accepts a complete VAPID configuration', () => {
+    const config = parseRuntimeConfig(
+      productionEnv({ SHARK_VAPID_PUBLIC_KEY: PUBLIC, SHARK_VAPID_PRIVATE_KEY: PRIVATE, SHARK_VAPID_SUBJECT: 'mailto:ops@fitness.example' }),
+    );
+    expect(config.push.vapid).toEqual({ publicKey: PUBLIC, privateKey: PRIVATE, subject: 'mailto:ops@fitness.example' });
+  });
+
+  it('refuses a partial VAPID configuration, naming what is missing', () => {
+    expect(() => parseRuntimeConfig({ SHARK_VAPID_PUBLIC_KEY: PUBLIC, SHARK_VAPID_SUBJECT: 'mailto:ops@fitness.example' })).toThrow(
+      /SHARK_VAPID_PRIVATE_KEY is missing/,
+    );
+  });
+
+  it('refuses keys that are not P-256 VAPID keys and a subject push services cannot use', () => {
+    const base = { SHARK_VAPID_PUBLIC_KEY: PUBLIC, SHARK_VAPID_PRIVATE_KEY: PRIVATE, SHARK_VAPID_SUBJECT: 'mailto:ops@fitness.example' };
+    expect(() => parseRuntimeConfig({ ...base, SHARK_VAPID_PUBLIC_KEY: PUBLIC.slice(0, 40) })).toThrow(/SHARK_VAPID_PUBLIC_KEY/);
+    expect(() => parseRuntimeConfig({ ...base, SHARK_VAPID_PRIVATE_KEY: 'short' })).toThrow(/SHARK_VAPID_PRIVATE_KEY/);
+    expect(() => parseRuntimeConfig({ ...base, SHARK_VAPID_SUBJECT: 'ops@fitness.example' })).toThrow(/SHARK_VAPID_SUBJECT/);
+    expect(() => parseRuntimeConfig({ ...base, SHARK_VAPID_SUBJECT: 'http://fitness.example' })).toThrow(/SHARK_VAPID_SUBJECT/);
+  });
+
+  it('reads Android app links, normalising fingerprints to upper case', () => {
+    const config = parseRuntimeConfig({
+      SHARK_ANDROID_PACKAGE: 'in.sharkfitness.member',
+      SHARK_ANDROID_CERT_SHA256: `${FINGERPRINT.toLowerCase()}, ${FINGERPRINT.replace(/^14/, 'AB')}`,
+    });
+    expect(config.androidAppLinks).toEqual({
+      packageName: 'in.sharkfitness.member',
+      sha256CertFingerprints: [FINGERPRINT, FINGERPRINT.replace(/^14/, 'AB')],
+    });
+    expect(parseRuntimeConfig({}).androidAppLinks).toBeNull();
+  });
+
+  it('refuses a malformed signing-certificate fingerprint at boot', () => {
+    for (const bad of ['14:6D:E9', FINGERPRINT.replaceAll(':', ''), `${FINGERPRINT}:00`, 'ZZ' + FINGERPRINT.slice(2)]) {
+      expect(() => parseRuntimeConfig({ SHARK_ANDROID_PACKAGE: 'in.sharkfitness.member', SHARK_ANDROID_CERT_SHA256: bad })).toThrow(
+        /SHARK_ANDROID_CERT_SHA256/,
+      );
+    }
+  });
+
+  it('refuses half an app-links configuration and a package id that is not one', () => {
+    expect(() => parseRuntimeConfig({ SHARK_ANDROID_PACKAGE: 'in.sharkfitness.member' })).toThrow(/SHARK_ANDROID_CERT_SHA256/);
+    expect(() => parseRuntimeConfig({ SHARK_ANDROID_CERT_SHA256: FINGERPRINT })).toThrow(/SHARK_ANDROID_PACKAGE/);
+    expect(() => parseRuntimeConfig({ SHARK_ANDROID_PACKAGE: 'sharkfitness', SHARK_ANDROID_CERT_SHA256: FINGERPRINT })).toThrow(
+      /SHARK_ANDROID_PACKAGE/,
+    );
+  });
 });

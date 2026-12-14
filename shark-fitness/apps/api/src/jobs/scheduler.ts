@@ -1,19 +1,29 @@
+import { expireWaitlistOffers as expireOffersAndAdvance } from '../services/waitlist.js';
+import { purgeWithdrawnPhotos } from '../services/progress-photos.js';
 import { reconcileMembershipDates } from '../services/membership-dates.js';
 import { and, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
 import { DAY_KEYS, hoursFor } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
+import { asSystem, withTenant } from '../db/tenant-scope.js';
 import { runtimeConfig } from '../lib/config.js';
 import { emit } from '../lib/events.js';
 import { processDueDeliveries, runDueAutomations } from '../services/automations.js';
 import { pruneOperationalData } from '../services/maintenance.js';
+import { runWebhookDispatch } from '../services/webhooks.js';
+import { processNotificationQueue } from '../services/notifications/service.js';
+import { generateTasks } from '../services/tasks.js';
 import { expireChallengeInvitations } from '../services/engagement-admin.js';
 import { extendActiveSeries } from '../services/schedule-series.js';
 import { runDueDunning } from '../services/dunning.js';
+import { reconcilePayments } from '../services/payments/reconciliation.js';
+import { deliverDuePushes } from '../services/notifications.js';
+import { pushConfigured } from '../services/push.js';
 import { rollUpCompletedDays } from '../services/reports.js';
 import { DAY, HOUR, MINUTE, addDays, isoDate, localClockOnDay, localDayIndex, now, startOfLocalDay } from '../lib/time.js';
 import { id } from '../lib/ids.js';
 import { log, reportException } from '../lib/observability.js';
+import { recordJobRun } from '../lib/metrics.js';
 import { redactSensitiveText } from '../lib/redaction.js';
 
 /**
@@ -24,7 +34,7 @@ import { redactSensitiveText } from '../lib/redaction.js';
  * mid-run.
  */
 
-type Job = { name: string; everyMs: number; run: () => unknown };
+export type Job = { name: string; everyMs: number; run: () => unknown };
 type JobSummary = Record<string, string | number | boolean | null>;
 
 /** Memberships move to grace, then expire, on their dates rather than whenever
@@ -59,70 +69,59 @@ function closingInstant(
 function closeStaleCheckIns(atMs = now()): JobSummary {
   const branches = db.select().from(schema.branches).all();
   let checkInsClosed = 0;
+  let branchesFailed = 0;
 
   for (const branch of branches) {
-    const open = db
-      .select()
-      .from(schema.checkIns)
-      .where(
-        and(
-          eq(schema.checkIns.branchId, branch.id),
-          isNull(schema.checkIns.exitedAt),
-          eq(schema.checkIns.decision, 'granted'),
-        ),
-      )
-      .all()
-      .filter((row) => closingInstant(branch, row.enteredAt) <= atMs);
-
-    for (const row of open) {
-      db.update(schema.checkIns)
-        .set({ exitedAt: atMs, autoClosed: true })
-        .where(eq(schema.checkIns.id, row.id))
-        .run();
-    }
-
-    if (open.length > 0) {
-      checkInsClosed += open.length;
-      emit({
-        tenantId: branch.tenantId,
-        branchId: branch.id,
-        channel: channels.branch(branch.id),
-        topic: 'occupancy.changed',
-        payload: { branchId: branch.id, autoClosed: open.length },
-      });
+    // One branch at a time, inside its own gym's scope (ADR 0006): a branch
+    // whose stored hours are not a clock must not stop the sweep for every
+    // gym after it (S02 hardening). Its failure is reported and counted.
+    try {
+      checkInsClosed += withTenant(branch.tenantId, () => closeBranchStaleCheckIns(branch, atMs), 'close-stale-check-ins');
+    } catch (error) {
+      branchesFailed += 1;
+      reportException(error, { job: 'close-stale-check-ins', tenantId: branch.tenantId, branchId: branch.id });
     }
   }
-  return { checkInsClosed };
+  return { checkInsClosed, branchesFailed };
 }
 
-/** A waitlist offer that is not taken up inside its window passes on. */
-function expireWaitlistOffers(): JobSummary {
-  const stale = db
+function closeBranchStaleCheckIns(branch: typeof schema.branches.$inferSelect, atMs: number): number {
+  const open = db
     .select()
-    .from(schema.waitlistEntries)
+    .from(schema.checkIns)
     .where(
       and(
-        eq(schema.waitlistEntries.state, 'offered'),
-        isNotNull(schema.waitlistEntries.offerExpiresAt),
-        lt(schema.waitlistEntries.offerExpiresAt, now()),
+        eq(schema.checkIns.branchId, branch.id),
+        isNull(schema.checkIns.exitedAt),
+        eq(schema.checkIns.decision, 'granted'),
       ),
     )
-    .all();
+    .all()
+    .filter((row) => closingInstant(branch, row.enteredAt) <= atMs);
 
-  for (const entry of stale) {
-    db.update(schema.waitlistEntries)
-      .set({ state: 'expired', resolvedAt: now() })
-      .where(eq(schema.waitlistEntries.id, entry.id))
+  for (const row of open) {
+    db.update(schema.checkIns)
+      .set({ exitedAt: atMs, autoClosed: true })
+      .where(eq(schema.checkIns.id, row.id))
       .run();
+  }
 
+  if (open.length > 0) {
     emit({
-      tenantId: entry.tenantId,
-      channel: channels.session(entry.sessionId),
-      topic: 'waitlist.promoted',
-      payload: { sessionId: entry.sessionId, expiredEntryId: entry.id },
+      tenantId: branch.tenantId,
+      branchId: branch.id,
+      channel: channels.branch(branch.id),
+      topic: 'occupancy.changed',
+      payload: { branchId: branch.id, autoClosed: open.length },
     });
   }
-  return { offersExpired: stale.length };
+  return open.length;
+}
+
+/** A waitlist offer that is not taken up inside its window passes on: the
+ *  held seat is released and offered to the next eligible member. */
+function expireWaitlistOffers(): JobSummary {
+  return expireOffersAndAdvance();
 }
 
 /** Holds do not occupy a seat once they lapse. */
@@ -194,6 +193,16 @@ function deliverQueuedAutomations(): JobSummary {
   return safeSummary(result);
 }
 
+/** Sends due push notifications (quiet-hours deferrals, retries, anything a
+ *  restart interrupted). New pushes are also sent the moment they are queued.
+ *  Sending is network I/O, so it runs after this tick returns; a failure is
+ *  reported under this job's name. */
+function sweepPushQueue(): { configured: boolean } {
+  if (!pushConfigured()) return { configured: false };
+  void deliverDuePushes().catch((err: unknown) => reportException(err, { job: 'deliver-push-queue', source: 'scheduler' }));
+  return { configured: true };
+}
+
 /** Advance every dunning step that is due.
  *
  *  Re-entrant: each step is claimed by a conditional update before any work
@@ -221,6 +230,12 @@ function extendSeriesHorizon(): JobSummary {
   return safeSummary(result);
 }
 
+/** Ask Razorpay about payments whose webhook never came (P02). A no-op
+ *  summary when no provider is configured. */
+async function reconcileProviderPayments(): Promise<JobSummary> {
+  return safeSummary(await reconcilePayments());
+}
+
 function pruneOperationalRows(): JobSummary {
   const result = pruneOperationalData();
   const removed = Object.values(result).reduce((total, count) => total + count, 0);
@@ -234,8 +249,15 @@ function pruneOperationalRows(): JobSummary {
   return { ...result, challengeInvitationsExpired: expired };
 }
 
+async function deliverNotifications(): Promise<JobSummary> {
+  const result = await processNotificationQueue();
+  if (result.processed > 0) log('info', 'scheduler_notifications_completed', { ...result });
+  return safeSummary(result);
+}
+
 const JOBS: Job[] = [
   { name: 'deliver-automation-queue', everyMs: MINUTE, run: deliverQueuedAutomations },
+  { name: 'deliver-push-queue', everyMs: MINUTE, run: sweepPushQueue },
   { name: 'run-automations', everyMs: HOUR, run: runAutomations },
   { name: 'expire-memberships', everyMs: 6 * HOUR, run: expireMemberships },
   { name: 'roll-up-metrics', everyMs: 6 * HOUR, run: rollUpMetrics },
@@ -245,9 +267,31 @@ const JOBS: Job[] = [
   { name: 'run-dunning', everyMs: 15 * MINUTE, run: advanceDunning },
   { name: 'extend-class-series', everyMs: 6 * HOUR, run: extendSeriesHorizon },
   { name: 'prune-operational-data', everyMs: DAY, run: pruneOperationalRows },
+  { name: 'reconcile-payments', everyMs: 6 * HOUR, run: reconcileProviderPayments },
+  /* Outbound webhooks (PF-INT-003): fan out new integration events, then send
+     what is due. Asynchronous — it waits on receivers — and never overlaps
+     itself; a slow receiver delays the next tick rather than doubling up. */
+  { name: 'deliver-webhooks', everyMs: 30_000, run: () => runWebhookDispatch() },
+  { name: 'purge-withdrawn-photos', everyMs: HOUR, run: () => purgeWithdrawnPhotos() },
+  /* Member notifications on push, email, SMS and WhatsApp (P07). Consent and
+     quiet hours are checked again at send time inside the service. */
+  { name: 'deliver-notifications', everyMs: MINUTE, run: deliverNotifications },
+  /* Turn operational alerts into named tasks (P07). Idempotent through the
+     unique generation key, so overlapping ticks cannot duplicate one. */
+  { name: 'generate-tasks', everyMs: 15 * MINUTE, run: () => safeSummary(generateTasks()) },
 ];
 
-export function executeJob(job: Job, clock: () => number = now): void {
+/** The fixed job names: the only values the `job` metric label takes. */
+export const SCHEDULED_JOB_NAMES: readonly string[] = JOBS.map((job) => job.name);
+
+/**
+ * Runs one job and records it in `job_runs`. Synchronous jobs finish before
+ * this returns, as they always have. A job may return a promise (one that
+ * talks to a provider, like `reconcile-payments`, or the webhook dispatcher
+ * waiting on receivers); the run is then recorded when it settles, and the
+ * returned promise rejects if the job did.
+ */
+export function executeJob(job: Job, clock: () => number = now): void | Promise<void> {
   const runId = id('jobr');
   const startedAt = clock();
   db.insert(schema.jobRuns)
@@ -264,8 +308,9 @@ export function executeJob(job: Job, clock: () => number = now): void {
       buildId: runtimeConfig.release,
     })
     .run();
-  try {
-    const summary = safeSummary(job.run());
+
+  const succeed = (value: unknown): void => {
+    const summary = safeSummary(value);
     const finishedAt = clock();
     db.update(schema.jobRuns)
       .set({
@@ -278,6 +323,7 @@ export function executeJob(job: Job, clock: () => number = now): void {
       })
       .where(eq(schema.jobRuns.id, runId))
       .run();
+    recordJobRun(job.name, 'success');
     log('info', 'scheduler_job_finished', {
       job: job.name,
       runId,
@@ -285,7 +331,9 @@ export function executeJob(job: Job, clock: () => number = now): void {
       durationMs: Math.max(0, finishedAt - startedAt),
       summary,
     });
-  } catch (error) {
+  };
+
+  const fail = (error: unknown): never => {
     const finishedAt = clock();
     const errorCategory = categoryFor(error);
     const errorMessage = safeErrorMessage(error);
@@ -300,6 +348,7 @@ export function executeJob(job: Job, clock: () => number = now): void {
       })
       .where(eq(schema.jobRuns.id, runId))
       .run();
+    recordJobRun(job.name, 'failure');
     log('error', 'scheduler_job_finished', {
       job: job.name,
       runId,
@@ -309,7 +358,32 @@ export function executeJob(job: Job, clock: () => number = now): void {
       errorMessage,
     });
     throw error;
+  };
+
+  // Recording success can itself fail (a full disk, a constraint); that is a
+  // failed run too, and must land in job_runs as one.
+  const settle = (value: unknown): void => {
+    try {
+      succeed(value);
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  let result: unknown;
+  try {
+    // Every job sweeps due rows across all gyms, so it runs as the system
+    // (ADR 0006). Its queries keep their explicit tenant predicates, and the
+    // cross-tenant reference triggers still refuse a row pointing at another
+    // gym's data. An async job keeps this scope across its awaits.
+    result = asSystem(`scheduled job ${job.name}`, () => job.run());
+  } catch (error) {
+    fail(error);
   }
+  if (result && typeof (result as Promise<unknown>).then === 'function') {
+    return (result as Promise<unknown>).then(settle, fail);
+  }
+  settle(result);
 }
 
 function safeSummary(value: unknown): JobSummary {
@@ -333,6 +407,26 @@ function safeErrorMessage(error: unknown): string {
   return redactSensitiveText(error instanceof Error ? error.message : String(error));
 }
 
+/** One scheduled tick: run the job, and report a failure once, tagged with
+ *  the job's name. executeJob has already recorded it in job_runs. */
+const inFlight = new Set<string>();
+
+export function runScheduledJob(job: Job, clock: () => number = now): void {
+  // An async job still running from the previous tick is left to finish.
+  if (inFlight.has(job.name)) return;
+  try {
+    const pending = executeJob(job, clock);
+    if (pending) {
+      inFlight.add(job.name);
+      pending
+        .catch((err: unknown) => reportException(err, { job: job.name, source: 'scheduler' }))
+        .finally(() => inFlight.delete(job.name));
+    }
+  } catch (err) {
+    reportException(err, { job: job.name, source: 'scheduler' });
+  }
+}
+
 export function startScheduler(): void {
   if (runtimeConfig.disableJobs) {
     log('info', 'scheduler_disabled');
@@ -340,13 +434,7 @@ export function startScheduler(): void {
   }
 
   for (const job of JOBS) {
-    const tick = () => {
-      try {
-        executeJob(job);
-      } catch (err) {
-        reportException(err, { job: job.name, source: 'scheduler' });
-      }
-    };
+    const tick = () => runScheduledJob(job);
     tick();
     setInterval(tick, job.everyMs).unref();
   }
@@ -440,9 +528,9 @@ export const jobsForTest = {
   releaseExpiredHolds,
   deliverQueuedAutomations,
   pruneOperationalRows,
-  execute: (name: string, clock?: () => number): void => {
+  execute: (name: string, clock?: () => number): void | Promise<void> => {
     const job = JOBS.find((candidate) => candidate.name === name);
     if (!job) throw new Error(`Unknown scheduled job: ${name}`);
-    executeJob(job, clock);
+    return executeJob(job, clock);
   },
 };

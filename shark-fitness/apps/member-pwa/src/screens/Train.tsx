@@ -1,7 +1,9 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { useCopy } from '../lib/store';
+import { useUnits } from '../lib/preferences';
+import { QK } from '../lib/query-keys';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
   Bar,
@@ -79,7 +81,10 @@ interface PlanPayload {
     items: PlanItem[];
   } | null;
   explanation: {
-    decisionId: string;
+    /** Null when the rules adjusted loads live and there is nothing to decide. */
+    decisionId: string | null;
+    /** False once the member has answered, or when there is no decision. */
+    decidable?: boolean;
     headline: string;
     body: string;
     inputs: string[];
@@ -93,12 +98,13 @@ interface PlanPayload {
 }
 
 export default function TrainScreen() {
-  const copy = useCopy();
+  const copy = useCopy('train');
+  const units = useUnits();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['plan'],
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: QK.plan,
     queryFn: () => api<PlanPayload>('/member/training/plan'),
   });
 
@@ -109,14 +115,16 @@ export default function TrainScreen() {
         body: { decision: input.decision },
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['plan'] });
+      void queryClient.invalidateQueries({ queryKey: QK.plan });
       void queryClient.invalidateQueries({ queryKey: ['home'] });
     },
   });
 
   if (isLoading) return <TrainSkeleton />;
 
-  if (error || !data) {
+  // A plan already on screen (often the saved offline copy) stays when a
+  // refresh fails; only with nothing to show is the failure the screen.
+  if (!data) {
     return (
       <ScreenBody>
         <Stack>
@@ -145,8 +153,8 @@ export default function TrainScreen() {
                     Ask for a plan
                   </Button>
                 </Link>
-                <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout' })}>
-                  Log a session
+                <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
+                  Log a workout
                 </Button>
               </div>
             }
@@ -157,6 +165,7 @@ export default function TrainScreen() {
   }
 
   const { week, today, explanation } = data;
+  const decisionId = explanation?.decisionId ?? null;
 
   return (
     <ScreenBody>
@@ -180,8 +189,8 @@ export default function TrainScreen() {
           {explanation ? (
             <Panel tone="accent" className="p-3.5">
               <Eyebrow>Why this week changed</Eyebrow>
-              <p className="mt-2 font-utility text-[15px] font-semibold leading-snug">{explanation.headline}</p>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-pretty text-foam-80">{explanation.body}</p>
+              <p className="mt-2 font-utility text-[15px] font-semibold leading-snug">{units.text(explanation.headline)}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-pretty text-foam-80">{units.text(explanation.body)}</p>
 
               {explanation.changes.length > 0 ? (
                 <div className="mt-3 border-t border-line pt-2.5">
@@ -189,11 +198,11 @@ export default function TrainScreen() {
                     <div key={i} className="flex items-baseline gap-2 text-[12px]">
                       <span className="text-foam-50">{change.exerciseName}</span>
                       <span className="flex-1" />
-                      <span className="text-foam-45 line-through">{change.from}</span>
+                      <span className="text-foam-45 line-through">{units.text(change.from)}</span>
                       <span aria-hidden="true" className="text-foam-35">
                         →
                       </span>
-                      <span className="font-display text-[15px] text-sonar">{change.to}</span>
+                      <span className="font-display text-[15px] text-sonar">{units.text(change.to)}</span>
                     </div>
                   ))}
                 </div>
@@ -207,28 +216,39 @@ export default function TrainScreen() {
               <p className="mt-1.5 text-[11px] leading-relaxed text-foam-45">{explanation.limitations}</p>
 
               <div className="mt-3 flex gap-2">
-                <Button
-                  variant="cta"
-                  size="sm"
-                  disabled={decide.isPending}
-                  onClick={() => decide.mutate({ id: explanation.decisionId, decision: 'accepted' })}
-                >
-                  Use it
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={decide.isPending}
-                  onClick={() => decide.mutate({ id: explanation.decisionId, decision: 'declined' })}
-                >
-                  Keep the old load
-                </Button>
+                {/* Only a change still waiting for an answer can be answered;
+                    the server refuses anything else. */}
+                {decisionId && explanation.decidable !== false ? (
+                  <>
+                    <Button
+                      variant="cta"
+                      size="sm"
+                      disabled={decide.isPending}
+                      onClick={() => decide.mutate({ id: decisionId, decision: 'accepted' })}
+                    >
+                      Use it
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={decide.isPending}
+                      onClick={() => decide.mutate({ id: decisionId, decision: 'declined' })}
+                    >
+                      Keep the old load
+                    </Button>
+                  </>
+                ) : null}
                 <Link to="/messages" className="ml-auto">
                   <Button variant="ghost" size="sm">
                     Ask coach
                   </Button>
                 </Link>
               </div>
+              {decide.error ? (
+                <p role="alert" className="mt-2 text-[12px] leading-relaxed text-chum">
+                  {decide.error instanceof ApiError ? decide.error.message : 'That did not go through. Your plan is unchanged.'}
+                </p>
+              ) : null}
             </Panel>
           ) : null}
 
@@ -317,11 +337,16 @@ export default function TrainScreen() {
                 title="Rest day"
                 body="Nothing scheduled. Recovery is when the work you already did turns into progress — come in for mobility if you want to move."
                 action={
-                  <Link to="/habits">
-                    <Button variant="outline" size="sm">
-                      Log today's habits
+                  <div className="flex flex-wrap gap-2">
+                    <Link to="/habits">
+                      <Button variant="outline" size="sm">
+                        Log today's habits
+                      </Button>
+                    </Link>
+                    <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
+                      Log a workout
                     </Button>
-                  </Link>
+                  </div>
                 }
               />
             ) : (
@@ -352,7 +377,7 @@ export default function TrainScreen() {
                           </div>
                           <div className="mt-1 text-[12px] text-foam-50">
                             {item.targetLabel}
-                            {item.targetKg ? ` · ${item.targetKg} kg` : ''}
+                            {item.targetKg ? ` · ${units.format(item.targetKg)}` : ''}
                           </div>
                           {item.muscleLabels.length > 0 ? (
                             <div className="mt-1 font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
@@ -398,6 +423,9 @@ export default function TrainScreen() {
 
                 <Button variant="cta" size="lg" full className="mt-1.5" onClick={() => void navigate({ to: '/workout' })}>
                   {today.done ? 'Log another session' : copy('startSession')}
+                </Button>
+                <Button variant="ghost" size="md" full onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
+                  Log a workout of your own
                 </Button>
               </div>
             )}

@@ -4,8 +4,9 @@ import { formatMoney, occupancyLabel } from '@shark/domain';
 import { db, schema } from '../../db/client.js';
 import { ctxOf } from '../../middleware/index.js';
 import { branchScope, isAllBranches, requirePermission } from '../../lib/context.js';
-import { addDays, DAY, HOUR, isoDate, localDayRange, now, relativeTime, startOfLocalDay } from '../../lib/time.js';
+import { addDays, DAY, HOUR, isoDate, localDayRange, now, relativeTime, startOfLocalDay, localHour, localTime } from '../../lib/time.js';
 import { branchTimeZone } from '../../lib/branch-time.js';
+import { disabledEndpointCount } from '../../services/webhooks.js';
 
 export const dashboardRoutes = new Hono();
 
@@ -79,9 +80,7 @@ dashboardRoutes.get('/', (c) => {
 
   const hourly = Array.from({ length: 24 }, () => 0);
   for (const row of todayCheckIns) {
-    const hour = Number(
-      new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(row.enteredAt),
-    );
+    const hour = localHour(row.enteredAt, tz);
     if (hour >= 0 && hour < 24) hourly[hour] = (hourly[hour] ?? 0) + 1;
   }
 
@@ -401,6 +400,46 @@ dashboardRoutes.get('/', (c) => {
     });
   }
 
+  // A class shrunk below the people booked into it. Nobody was cancelled when
+  // that happened (services/waitlist.ts#applyCapacityChange), so somebody has
+  // to move people or raise the capacity again — this stays up until they do.
+  const overbooked = db
+    .select({ id: schema.classSessions.id, startsAt: schema.classSessions.startsAt })
+    .from(schema.classSessions)
+    .where(
+      and(
+        inArray(schema.classSessions.branchId, scope),
+        sql`${schema.classSessions.state} != 'cancelled'`,
+        gte(schema.classSessions.startsAt, now()),
+        // Live bookings counted by a query-builder sub-query, so the tenant
+        // scope compiles into it (ADR 0006).
+        sql`${db
+          .select({ n: sql`count(*)` })
+          .from(schema.bookings)
+          .where(
+            and(
+              eq(schema.bookings.sessionId, schema.classSessions.id),
+              inArray(schema.bookings.state, ['held', 'confirmed', 'attended']),
+            ),
+          )} > ${schema.classSessions.capacity}`,
+      ),
+    )
+    .orderBy(schema.classSessions.startsAt)
+    .all();
+
+  if (overbooked.length > 0) {
+    alerts.push({
+      id: 'overbooked_classes',
+      severity: 'warning',
+      kind: 'overbooked_class',
+      title: `${overbooked.length} upcoming class${overbooked.length === 1 ? ' has' : 'es have'} more bookings than seats`,
+      detail: 'The capacity was lowered below the people already booked. Nobody was cancelled. Move someone or raise the capacity.',
+      count: overbooked.length,
+      actionLabel: 'Open schedule',
+      actionTo: `/schedule?session=${overbooked[0]!.id}`,
+    });
+  }
+
   const slaBreaches = db
     .select({ n: sql<number>`count(*)` })
     .from(schema.tickets)
@@ -423,6 +462,22 @@ dashboardRoutes.get('/', (c) => {
       count: slaBreaches?.n ?? 0,
       actionLabel: 'Open support',
       actionTo: '/support',
+    });
+  }
+
+  // A receiver that failed for long enough to be switched off (PF-INT-003).
+  // Only the people who can fix it — the integration lives in Settings.
+  const integrationsDown = ctx.permissions.includes('settings.manage') ? disabledEndpointCount(ctx.tenantId) : 0;
+  if (integrationsDown > 0) {
+    alerts.push({
+      id: 'integration_down',
+      severity: 'warning',
+      kind: 'integration_down',
+      title: `${integrationsDown} webhook endpoint${integrationsDown === 1 ? '' : 's'} turned off`,
+      detail: 'Repeated delivery failures stopped events reaching a connected system. Fix the receiver, then turn it back on.',
+      count: integrationsDown,
+      actionLabel: 'Open integrations',
+      actionTo: '/settings?tab=integrations',
     });
   }
 
@@ -550,9 +605,7 @@ dashboardRoutes.get('/', (c) => {
       capacity,
       label: occupancyLabel(inside, capacity),
       hourly,
-      currentHour: Number(
-        new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(now()),
-      ),
+      currentHour: localHour(now(), tz),
       byBranch: branches.map((b) => ({
         id: b.id,
         name: b.name,
@@ -565,7 +618,7 @@ dashboardRoutes.get('/', (c) => {
     activity: recentCheckIns.map((r) => ({
       id: r.id,
       at: new Date(r.enteredAt).toISOString(),
-      relativeTime: relativeTime(r.enteredAt),
+      relativeTime: relativeTime(r.enteredAt, now(), tz),
       granted: r.decision === 'granted',
       decision: r.decision,
       memberName: r.firstName ? `${r.firstName} ${r.lastName}` : 'Unknown',
@@ -575,12 +628,7 @@ dashboardRoutes.get('/', (c) => {
     classes: upcoming.map((s) => ({
       id: s.id,
       name: s.name,
-      localTime: new Intl.DateTimeFormat('en-GB', {
-        timeZone: branches.find((branch) => branch.id === s.branchId)?.timezone ?? tz,
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }).format(s.startsAt),
+      localTime: localTime(s.startsAt, branches.find((branch) => branch.id === s.branchId)?.timezone ?? tz),
       roomName: s.roomName ?? '',
       trainerName: s.trainerName ?? 'Unassigned',
       booked: s.booked,

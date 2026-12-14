@@ -40,6 +40,7 @@ vi.mock('../../lib/api', async (importOriginal) => {
 });
 
 vi.mock('../../lib/store', () => ({
+  useBranchTimeZone: () => 'Asia/Kolkata',
   useAdmin: (select: (s: { activeBranchId: string | null }) => unknown) => select({ activeBranchId: 'br_kor' }),
   usePermission: (permission: string) => permissionMock(permission) as boolean,
 }));

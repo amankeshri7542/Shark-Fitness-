@@ -3,15 +3,9 @@ import { and, desc, eq, gte, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { channels } from '@shark/contracts';
-import {
-  blocksAutomation,
-  computeStreak,
-  nutritionSafety,
-  scanForSafety,
-  type SafetyCategory,
-  type SafetySignal,
-} from '@shark/domain';
+import { blocksAutomation, computeStreak, nutritionSafety, scanForSafety, type SafetyCategory, type SafetySignal, formatCalendarDate, formatDate } from '@shark/domain';
 import { db, schema, transact } from '../../db/client.js';
+import { queueNotification } from '../../services/notifications/service.js';
 import { ctxOf } from '../../middleware/index.js';
 import { audit } from '../../lib/audit.js';
 import { emit } from '../../lib/events.js';
@@ -395,12 +389,7 @@ habitsRoutes.get('/', (c) => {
     today: {
       date: scope.today,
       weekStart,
-      label: new Intl.DateTimeFormat('en-GB', {
-        timeZone: scope.tz,
-        weekday: 'long',
-        day: 'numeric',
-        month: 'short',
-      }).format(now()),
+      label: formatDate(now(), scope.tz, 'weekdayLong'),
     },
     optedOut,
     module: {
@@ -672,7 +661,7 @@ const SCALES = [
   { key: 'mood', label: 'Mood', low: 'Low', high: 'Good' },
 ] as const;
 
-function serialiseCheckIn(row: typeof schema.weeklyCheckIns.$inferSelect) {
+function serialiseCheckIn(row: typeof schema.weeklyCheckIns.$inferSelect, tz: string) {
   return {
     id: row.id,
     weekStart: row.weekStart,
@@ -685,7 +674,7 @@ function serialiseCheckIn(row: typeof schema.weeklyCheckIns.$inferSelect) {
     note: row.note,
     submitted: row.submittedAt !== null,
     submittedAt: row.submittedAt ? new Date(row.submittedAt).toISOString() : null,
-    submittedRelative: row.submittedAt ? relativeTime(row.submittedAt) : null,
+    submittedRelative: row.submittedAt ? relativeTime(row.submittedAt, now(), tz) : null,
     coachReply: row.coachReply,
     coachRepliedAt: row.coachRepliedAt ? new Date(row.coachRepliedAt).toISOString() : null,
     safetyEscalated: row.safetyEscalated,
@@ -724,8 +713,8 @@ habitsRoutes.get('/check-in', (c) => {
     weekStart,
     weekLabel: `${formatDay(weekStart)} – ${formatDay(addDays(weekStart, 6))}`,
     scales: SCALES,
-    checkIn: current ? serialiseCheckIn(current) : null,
-    previous: previous ? serialiseCheckIn(previous) : null,
+    checkIn: current ? serialiseCheckIn(current, scope.tz) : null,
+    previous: previous ? serialiseCheckIn(previous, scope.tz) : null,
     coach,
     /** Shown before anything is typed, so the member knows who reads it. */
     privacyNote: `Your coach${coach.name ? ` (${coach.name})` : ''} reads this. It is not posted anywhere and it is not scored.`,
@@ -733,9 +722,7 @@ habitsRoutes.get('/check-in', (c) => {
 });
 
 function formatDay(isoDay: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    Date.parse(`${isoDay}T00:00:00Z`),
-  );
+  return formatCalendarDate(isoDay, 'short');
 }
 
 /* ————————————————————————————————————————————————————————————
@@ -783,6 +770,11 @@ habitsRoutes.post('/check-in', validate('json', CheckInBody), (c) => {
 
   if (existing?.coachReply) {
     throw conflict('Your coach has already replied to this week. Send them a message instead.');
+  }
+  // A check-in flagged for a person stays as written: overwriting it would
+  // clear the coach's flag and lose the words they were asked to read.
+  if (existing?.safetyEscalated) {
+    throw conflict('Your coach has been asked to read this week’s check-in. Send them a message if you want to add something.');
   }
 
   /* The scan happens before anything is written and before any response text
@@ -869,24 +861,21 @@ habitsRoutes.post('/check-in', validate('json', CheckInBody), (c) => {
         .get()?.userId;
 
       if (coachUserId) {
-        db.insert(schema.notifications)
-          .values({
-            id: id('ntf'),
-            tenantId: ctx.tenantId,
-            userId: coachUserId,
-            channel: 'in_app',
-            kind: 'safety',
-            title: 'A check-in needs you to read it',
-            body: 'A weekly check-in was flagged for a person. It has not been answered automatically.',
-            link: `/members/${scope.memberId}`,
-            templateCode: null,
-            state: 'sent',
-            attempts: 1,
-            lastError: null,
-            createdAt: now(),
-            readAt: null,
-          })
-          .run();
+        // A safety alert for staff: always delivered, never a coaching nudge.
+        queueNotification({
+          tenantId: ctx.tenantId,
+          userId: coachUserId,
+          branchId: scope.branchId,
+          channel: 'in_app',
+          purpose: 'transactional',
+          source: 'coaching',
+          sourceId: checkInId,
+          dedupeKey: `checkin-safety:${checkInId}:${weekStart}`,
+          kind: 'safety',
+          title: 'A check-in needs you to read it',
+          body: 'A weekly check-in was flagged for a person. It has not been answered automatically.',
+          link: `/coaching?member=${scope.memberId}`,
+        });
       }
     }
 
@@ -921,7 +910,7 @@ habitsRoutes.post('/check-in', validate('json', CheckInBody), (c) => {
 
   return c.json({
     ok: true,
-    checkIn: saved ? serialiseCheckIn(saved) : null,
+    checkIn: saved ? serialiseCheckIn(saved, scope.tz) : null,
     coach,
     /* On a signal the response is process and support only. There is
        deliberately no guidance field to fill in here. */

@@ -1,4 +1,5 @@
 import type { BookingEligibility } from '@shark/contracts';
+import { formatDateTime, formatTime } from './format.js';
 
 /**
  * Booking rules — PF-SCH. Pure decisions; the transactional last-seat claim
@@ -48,7 +49,7 @@ export function evaluateEligibility(i: EligibilityInput): BookingEligibility {
       canBook: false,
       action: 'cancel',
       reason: canCancelFree
-        ? `Booked. Free cancellation until ${formatTime(i.cancelDeadlineAt, i.timeZone)}.`
+        ? `Booked. Free cancellation until ${cancelUntil(i.cancelDeadlineAt, i.timeZone)}.`
         : `Booked. Cancelling now counts as a late cancellation.`,
     };
   }
@@ -84,7 +85,7 @@ export function evaluateEligibility(i: EligibilityInput): BookingEligibility {
       ...base,
       canBook: false,
       action: 'closed',
-      reason: `Booking opens ${formatWhen(i.bookingOpensAt, i.timeZone)}.`,
+      reason: `Booking opens ${opensWhen(i.bookingOpensAt, i.timeZone)}.`,
     };
   }
 
@@ -177,24 +178,46 @@ export function planPromotion(
   return { offer: null, skipped, offerWindowMin };
 }
 
+/**
+ * When a waitlist offer made now must be answered by (decision 12): the
+ * earlier of the offer window and the cut-off before class. `null` means it is
+ * too late to offer the seat at all — the member would have no real time to
+ * take it, so the seat stays open for anyone to book directly.
+ */
+export function offerExpiresAt(
+  nowMs: number,
+  startsAtMs: number,
+  offerWindowMin: number,
+  cutoffBeforeStartMin: number,
+): number | null {
+  const byWindow = nowMs + Math.max(1, offerWindowMin) * 60_000;
+  const byCutoff = startsAtMs - Math.max(0, cutoffBeforeStartMin) * 60_000;
+  const deadline = Math.min(byWindow, byCutoff);
+  // Less than a minute to answer is not an offer.
+  return deadline - nowMs >= 60_000 ? deadline : null;
+}
+
 /** A hold that has expired does not occupy a seat. Capacity maths must use
  *  this rather than counting rows blindly. */
 export function holdIsLive(heldAt: Date, now: Date, holdSeconds = 120): boolean {
   return now.getTime() - heldAt.getTime() < holdSeconds * 1000;
 }
 
-function formatTime(d: Date | null, timeZone?: string): string {
+/**
+ * The zone a sentence speaks in when the caller gave none: the tenant default,
+ * the same one the API uses for a branch with no zone and the member app uses
+ * before it knows the home branch. Never the host's: the server runs in UTC.
+ */
+const FALLBACK_ZONE = 'Asia/Kolkata';
+
+/* The sentences format through format.ts, so an instant reads the same in a
+ * booking reason as everywhere else (P09 "one formatting module"). */
+
+function cancelUntil(d: Date | null, timeZone = FALLBACK_ZONE): string {
   if (!d) return 'the start of class';
-  return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone });
+  return formatTime(d, timeZone, '24h');
 }
 
-function formatWhen(d: Date, timeZone?: string): string {
-  return d.toLocaleString('en-GB', {
-    timeZone,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+function opensWhen(d: Date, timeZone = FALLBACK_ZONE): string {
+  return formatDateTime(d, timeZone, 'weekday', '24h');
 }

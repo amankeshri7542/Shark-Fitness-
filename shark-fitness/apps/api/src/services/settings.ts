@@ -76,7 +76,14 @@ const clock = (minutes: number): string =>
 
 const minutes = (clockValue: string): number => {
   const [h, m] = clockValue.split(':').map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
+  const value = (h ?? 0) * 60 + (m ?? 0);
+  // The contract's ^\d{2}:\d{2}$ also matches 99:99. A clock no day has made
+  // the stale check-in sweep, which runs across every gym, throw for every
+  // branch after this one (S02).
+  if (!Number.isInteger(h) || !Number.isInteger(m) || (m ?? 0) > 59 || value > 24 * 60) {
+    throw invalid(`${clockValue} is not a time of day. Use 00:00 to 23:59, or 24:00 for midnight.`);
+  }
+  return value;
 };
 
 function tenantRow(tenantId: string) {
@@ -130,9 +137,15 @@ const POLICY_META: Record<
   },
   waitlistOfferMinutes: {
     label: 'Waitlist offer window',
-    help: 'Minutes the next member on the waitlist has to claim a freed seat.',
+    help: 'Minutes the next member on the waitlist has to claim a freed seat. The seat is held for them meanwhile.',
     kind: 'number',
-    fallback: 15,
+    fallback: 30,
+  },
+  waitlistOfferCutoffMinutes: {
+    label: 'Waitlist offer cut-off',
+    help: 'Minutes before class when offers stop. An offer never runs past this; a seat freed later is open to anyone.',
+    kind: 'number',
+    fallback: 60,
   },
   allowNegativeStock: {
     label: 'Sell stock you do not have',
@@ -160,6 +173,12 @@ const TENANT_ONLY_META: Record<string, { label: string; help: string; kind: 'num
     help: 'Days a failed payment has before the membership lapses. One promise for the whole gym.',
     kind: 'number',
     fallback: 7,
+  },
+  photoRetentionDaysAfterWithdrawal: {
+    label: 'Photo retention after withdrawal',
+    help: 'Days progress photos are kept after a member withdraws photo consent, then deleted. They are hidden from coaches at once.',
+    kind: 'number',
+    fallback: 30,
   },
 };
 

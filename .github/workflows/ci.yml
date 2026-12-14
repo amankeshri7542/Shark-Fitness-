@@ -1,8 +1,13 @@
 name: CI
 
+# The gates of docs/platform/ENGINEERING-STANDARDS.md that a machine can check,
+# on every pull request. Nothing here deploys, publishes or sends anything: the
+# jobs build, test and inspect, then throw the result away.
 on:
   push:
-    branches: [main, 'agent/**', 'chore/**', 'feat/**', 'fix/**', 'codex/**']
+    # phase/** and integration/**: the build runner's branches are checked on
+    # every push, before any pull request exists for them.
+    branches: [main, 'agent/**', 'chore/**', 'feat/**', 'fix/**', 'codex/**', 'phase/**', 'integration/**']
   # No branch filter: a pull request stacked onto a feature branch has to be
   # verified too, not just one targeting main.
   pull_request:
@@ -16,7 +21,10 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the label moves to a new Ubuntu release
+    # (26.04 from November 2026) and these jobs use what the image ships
+    # (Chrome for the browser smoke test). A runner upgrade is a reviewed change.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -31,7 +39,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          # The whole history: the commit-subject check below reads every
+          # commit of the pull request, not just its tip.
+          fetch-depth: 0
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -51,14 +61,85 @@ jobs:
 
       - name: Reject whitespace errors and conflict markers
         run: |
+          set -euo pipefail
           git diff --check HEAD^ HEAD
-          ! rg -n '^(<<<<<<<|=======|>>>>>>>)' --glob '!*.md' .
+          # git grep, not rg: ripgrep is not on the runner image, and `! rg …`
+          # turned "command not found" (127) into a pass. git grep exits 0
+          # (found), 1 (nothing) or 128 (could not search); only 1 passes.
+          status=0
+          git grep -nIE '^(<<<<<<<|=======|>>>>>>>)' -- . ':!*.md' || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo 'Conflict markers found (file:line above).'
+            exit 1
+          fi
+          if [ "$status" -gt 1 ]; then
+            echo "The conflict-marker scan could not run (git grep exited $status)."
+            exit 1
+          fi
+
+      # ENGINEERING-STANDARDS §6: secrets never in git. The same patterns the
+      # phase gate uses: live payment keys, provider tokens, cloud keys and
+      # private key blocks. Placeholders in .env.example do not match.
+      - name: Scan tracked files for secrets
+        working-directory: .
+        run: |
+          set -euo pipefail
+          # git grep searches exactly the tracked files and exits 0 (found),
+          # 1 (nothing) or 128 (could not search). A blanket `|| true` turned
+          # the last into a pass; only "nothing found" may pass.
+          status=0
+          found="$(git grep -nIE -e '(rzp_live_[A-Za-z0-9]{8,}|sk-ant-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' -- .)" || status=$?
+          if [ "$status" -gt 1 ]; then
+            echo "The secret scan could not run (git grep exited $status)."
+            exit 1
+          fi
+          if [ "$status" -eq 0 ]; then
+            # File and line only: never echo the secret itself into the log.
+            # Indented: a tracked file named like `::error::` must not become a runner command.
+            echo "$found" | cut -d: -f1,2 | sed 's/^/  /'
+            echo 'Secrets found in tracked files (file:line above).'
+            exit 1
+          fi
+
+      # ENGINEERING-STANDARDS §6: Conventional Commits. Merge and revert
+      # commits keep the subject git gives them.
+      - name: Check commit subjects of this pull request
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # Read the log on its own first: inside the filter pipeline below, an
+          # unknown or empty base made git log fail, `|| true` swallowed it and
+          # no subject was checked at all.
+          if [ -z "$BASE_SHA" ] || [ -z "$HEAD_SHA" ]; then
+            echo 'No pull request range to check (base or head SHA is empty).'
+            exit 1
+          fi
+          subjects="$(git log --no-merges --format='%h %s' "$BASE_SHA..$HEAD_SHA")"
+          bad="$(printf '%s\n' "$subjects" \
+            | grep -vE '^[0-9a-f]+ (feat|fix|test|docs|chore|refactor|perf|build|ci|style|wip)(\([A-Za-z0-9 ,/_.-]+\))?!?: .+' \
+            | grep -vE '^[0-9a-f]+ (Revert|Merge) ' || true)"
+          if [ -n "$bad" ]; then
+            echo "$bad"
+            echo 'Commit subjects must follow Conventional Commits: type(scope): summary.'
+            exit 1
+          fi
 
       - name: Prove a fresh database migrates and seeds
         run: |
           SHARK_DB=/tmp/shark-fresh.db pnpm -F @shark/api migrate
           SHARK_DB=/tmp/shark-fresh.db pnpm -F @shark/api seed
-          sqlite3 /tmp/shark-fresh.db 'pragma integrity_check;' | grep -qx ok
+          # The API's own SQLite driver, not the sqlite3 CLI: nothing the runner
+          # image may drop, and the same library the server opens the file with.
+          SHARK_DB=/tmp/shark-fresh.db node -e "const D=require('./apps/api/node_modules/better-sqlite3');const d=new D(process.env.SHARK_DB,{readonly:true});const r=d.pragma('integrity_check',{simple:true});d.close();if(r!=='ok'){console.error('integrity_check: '+r);process.exit(1)}"
+
+      - name: Fail if the schema has changes no migration records
+        # drizzle-kit generate against a scratch database must write nothing;
+        # otherwise the next generated migration would carry a wrong diff.
+        run: pnpm -F @shark/api db:check-drift
 
       - name: Prove backup, checksum, restore, migrate, immutable rows and restored API boot
         run: pnpm db:backup:verify
@@ -72,11 +153,66 @@ jobs:
       - name: Type-check all packages
         run: pnpm typecheck
 
-      - name: Run domain and API integration tests
+      # ENGINEERING-STANDARDS §5. One command runs every unit and integration
+      # suite: domain rules (injected clock), contracts, the i18n engine and
+      # both catalogues, component tests, the API over HTTP (auth, RBAC matrix
+      # over every admin route, cross-tenant 404s, CSRF and rate limits on
+      # every mutating route, closed-allowlist request bodies, idempotency),
+      # the audit harness's own logic and the custom lint rules. The API suite
+      # also logs which routes it reached, for the coverage gate below.
+      - name: Run unit and integration tests
+        env:
+          SHARK_ROUTE_COVERAGE_LOG: ${{ runner.temp }}/route-coverage.ndjson
         run: pnpm test
 
+      # No new API route without an integration test: a route may leave the
+      # uncovered baseline (apps/api/route-coverage.json), never join it.
+      # A pull request is judged against the base branch's baseline, not the
+      # copy it carries: re-recording the baseline must not excuse a new route.
+      # --fail-if-no-match: a renamed package must fail, not skip the gate.
+      - name: Route coverage ratchet
+        env:
+          SHARK_ROUTE_COVERAGE_LOG: ${{ runner.temp }}/route-coverage.ndjson
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$BASE_SHA" ]; then
+            git cat-file -e "$BASE_SHA^{commit}"
+            base_file="$RUNNER_TEMP/route-coverage.base.json"
+            if git cat-file -e "$BASE_SHA:shark-fitness/apps/api/route-coverage.json" 2>/dev/null; then
+              git show "$BASE_SHA:shark-fitness/apps/api/route-coverage.json" > "$base_file"
+              export SHARK_ROUTE_COVERAGE_BASE="$base_file"
+            else
+              echo 'The base branch has no apps/api/route-coverage.json yet: checking against this branch'"'"'s baseline only.'
+            fi
+          fi
+          pnpm -F @shark/api --fail-if-no-match route-coverage:check
+
+      # ENGINEERING-STANDARDS §8: every screen has loading, empty, error and
+      # no-permission states. A screen no component test imports has none of
+      # them proven.
+      - name: Every screen has a component test
+        run: pnpm screens:untested
+
+      # ENGINEERING-STANDARDS §8 (EN + HI): catalogue keys, ICU syntax and
+      # argument parity between English and Hindi, and the rule that keeps
+      # hard-coded copy out of converted screens. Part of `pnpm test` already;
+      # run by name so a catalogue mistake is easy to find in the log.
+      - name: Check i18n catalogues
+        run: pnpm i18n:check
+
       - name: Build applications
+        # The job's NODE_ENV is test, which makes Vite bundle React's
+        # development build; the member app's 250 kB precache budget then
+        # refuses it. Build what production serves.
+        env:
+          NODE_ENV: production
         run: pnpm build
+
+      # `pnpm test` ran before the build, so the built-site checks (titles,
+      # canonical, JSON-LD, sitemap, robots, JavaScript budgets) skipped there.
+      - name: Check the built website (SEO, structured data, JavaScript budgets)
+        run: pnpm -F @shark/website budgets
 
       - name: Smoke-test production serving and authenticated browser runtime
         env:
@@ -87,6 +223,11 @@ jobs:
           SHARK_ALLOWED_ORIGINS: http://localhost:8787,http://127.0.0.1:8787
         run: |
           set -euo pipefail
+
+          # Production refuses to boot without an MFA key (P06). A throwaway key
+          # is enough here: the smoke signs in as the manager, who has no TOTP.
+          SHARK_MFA_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export SHARK_MFA_ENCRYPTION_KEY
 
           pnpm -F @shark/api start >/tmp/shark-static-smoke.log 2>&1 &
           api_pid=$!
@@ -129,31 +270,53 @@ jobs:
             fi
           }
 
+          # Three front ends on one origin: the website at /, the member app
+          # at /app/, the console at /admin/ (apps/api/src/lib/static-sites.ts).
           member_css="$(find apps/member-pwa/dist/assets -maxdepth 1 -type f -name '*.css' | head -n 1)"
           member_js="$(find apps/member-pwa/dist/assets -maxdepth 1 -type f -name '*.js' | head -n 1)"
           admin_css="$(find apps/admin-web/dist/assets -maxdepth 1 -type f -name '*.css' | head -n 1)"
           admin_js="$(find apps/admin-web/dist/assets -maxdepth 1 -type f -name '*.js' | head -n 1)"
-          test -n "$member_css" && test -n "$member_js" && test -n "$admin_css" && test -n "$admin_js"
+          site_js="$(find apps/website/dist/_astro -maxdepth 1 -type f -name '*.js' | head -n 1)"
+          site_font="$(find apps/website/dist/_astro -maxdepth 1 -type f -name '*.woff2' | head -n 1)"
+          # set -e ignores a failure anywhere in an && list but its last command: the || is what fails the step.
+          test -n "$member_css" && test -n "$member_js" && test -n "$admin_css" && test -n "$admin_js" && test -n "$site_js" && test -n "$site_font" || { echo 'A built asset (member, console or website CSS/JS/font) was not found'; exit 1; }
 
-          assert_asset "/assets/$(basename "$member_css")" 'text/css'
-          assert_asset "/assets/$(basename "$member_js")" 'javascript'
+          assert_asset "/app/assets/$(basename "$member_css")" 'text/css'
+          assert_asset "/app/assets/$(basename "$member_js")" 'javascript'
           assert_asset "/admin/assets/$(basename "$admin_css")" 'text/css'
           assert_asset "/admin/assets/$(basename "$admin_js")" 'javascript'
-          assert_asset '/registerSW.js' 'javascript'
+          assert_asset "/_astro/$(basename "$site_js")" 'javascript'
+          assert_asset "/_astro/$(basename "$site_font")" 'font/woff2'
+          assert_asset '/app/sw.js' 'javascript'
+          assert_asset '/admin/sw.js' 'javascript'
+          assert_asset '/sw.js' 'javascript'
 
-          curl -fsS http://127.0.0.1:8787/manifest.webmanifest \
-            | node -e "let s='';process.stdin.on('data',c=>s+=c);process.stdin.on('end',()=>JSON.parse(s))"
-          curl -fsS http://127.0.0.1:8787/ | grep -q '/assets/'
+          curl -fsS http://127.0.0.1:8787/app/manifest.webmanifest \
+            | node -e "let s='';process.stdin.on('data',c=>s+=c);process.stdin.on('end',()=>{const m=JSON.parse(s);if(m.scope!=='/app/'||m.id!=='/app/'||!String(m.start_url).startsWith('/app/'))process.exit(1)})"
+          curl -fsS -H 'accept-encoding: br, gzip' --compressed http://127.0.0.1:8787/ | grep -q '<h1>'
+          curl -fsS http://127.0.0.1:8787/plans | grep -q 'application/ld+json'
+          curl -fsS http://127.0.0.1:8787/app/ | grep -q '/app/assets/'
           curl -fsS http://127.0.0.1:8787/admin/ | grep -q '/admin/assets/'
+          curl -fsS http://127.0.0.1:8787/sitemap.xml | grep -q '<urlset'
+          curl -fsS http://127.0.0.1:8787/robots.txt | grep -q 'User-agent'
 
-          admin_headers="$(mktemp)"
-          asset_headers="$(mktemp)"
-          curl -fsS -D "$admin_headers" -o /dev/null http://127.0.0.1:8787/admin/
-          curl -fsS -D "$asset_headers" -o /dev/null "http://127.0.0.1:8787/admin/assets/$(basename "$admin_js")"
-          grep -qi '^cache-control: .*no-store' "$admin_headers"
-          grep -qi '^cache-control: .*immutable' "$asset_headers"
+          for page in / /app/ /admin/; do
+            headers="$(mktemp)"
+            curl -fsS -D "$headers" -o /dev/null "http://127.0.0.1:8787${page}"
+            grep -qi '^content-type: text/html' "$headers"
+            grep -qi '^cache-control: .*no-\(cache\|store\)' "$headers"
+          done
+          for asset in "/admin/assets/$(basename "$admin_js")" "/app/assets/$(basename "$member_js")" "/_astro/$(basename "$site_js")"; do
+            headers="$(mktemp)"
+            curl -fsS -D "$headers" -o /dev/null "http://127.0.0.1:8787${asset}"
+            grep -qi '^cache-control: .*immutable' "$headers"
+          done
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/admin/assets/definitely-missing.js)" = '404'
-          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/assets/definitely-missing.js)" = '404'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/app/assets/definitely-missing.js)" = '404'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/_astro/definitely-missing.js)" = '404'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/definitely-missing-page)" = '404'
+          # Old member deep links (activation links, bookmarks) forward to /app/.
+          test "$(curl -sS -o /dev/null -w '%{redirect_url}' http://127.0.0.1:8787/sign-in)" = 'http://127.0.0.1:8787/app/sign-in'
 
           chrome_bin="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
           if [ -z "$chrome_bin" ]; then
@@ -187,12 +350,90 @@ jobs:
 
           SHARK_BASE_URL=http://localhost:8787 node scripts/admin-browser-smoke.mjs
 
+  # Playwright against the production single-origin build: a temporary,
+  # seeded SQLite database and the API serving both apps (e2e/README.md).
+  # ENGINEERING-STANDARDS §5 and §8: the top task of each role at 1440, 768 and
+  # phone widths (five projects, two workers), with an axe scan of every page
+  # a spec leaves open.
+  e2e:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: shark-fitness
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: shark-fitness/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Read the pinned Playwright version
+        id: playwright
+        # echo succeeds even when the $(node -p) inside it fails, so check what was written: an empty version is an empty cache key.
+        run: echo "version=$(node -p "require('./e2e/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT" && grep -qE '^version=[0-9]' "$GITHUB_OUTPUT" || { echo 'Could not read the pinned Playwright version from e2e/node_modules'; exit 1; }
+
+      - name: Cache Playwright browsers
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm -F @shark/e2e exec playwright install --with-deps chromium
+
+      - name: Install Chromium's system libraries
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm -F @shark/e2e exec playwright install-deps chromium
+
+      - name: Build applications
+        run: pnpm build
+
+      - name: Run end-to-end tests
+        run: pnpm e2e
+
+      # The axe results of every page the specs left open (support/a11y.ts) and
+      # the JSON test results, kept whether the run passed or not.
+      - name: Upload the accessibility scan and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: shark-fitness/e2e/reports
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload the report and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            shark-fitness/e2e/playwright-report
+            shark-fitness/e2e/test-results
+          retention-days: 14
+
   # The Dockerfile is what Render actually deploys, and nothing used to build
   # it before it reached production. This job builds the real image and proves
   # the container serves both apps, so a broken runtime fails here instead of
   # on the live demo.
   image:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Check out repository
@@ -249,9 +490,12 @@ jobs:
         run: |
           set -euo pipefail
 
+          # One key for both starts: the restarted container must read what the first wrote.
+          mfa_key="$(openssl rand -base64 32)"
           start_container() {
           docker run -d --name shark-ci -p 8787:8787 -v shark-ci-data:/var/lib/shark-fitness \
             -e SHARK_PASS_SECRET=ci-image-smoke-secret-with-at-least-48-random-bytes \
+            -e SHARK_MFA_ENCRYPTION_KEY="$mfa_key" \
             -e SHARK_ALLOWED_ORIGINS=http://localhost:8787,http://127.0.0.1:8787 \
             -e SHARK_RELEASE=ci-image-smoke \
             -e SHARK_SEED_DEMO=true \
@@ -280,19 +524,21 @@ jobs:
           grep -q '"schema":"ready"' /tmp/ready.json
           grep -q '"release":"ci-image-smoke"' /tmp/ready.json
 
-          # Both single-origin apps must be served by the one container.
-          curl -fsS http://127.0.0.1:8787/ | grep -q '/assets/'
+          # All three front ends (website, member app, console) come from the one container.
+          curl -fsS --compressed http://127.0.0.1:8787/ | grep -q '_astro'
+          curl -fsS http://127.0.0.1:8787/app/ | grep -q '/app/assets/'
           curl -fsS http://127.0.0.1:8787/admin/ | grep -q '/admin/assets/'
 
           # A hashed asset must never come back as the SPA HTML fallback.
-          asset="$(curl -fsS http://127.0.0.1:8787/ | grep -o '/assets/[^"]*\.js' | head -n 1)"
+          asset="$(curl -fsS http://127.0.0.1:8787/app/ | grep -o '/app/assets/[^"]*\.js' | head -n 1)"
           test -n "$asset"
           headers="$(mktemp)"
           curl -fsS -D "$headers" -o /tmp/asset.js "http://127.0.0.1:8787${asset}"
           grep -qi '^content-type: .*javascript' "$headers"
-          ! head -c 256 /tmp/asset.js | grep -Eqi '<!doctype html|<html'
+          # set -e never stops on a pipeline negated with !, so the || fails the step.
+          ! head -c 256 /tmp/asset.js | grep -Eqi '<!doctype html|<html' || { echo "${asset} returned the SPA HTML fallback"; exit 1; }
 
-          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/assets/missing.js)" = '404'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/app/assets/missing.js)" = '404'
 
           # The seeded demo has to be usable, not just reachable.
           code="$(curl -sS -o /tmp/signin.json -w '%{http_code}' \
@@ -303,6 +549,8 @@ jobs:
           echo "sign-in status: $code"
           test "$code" = '200'
           grep -q '"csrfToken"' /tmp/signin.json
+          # Owners must use two-step sign-in: the seeded demo owner meets the enrolment gate.
+          grep -q '"mfa":{"state":"enrol"}' /tmp/signin.json
 
           echo 'container smoke passed'
 

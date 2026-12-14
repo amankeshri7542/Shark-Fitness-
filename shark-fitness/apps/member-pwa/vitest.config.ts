@@ -16,6 +16,7 @@ export default defineConfig({
       { find: /^@shark\/contracts$/, replacement: fileURLToPath(new URL('../../packages/contracts/src/index.ts', import.meta.url)) },
       { find: /^@shark\/domain$/, replacement: fileURLToPath(new URL('../../packages/domain/src/index.ts', import.meta.url)) },
       { find: /^@shark\/design-tokens$/, replacement: fileURLToPath(new URL('../../packages/design-tokens/src/index.ts', import.meta.url)) },
+      { find: /^@shark\/i18n$/, replacement: fileURLToPath(new URL('../../packages/i18n/src/index.ts', import.meta.url)) },
     ],
     dedupe: ['react', 'react-dom'],
   },
@@ -25,5 +26,10 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // A ceiling, not an assertion: jsdom tests that render a screen and type
+    // into it take well under a second, but on a shared CI runner or build
+    // machine under heavy load the 5 s default was overrun (8 Dec: one test
+    // at load average 100). Assertions keep their own waits.
+    testTimeout: 20_000,
   },
 });

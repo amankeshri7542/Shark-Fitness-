@@ -15,7 +15,8 @@ import {
   TableScroll,
   Toolbar,
 } from '../../ui/console';
-import { FinancialGate, Money, money } from './shared';
+import { FinancialGate, Money } from './shared';
+import { formatBasisPoints, formatMoney } from '@shark/domain/format';
 
 /* ============================================================================
    Store insights (PF-POS-006).
@@ -93,22 +94,22 @@ export default function Insights({
       {/* — Headline. Operating figures first; commercial ones only if allowed. — */}
       <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-3 xl:grid-cols-6">
         <Cell label="Sales" value={String(report.sales.orders)} unit={`${report.sales.unitsSold} units`} />
-        <Cell label="Takings" value={money(report.sales.revenueMinor)} unit={`${money(report.sales.taxMinor)} tax`} />
+        <Cell label="Takings" value={formatMoney(report.sales.revenueMinor)} unit={`${formatMoney(report.sales.taxMinor)} tax`} />
         <Cell label="Refunds" value={String(report.sales.returns)} unit={`${report.sales.voided} voided`} />
         <Cell
           label="Margin"
-          value={report.margin === null ? null : money(report.margin.marginMinor)}
-          unit={report.margin === null ? undefined : `${(report.margin.marginBp / 100).toFixed(1)}%`}
+          value={report.margin === null ? null : formatMoney(report.margin.marginMinor)}
+          unit={report.margin === null ? undefined : formatBasisPoints(report.margin.marginBp)}
           tone={canSeeMargin ? 'accent' : 'default'}
         />
         <Cell
           label="Stock value"
-          value={report.valuation === null ? null : money(report.valuation.valuationMinor)}
+          value={report.valuation === null ? null : formatMoney(report.valuation.valuationMinor)}
           unit={report.valuation === null ? undefined : `${report.valuation.skus} SKUs`}
         />
         <Cell
           label="Shrinkage"
-          value={report.shrinkage.costMinor === null ? null : money(report.shrinkage.costMinor)}
+          value={report.shrinkage.costMinor === null ? null : formatMoney(report.shrinkage.costMinor)}
           unit={`${report.shrinkage.units} units`}
           tone={report.shrinkage.units > 0 ? 'warn' : 'default'}
         />
@@ -167,7 +168,7 @@ export default function Insights({
                         <div className="max-w-[24ch] truncate">{row.name}</div>
                       </TD>
                       <TD numeric>{row.units}</TD>
-                      <TD numeric>{money(row.revenueMinor)}</TD>
+                      <TD numeric>{formatMoney(row.revenueMinor)}</TD>
                       <TD numeric className="text-foam-65">
                         <Money minor={row.marginMinor} />
                       </TD>
@@ -184,10 +185,10 @@ export default function Insights({
         <FinancialGate financial={report.financial}>
           {report.margin ? (
             <dl className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
-              <Cell label="Takings" value={money(report.margin.revenueMinor)} />
-              <Cell label="Cost of goods" value={money(report.margin.costMinor)} />
-              <Cell label="Gross margin" value={money(report.margin.marginMinor)} tone="accent" />
-              <Cell label="Margin rate" value={`${(report.margin.marginBp / 100).toFixed(1)}%`} />
+              <Cell label="Takings" value={formatMoney(report.margin.revenueMinor)} />
+              <Cell label="Cost of goods" value={formatMoney(report.margin.costMinor)} />
+              <Cell label="Gross margin" value={formatMoney(report.margin.marginMinor)} tone="accent" />
+              <Cell label="Margin rate" value={formatBasisPoints(report.margin.marginBp)} />
             </dl>
           ) : null}
         </FinancialGate>

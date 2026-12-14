@@ -1,6 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, schema, transact } from '../db/client.js';
+import { asSystem, withTenant } from '../db/tenant-scope.js';
 import { audit } from '../lib/audit.js';
 import type { RequestContext } from '../lib/context.js';
 import { constantTimeEqual, hashPassword, hashToken, verifyPassword } from '../lib/crypto.js';
@@ -88,7 +89,12 @@ export function issueAccountRecovery(ctx: RequestContext, input: z.infer<typeof 
 
 export function redeemAccountRecovery(input: z.infer<typeof RedeemRecoveryInput>, request: { ip: string; requestId: string }) {
   const body = RedeemRecoveryInput.parse(input);
-  const recovered = transact(() => {
+  // The recovery id names its gym; the redemption runs in that gym's scope (ADR 0006).
+  const tenantId = asSystem('account recovery: find handoff by id', () =>
+    db.select({ tenantId: schema.accountRecoveries.tenantId }).from(schema.accountRecoveries).where(eq(schema.accountRecoveries.id, body.recoveryId)).get()?.tenantId,
+  );
+  if (!tenantId) throw invalid('This recovery link is invalid or expired. Ask the gym owner for a new verified handoff.');
+  const recovered = withTenant(tenantId, () => transact(() => {
     const challenge = db.select().from(schema.accountRecoveries).where(eq(schema.accountRecoveries.id, body.recoveryId)).get();
     if (!challenge || challenge.consumedAt !== null || challenge.expiresAt <= now() ||
         !constantTimeEqual(challenge.tokenHash, hashToken(`${body.recoveryId}:${body.token}`))) {
@@ -107,7 +113,7 @@ export function redeemAccountRecovery(input: z.infer<typeof RedeemRecoveryInput>
       reason: 'Recipient redeemed an owner-verified recovery handoff.', changes: [{ field: 'authorizedBy', from: '—', to: issuer.id }, { field: 'priorSessions', from: 'active', to: 'revoked' }],
       ip: request.ip, requestId: request.requestId, at }).run();
     return { userId: user.id, tenantId: user.tenantId };
-  });
+  }), 'account recovery');
   disconnectUser(recovered.tenantId, recovered.userId);
   return { recovered: true as const };
 }

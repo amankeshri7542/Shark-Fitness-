@@ -4,6 +4,7 @@ import { app } from '../app.js';
 import { db, schema } from '../db/client.js';
 import { id } from '../lib/ids.js';
 import { now } from '../lib/time.js';
+import { signInRequest } from './helpers/mfa.js';
 
 /* ============================================================================
    Phase 13 — Platform administration (PF-PLAT-001…006).
@@ -25,7 +26,7 @@ interface Session {
 }
 
 async function signIn(email: string, tenantSlug = 'shark'): Promise<Session> {
-  const response = await app.request('/v1/auth/password', {
+  const response = await signInRequest( {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'http://localhost:5173' },
     body: JSON.stringify({ tenantSlug, email, password: 'shark1234' }),
@@ -306,6 +307,38 @@ describe('PF-PLAT-004 — support access borrows authority and acquires none', (
 /* ——— Cross-tenant isolation ————————————————————————————— */
 
 describe('PF-PLAT — cross-tenant reads exist only here', () => {
+  it('lists only the chosen gym’s platform and support actions in its detail (S02)', async () => {
+    // A support action recorded in Reef's own log. The detail query once read
+    // `tenant_id = ? and action like 'platform.%' or action like 'support.%'`,
+    // which put every gym's support actions into every gym's detail.
+    const marker = `S02 precedence probe ${id('p')}`;
+    db.insert(schema.auditLog)
+      .values({
+        id: id('aud'),
+        tenantId: REEF,
+        branchId: null,
+        actorId: null,
+        actorName: 'SAMPLE operator',
+        actorRole: 'platform_support',
+        action: 'support.impersonation.started',
+        entityType: 'user',
+        entityId: 'sample',
+        entityLabel: 'SAMPLE',
+        reason: marker,
+        changes: [],
+        at: now(),
+      })
+      .run();
+    const detail = (await (await get(admin, `/v1/platform/tenants/${SHARK}`)).json()) as {
+      tenant: { recentActions: Array<{ reason: string | null }> };
+    };
+    expect(detail.tenant.recentActions.map((action) => action.reason)).not.toContain(marker);
+    const reefDetail = (await (await get(admin, `/v1/platform/tenants/${REEF}`)).json()) as {
+      tenant: { recentActions: Array<{ reason: string | null }> };
+    };
+    expect(reefDetail.tenant.recentActions.map((action) => action.reason)).toContain(marker);
+  });
+
   it('shows the operator both customers', async () => {
     const body = (await (await get(admin, '/v1/platform/tenants')).json()) as { items: Array<{ id: string; displayName: string }> };
     const ids = body.items.map((t) => t.id);

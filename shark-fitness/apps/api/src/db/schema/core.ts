@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /* ============================================================================
    Conventions (Engineering PRD §"Database conventions")
@@ -145,6 +145,13 @@ export const sessions = sqliteTable(
     /** Set while a support agent is acting as this user. Drives the banner. */
     impersonatorId: text('impersonator_id'),
     impersonationExpiresAt: integer('impersonation_expires_at'),
+    /** none | verified | challenge | enrol — see `MfaState` in @shark/contracts. */
+    mfaState: text('mfa_state').notNull().default('none'),
+    /** Last time the person proved their password (sign-in or step-up). */
+    reauthenticatedAt: integer('reauthenticated_at'),
+    /** Last *user* activity, which drives the staff idle timeout. Background
+     *  reads do not move it; `lastSeenAt` above records any use at all. */
+    lastActiveAt: integer('last_active_at'),
   },
   (t) => ({
     byUser: index('sessions_user_idx').on(t.userId),
@@ -345,7 +352,7 @@ export const outboxEvents = sqliteTable(
 export const idempotencyKeys = sqliteTable(
   'idempotency_keys',
   {
-    key: text('key').primaryKey(),
+    key: text('key').notNull(),
     tenantId: text('tenant_id').notNull(),
     route: text('route').notNull(),
     requestHash: text('request_hash').notNull(),
@@ -353,7 +360,13 @@ export const idempotencyKeys = sqliteTable(
     statusCode: integer('status_code').notNull().default(200),
     createdAt: integer('created_at').notNull(),
   },
-  (t) => ({ byCreatedAt: index('idempotency_created_idx').on(t.createdAt) }),
+  (t) => ({
+    // Keyed per gym (ENGINEERING-STANDARDS §1/§2). A global key let one gym's
+    // key collide with another's: a 409 that confirmed the other gym had used
+    // it, and a way to make a retry in that gym fail (S02).
+    pk: primaryKey({ columns: [t.tenantId, t.key] }),
+    byCreatedAt: index('idempotency_created_idx').on(t.createdAt),
+  }),
 );
 
 export const notifications = sqliteTable(

@@ -8,10 +8,13 @@ import { can } from '@shark/domain';
 import { AppError } from '../lib/errors.js';
 import { runtimeConfig } from '../lib/config.js';
 import { id } from '../lib/ids.js';
-import { SESSION_COOKIE } from '../lib/security.js';
-import { resolveSession } from '../services/auth.js';
+import { SESSION_COOKIE, setSessionCookie } from '../lib/security.js';
+import { MEMBER_SESSION_TTL, markActivity, resolveSessionToken } from '../services/auth.js';
 import { log, reportException } from '../lib/observability.js';
+import { recordHttpRequest } from '../lib/metrics.js';
 import type { RequestContext } from '../lib/context.js';
+import { bodyLimitRefusal } from './body-limit.js';
+import { asSystem, bindRequestTenant, runInRequestScope } from '../db/tenant-scope.js';
 
 declare module 'hono' {
   interface ContextVariableMap {
@@ -23,6 +26,15 @@ declare module 'hono' {
 export function ctxOf(c: Context): RequestContext {
   return c.get('ctx');
 }
+
+/**
+ * Opens the request's tenant scope (ADR 0006). It starts unbound: until
+ * something binds the request to a tenant (a session, a door reader's key, a
+ * public site's slug), any query on a tenant-owned table is refused rather than
+ * run across every gym. Must be the first middleware.
+ */
+export const tenantScope: MiddlewareHandler = (c, next) =>
+  runInRequestScope(`${c.req.method} ${c.req.path.slice(0, 120)}`, () => next());
 
 export const requestId: MiddlewareHandler = async (c, next) => {
   const supplied = c.req.header('x-request-id');
@@ -37,9 +49,12 @@ export const logger: MiddlewareHandler = async (c, next) => {
   try {
     await next();
   } finally {
-    const durationMs = Math.round(performance.now() - started);
+    const elapsedMs = performance.now() - started;
+    const durationMs = Math.round(elapsedMs);
     const status = c.res.status;
     const requestContext = c.get('ctx') as RequestContext | undefined;
+    // The route *template*, never the path: ids must not become label values.
+    recordHttpRequest(c.req.method, c.req.routePath || 'unmatched', status, elapsedMs / 1_000);
     log(status >= 500 ? 'error' : durationMs > 400 ? 'warn' : 'info', 'http_request', {
       requestId: c.get('requestId') ?? 'unknown',
       method: c.req.method,
@@ -57,8 +72,12 @@ export const logger: MiddlewareHandler = async (c, next) => {
   }
 };
 
-export const errorHandler = (err: unknown, c: Context): Response => {
+export const errorHandler = (thrown: unknown, c: Context): Response => {
   const requestIdValue = c.get('requestId') ?? 'unknown';
+  // A body over a streamed cap fails whatever reads it, and the reader may
+  // turn that into another error: the JSON validator calls it malformed JSON,
+  // a handler's `c.req.text()` an unknown 500. The cap's 413 is the answer.
+  const err = bodyLimitRefusal(c) ?? thrown;
 
   if (err instanceof AppError) {
     if (err.retryAfterSec !== undefined) c.header('retry-after', String(err.retryAfterSec));
@@ -102,6 +121,13 @@ export const errorHandler = (err: unknown, c: Context): Response => {
   }
 
   const message = err instanceof Error ? err.message : String(err);
+  // A write that named another gym's row (ADR 0006). The database refused it;
+  // to the caller that row does not exist, which is the answer a read gives
+  // too. A service let a foreign id through, so the team still hears of it.
+  if (message.includes('TENANT_MISMATCH')) {
+    reportException(err, { requestId: requestIdValue, route: c.req.routePath || 'unmatched', kind: 'tenant_reference_refused' });
+    return c.json({ error: { code: 'NOT_FOUND', message: 'That record was not found.', requestId: requestIdValue } }, 404);
+  }
   if (message.includes('CAPACITY_EXHAUSTED')) {
     return c.json(
       { error: { code: 'CAPACITY_EXHAUSTED', message: 'That class filled up while you were deciding.', requestId: requestIdValue } },
@@ -133,7 +159,19 @@ export const errorHandler = (err: unknown, c: Context): Response => {
   );
 };
 
-export const authenticate: MiddlewareHandler = async (c, next) => {
+/**
+ * Writes that a person did not cause. They keep a session alive no more than a
+ * background read does, so a console left open on a desk still times out.
+ */
+const BACKGROUND_WRITES = new Set(['/v1/me/realtime-ticket', '/v1/auth/session/activity']);
+
+const SESSION_ENDED_MESSAGE: Record<string, string> = {
+  idle: 'You were signed out after a period of inactivity. Sign in again to continue.',
+  expired: 'Your session has ended. Sign in again.',
+  revoked: 'This session was signed out. Sign in again to continue.',
+};
+
+function sessionFrom(c: Context, allowPartial: boolean): RequestContext {
   const bearer = c.req.header('authorization')?.replace(/^Bearer\s+/i, '');
   if (bearer && runtimeConfig.isProduction && !runtimeConfig.allowBearerAuth) {
     throw new AppError('UNAUTHENTICATED', 'Use the secure browser session to continue.');
@@ -143,9 +181,52 @@ export const authenticate: MiddlewareHandler = async (c, next) => {
   const raw = bearer ?? cookie;
   if (!raw) throw new AppError('UNAUTHENTICATED', 'Sign in to continue.');
 
-  const ctx = resolveSession(raw);
-  if (!ctx) throw new AppError('UNAUTHENTICATED', 'Your session has ended. Sign in again.');
+  const resolution = resolveSessionToken(raw);
+  if (resolution.status === 'ended') {
+    throw new AppError('UNAUTHENTICATED', SESSION_ENDED_MESSAGE[resolution.reason] ?? 'Your session has ended. Sign in again.', {
+      details: { reason: resolution.reason },
+    });
+  }
+  if (resolution.status === 'unknown') throw new AppError('UNAUTHENTICATED', 'Your session has ended. Sign in again.');
+  if (resolution.status === 'partial' && !allowPartial) {
+    throw new AppError(
+      'MFA_REQUIRED',
+      resolution.ctx.mfaState === 'enrol'
+        ? 'Set up two-step sign-in to continue.'
+        : 'Enter the code from your authenticator app to continue.',
+      { details: { state: resolution.ctx.mfaState } },
+    );
+  }
+  const ctx = resolution.ctx;
+  // From here on the request speaks for this session's gym, and only it
+  // (ADR 0006): every query later in the request is compiled for this tenant.
+  bindRequestTenant(ctx.tenantId);
   ctx.authMethod = bearer ? 'bearer' : 'cookie';
+  // Members are on a 30-day *sliding* session: when the server extends it,
+  // the cookie's own lifetime has to move too, or the browser drops it 30
+  // days after sign-in however often the app is used.
+  if (resolution.status === 'active' && resolution.renewedUntil !== undefined && !bearer) {
+    setSessionCookie(c, raw, MEMBER_SESSION_TTL);
+  }
+  if (resolution.status === 'active' && !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !BACKGROUND_WRITES.has(c.req.path)) {
+    markActivity(ctx.sessionId, ctx.lastActiveAt);
+  }
+  return ctx;
+}
+
+/**
+ * Only the MFA routes and sign-out use this: it also accepts a session that
+ * has proved a password but still owes a TOTP code or an enrolment.
+ */
+export const authenticatePartial: MiddlewareHandler = async (c, next) => {
+  const ctx = sessionFrom(c, true);
+  ctx.requestId = c.get('requestId') ?? ctx.requestId;
+  c.set('ctx', ctx);
+  await next();
+};
+
+export const authenticate: MiddlewareHandler = async (c, next) => {
+  const ctx = sessionFrom(c, false);
 
   // The branch switcher, and the only thing that narrows a request.
   //
@@ -170,6 +251,36 @@ export const authenticate: MiddlewareHandler = async (c, next) => {
 
   ctx.requestId = c.get('requestId') ?? ctx.requestId;
   c.set('ctx', ctx);
+  await next();
+};
+
+/** Why a request carrying no live session was refused, held until the
+ *  address limiter after `sessionIfAny` has counted it. Keyed on the
+ *  request's own context. */
+const heldRefusals = new WeakMap<Context, unknown>();
+
+/**
+ * `auth` (authenticate or authenticatePartial), except that a request with no
+ * live session goes on with its refusal held, so the limiters after it can
+ * count it by address while a signed-in request is counted as its person.
+ * End the chain with `requireHeldSession`, which refuses it with the same
+ * error. Resolving first is what keeps session-less junk from a shared
+ * address (gym Wi-Fi) from refusing the signed-in people behind it (S01).
+ */
+export function sessionIfAny(auth: MiddlewareHandler): MiddlewareHandler {
+  return async (c, next) => {
+    try {
+      await auth(c, async () => {});
+    } catch (refusal) {
+      heldRefusals.set(c, refusal);
+    }
+    await next();
+  };
+}
+
+/** Refuses what `sessionIfAny` held, with the same status and reason. */
+export const requireHeldSession: MiddlewareHandler = async (c, next) => {
+  if (heldRefusals.has(c)) throw heldRefusals.get(c);
   await next();
 };
 
@@ -216,7 +327,11 @@ export function platformOnly(permission: 'platform.admin' | 'platform.impersonat
     if (!can(ctx.role, permission)) {
       throw new AppError('FORBIDDEN', 'Your role does not include this action.');
     }
-    await next();
+    // The platform console is the one place allowed to look past a tenant, so
+    // it is the one place that runs as the system (ADR 0006) — and only after
+    // the three refusals above. Writes into a gym re-enter that gym's scope
+    // (services/platform.ts).
+    await asSystem(`platform console (${permission})`, () => next());
   };
 }
 
@@ -238,10 +353,21 @@ interface RateLimitStore {
 }
 
 export interface RateLimitOptions {
-  /** IP for public boundaries; actor/tenant require `authenticate` first. */
-  identity?: 'ip' | 'actor' | 'tenant';
+  /** IP for public boundaries; actor/tenant require `authenticate` first.
+   *  `tenant-if-signed-in` is for public routes that may carry a session: the
+   *  signed-in tenant's budget, or one shared `anonymous` budget. A function
+   *  names the identity itself — the public website keys on the tenant it
+   *  resolved from the URL, which no session carries. */
+  identity?: 'ip' | 'actor' | 'tenant' | 'tenant-if-signed-in' | ((c: Context) => string);
   /** A stable bucket joins paths into one budget and avoids id-based bypasses. */
   bucket?: string;
+  /** Which requests this budget counts, on a route that resolved an optional
+   *  session (`ctx`) before it. `anonymous` lets a request that carries a
+   *  live session through uncounted; `signed-in` lets one without a session
+   *  through. Pair the two so every request is counted by exactly one: then a
+   *  shared address's budget is spent only by requests with no session, and
+   *  junk from gym Wi-Fi cannot refuse a signed-in person behind it. */
+  appliesTo?: 'anonymous' | 'signed-in';
   /** Override only for isolated middleware tests; runtime uses boot config. */
   trustedProxyHops?: number;
 }
@@ -282,13 +408,25 @@ export function clientIp(c: Context, trustedProxyHops = runtimeConfig.trustedPro
   return clientIpFromAddresses(directAddress, c.req.header('x-forwarded-for'), trustedProxyHops);
 }
 
-function identityFor(c: Context, identity: 'ip' | 'actor' | 'tenant', trustedProxyHops: number): string {
+function identityFor(c: Context, identity: NonNullable<RateLimitOptions['identity']>, trustedProxyHops: number): string {
+  if (typeof identity === 'function') return identity(c);
+  if (identity === 'tenant-if-signed-in') {
+    return (c.get('ctx') as RequestContext | undefined)?.tenantId ?? 'anonymous';
+  }
   if (identity === 'actor' || identity === 'tenant') {
     const ctx = c.get('ctx') as RequestContext | undefined;
     if (!ctx) throw new Error('Authenticated rate limiting must run after authentication.');
     return identity === 'tenant' ? ctx.tenantId : `${ctx.tenantId}:${ctx.impersonatorId ?? ctx.userId}`;
   }
   return clientIp(c, trustedProxyHops);
+}
+
+/** Every handler `rateLimit()` has built, so a test can walk a route's
+ *  middleware chain and prove an unauthenticated route is limited. */
+const rateLimiters = new WeakSet<MiddlewareHandler>();
+
+export function isRateLimiter(handler: unknown): boolean {
+  return typeof handler === 'function' && rateLimiters.has(handler as MiddlewareHandler);
 }
 
 export function rateLimit(max: number, windowMs: number, options: RateLimitOptions = {}): MiddlewareHandler {
@@ -301,7 +439,12 @@ export function rateLimit(max: number, windowMs: number, options: RateLimitOptio
   const store: RateLimitStore = { buckets: new Map(), overflow: null, requestsSinceCleanup: 0 };
   rateLimitStores.add(store);
 
-  return async (c: Context, next: Next) => {
+  const limiter: MiddlewareHandler = async (c: Context, next: Next) => {
+    const signedIn = (c.get('ctx') as RequestContext | undefined) !== undefined;
+    if (options.appliesTo && signedIn !== (options.appliesTo === 'signed-in')) {
+      await next();
+      return;
+    }
     const nowMs = Date.now();
     store.requestsSinceCleanup += 1;
     if (store.requestsSinceCleanup >= RATE_LIMIT_CLEANUP_INTERVAL) {
@@ -342,6 +485,8 @@ export function rateLimit(max: number, windowMs: number, options: RateLimitOptio
     }
     await next();
   };
+  rateLimiters.add(limiter);
+  return limiter;
 }
 
 /** Reset/introspection for deterministic integration tests only. */

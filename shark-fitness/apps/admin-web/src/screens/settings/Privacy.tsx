@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BusinessProfile } from '@shark/contracts';
+import { formatDate } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
+import { useBranchTimeZone } from '../../lib/store';
 import {
   Button,
   Chip,
@@ -198,6 +200,7 @@ const STATE_TONE: Record<string, 'good' | 'warn' | 'bad' | 'accent' | 'neutral'>
 
 function RequestQueue({ canManage }: { canManage: boolean }) {
   const queryClient = useQueryClient();
+  const timeZone = useBranchTimeZone();
   const [open, setOpen] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -279,7 +282,7 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
                       </span>
                     ) : null}
                   </TD>
-                  <TD>{new Date(row.submittedAt).toLocaleDateString()}</TD>
+                  <TD>{formatDate(row.submittedAt, timeZone)}</TD>
                   <TD>
                     <Button variant="ghost" onClick={() => setOpen(open === row.id ? null : row.id)}>
                       {open === row.id ? 'Close' : 'Open'}
@@ -348,7 +351,18 @@ function RequestDetailPane({
   });
 
   if (detail.isLoading) return <Skeleton className="h-40" />;
-  if (!detail.data) return null;
+  // A failed read used to render nothing, so "Open" looked like it did nothing.
+  if (detail.error || !detail.data) {
+    return (
+      <div className="border-t border-line">
+        <ErrorState
+          title="This request could not be read"
+          body={detail.error instanceof ApiError ? detail.error.message : 'The server did not answer.'}
+          onRetry={() => void detail.refetch()}
+        />
+      </div>
+    );
+  }
 
   const { request, legalHold, retention, plan, artifact } = detail.data;
 

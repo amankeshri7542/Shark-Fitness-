@@ -1,0 +1,1433 @@
+[
+  {
+    "app": "member",
+    "slug": "sign-in",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/sign-in/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/sign-in/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/sign-in/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > div > div:nth-of-type(1) > div:nth-of-type(2)",
+            "name": "sf-sonar",
+            "duration": 4600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "home",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        },
+        {
+          "selector": "div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(2) > p:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 1 · seat 2 of 24 [ellipsis]",
+          "scroll": "186×17",
+          "client": "145×17"
+        }
+      ],
+      "screenshot": "screens/member/home/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/home/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        },
+        {
+          "selector": "div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(2) > p:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 1 · seat 2 of 24 [ellipsis]",
+          "scroll": "255×18",
+          "client": "204×18"
+        }
+      ],
+      "screenshot": "screens/member/home/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "pass",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div > div > div[aria-label=\"Branch you are checking in at\"] > button:nth-of-type(1) > span",
+          "text": "(home branch)",
+          "scroll": "100×17",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+          "text": "Code changes in",
+          "scroll": "110×22",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/member/pass/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div > div > div[aria-label=\"Branch you are checking in at\"] > button:nth-of-type(1) > span",
+          "text": "(home branch)",
+          "scroll": "100×17",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+          "text": "Code changes in",
+          "scroll": "110×22",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/member/pass/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div > div > div[aria-label=\"Branch you are checking in at\"] > button:nth-of-type(1) > span",
+          "text": "(home branch)",
+          "scroll": "102×18",
+          "client": "1×1"
+        },
+        {
+          "selector": "div > div > div:nth-of-type(3) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+          "text": "Code changes in",
+          "scroll": "142×23",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/member/pass/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "book",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 1 · 8 left [ellipsis]",
+          "scroll": "149×17",
+          "client": "113×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · 13 left [ellipsis]",
+          "scroll": "173×17",
+          "client": "127×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(3) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · 1 left [ellipsis]",
+          "scroll": "166×17",
+          "client": "130×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(4) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Rehan Ahmed · Studio 1 · 6 left [ellipsis]",
+          "scroll": "171×17",
+          "client": "133×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(5) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 2 · 12 left [ellipsis]",
+          "scroll": "156×17",
+          "client": "116×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(6) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Cycle Studio · 2 waiting [ellipsis]",
+          "scroll": "197×17",
+          "client": "113×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(7) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Rehan Ahmed · Studio 1 · 13 left [ellipsis]",
+          "scroll": "177×17",
+          "client": "127×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(8) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · 10 left [ellipsis]",
+          "scroll": "173×17",
+          "client": "134×17"
+        }
+      ],
+      "screenshot": "screens/member/book/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/book/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(1) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 1 · 8 left [ellipsis]",
+          "scroll": "206×18",
+          "client": "172×18"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · 13 left [ellipsis]",
+          "scroll": "234×18",
+          "client": "186×18"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(3) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · 1 left [ellipsis]",
+          "scroll": "226×18",
+          "client": "189×18"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(4) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Rehan Ahmed · Studio 1 · 6 left [ellipsis]",
+          "scroll": "229×18",
+          "client": "192×18"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(5) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Studio 2 · 12 left [ellipsis]",
+          "scroll": "214×18",
+          "client": "175×18"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(6) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Nikhil Rao · Cycle Studio · 2 waiting [ellipsis]",
+          "scroll": "264×18",
+          "client": "172×18"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(7) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Rehan Ahmed · Studio 1 · 13 left [ellipsis]",
+          "scroll": "237×18",
+          "client": "186×18"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(8) > div > div:nth-of-type(2) > div:nth-of-type(2)",
+          "text": "Priya Sharma · Studio 2 · 10 left [ellipsis]",
+          "scroll": "234×18",
+          "client": "189×18"
+        }
+      ],
+      "screenshot": "screens/member/book/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "workout",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/workout/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/workout/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/workout/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "workout-freestyle",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/workout-freestyle/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/workout-freestyle/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/workout-freestyle/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "summary",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/summary/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/summary/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/summary/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": []
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "train",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(2) > div > div:nth-of-type(1)",
+          "text": "Lower · Squat focus [ellipsis]",
+          "scroll": "124×20",
+          "client": "107×20"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(4) > div > div:nth-of-type(1)",
+          "text": "Push · Chest & Shoulders [ellipsis]",
+          "scroll": "160×20",
+          "client": "137×20"
+        }
+      ],
+      "screenshot": "screens/member/train/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/train/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(4) > div > div:nth-of-type(1)",
+          "text": "Push · Chest & Shoulders [ellipsis]",
+          "scroll": "209×21",
+          "client": "207×21"
+        }
+      ],
+      "screenshot": "screens/member/train/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "exercise",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/exercise/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/exercise/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/exercise/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "progress",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/progress/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/progress/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/progress/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "habits",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/habits/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/habits/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/habits/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "challenge",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        },
+        {
+          "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(7) > div:nth-of-type(8) > span:nth-of-type(3)",
+          "text": "Shark #8019 [ellipsis]",
+          "scroll": "73×19",
+          "client": "70×19"
+        }
+      ],
+      "screenshot": "screens/member/challenge/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/challenge/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/challenge/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "pack",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/pack/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/pack/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/pack/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "messages",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        },
+        {
+          "selector": "div > a:nth-of-type(1) > div > div > div:nth-of-type(1) > h3",
+          "text": "Rehan Ahmed [ellipsis]",
+          "scroll": "113×26",
+          "client": "113×21"
+        },
+        {
+          "selector": "div:nth-of-type(2) > div > a:nth-of-type(1) > div > div > p:nth-of-type(2)",
+          "text": "Bench felt easy last week — I have moved sets 3 and 4 to 65 ",
+          "scroll": "202×85",
+          "client": "202×42"
+        },
+        {
+          "selector": "div > a:nth-of-type(2) > div > div > div:nth-of-type(1) > h3",
+          "text": "SUP-1054 · Booked spin class was cancelled twice [ellipsis]",
+          "scroll": "430×26",
+          "client": "126×21"
+        },
+        {
+          "selector": "div > a:nth-of-type(3) > div > div > div:nth-of-type(1) > h3",
+          "text": "Deepa Kumar [ellipsis]",
+          "scroll": "110×26",
+          "client": "110×21"
+        },
+        {
+          "selector": "div:nth-of-type(2) > div > a:nth-of-type(3) > div > div > p:nth-of-type(2)",
+          "text": "Your guest pass for Saturday is on the system. Just bring th",
+          "scroll": "202×63",
+          "client": "202×42"
+        }
+      ],
+      "screenshot": "screens/member/messages/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > a:nth-of-type(1) > div > div > div:nth-of-type(1) > h3",
+          "text": "Rehan Ahmed [ellipsis]",
+          "scroll": "113×26",
+          "client": "113×21"
+        },
+        {
+          "selector": "div > a:nth-of-type(2) > div > div > div:nth-of-type(1) > h3",
+          "text": "SUP-1054 · Booked spin class was cancelled twice [ellipsis]",
+          "scroll": "430×26",
+          "client": "430×21"
+        },
+        {
+          "selector": "div > a:nth-of-type(3) > div > div > div:nth-of-type(1) > h3",
+          "text": "Deepa Kumar [ellipsis]",
+          "scroll": "110×26",
+          "client": "110×21"
+        }
+      ],
+      "screenshot": "screens/member/messages/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        },
+        {
+          "selector": "div:nth-of-type(2) > div > a:nth-of-type(1) > div > div > p:nth-of-type(2)",
+          "text": "Bench felt easy last week — I have moved sets 3 and 4 to 65 ",
+          "scroll": "272×78",
+          "client": "272×39"
+        },
+        {
+          "selector": "div > a:nth-of-type(2) > div > div > div:nth-of-type(1) > h3",
+          "text": "SUP-1054 · Booked spin class was cancelled twice [ellipsis]",
+          "scroll": "592×33",
+          "client": "198×33"
+        },
+        {
+          "selector": "div:nth-of-type(2) > div > a:nth-of-type(3) > div > div > p:nth-of-type(2)",
+          "text": "Your guest pass for Saturday is on the system. Just bring th",
+          "scroll": "272×59",
+          "client": "272×39"
+        }
+      ],
+      "screenshot": "screens/member/messages/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "message-new",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/message-new/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/message-new/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/message-new/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "conversation",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        },
+        {
+          "selector": "div > main > div:nth-of-type(2) > div:nth-of-type(1) > div > h1",
+          "text": "Rehan Ahmed [ellipsis]",
+          "scroll": "288×26",
+          "client": "288×21"
+        },
+        {
+          "selector": "main > div:nth-of-type(2) > div:nth-of-type(3) > div > label:nth-of-type(2) > span",
+          "text": "Message",
+          "scroll": "61×22",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/member/conversation/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > main > div:nth-of-type(2) > div:nth-of-type(1) > div > h1",
+          "text": "Rehan Ahmed [ellipsis]",
+          "scroll": "688×26",
+          "client": "688×21"
+        },
+        {
+          "selector": "main > div:nth-of-type(2) > div:nth-of-type(3) > div > label:nth-of-type(2) > span",
+          "text": "Message",
+          "scroll": "61×22",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/member/conversation/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        },
+        {
+          "selector": "main > div:nth-of-type(2) > div:nth-of-type(3) > div > label:nth-of-type(2) > span",
+          "text": "Message",
+          "scroll": "74×23",
+          "client": "1×1"
+        }
+      ],
+      "screenshot": "screens/member/conversation/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "help",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/help/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/help/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/help/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "library",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/library/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/library/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/library/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "profile",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        },
+        {
+          "selector": "main > div:nth-of-type(2) > div > div:nth-of-type(1) > div > p",
+          "text": "aman@sharkfitness.in [ellipsis]",
+          "scroll": "122×17",
+          "client": "113×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > div > div > p:nth-of-type(1)",
+          "text": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 [ellipsis]",
+          "scroll": "696×19",
+          "client": "147×19"
+        }
+      ],
+      "screenshot": "screens/member/profile/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > div > div > p:nth-of-type(1)",
+          "text": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 [ellipsis]",
+          "scroll": "696×19",
+          "client": "547×19"
+        }
+      ],
+      "screenshot": "screens/member/profile/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        },
+        {
+          "selector": "div > div:nth-of-type(6) > div:nth-of-type(2) > div > div > p:nth-of-type(1)",
+          "text": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 [ellipsis]",
+          "scroll": "897×20",
+          "client": "215×20"
+        }
+      ],
+      "screenshot": "screens/member/profile/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "notifications",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/notifications/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/notifications/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/notifications/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  },
+  {
+    "app": "member",
+    "slug": "billing",
+    "errors": [],
+    "reflow320": {
+      "pageScrollWidth": 320,
+      "viewportWidth": 320,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "132×16",
+          "client": "36×16"
+        }
+      ],
+      "screenshot": "screens/member/billing/reflow-320.png"
+    },
+    "zoom200": {
+      "pageScrollWidth": 720,
+      "viewportWidth": 720,
+      "offenders": [],
+      "clipped": [],
+      "screenshot": "screens/member/billing/zoom-200.png"
+    },
+    "textSpacing": {
+      "pageScrollWidth": 390,
+      "viewportWidth": 390,
+      "offenders": [],
+      "clipped": [
+        {
+          "selector": "div#root > div > header > div > span:nth-of-type(3)",
+          "text": "Koramangala Depot [ellipsis]",
+          "scroll": "130×17",
+          "client": "99×17"
+        }
+      ],
+      "screenshot": "screens/member/billing/text-spacing.png"
+    },
+    "motion": {
+      "normal": {
+        "running": [
+          {
+            "selector": "div#root > div > header > div > span:nth-of-type(4) > span",
+            "name": "sf-breath",
+            "duration": 2600,
+            "iterations": "infinite",
+            "kind": "CSSAnimation"
+          }
+        ]
+      },
+      "reduced": {
+        "running": []
+      },
+      "memberPreference": {
+        "running": []
+      }
+    }
+  }
+]

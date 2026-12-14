@@ -11,6 +11,7 @@ import {
   rateLimitBucketCountForTest,
   resetRateLimitsForTest,
 } from '../middleware/index.js';
+import { signInRequest } from './helpers/mfa.js';
 
 interface Session {
   cookie: string;
@@ -18,7 +19,7 @@ interface Session {
 }
 
 async function signIn(email: string, tenantSlug = 'shark'): Promise<Session> {
-  const response = await app.request('/v1/auth/password', {
+  const response = await signInRequest( {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -62,7 +63,7 @@ describe('HTTP rate limiting', () => {
     expect(clientIpFromAddresses('198.51.100.20', '203.0.113.9', 2)).toBe('198.51.100.20');
   });
 
-  it('limits invalid protected-route tokens before session resolution and ignores spoofed forwarding headers', async () => {
+  it('limits invalid protected-route tokens per address (no live session spends the address budget) and ignores spoofed forwarding headers', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     try {
       for (let attempt = 0; attempt < PROTECTED_API_IP_MAX; attempt += 1) {

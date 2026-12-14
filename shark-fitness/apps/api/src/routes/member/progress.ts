@@ -16,6 +16,7 @@ import { ctxOf } from '../../middleware/index.js';
 import { audit } from '../../lib/audit.js';
 import { id } from '../../lib/ids.js';
 import { invalid, notFound } from '../../lib/errors.js';
+import { requireVisibleExercise } from '../../lib/tenant-refs.js';
 import {
   DAY,
   HOUR,
@@ -507,7 +508,7 @@ progressRoutes.get('/recovery', (c) => {
       side: MUSCLE_SIDE[muscle],
       recoveredPct: pct,
       lastWorkedAt: new Date(lastAt).toISOString(),
-      lastWorkedLabel: relativeTime(lastAt, at),
+      lastWorkedLabel: relativeTime(lastAt, at, scope.tz),
       setsLast7d,
       note: recoveryNote(muscle, pct, setsLast7d),
     };
@@ -720,7 +721,7 @@ progressRoutes.get('/records', (c) => {
       delta,
       improved,
       achievedAt: new Date(r.achievedAt).toISOString(),
-      achievedLabel: relativeTime(r.achievedAt),
+      achievedLabel: relativeTime(r.achievedAt, now(), scope.tz),
       isNew: r.achievedAt >= now() - 30 * DAY,
       shared: r.shared,
     };
@@ -1081,6 +1082,7 @@ progressRoutes.post('/goals', validate('json', GoalInput), (c) => {
   const goalId = id('gol');
   const at = now();
 
+  requireVisibleExercise(ctx.tenantId, body.refExerciseId, 'That exercise');
   db.insert(schema.goals)
     .values({
       id: goalId,

@@ -1,6 +1,6 @@
 import { reconcileMembershipDates } from '../../services/membership-dates.js';
 import { Hono } from 'hono';
-import { and, desc, eq, gte, inArray, isNull, like, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, exists, gte, inArray, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { channels } from '@shark/contracts';
@@ -8,6 +8,7 @@ import { applyFreeze, canTransition, formatMoney, levelFor } from '@shark/domain
 import { db, schema, transact } from '../../db/client.js';
 import { ctxOf, rateLimit } from '../../middleware/index.js';
 import { branchScope, requireAssignedMember, requirePermission } from '../../lib/context.js';
+import { requireFreshAuth } from '../../lib/step-up.js';
 import { audit } from '../../lib/audit.js';
 import { emit } from '../../lib/events.js';
 import { conflict, notFound, precondition } from '../../lib/errors.js';
@@ -22,8 +23,9 @@ import {
   exportMembersCsv,
 } from '../../services/member-bulk.js';
 import { loadMemberInScope } from '../../services/members.js';
-import { branchTimeZone } from '../../lib/branch-time.js';
+import { branchTimeZone, branchTimeZones } from '../../lib/branch-time.js';
 import { readCreditAccount } from '../../services/credit-account.js';
+import { emitIntegrationEvent } from '../../services/integration-events.js';
 
 export const membersRoutes = new Hono();
 
@@ -71,6 +73,8 @@ membersRoutes.get(
 
   const timeZone = branchTimeZone(ctx.tenantId, ctx.activeBranchId);
   const today = isoDate(now(), timeZone);
+  // Each row's last visit is dated in its member's home branch zone (looked up once per branch).
+  const homeZone = branchTimeZones(ctx.tenantId);
   if (q.joined === 'this_month') {
     const monthStart = `${today.slice(0, 7)}-01`;
     const nextMonth = new Date(`${monthStart}T00:00:00Z`);
@@ -79,15 +83,25 @@ membersRoutes.get(
   }
   if (q.expiring) {
     const through = addDays(today, q.expiring);
-    filters.push(sql`exists (
-      select 1 from ${schema.memberships} drill_membership
-      where drill_membership.member_id = ${schema.members.id}
-        and drill_membership.tenant_id = ${ctx.tenantId}
-        and drill_membership.state = 'active'
-        and drill_membership.auto_renew = 0
-        and drill_membership.ends_on >= ${today}
-        and drill_membership.ends_on <= ${through}
-    )`);
+    // A query-builder sub-query, so the tenant scope compiles into it too
+    // (a table written inside raw SQL is refused in a tenant scope, ADR 0006).
+    filters.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(schema.memberships)
+          .where(
+            and(
+              eq(schema.memberships.memberId, schema.members.id),
+              eq(schema.memberships.tenantId, ctx.tenantId),
+              eq(schema.memberships.state, 'active'),
+              eq(schema.memberships.autoRenew, false),
+              gte(schema.memberships.endsOn, today),
+              lte(schema.memberships.endsOn, through),
+            ),
+          ),
+      ),
+    );
   }
 
   if (q.q) {
@@ -213,7 +227,8 @@ membersRoutes.get(
         branchName: branchNames.get(m.homeBranchId) ?? '',
         trainerName: m.trainerId ? (trainerNames.get(m.trainerId) ?? null) : null,
         joinedOn: m.joinedOn,
-        lastVisitLabel: m.lastVisitAt ? relativeTime(m.lastVisitAt) : 'Never',
+        // The member's home branch zone, as the profile dates it: one visit, one date on both screens.
+        lastVisitLabel: m.lastVisitAt ? relativeTime(m.lastVisitAt, now(), homeZone(m.homeBranchId)) : 'Never',
         daysSinceVisit,
         membershipState: membership?.state ?? null,
         productName: membership?.productName ?? null,
@@ -284,6 +299,7 @@ membersRoutes.post('/bulk/export', validate('json', z.object({ memberIds: Member
   // The desk exports the people it manages (member.edit); finance exports
   // for reporting (report.export). Trainers have neither.
   if (!ctx.permissions.includes('member.edit')) requirePermission(ctx, 'report.export');
+  requireFreshAuth(ctx, 'member.export');
   const { filename, csv } = exportMembersCsv(ctx, c.req.valid('json').memberIds);
   return c.body(csv, 200, {
     'content-type': 'text/csv; charset=utf-8',
@@ -311,6 +327,9 @@ membersRoutes.get('/:memberId', (c) => {
   let member = loadMemberInScope(ctx, memberId);
   requireAssignedMember(ctx, member.trainerId);
   if (reconcileMembershipDates(memberId)) member = loadMemberInScope(ctx, memberId);
+  // Past a week the relative labels below are dates, in the member's branch zone.
+  const tz = branchTimeZone(ctx.tenantId, member.homeBranchId);
+  const at = now();
 
   const canSeeBalances = ctx.permissions.includes('billing.view');
   const canSeeStaffNotes = ctx.permissions.includes('member.notes.private');
@@ -426,7 +445,8 @@ membersRoutes.get('/:memberId', (c) => {
       emergencyContact: member.emergencyContact,
       lifecycle: member.lifecycle,
       joinedOn: member.joinedOn,
-      lastVisitLabel: member.lastVisitAt ? relativeTime(member.lastVisitAt) : 'Never',
+      lastVisitLabel: member.lastVisitAt ? relativeTime(member.lastVisitAt, at, tz) : 'Never',
+      homeBranchId: member.homeBranchId,
       branchName: branch?.name ?? '',
       trainerId: member.trainerId,
       trainerName: trainer?.name ?? null,
@@ -466,7 +486,7 @@ membersRoutes.get('/:memberId', (c) => {
       actorName: h.actorName,
       source: h.source,
       at: new Date(h.effectiveAt).toISOString(),
-      relativeTime: relativeTime(h.effectiveAt),
+      relativeTime: relativeTime(h.effectiveAt, at, tz),
     })),
     billing: canSeeBalances
       ? {
@@ -488,7 +508,7 @@ membersRoutes.get('/:memberId', (c) => {
     visits: visits.map((v) => ({
       id: v.id,
       at: new Date(v.enteredAt).toISOString(),
-      relativeTime: relativeTime(v.enteredAt),
+      relativeTime: relativeTime(v.enteredAt, at, tz),
       granted: v.decision === 'granted',
       decision: v.decision,
       minutes: v.exitedAt ? Math.round((v.exitedAt - v.enteredAt) / 60_000) : null,
@@ -499,7 +519,7 @@ membersRoutes.get('/:memberId', (c) => {
       id: w.id,
       title: w.title,
       at: new Date(w.startedAt).toISOString(),
-      relativeTime: relativeTime(w.startedAt),
+      relativeTime: relativeTime(w.startedAt, at, tz),
       volumeKg: Math.round(w.volumeKg),
       sets: w.totalSets,
       minutes: Math.round(w.durationSec / 60),
@@ -509,7 +529,7 @@ membersRoutes.get('/:memberId', (c) => {
       name: b.name,
       state: b.state,
       at: new Date(b.startsAt).toISOString(),
-      relativeTime: relativeTime(b.startsAt),
+      relativeTime: relativeTime(b.startsAt, at, tz),
     })),
     audit: auditTrail.map((a) => ({
       id: a.id,
@@ -517,7 +537,7 @@ membersRoutes.get('/:memberId', (c) => {
       actorName: a.actorName,
       reason: a.reason,
       changes: a.changes,
-      relativeTime: relativeTime(a.at),
+      relativeTime: relativeTime(a.at, at, tz),
     })),
   });
 });
@@ -787,6 +807,11 @@ membersRoutes.post('/:memberId/cancel', validate('json', CancelBody), (c) => {
       reason,
       before: { state: membership.state, autoRenew: membership.autoRenew },
       after: { state: target, cancelEffectiveOn: effectiveOn },
+    });
+    emitIntegrationEvent({
+      tenantId: ctx.tenantId,
+      type: 'membership.cancelled',
+      data: { membershipId: membership.id, memberId, immediate, state: target, effectiveOn },
     });
   });
 

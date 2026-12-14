@@ -9,7 +9,7 @@
     "pnpm": "10.28.0"
   },
   "scripts": {
-    "dev": "concurrently -n api,member,admin -c cyan,magenta,yellow \"pnpm -F @shark/api dev\" \"pnpm -F @shark/member-pwa dev\" \"pnpm -F @shark/admin-web dev\"",
+    "dev": "concurrently -n api,member,admin,website -c cyan,magenta,yellow,green \"pnpm -F @shark/api dev\" \"pnpm -F @shark/member-pwa dev\" \"pnpm -F @shark/admin-web dev\" \"pnpm -F @shark/website dev\"",
     "db:migrate": "pnpm -F @shark/api migrate",
     "db:seed": "pnpm -F @shark/api seed",
     "db:reset": "pnpm -F @shark/api reset",
@@ -20,14 +20,23 @@
     "perf:baseline": "node scripts/performance-baseline.mjs",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && pnpm test:lint-rules && pnpm test:scripts",
     "lint": "eslint . --max-warnings=0",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "verify": "bash scripts/verify-ci.sh",
+    "e2e": "pnpm -F @shark/e2e e2e",
+    "e2e:ui": "pnpm -F @shark/e2e e2e:ui",
+    "test:lint-rules": "node --test \"eslint-rules/*.test.mjs\"",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "i18n:check": "pnpm --fail-if-no-match -F @shark/i18n test && pnpm --fail-if-no-match -F @shark/member-pwa exec vitest run src/i18n src/lib/__tests__/i18n.test.tsx && pnpm --fail-if-no-match -F @shark/admin-web exec vitest run src/i18n && pnpm test:lint-rules",
+    "screens:untested": "node scripts/untested-screens.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "astro-eslint-parser": "3.2.0",
     "concurrently": "9.1.2",
     "eslint": "10.8.1",
+    "eslint-plugin-astro": "3.2.1",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.11.0",
     "typescript": "5.7.3",

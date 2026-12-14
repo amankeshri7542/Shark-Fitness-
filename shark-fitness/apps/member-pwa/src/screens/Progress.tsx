@@ -1,10 +1,13 @@
+import { PhotosSection } from './progress/PhotosSection';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { useCopy } from '../lib/store';
+import { useUnits, type Units } from '../lib/preferences';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
   Bar,
+  Button,
   Chip,
   Display,
   EmptyState,
@@ -45,7 +48,15 @@ interface ProgressPayload {
   bodyComposition: {
     takenOn: string;
     comparedWith: string | null;
-    items: Array<{ label: string; value: string; unit: string | null; delta: string | null; improving: boolean | null }>;
+    // Numbers from the API (routes/member/progress.ts); load is in kg.
+    items: Array<{
+      label: string;
+      value: number | string | null;
+      unit: string | null;
+      delta: number | string | null;
+      improving?: boolean | null;
+      lowerIsBetter?: boolean;
+    }>;
   } | null;
   goals: Array<{
     id: string;
@@ -67,7 +78,8 @@ interface Records {
 }
 
 export default function ProgressScreen() {
-  const copy = useCopy();
+  const copy = useCopy('progress');
+  const units = useUnits();
   const [region, setRegion] = useState<string>('chest');
 
   const progress = useQuery({
@@ -95,6 +107,7 @@ export default function ProgressScreen() {
             title="Could not load your progress"
             body="Your logged sessions are safe on this phone and on the server."
             onRetry={() => void progress.refetch()}
+            requestId={progress.error instanceof ApiError ? progress.error.requestId : undefined}
           />
         </Stack>
       </ScreenBody>
@@ -109,8 +122,8 @@ export default function ProgressScreen() {
   return (
     <ScreenBody>
       <Surface>
-        <Stack>
-          <div>
+        <Stack className="md:grid md:grid-cols-2 md:items-start md:gap-4">
+          <div className="md:col-span-2">
             <Eyebrow>Depth chart · {d.rangeWeeks} weeks</Eyebrow>
             <Display size="lg" className="mt-1.5">
               {copy('progressTitle')}
@@ -125,7 +138,7 @@ export default function ProgressScreen() {
           ) : (
             <>
               {/* Tonnage trend */}
-              <Panel className="p-3.5">
+              <Panel className="p-3.5 md:col-span-2">
                 <div className="flex h-[120px] items-end gap-1.5">
                   {d.weeklyTonnage.map((week, i) => {
                     const recent = i >= d.weeklyTonnage.length - 2;
@@ -134,7 +147,7 @@ export default function ProgressScreen() {
                         <div
                           className={cx('w-full', recent ? 'bg-sonar' : 'bg-[rgba(120,190,215,.35)]')}
                           style={{ height: `${Math.max(2, (week.value / peakTonnage) * 100)}%` }}
-                          title={`${week.label}: ${Math.round(week.value).toLocaleString('en-IN')} kg`}
+                          title={`${week.label}: ${units.format(week.value, 0)}`}
                         />
                         <span className="text-center text-[8px] tracking-[0.04em] text-foam-25">{week.label}</span>
                       </div>
@@ -187,6 +200,16 @@ export default function ProgressScreen() {
                             Last worked {selected.lastWorkedLabel}
                           </p>
                         </Panel>
+                      ) : recovery.isLoading ? (
+                        <Skeleton className="h-24 w-full" />
+                      ) : recovery.error ? (
+                        // A failed estimate is not "nothing logged".
+                        <div className="flex flex-col items-start gap-2">
+                          <p className="text-[12px] text-foam-65">Could not load the recovery estimate.</p>
+                          <Button variant="outline" size="sm" onClick={() => void recovery.refetch()}>
+                            Try again
+                          </Button>
+                        </div>
                       ) : (
                         <p className="text-[12px] text-foam-45">No sets logged yet.</p>
                       )}
@@ -201,7 +224,17 @@ export default function ProgressScreen() {
               {/* Personal records */}
               <div>
                 <SectionRule>{copy('prTitle')}</SectionRule>
-                {records.data && records.data.items.length > 0 ? (
+                {records.isLoading ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : records.error ? (
+                  // A failed load is not "no records yet".
+                  <ErrorState
+                    title="Could not load your records"
+                    body="Your records are safe on the server. Try again in a moment."
+                    onRetry={() => void records.refetch()}
+                    requestId={records.error instanceof ApiError ? records.error.requestId : undefined}
+                  />
+                ) : records.data && records.data.items.length > 0 ? (
                   <div className="flex flex-col gap-2">
                     {records.data.items.slice(0, 6).map((pr) => (
                       <div
@@ -211,9 +244,9 @@ export default function ProgressScreen() {
                         <span className="min-w-0 flex-1 truncate font-utility text-[14px] font-semibold">
                           {pr.exerciseName}
                         </span>
-                        <span className="font-display text-[17px] tabular-nums">{pr.display}</span>
+                        <span className="font-display text-[17px] tabular-nums">{units.text(pr.display)}</span>
                         {pr.delta ? (
-                          <span className="w-12 text-right text-[11px] text-sonar">{pr.delta}</span>
+                          <span className="w-14 text-right text-[11px] text-sonar">{units.text(pr.delta)}</span>
                         ) : null}
                       </div>
                     ))}
@@ -274,26 +307,32 @@ export default function ProgressScreen() {
                       <SeamCell key={item.label}>
                         <Label>{item.label}</Label>
                         <div className="mt-1.5">
-                          <Metric value={item.value} unit={item.unit ?? undefined} size="md" />
+                          <Metric
+                            value={item.value === null ? '—' : item.unit === 'kg' ? units.value(Number(item.value)) : item.value}
+                            unit={(item.unit === 'kg' ? units.unit : item.unit) ?? undefined}
+                            size="md"
+                          />
                         </div>
-                        {item.delta ? (
+                        {item.delta !== null && Number(item.delta) !== 0 ? (
                           <p
                             className={cx(
                               'mt-1 text-[11px]',
-                              item.improving === null ? 'text-foam-45' : item.improving ? 'text-kelp' : 'text-flare',
+                              (item.improving ?? null) === null ? 'text-foam-45' : item.improving ? 'text-kelp' : 'text-flare',
                             )}
                           >
-                            {item.delta}
+                            {signedDelta(item.delta, item.unit, units)}
                           </p>
                         ) : null}
                       </SeamCell>
                     ))}
                   </Seam>
                   <p className="mt-2 text-[11px] leading-relaxed text-foam-45">
-                    Photos and trainer-only fields stay private until you share them.
+                    Trainer-only fields stay private. Photos are below, private unless you share them.
                   </p>
                 </div>
               ) : null}
+
+              <PhotosSection />
 
               {/* Goals */}
               <div>
@@ -313,9 +352,9 @@ export default function ProgressScreen() {
                           <Chip tone={goal.onTrack ? 'good' : 'warn'}>{goal.onTrack ? 'On track' : 'Behind'}</Chip>
                         </div>
                         <div className="mt-2 flex items-baseline gap-1.5">
-                          <Metric value={goal.current} size="sm" />
+                          <Metric value={goal.unit === 'kg' ? units.value(goal.current) : goal.current} size="sm" />
                           <span className="text-[11px] text-foam-45">
-                            of {goal.target} {goal.unit} · by {goal.targetDate}
+                            of {goal.unit === 'kg' ? units.format(goal.target) : `${goal.target} ${goal.unit}`} · by {goal.targetDate}
                           </span>
                         </div>
                         <Bar className="mt-2" value={goal.progressPct} tone={goal.onTrack ? 'accent' : 'warn'} />
@@ -328,7 +367,7 @@ export default function ProgressScreen() {
                 )}
               </div>
 
-              <p className="text-[11px] leading-relaxed text-foam-35">{d.estimateNote}</p>
+              <p className="text-[11px] leading-relaxed text-foam-35 md:col-span-2">{d.estimateNote}</p>
             </>
           )}
         </Stack>
@@ -431,4 +470,13 @@ function ProgressSkeleton() {
       </Stack>
     </ScreenBody>
   );
+}
+
+/** "+1.2 kg" / "−2.6 lb" / "−0.5 %" from a numeric (or already formatted) delta. */
+function signedDelta(delta: number | string | null, unit: string | null, units: Units): string {
+  if (delta === null) return '';
+  if (typeof delta === 'string') return unit === 'kg' ? units.text(delta) : delta;
+  const sign = delta > 0 ? '+' : '−';
+  const magnitude = Math.abs(delta);
+  return unit === 'kg' ? `${sign}${units.format(magnitude)}` : `${sign}${magnitude}${unit ? ` ${unit}` : ''}`;
 }

@@ -1,6 +1,7 @@
 import { desc, isNull, sql } from 'drizzle-orm';
 import type { EventTopic } from '@shark/contracts';
 import { db, schema } from '../db/client.js';
+import { asSystem } from '../db/tenant-scope.js';
 import { id } from './ids.js';
 import { reportException } from './observability.js';
 import { DAY, now } from './time.js';
@@ -39,10 +40,16 @@ export function subscribe(listener: Listener): () => void {
 let seqCounter: number | null = null;
 
 function nextSeq(): number {
-  const row = db
-    .select({ max: sql<number>`coalesce(max(${schema.outboxEvents.seq}), 0)` })
-    .from(schema.outboxEvents)
-    .get();
+  // `seq` is one sequence for every gym (the replay cursor and the unique
+  // index are global), so its high-water mark is read across tenants. Inside a
+  // tenant scope the max would be this gym's only, and the next event would
+  // collide with another gym's (ADR 0006). The row carries no tenant data out.
+  const row = asSystem('outbox: global event sequence', () =>
+    db
+      .select({ max: sql<number>`coalesce(max(${schema.outboxEvents.seq}), 0)` })
+      .from(schema.outboxEvents)
+      .get(),
+  );
   seqCounter = Math.max(seqCounter ?? 0, row?.max ?? 0) + 1;
   return seqCounter;
 }

@@ -1,3 +1,22 @@
+<current_state updated="8 Dec 2026, phase S01">
+This file's sections below describe the first build (mid-2026) and are kept for history; counts in them are stale.
+For the product as it is now, read:
+- `docs/platform/PRD-v3.md` (spec of record), `docs/platform/GAP-ANALYSIS.md` (what exists, verified against the code,
+  with evidence paths), `docs/platform/ENGINEERING-STANDARDS.md` (binding checklist), `docs/platform/PHASE-PLAN.md`.
+- `docs/adr/README.md` (decision records), `docs/KNOWN-ISSUES.md` (open defects with owning phase),
+  `docs/phases/<phase>/PHASE-NOTES.md` (what each v2 phase built and how it was verified).
+- Gates: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm e2e` (Playwright needs
+  `pnpm -F @shark/e2e exec playwright install chromium` once per machine). CI runs the same in `.github/workflows/ci.yml`.
+- Strings: add copy to `apps/<app>/src/i18n/en.ts` and render with `useT()` (docs/adr/0005-i18n-foundation.md).
+  Money, numbers and dates: `@shark/domain/format` only.
+- Demo accounts below are SAMPLE logins on SAMPLE data (seeded gym "Shark Fitness", second tenant "Reef Athletic").
+- Tenant isolation (S02, `docs/adr/0006-tenant-scope-on-sqlite.md`): the database stays SQLite (Aman, 8 Dec). Every
+  Drizzle query is compiled for the request's tenant and fails closed without one; bypass only with a named
+  `asSystem(reason, …)` in a file listed in `eslint.config.js` `TENANT_SCOPE_BOUNDARY`. Database triggers refuse rows
+  that point at another gym's row. A new table or `*_id` column must be classified in
+  `apps/api/src/db/tenant-references.ts` and get a guard migration (`pnpm -F @shark/api db:tenant-guards`).
+</current_state>
+
 <mission>
 Build the Shark Fitness gym management SaaS — a member mobile app and admin dashboard — from four PRD documents and a v2 design prototype. The PRDs mandate Expo/React Native for the member app, but the user chose React + Vite PWA (mobile-first) because Expo cannot render in this environment. The design direction is fixed by the v2 prototype ("Sonar": near-black hull, blue-tinted hairlines, one cyan accent, Anton display type, zero radius, zero shadow). The goal is a complete, functional application with all features from the PRDs, built on a monorepo with a Hono/SQLite API, shared contracts/domain packages, and two frontends.
 </mission>

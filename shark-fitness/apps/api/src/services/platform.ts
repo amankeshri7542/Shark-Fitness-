@@ -23,6 +23,7 @@ import {
   suspensionNotice,
 } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
+import { asSystem, withTenant } from '../db/tenant-scope.js';
 import { audit } from '../lib/audit.js';
 import { conflict, forbidden, notFound, precondition } from '../lib/errors.js';
 import { now } from '../lib/time.js';
@@ -220,7 +221,7 @@ export function tenantDetail(_ctx: RequestContext, tenantId: string): TenantDeta
     recentActions: db
       .select({ at: schema.auditLog.at, actorName: schema.auditLog.actorName, action: schema.auditLog.action, reason: schema.auditLog.reason })
       .from(schema.auditLog)
-      .where(and(eq(schema.auditLog.tenantId, tenantId), sql`${schema.auditLog.action} like 'platform.%' or ${schema.auditLog.action} like 'support.%'`))
+      .where(and(eq(schema.auditLog.tenantId, tenantId), sql`(${schema.auditLog.action} like 'platform.%' or ${schema.auditLog.action} like 'support.%')`))
       .orderBy(desc(schema.auditLog.at))
       .limit(20)
       .all()
@@ -380,7 +381,8 @@ export function startImpersonation(
   });
   if (!outcome.ok) throw forbidden(outcome.message);
 
-  const created = createSession(target.id, target.tenantId, ip, userAgent, ctx.userId);
+  // The support session belongs to the gym, so it is written in the gym's scope.
+  const created = withTenant(target.tenantId, () => createSession(target.id, target.tenantId, ip, userAgent, ctx.userId), 'impersonation session');
   const expiresAt = now() + IMPERSONATION_MINUTES * 60_000;
 
   // Into the gym's own audit log, under the operator's name, with the stated
@@ -420,14 +422,14 @@ export function startImpersonation(
 export function endImpersonation(ctx: RequestContext): { ok: true } {
   if (!ctx.impersonatorId) throw precondition('This is not a support session.');
 
-  const operator = db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, ctx.impersonatorId)).get();
+  const operator = operatorName(ctx.impersonatorId);
 
   auditIntoTenant(ctx, ctx.tenantId, {
     action: 'support.impersonation.ended',
     entityType: 'user',
     entityId: ctx.userId,
     entityLabel: ctx.name,
-    after: { operator: operator?.name ?? ctx.impersonatorId, operatorId: ctx.impersonatorId },
+    after: { operator: operator ?? ctx.impersonatorId, operatorId: ctx.impersonatorId },
   });
 
   revokeSession(ctx.sessionId);
@@ -438,18 +440,31 @@ export function endImpersonation(ctx: RequestContext): { ok: true } {
 export function impersonationBanner(ctx: RequestContext) {
   if (!ctx.impersonatorId) return null;
   const session = db.select().from(schema.sessions).where(eq(schema.sessions.id, ctx.sessionId)).get();
-  const operator = db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, ctx.impersonatorId)).get();
+  const operator = operatorName(ctx.impersonatorId);
   const tenant = db.select({ displayName: schema.tenants.displayName }).from(schema.tenants).where(eq(schema.tenants.id, ctx.tenantId)).get();
   const expiresAt = session?.impersonationExpiresAt ?? null;
 
   return {
     active: true as const,
-    operatorName: operator?.name ?? 'Platform support',
+    operatorName: operator ?? 'Platform support',
     tenantName: tenant?.displayName ?? '',
     userName: ctx.name,
     minutesRemaining: impersonationRemaining(expiresAt, now()),
     expiresAt: expiresAt ? iso(expiresAt) : iso(now()),
   };
+}
+
+/**
+ * The operator behind a support session lives in the platform's own tenant,
+ * which the impersonated (gym-scoped) session cannot see. Their display name
+ * is the one fact the gym is owed about them, read by id and nothing else.
+ */
+function operatorName(operatorId: string): string | null {
+  return (
+    asSystem('support session: operator name from the platform tenant', () =>
+      db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, operatorId)).get(),
+    )?.name ?? null
+  );
 }
 
 /* ——— Audit ————————————————————————————————————————————— */
@@ -466,5 +481,5 @@ function auditIntoTenant(
   tenantId: string,
   input: Parameters<typeof audit>[1],
 ): void {
-  audit({ ...ctx, tenantId, activeBranchId: null }, input);
+  withTenant(tenantId, () => audit({ ...ctx, tenantId, activeBranchId: null }, input), 'platform audit into gym');
 }

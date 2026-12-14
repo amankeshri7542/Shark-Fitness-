@@ -3,6 +3,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { channels, type EventTopic } from '@shark/contracts';
 import { can, type Permission } from '@shark/domain';
 import { replay, subscribe, type OutboxEvent } from '../lib/events.js';
+import { withTenant } from '../db/tenant-scope.js';
 import { log } from '../lib/observability.js';
 import { consumeRealtimeTicket } from '../lib/realtime-ticket.js';
 import { resolveSessionById } from '../services/auth.js';
@@ -41,6 +42,7 @@ const STAFF_TOPICS: Partial<Record<EventTopic, Permission>> = {
   'session.updated': 'schedule.view',
   'session.cancelled': 'schedule.view',
   'lead.stage_changed': 'lead.view',
+  'lead.captured': 'lead.view',
   'pos.sale_completed': 'inventory.view',
   'pos.return_completed': 'inventory.view',
   'pos.order_voided': 'inventory.view',
@@ -115,7 +117,11 @@ export function attachRealtime(server: Server): void {
           if (!client.allowed.has(channel)) continue;
           client.subscribed.add(channel);
           if (typeof msg.since === 'number') {
-            for (const event of replay(channel, msg.since)) send(client, event);
+            // A socket is not an HTTP request, so it binds its own scope:
+            // the replay reads only this session's gym (ADR 0006).
+            const since = msg.since;
+            const events = withTenant(client.ctx.tenantId, () => replay(channel, since), 'realtime replay');
+            for (const event of events) send(client, event);
           }
         }
         socket.send(JSON.stringify({ type: 'subscribed', channels: [...client.subscribed] }));
