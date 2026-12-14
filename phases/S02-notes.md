@@ -158,6 +158,7 @@ owed for unchanged screens; the walkthrough step is recorded as not applicable w
 | F17 | Minor | Re-attack of the F12 guard: `sql.raw`/`sql.identifier` text is invisible to it (none in app code) | 5e44d8a (source ratchet) |
 | F18 | Major (introduced by the F12 fix, caught by the gate) | The raw-SQL table guard refused whole-table selections (`select({ member: schema.members })`): 77 API tests and 6 e2e specs failed (inbox, palette search, moderation, commission calculation…). Lesson recorded: a compiler change gets a full-suite run before commit | 47b2ac9 (+ regression test) |
 | F19 | Minor (pre-existing flake) | Journey till sale picked "the first product", sold out on some seed dates (412) | 6c4ffe0 |
+| F20 | Minor (test) | Branch write sweep picked any lead; a lost lead made the branch check unproven on some seed dates | 7e9c534 |
 
 Branch attack (16 tests, four branch-limited staff, 78 lists, every id route, 54 writes, aggregates): no break. The
 staff-assignee branch rule it did not probe was verified by reading facility.assertAssignee, tasks.assertAssignable,
@@ -183,3 +184,10 @@ inbox.assignInbox and schedule.assertResources (all check the assignee's branche
 - K-13 ids are not UUIDs (touches every table and test; Postgres move / S11).
 - Three similar test fixture builders (`tenant-isolation-http`, `s02-harden-attacks`, `tenant-isolation-tables`) could
   share one support module; left as is to avoid churning freshly verified suites.
+
+## Gate runs
+- Run 1 (595eb6f): test FAIL (77, raw-SQL guard false positive F18), e2e FAIL (6 specs, same cause), tree-clean FAIL (fix
+  made during the run). Fixed in 47b2ac9.
+- Run 2 (6c4ffe0 started on 47b2ac9 + journey): stopped by me after the test step: 2600/2601, one branch-suite fixture
+  (F20). Earlier attempt on 47b2ac9: 2600/2601, journey till sale sold out on that seed (F19).
+- Run 3 (7e9c534): see below.
