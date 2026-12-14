@@ -9,6 +9,7 @@ import { id } from '../lib/ids.js';
 import { requireFreshAuth } from '../lib/step-up.js';
 import { DAY, addDays, isoDate, now, relativeTime } from '../lib/time.js';
 import { engagementSettings } from './engagement-settings.js';
+import { requireDltForSend, requireSmsQuota } from './messaging-policy.js';
 import { channelAvailability, deliveryOutcomes, evaluateRecipient, queueNotification, type ExclusionCode } from './notifications/service.js';
 
 /**
@@ -411,6 +412,20 @@ export function holdForApproval(ctx: RequestContext, broadcastId: string): void 
   );
 }
 
+/**
+ * The gym's messaging guards (S06): an SMS broadcast is written by hand, so it
+ * has no DLT registration and is refused when the gym requires one; and an SMS
+ * send must fit in what is left of the month's allowance (K-04). Both are 412
+ * with `details.code` (DLT_TEMPLATE_REQUIRED, SMS_QUOTA_EXCEEDED).
+ */
+export function guardBroadcastSend(ctx: RequestContext, broadcastId: string): void {
+  const row = loadBroadcast(ctx, broadcastId);
+  if (row.state === 'sent' || row.state === 'cancelled') return;
+  requireDltForSend(ctx.tenantId, row.channel, null);
+  const atMs = now();
+  requireSmsQuota(ctx.tenantId, row.channel, previewFor(ctx, row, atMs).chosen.recipients, atMs);
+}
+
 export function sendBroadcast(ctx: RequestContext, broadcastId: string) {
   const row = loadBroadcast(ctx, broadcastId);
   if (row.state === 'sent') throw conflict('That broadcast was already sent.');
@@ -418,6 +433,7 @@ export function sendBroadcast(ctx: RequestContext, broadcastId: string) {
   // Recount at send time: the audience may have grown past the threshold or
   // past what was approved.
   holdForApproval(ctx, broadcastId);
+  guardBroadcastSend(ctx, broadcastId);
   const atMs = now();
   const preview = previewFor(ctx, row, atMs);
   const audience = segmentMembers(ctx.tenantId, row.segment as Segment, row.branchIds, atMs);

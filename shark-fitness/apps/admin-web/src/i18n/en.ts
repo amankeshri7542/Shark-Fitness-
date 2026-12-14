@@ -2,6 +2,7 @@ import { ADMIN_NAV, MODULES } from '@shark/domain';
 import { deskMessages } from './en-desk';
 import { frontDeskMessages } from './en-front-desk';
 import { crmMessages } from './en-crm';
+import { campaignsMessages } from './en-campaigns';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -43,6 +44,8 @@ const messages = {
   ...frontDeskMessages,
   // S06: lead board moves, follow-up pool, renewal desk and referrals (en-crm.ts).
   ...crmMessages,
+  // S06: campaigns, DLT on SMS templates and the Sales reports (en-campaigns.ts).
+  ...campaignsMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',

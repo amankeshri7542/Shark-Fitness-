@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import type { BranchState } from '@shark/contracts';
 import { TRIGGERS, TENANT_STATUSES, branchTrades, dedupeKey, decideSend, estimateCostMinor, inQuietHours, isMetered, matches, renderTemplate, templateVariables, triggerSpec, validateConditions, type Condition, type SendFacts, type TenantStatus, formatMoney } from '@shark/domain';
+import { cleanDlt, serialiseTemplate, type DltInput } from './messaging-policy.js';
 import { db, schema, transact } from '../db/client.js';
 import { audit } from '../lib/audit.js';
 import { conflict, invalid, notFound, precondition } from '../lib/errors.js';
@@ -1588,19 +1589,11 @@ export function listTemplates(ctx: RequestContext) {
       .where(eq(schema.messageTemplates.tenantId, ctx.tenantId))
       .orderBy(schema.messageTemplates.code)
       .all()
-      .map((row) => ({
-        id: row.id,
-        code: row.code,
-        channel: row.channel,
-        version: row.version,
-        subject: row.subject,
-        body: row.body,
-        variables: templateVariables(row.body),
-      })),
+      .map(serialiseTemplate),
   };
 }
 
-export function saveTemplate(ctx: RequestContext, input: { code: string; channel: string; subject: string | null; body: string }) {
+export function saveTemplate(ctx: RequestContext, input: { code: string; channel: string; subject: string | null; body: string } & DltInput) {
   requirePermission(ctx, 'automation.manage');
   const existing = db
     .select()
@@ -1611,6 +1604,19 @@ export function saveTemplate(ctx: RequestContext, input: { code: string; channel
 
   const templateId = id('tpl');
   const variables = templateVariables(input.body);
+  // DLT (S06): the gym's entity id and header carry over to the new version.
+  // The template id and its approval belong to the exact words the operator
+  // approved, so they carry over only when the words did not change.
+  const sameWords = existing !== undefined && existing.body === input.body && existing.channel === input.channel;
+  const dlt =
+    input.channel === 'sms'
+      ? cleanDlt(input, {
+          dltEntityId: existing?.dltEntityId ?? null,
+          senderId: existing?.senderId ?? null,
+          dltTemplateId: sameWords ? existing.dltTemplateId : null,
+          dltApprovalState: sameWords ? existing.dltApprovalState : 'draft',
+        })
+      : { dltEntityId: null, dltTemplateId: null, senderId: null, dltApprovalState: 'draft' };
   transact(() => {
     // A new version rather than an edit (PF-COMM-003). A message already sent
     // was sent under the words that existed then, and rewriting the row makes
@@ -1627,10 +1633,17 @@ export function saveTemplate(ctx: RequestContext, input: { code: string; channel
         body: input.body,
         variables,
         updatedAt: now(),
+        ...dlt,
       })
       .run();
-    audit(ctx, { action: 'template.saved', entityType: 'template', entityId: templateId, entityLabel: input.code, after: { version: (existing?.version ?? 0) + 1, variables } });
+    audit(ctx, {
+      action: 'template.saved',
+      entityType: 'template',
+      entityId: templateId,
+      entityLabel: input.code,
+      after: { version: (existing?.version ?? 0) + 1, variables, dltApprovalState: dlt.dltApprovalState },
+    });
   });
 
-  return { template: { id: templateId, code: input.code, channel: input.channel, version: (existing?.version ?? 0) + 1, subject: input.subject, body: input.body, variables } };
+  return { template: serialiseTemplate(db.select().from(schema.messageTemplates).where(eq(schema.messageTemplates.id, templateId)).get()!) };
 }

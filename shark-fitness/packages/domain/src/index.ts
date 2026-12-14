@@ -27,3 +27,4 @@ export * from './autopay.js';
 export * from './front-desk.js';
 export * from './desk-offline.js';
 export * from './crm.js';
+export * from './campaigns.js';

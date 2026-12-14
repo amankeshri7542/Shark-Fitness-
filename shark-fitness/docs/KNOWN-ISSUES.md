@@ -12,7 +12,6 @@ has an easy way round.
 | # | Severity | Where | What | Owner |
 |---|---|---|---|---|
 | K-03 | Low | `apps/api/src/db/tenant-references.ts`, migration `0025_tenant_guards.sql` | References are guarded against pointing at **another gym's** row (S02 triggers), but not checked for existence: a dangling id (a parent deleted, or an id that never existed) is still accepted, as before S02. Real composite foreign keys come with the Postgres move (ADR 0006) | Postgres move (Aman's decision, PRD-v3 §13.1) |
-| K-04 | Low | `tenants.feature_flags` | Stored and editable by a platform admin, read by nothing. Module licences (S03) replaced their purpose; usage meters now count SMS and WhatsApp a provider accepted (S03). Broadcasts still do not check the SMS quota before sending | S06 (campaigns and quotas) |
 | K-05 | Low | Plan `access` fields `classPriorityTier`, `bookingWindowHours` | Stored on the plan, read by no rule (`visitsPerWeek` is enforced since S04, `guestPassesPerMonth` since S05) | S07 |
 | K-06 | Low | `packages/domain/src/membership.ts` `prorate()` | Tested, never called: no upgrade or downgrade flow exists | S04 |
 | K-07 | Low | Late-cancel fee (classes) | Shown to the member and audited, never invoiced | S07 |

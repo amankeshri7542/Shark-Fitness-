@@ -187,6 +187,8 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'paymentId', schema.payments],
   [/./, 'exceptionId', schema.paymentReconciliationExceptions],
   [/./, 'broadcastId', schema.broadcasts],
+  [/./, 'campaignId', schema.campaigns],
+  [/./, 'templateId', schema.messageTemplates],
   [/./, 'checkInId', schema.weeklyCheckIns],
   [/./, 'postId', schema.posts],
   [/./, 'targetId', schema.posts],

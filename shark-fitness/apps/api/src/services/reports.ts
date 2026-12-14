@@ -77,7 +77,7 @@ import { isoDate, localDayRange, localHour, now, startOfLocalDay } from '../lib/
  * An explicit one is checked against the caller's own list, so a report cannot
  * be widened by asking for a branch the role does not hold.
  */
-const scopeFor = (ctx: RequestContext, branchId?: string | null): string[] => branchScope(ctx, branchId);
+export const scopeFor = (ctx: RequestContext, branchId?: string | null): string[] => branchScope(ctx, branchId);
 
 export interface ReportRange {
   from: string;
@@ -86,7 +86,7 @@ export interface ReportRange {
 }
 
 /** The zone a report's dates are computed in: the branch's, or the tenant's. */
-function zoneFor(ctx: RequestContext, branchIds: string[]): string {
+export function zoneFor(ctx: RequestContext, branchIds: string[]): string {
   return branchTimeZone(ctx.tenantId, branchIds.length === 1 ? branchIds[0]! : null);
 }
 
@@ -94,7 +94,7 @@ function periodOf(from: string, to: string, label: string): ReportPeriod {
   return { from, to, days: daysInPeriod(from, to), label };
 }
 
-function validateRange(range: ReportRange): void {
+export function validateRange(range: ReportRange): void {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(range.from) || !/^\d{4}-\d{2}-\d{2}$/.test(range.to)) {
     throw invalid('A report range needs two calendar dates.');
   }
@@ -158,7 +158,7 @@ function metaFor(
   };
 }
 
-function branchNames(tenantId: string): Map<string, string> {
+export function branchNames(tenantId: string): Map<string, string> {
   return new Map(
     db
       .select({ id: schema.branches.id, name: schema.branches.name })

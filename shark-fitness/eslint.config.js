@@ -95,6 +95,10 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/settings/DeskModeSettings.tsx',
   'apps/member-pwa/src/screens/membership/Family.tsx',
   'apps/member-pwa/src/screens/membership/Autopay.tsx',
+  // S06 campaigns, DLT details on SMS templates, the Sales report.
+  'apps/admin-web/src/screens/marketing/Campaigns.tsx',
+  'apps/admin-web/src/screens/automations/DltFields.tsx',
+  'apps/admin-web/src/screens/reports/Sales.tsx',
 ];
 
 export default tseslint.config(

@@ -261,7 +261,8 @@ const automationsRoute = createRoute({
     tab: AUTOMATIONS_TABS.includes(search.tab as never) ? (search.tab as AutomationsSearch['tab']) : 'rules',
   }),
 });
-const REPORT_TABS = ['revenue', 'membership', 'attendance', 'trainer', 'retention'] as const;
+// S06: 'sales' is the lead funnel and lead sources (screens/reports/Sales.tsx).
+const REPORT_TABS = ['revenue', 'membership', 'attendance', 'trainer', 'retention', 'sales'] as const;
 
 export interface ReportsSearch {
   tab: (typeof REPORT_TABS)[number];
@@ -370,7 +371,13 @@ const coachingRoute = createRoute({
   validateSearch: (search: Record<string, unknown>): { member?: string } =>
     typeof search.member === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(search.member) ? { member: search.member } : {},
 });
-const marketingRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/marketing', component: MarketingScreen });
+/** S06: Broadcasts (the default, no parameter) or Campaigns (`?tab=campaigns`). */
+const marketingRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: '/marketing',
+  component: MarketingScreen,
+  validateSearch: (search: Record<string, unknown>): { tab?: 'campaigns' } => (search.tab === 'campaigns' ? { tab: 'campaigns' } : {}),
+});
 const communityRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/community', component: CommunityScreen });
 
 /** Your own sign-in: two-step and devices. Every role can open it. */

@@ -176,6 +176,8 @@ export const ADMIN_MOUNT_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/automations': 'messaging',
   '/inbox': 'messaging',
   '/broadcasts': 'messaging',
+  // S06: campaigns to members or leads (messaging), and the sales reports sit under '/reports'.
+  '/campaigns': 'messaging',
   '/engagement': 'engagement',
   '/community': 'engagement',
   '/integrations': 'integrations',
