@@ -18,7 +18,7 @@ was made (there is no Postgres to back up). Design and the Postgres path: `docs/
 | Per-tenant idempotency keys; exercise slugs unique per gym and in the shared library | migration `0024_tenant_scoped_keys.sql`, `lib/idempotency.ts` |
 | Service-level ownership checks for body ids | `lib/tenant-refs.ts` (used in credit packs, facility, support, member progress and training) |
 | Lint boundary for scope bypasses and the raw connection | `eslint.config.js` `TENANT_SCOPE_BOUNDARY` |
-| Tests | `tenant-scope.test.ts` (compiler, 75), `tenant-isolation-tables` (every table, ~730), `tenant-guards` (introspection, 9), `tenant-isolation-http` (15 areas, 194), `tenant-scope-entrypoints` (deny policy, 25), `branch-isolation-http`, `s02-harden-attacks` |
+| Tests | `tenant-scope.test.ts` (compiler, 76), `tenant-isolation-tables` (every table, ~730), `tenant-guards` (introspection and source ratchets, 11), `tenant-isolation-http` (15 areas, 194), `tenant-scope-entrypoints` (deny policy, 25), `branch-isolation-http` (16), `s02-harden-attacks` (12) |
 
 ## Behaviour changes (what a member, a staff user or an API client will notice)
 
@@ -80,3 +80,49 @@ No screen, copy or flow changed in S02, so no screenshots are owed. Top-task tap
    Postgres 17 with RLS when wanted; the isolation suites carry over unchanged.
 2. Whether operators may ever move data between gyms (merging two gym accounts): the database now refuses it unless a
    guard is dropped deliberately.
+
+## Adversarial self-review
+
+**Attacked:** the query compiler (75 tests: joins, aliases, sub-queries, CTEs, unions, aggregates, writes without a
+WHERE, inserts, upserts, `tenants`, shared exercises, fail-closed binding, nesting, async continuations,
+transactions, raw SQL, build-time compilation, operator precedence); every one of the 121 tenant tables (read, count,
+update, delete, write-as, move, every registered reference); every repository area over HTTP (lists, search, CSV
+export, aggregates, reads by id, ~150 writes naming the other gym's ids in path or body, door reader, desk scan,
+signed files, attachments, privacy, settings, integrations, platform console); branch-limited staff inside one gym;
+every entry point under the server's deny policy and the real server in e2e; a sweep of every write route with the
+other gym's ids in every id-bearing key; concurrency of two gyms' requests; realtime channels; per-gym keys.
+
+| # | Severity | Finding | Fixed in |
+|---|---|---|---|
+| F1 | Major | 7 routes accepted another gym's id in the body (before S02 they wrote cross-gym references) | 170300e |
+| F2 | Minor | A door reader could tell which branch ids belong to another gym | 170300e |
+| F3–F5 | Major (latent) | Compiler: raw OR precedence; build-time compiled sub-queries/CTEs/prepared statements; raw FROM | 63d1a58 |
+| F6 | Major (live) | Platform console gym detail listed every gym's `support.*` audit actions | 63d1a58 |
+| F7–F8 | Major (would-be regressions) | Outbox sequence; step-up of a support operator | a7745bc |
+| F9–F10 | Minor | Registry gap (`xp_ledger.member_id`); redundant index | 14c158f |
+| F12 | Major | A table interpolated into raw SQL compiled unscoped | 595eb6f |
+| F13 | Major | One gym could stall a sweep for every gym (hours 99:99) | 595eb6f |
+| F14–F15 | Minor | Feedback subject existence oracle; workout substitutions naming another gym's exercise | 595eb6f |
+| F17 | Minor | `sql.raw`/`sql.identifier` invisible to the embedded-table guard (none used) | 5e44d8a |
+| F18 | Major (introduced by the F12 fix) | The raw-SQL table guard refused whole-table selections; the gate's full run caught it (77 API tests, 6 e2e specs) before anything shipped | 47b2ac9 |
+| F19–F20 | Minor (test) | Two fixtures depended on the date-varying seed (journey till sale on a sold-out product; branch sweep on a lost lead) | 6c4ffe0, 7e9c534 |
+
+| Dimension | Before | After | Evidence (after) |
+|---|---|---|---|
+| Correctness | 6 | 9 | All compiler holes closed with tests; full API suite and e2e green |
+| Security and tenant isolation | 5 | 9 | Every finding fixed with a failing test first; gaps K-03, K-12, K-13 named |
+| UX and visual quality | 8 | 8 | No screen changed |
+| Accessibility | 8 | 8 | No UI change |
+| Performance | 7 | 9 | 327.5 vs 326.7 µs per select+join, system vs scoped |
+| Test depth | 6 | 9 | Seven new suites (~1,050 tests) plus ratchets |
+| Code quality and maintainability | 7 | 8 | ADR, generated guards, lint boundary; Drizzle prototype patching remains |
+| Honesty of content | 9 | 9 | SAMPLE fixtures; gaps stated |
+| **Overall** | **6.3** | **8.6** | |
+
+**Remaining gaps:** K-03 (existence of references), K-12 (most jobs run as system), K-13 (ids are not UUIDs), three
+similar fixture builders across the new test files.
+
+**Verification (gate run on 7e9c534):** `bash /workspace/shark-fitness-orchestration/checks.sh /workspace/sf-wt/S02` →
+install, typecheck, lint, test, build, e2e, secrets-scan, tree-clean: all pass (test-integration: no such script).
+API 2,601/2,601; domain 357; contracts 28; i18n 164; member app 344; console 600; website 25 (+1 skipped, as in S01);
+e2e package unit 36; lint rules 46; scripts 5; Playwright e2e 99 passed, 0 flaky, 0 failed (7.2 min, workers 2).
