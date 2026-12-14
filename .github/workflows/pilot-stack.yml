@@ -166,7 +166,10 @@ jobs:
           # runner's temp dir, the way it stays off the pilot server.
           age-keygen -o "$RUNNER_TEMP/offsite-identity.txt" 2>/dev/null
           recipient=$(age-keygen -y "$RUNNER_TEMP/offsite-identity.txt")
-          sudo rclone config create offsite local >/dev/null
+          # --config: the path backup.sh reads (root's). The runner's sudo keeps
+          # HOME, so without it the remote landed in /home/runner and the unit
+          # found no 'offsite' section.
+          sudo rclone --config /root/.config/rclone/rclone.conf config create offsite local >/dev/null
           sudo install -d -m 700 /srv/offsite-ci
           # healthchecks.io stand-in: records each ping's path and last line.
           cat > "$RUNNER_TEMP/ping.py" <<'EOF'

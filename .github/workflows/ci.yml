@@ -5,7 +5,9 @@ name: CI
 # jobs build, test and inspect, then throw the result away.
 on:
   push:
-    branches: [main, 'agent/**', 'chore/**', 'feat/**', 'fix/**', 'codex/**']
+    # phase/** and integration/**: the build runner's branches are checked on
+    # every push, before any pull request exists for them.
+    branches: [main, 'agent/**', 'chore/**', 'feat/**', 'fix/**', 'codex/**', 'phase/**', 'integration/**']
   # No branch filter: a pull request stacked onto a feature branch has to be
   # verified too, not just one targeting main.
   pull_request:
@@ -200,6 +202,11 @@ jobs:
         run: pnpm i18n:check
 
       - name: Build applications
+        # The job's NODE_ENV is test, which makes Vite bundle React's
+        # development build; the member app's 250 kB precache budget then
+        # refuses it. Build what production serves.
+        env:
+          NODE_ENV: production
         run: pnpm build
 
       # `pnpm test` ran before the build, so the built-site checks (titles,
