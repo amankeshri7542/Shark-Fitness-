@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { ZodTypeAny } from 'zod';
 import { z } from 'zod';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, notInArray, sql } from 'drizzle-orm';
 import { getTableConfig, type SQLiteColumn, type SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { db, schema } from '../db/client.js';
 import { hashPassword } from '../lib/crypto.js';
@@ -776,6 +776,13 @@ function xIdFor(route: RouteInfo, param: string): string | null {
       .where(and(eq(schema.classSessions.tenantId, SHARK), eq(schema.classSessions.branchId, X), eq(schema.classSessions.state, 'scheduled'), sql`${schema.classSessions.startsAt} > ${now() + DAY_MS}`)).get()?.id ?? null;
   }
   if (/\/schedule\/series\/:id/.test(path)) return atX(schema.classSeries);
+  // An open lead: a lost or won one is refused for its stage first, which would
+  // leave the branch check unproven (the seed's stages vary with the date).
+  if (param === 'leadId') {
+    return db.select({ id: schema.leads.id }).from(schema.leads)
+      .where(and(eq(schema.leads.tenantId, SHARK), eq(schema.leads.branchId, X), notInArray(schema.leads.stage, ['lost', 'won']), isNull(schema.leads.convertedMemberId)))
+      .get()?.id ?? null;
+  }
   if (/\/facility\/(facility-)?tasks\/:taskId/.test(path)) return atX(schema.facilityTasks);
   const byTable: Record<string, Table> = {
     leadId: schema.leads, equipmentId: schema.equipment, workOrderId: schema.workOrders, ticketId: schema.tickets,
