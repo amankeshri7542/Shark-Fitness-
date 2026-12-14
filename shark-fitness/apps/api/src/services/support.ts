@@ -1415,7 +1415,7 @@ const WEEK = 7 * DAY;
  * because the gym was shut — is only excludable if the closure weeks are
  * counted at the moment of asking.
  */
-function riskFor(
+export function riskFor(
   ctx: RequestContext,
   member: typeof schema.members.$inferSelect,
   at: number,

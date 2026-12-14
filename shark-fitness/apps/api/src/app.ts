@@ -40,11 +40,14 @@ import { mediaRoutes } from './routes/member/media.js';
 import { photoRoutes, uploadRoutes } from './routes/member/photos.js';
 import { fileRoutes } from './routes/files.js';
 import { memberPhotoRoutes } from './routes/admin/member-photos.js';
+import { memberReferralRoutes } from './routes/admin/member-referrals.js';
 
 import { dashboardRoutes } from './routes/admin/dashboard.js';
 import { memberOperationsRoutes } from './routes/admin/member-operations.js';
 import { membersRoutes } from './routes/admin/members.js';
 import { leadsRoutes } from './routes/admin/leads.js';
+import { renewalsRoutes } from './routes/admin/renewals.js';
+import { referralsRoutes } from './routes/admin/referrals.js';
 import { billingStabilizationRoutes } from './routes/admin/billing-stabilization.js';
 import { membershipChangeRoutes } from './routes/admin/membership-changes.js';
 import { paymentAdminRoutes } from './routes/admin/payments.js';
@@ -220,7 +223,11 @@ app.route('/v1/admin/members/quick-add', quickAddRoutes);
 app.route('/v1/admin/members', memberOperationsRoutes);
 app.route('/v1/admin/members', membersRoutes);
 app.route('/v1/admin/members', memberPhotoRoutes);
+app.route('/v1/admin/members', memberReferralRoutes);
 app.route('/v1/admin/leads', leadsRoutes);
+// S06: the renewal desk and referrals, licensed under `crm` by mount.
+app.route('/v1/admin/renewals', renewalsRoutes);
+app.route('/v1/admin/referrals', referralsRoutes);
 app.route('/v1/admin/billing/products', productWebsiteRoutes);
 app.route('/v1/admin/billing', billingDuesRoutes);
 app.route('/v1/admin/billing', billingStabilizationRoutes);

@@ -197,6 +197,7 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'endpointId', schema.webhookEndpoints],
   [/./, 'deliveryId', schema.webhookDeliveries],
   [/./, 'leadId', schema.leads],
+  [/./, 'referralId', schema.referrals],
   [/./, 'staffId', schema.staff],
   [/./, 'branchId', schema.branches],
   [/./, 'regionId', schema.regions],

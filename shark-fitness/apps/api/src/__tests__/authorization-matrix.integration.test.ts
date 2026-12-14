@@ -169,6 +169,8 @@ function idFor(path: string, param: string): string {
       return pick('members');
     case 'leadId':
       return pick('leads');
+    case 'referralId':
+      return pick('referrals');
     case 'invoiceId':
       return pick('invoices');
     case 'paymentId':

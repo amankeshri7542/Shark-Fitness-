@@ -28,6 +28,8 @@ import { loadMemberInScope } from '../../services/members.js';
 import { branchTimeZone, branchTimeZones } from '../../lib/branch-time.js';
 import { readCreditAccount } from '../../services/credit-account.js';
 import { emitIntegrationEvent } from '../../services/integration-events.js';
+import { isLicensed } from '../../services/licences.js';
+import { memberOrigin } from '../../services/lead-pipeline.js';
 
 export const membersRoutes = new Hono();
 
@@ -335,6 +337,7 @@ membersRoutes.get('/:memberId', (c) => {
 
   const canSeeBalances = ctx.permissions.includes('billing.view');
   const canSeeStaffNotes = ctx.permissions.includes('member.notes.private');
+  const crmLicensed = isLicensed(ctx.tenantId, 'crm');
 
   const membership = db
     .select()
@@ -462,6 +465,12 @@ membersRoutes.get('/:memberId', (c) => {
       riskReasons: member.riskReasons ?? [],
       version: member.version,
       importedContactOnly: Boolean(db.select({ id: schema.auditLog.id }).from(schema.auditLog).where(and(eq(schema.auditLog.tenantId, ctx.tenantId), eq(schema.auditLog.entityId, member.id), eq(schema.auditLog.action, 'member.imported'))).get()),
+      // S06: where the member came from and their referral code, when the gym
+      // holds CRM. Origin needs lead.view; the code is shown to anyone who
+      // may open the profile, because the member shares it themselves.
+      ...(crmLicensed
+        ? { origin: memberOrigin(ctx, member), referralCode: member.referralCode }
+        : { origin: null, referralCode: null }),
     },
     training: memberTrainingSummary(ctx, memberId),
     level: levelFor(xp?.total ?? 0),

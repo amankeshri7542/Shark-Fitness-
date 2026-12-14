@@ -435,8 +435,10 @@ function referralState(ctx: RequestContext, scope: Scope) {
     .orderBy(schema.referrals.createdAt)
     .all();
 
-  // One code per member. The oldest row carries it; later rows reuse it.
-  const code = rows[0]?.code ?? `${scope.member.firstName.replace(/[^a-z]/gi, '').slice(0, 5).toUpperCase()}-0000`;
+  // One code per member. Since S06 the member's own code (made by staff from
+  // the profile) wins; before that, the oldest row carried it.
+  const code =
+    scope.member.referralCode ?? rows[0]?.code ?? `${scope.member.firstName.replace(/[^a-z]/gi, '').slice(0, 5).toUpperCase()}-0000`;
 
   // Anti-fraud: same-device clusters and burst sign-ups (PF-GAME-006). The
   // decision itself is the domain rule's, not this route's.
@@ -475,7 +477,9 @@ function referralState(ctx: RequestContext, scope: Scope) {
     };
   });
 
-  const joined = invitees.filter((i) => i.state === 'joined');
+  // S06: a referred lead that became a member is `converted`, and `approved`
+  // once its reward was issued; both count as joined here.
+  const joined = invitees.filter((i) => i.state === 'joined' || i.state === 'converted' || i.state === 'approved');
   const pending = joined.filter((i) => !i.rewardPaid && !i.suspicious);
   const held = joined.filter((i) => i.suspicious && !i.rewardPaid);
 

@@ -134,6 +134,55 @@ export function restoreSpend(
 }
 
 /**
+ * A grant (a new lot) that no purchase paid for, such as a referral reward
+ * the gym's rule issues (S06). Idempotent per ref: when a grant for the same
+ * ref already exists, that lot is returned and nothing new is written.
+ * Call inside the caller's transaction.
+ */
+export function grantCredits(
+  tenantId: string,
+  memberId: string,
+  kind: CreditKind,
+  units: number,
+  ref: { reason: string; refType: string; refId: string },
+  expiresOn: string | null,
+  atMs: number,
+): { lotId: string; created: boolean } {
+  const existing = db
+    .select({ id: schema.credits.id })
+    .from(schema.credits)
+    .where(
+      and(
+        eq(schema.credits.memberId, memberId),
+        eq(schema.credits.refType, ref.refType),
+        eq(schema.credits.refId, ref.refId),
+        gt(schema.credits.delta, 0),
+      ),
+    )
+    .get();
+  if (existing) return { lotId: existing.id, created: false };
+  if (!Number.isInteger(units) || units <= 0) throw new Error('A grant needs a positive whole number of credits.');
+  const lotId = id('crd');
+  db.insert(schema.credits)
+    .values({
+      id: lotId,
+      tenantId,
+      memberId,
+      kind,
+      delta: units,
+      reason: ref.reason,
+      refType: ref.refType,
+      refId: ref.refId,
+      expiresOn,
+      createdAt: atMs,
+      lotId: null,
+      packId: null,
+    })
+    .run();
+  return { lotId, created: true };
+}
+
+/**
  * Credits for a pack exist only once its invoice is paid in full — called by
  * `settleInvoicePayment` in the same transaction as the payment that completes
  * the invoice (staff-recorded or provider-confirmed alike). Idempotent.

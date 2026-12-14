@@ -18,6 +18,7 @@ import { formatMoney, planSoldAt, ratePercent, taxOn } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
 import { asSystem } from '../db/tenant-scope.js';
 import { audit } from '../lib/audit.js';
+import { hashToken } from '../lib/crypto.js';
 import type { RequestContext } from '../lib/context.js';
 import { AppError, invalid } from '../lib/errors.js';
 import { emit } from '../lib/events.js';
@@ -28,6 +29,7 @@ import { HOUR, addDays, daysBetween, isoDate, localClockOnDay, localTime, now } 
 import { sessionQuery } from './booking.js';
 import { emitIntegrationEvent } from './integration-events.js';
 import { isLicensed } from './licences.js';
+import { recordReferralForLead } from './referrals.js';
 
 /**
  * The public website's reads and writes (`routes/public.ts`).
@@ -509,6 +511,21 @@ function recordEnquiry(e: EnquiryContext): { leadId: string; branchId: string; o
       leadId = id('lead');
       insertLead(e, { leadId, stage: 'new', convertedMemberId: null, phoneNormalized, emailNormalized, dueAt, nextActionLabel, trialFields });
       addActivity(tenant.id, leadId, `Lead captured from the website ${meta.kind === 'trial' ? 'free-trial' : 'contact'} form.\n${summary}`, atMs);
+    }
+  }
+
+  // S06: a code that belongs to a member of this gym makes a pending
+  // referral. The device fingerprint (a hash of address and browser, never
+  // stored raw) lets a burst of sign-ups from one device be held as suspicious.
+  if (outcome !== 'existing_member' && input.referralCode) {
+    const lead = db.select().from(schema.leads).where(eq(schema.leads.id, leadId)).get();
+    if (lead) {
+      recordReferralForLead(ctx, {
+        lead: { id: lead.id, name: lead.name, phone: lead.phone, email: lead.email, phoneNormalized: lead.phoneNormalized, emailNormalized: lead.emailNormalized },
+        code: input.referralCode,
+        fingerprint: hashToken(`${meta.ip}|${meta.userAgent}`),
+        atMs,
+      });
     }
   }
 
