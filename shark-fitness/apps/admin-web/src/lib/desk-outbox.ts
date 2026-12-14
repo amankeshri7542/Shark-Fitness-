@@ -17,8 +17,12 @@ import { ApiError, OfflineError } from './api';
    branch), so two people on one desk PC never send each other's attempts.
    Each entry's `clientId` is sent as the Idempotency-Key: a retry, a reload
    mid-send or a second tab replays the first answer and never opens a second
-   visit. The queue sends on start, after each capture while online, and once
-   when the connection returns; a failed entry waits for the Retry button.
+   visit. The queue sends on start, after each capture while online, when the
+   connection returns, when the desk tab is shown again, and every 15 seconds
+   while attempts are waiting (as the member app's outbox does): a desk must
+   not stay stuck because one send went out a moment before the network was
+   really back. A failed entry (the server answered with an error) waits for
+   the Retry button.
    ========================================================================= */
 
 export type DeskQueueStatus = 'queued' | 'sending' | 'synced' | 'refused' | 'failed';
@@ -83,6 +87,10 @@ function database(): Promise<IDBPDatabase> {
 let activeOwner: string | null = null;
 let sender: DeskSender | null = null;
 let onlineHandler: (() => void) | null = null;
+let visibilityHandler: (() => void) | null = null;
+let flushTimer: number | null = null;
+/** How often waiting attempts are tried again while the desk is online. */
+export const DESK_QUEUE_RETRY_MS = 15_000;
 let flushing = false;
 /** A flush asked for while one was running: run once more after it. */
 let flushAgain = false;
@@ -234,9 +242,16 @@ export function startDeskQueue(ownerKey: string, send: DeskSender): () => void {
   stopDeskQueue();
   activeOwner = ownerKey;
   sender = send;
-  // A sync once on reconnect: the browser's `online` event, not a timer.
+  // On reconnect, on return to the tab, and on a timer for attempts still
+  // waiting (a send can fail just as the connection comes back). Only waiting
+  // attempts go out, each with its own idempotency key.
   onlineHandler = () => void flushDeskQueue();
+  visibilityHandler = () => {
+    if (document.visibilityState === 'visible') void flushDeskQueue();
+  };
   window.addEventListener('online', onlineHandler);
+  document.addEventListener('visibilitychange', visibilityHandler);
+  flushTimer = window.setInterval(() => void flushDeskQueue(), DESK_QUEUE_RETRY_MS);
   void flushDeskQueue();
   notify();
   return stopDeskQueue;
@@ -244,7 +259,11 @@ export function startDeskQueue(ownerKey: string, send: DeskSender): () => void {
 
 export function stopDeskQueue(): void {
   if (onlineHandler) window.removeEventListener('online', onlineHandler);
+  if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
+  if (flushTimer !== null) window.clearInterval(flushTimer);
   onlineHandler = null;
+  visibilityHandler = null;
+  flushTimer = null;
   activeOwner = null;
   sender = null;
   notify();

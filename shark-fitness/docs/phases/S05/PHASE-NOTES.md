@@ -139,6 +139,9 @@ Every write is audited: `device.created`, `.updated`, `.key_rotated`, `.member_e
   as of capture time. Membership state, balance, branch state and code reuse are judged as of sync, and each sync
   result lists which.
 - A refused sync is recorded and shown ("Synced: refused" with the reason); nothing is dropped silently.
+- Waiting attempts are sent on reconnect, when the desk tab is shown again, and every 15 seconds while any wait,
+  as the member app's outbox does. A sync only on the browser's `online` event left an attempt stuck when that one
+  send went out a moment before the network was really back (seen as a flaky end-to-end run on PR #40).
 - The console keeps the signed-in person for 12 hours so a desk that reloads offline keeps recording; not during
   support sessions, cleared at sign-out.
 
