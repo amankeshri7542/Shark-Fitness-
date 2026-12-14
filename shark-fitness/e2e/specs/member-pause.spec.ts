@@ -49,5 +49,6 @@ test('a member schedules a pause and then cancels it @member', async ({ page, ba
   await page.reload();
   await expect(page.getByText('20 days', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Schedule pause' })).toBeVisible();
-  await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+  // The history row's state chip leads with a glyph, so match the row, not exact text.
+  await expect(page.getByRole('listitem').filter({ hasText: /Cancelled/ })).toHaveCount(1);
 });
