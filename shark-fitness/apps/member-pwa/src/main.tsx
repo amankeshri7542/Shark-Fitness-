@@ -15,7 +15,7 @@ import { AppErrorBoundary } from './ui/ErrorBoundary';
 import { registerServiceWorker } from './lib/sw-update';
 import { useAppearance } from './lib/preferences';
 import { captureInstallPrompt, countVisit } from './lib/install';
-import { applyDocumentLanguage, useT } from './lib/i18n';
+import { applyDocumentLanguage, localeReady, useT } from './lib/i18n';
 import './styles.css';
 
 const SESSION_RESTORE_TIMEOUT_MS = 12_000;
@@ -122,18 +122,22 @@ function Boot() {
 }
 
 installGlobalErrorListeners();
-applyDocumentLanguage();
 captureInstallPrompt();
 countVisit();
 registerServiceWorker();
 void purgeExpiredSnapshots();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AppErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <Boot />
-      </QueryClientProvider>
-    </AppErrorBoundary>
-  </StrictMode>,
-);
+// A member whose language is not English gets its catalogue chunk (precached,
+// so this works offline) before the first paint; localeReady never rejects.
+void localeReady.then(() => {
+  applyDocumentLanguage();
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <AppErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <Boot />
+        </QueryClientProvider>
+      </AppErrorBoundary>
+    </StrictMode>,
+  );
+});

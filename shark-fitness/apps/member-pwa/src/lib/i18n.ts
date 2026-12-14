@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { LOCALES, createTranslator, matchLocale, negotiateLocale, type I18nIssue, type Locale, type Translator } from '@shark/i18n';
 import { en, type MessageKey } from '../i18n/en';
-import { hi } from '../i18n/hi';
 
 /**
  * The member app's language (docs/adr/0005-i18n-foundation.md).
@@ -14,6 +13,13 @@ import { hi } from '../i18n/hi';
  *
  * In S01 the choice lives on the device. S08 moves it to the member's saved
  * preferences so messages the server writes can follow it.
+ *
+ * Only English ships in the main chunk (K-61, S07). Every other catalogue is
+ * its own chunk, loaded before the first render when it is the starting
+ * language (main.tsx awaits `localeReady`) or when the member switches to it.
+ * Those chunks are not in vite.config.ts's ONLINE_ONLY_SCREENS, so the
+ * service worker precaches them and a Hindi member who opens the app offline
+ * still gets Hindi.
  */
 
 export type { MessageKey };
@@ -21,7 +27,42 @@ export type T = Translator<MessageKey>;
 
 export const LOCALE_STORAGE_KEY = 'shark.member.locale';
 
-const CATALOGUES: Record<Locale, Partial<Record<MessageKey, string>>> = { en, hi };
+type Catalogue = Partial<Record<MessageKey, string>>;
+
+/** Catalogues in memory. English is always here: it is the source and the fallback. */
+const catalogues: Partial<Record<Locale, Catalogue>> = { en };
+
+/** One loader per language that is not English. Vite turns each into its own chunk. */
+const LOADERS: Record<Exclude<Locale, 'en'>, () => Promise<Catalogue>> = {
+  hi: () => import('../i18n/hi').then((module) => module.hi),
+};
+
+const loading = new Map<Locale, Promise<void>>();
+const translators = new Map<Locale, T>();
+
+/** True when this language's text is in memory, so switching to it is instant. */
+export function catalogueReady(locale: Locale): boolean {
+  return catalogues[locale] !== undefined;
+}
+
+/**
+ * Fetch a language's catalogue (from the precache when offline). Safe to call
+ * any number of times; a failed load can be tried again.
+ */
+export function loadCatalogue(locale: Locale): Promise<void> {
+  if (catalogueReady(locale) || locale === 'en') return Promise.resolve();
+  let pending = loading.get(locale);
+  if (!pending) {
+    pending = LOADERS[locale]()
+      .then((messages) => {
+        catalogues[locale] = messages;
+        translators.delete(locale);
+      })
+      .finally(() => loading.delete(locale));
+    loading.set(locale, pending);
+  }
+  return pending;
+}
 
 /** Languages that have their own predator voice. Elsewhere the plain register is used. */
 export const PREDATOR_VOICE_LOCALES: readonly Locale[] = ['en'];
@@ -83,17 +124,56 @@ function startingLocale(): Locale {
 
 interface LocaleState {
   locale: Locale;
-  setLocale: (locale: Locale) => void;
+  /**
+   * Switch language. The choice is remembered at once; the screen changes
+   * when the catalogue is in memory (at once for English or a language
+   * already loaded, otherwise after its chunk arrives). If the chunk cannot
+   * be loaded the app stays in the language it was in.
+   */
+  setLocale: (locale: Locale) => Promise<void>;
 }
 
+/** The latest language asked for, so a slow load cannot overwrite a later choice. */
+let requested: Locale | null = null;
+
 export const useLocale = create<LocaleState>((set) => ({
-  locale: startingLocale(),
+  locale: 'en',
   setLocale: (locale) => {
+    requested = locale;
     remember(locale);
-    applyDocumentLanguage(locale);
-    set({ locale });
+    const apply = (): void => {
+      if (requested !== locale) return;
+      applyDocumentLanguage(locale);
+      set({ locale });
+    };
+    if (catalogueReady(locale)) {
+      apply();
+      return Promise.resolve();
+    }
+    return loadCatalogue(locale).then(apply, (error: unknown) => {
+      console.warn(`[i18n] could not load "${locale}"`, error);
+    });
   },
 }));
+
+function prepareStartingLocale(): Promise<void> {
+  const locale = startingLocale();
+  if (locale === 'en') return Promise.resolve();
+  requested = locale;
+  return loadCatalogue(locale).then(
+    () => {
+      if (requested === locale) useLocale.setState({ locale });
+    },
+    (error: unknown) => console.warn(`[i18n] could not load "${locale}"`, error),
+  );
+}
+
+/**
+ * Settles once the starting language is ready (or has failed and the app
+ * stays in English). main.tsx awaits it before the first render, so a Hindi
+ * member never sees an English frame flash first.
+ */
+export const localeReady: Promise<void> = prepareStartingLocale();
 
 /** `<html lang>`: what a screen reader uses to pick a voice. */
 export function applyDocumentLanguage(locale: Locale = useLocale.getState().locale): void {
@@ -111,19 +191,24 @@ function report(issue: I18nIssue): void {
   console.warn(`[i18n] ${issue.kind} "${issue.key}" (${issue.locale})`);
 }
 
-const translators = new Map<Locale, T>();
+
+function makeTranslator(locale: Locale): T {
+  return createTranslator({
+    locale,
+    source: en,
+    messages: catalogues[locale] ?? {},
+    // In tests a wrong key or a missing value fails the test; in the app it is reported once.
+    strict: import.meta.env.MODE === 'test',
+    onIssue: report,
+  });
+}
 
 export function translatorFor(locale: Locale): T {
+  // Not loaded yet: English for now, and not kept, so the real catalogue is used once it arrives.
+  if (!catalogueReady(locale)) return makeTranslator(locale);
   let translator = translators.get(locale);
   if (!translator) {
-    translator = createTranslator({
-      locale,
-      source: en,
-      messages: CATALOGUES[locale],
-      // In tests a wrong key or a missing value fails the test; in the app it is reported once.
-      strict: import.meta.env.MODE === 'test',
-      onIssue: report,
-    });
+    translator = makeTranslator(locale);
     translators.set(locale, translator);
   }
   return translator;
