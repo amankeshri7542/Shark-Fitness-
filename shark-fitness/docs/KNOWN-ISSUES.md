@@ -12,9 +12,7 @@ has an easy way round.
 | # | Severity | Where | What | Owner |
 |---|---|---|---|---|
 | K-03 | Low | `apps/api/src/db/tenant-references.ts`, migration `0025_tenant_guards.sql` | References are guarded against pointing at **another gym's** row (S02 triggers), but not checked for existence: a dangling id (a parent deleted, or an id that never existed) is still accepted, as before S02. Real composite foreign keys come with the Postgres move (ADR 0006) | Postgres move (Aman's decision, PRD-v3 §13.1) |
-| K-05 | Low | Plan `access` fields `classPriorityTier`, `bookingWindowHours` | Stored on the plan, read by no rule (`visitsPerWeek` is enforced since S04, `guestPassesPerMonth` since S05) | S07 |
 | K-06 | Low | `packages/domain/src/membership.ts` `prorate()` | Tested, never called: no upgrade or downgrade flow exists | S04 |
-| K-07 | Low | Late-cancel fee (classes) | Shown to the member and audited, never invoiced | S07 |
 | K-08 | Low | `packages/contracts/src/envelope.ts` `PageQuery` / `pageOf` | The cursor pagination contract exists but every list route uses offset pagination | S09, S11 |
 | K-09 | Low | Error responses | A custom envelope (`{ error: { code, message, details, requestId } }`), not `application/problem+json` | S11 |
 | K-10 | Low | `apps/api/route-coverage.json` | 15 of 400 API routes are reached by no integration test (the file lists them: training program edit/archive, habit logging, pass check-out and history, occupancy, consents, CSRF bootstrap). Since S01 a cross-tenant 404 probe or a staff/member area gate no longer counts as coverage, which is what moved six training and occupancy routes onto the list. The CI gate stops the list growing; it does not shrink it | every phase that touches a listed route |
@@ -32,6 +30,8 @@ has an easy way round.
 | K-57 | Low | `apps/api/src/services/renewals.ts` `lapsedMembers` | The lapsed list reads membership states as stored: a membership still `active` after its end date, because no job has expired it yet, is on neither the lapsed list nor the renewal list (which shows memberships ending today or later) until it is expired | S07 |
 | K-59 | Low | `apps/api/src/services/referrals.ts` `recordReferralForLead` | Self-referral is detected by the friend giving the same phone or email as the referrer. A friend who uses a different number on the same household is not flagged unless the existing same-device rule catches it (website only; desk entries carry no device) | S10 |
 | K-60 | Low | `apps/api/src/routes/admin/leads.ts` `POST /` (`ownerId`), console New lead form's Owner picker (`screens/Leads.tsx`) | Creating a lead with an owner other than yourself needs only `lead.manage`, so reception can still start a lead in a colleague's name. Since K-58 the edit route needs `lead.assign` for that; create was left as it was because the front desk and reception use the picker today and the role rule for it is the owner's | S06 follow-up (role decision) |
+| K-62 | Low | `apps/api/src/services/class-rules.ts` `applyNoShowRule`, `services/schedule.ts` `markAttendance` | Correcting a no-show back to attended does not lift a booking pause that the no-show started; a manager lifts it in Schedule → Rules and spots with a reason | S07 follow-up |
+| K-63 | Low | `apps/member-pwa/src/screens/book/CalendarFeed.tsx`, `apps/api/src/services/calendar-feed.ts` | The API has no public-origin setting, so the calendar link is built in the member app from `VITE_API_ORIGIN` or the page's own origin. A deployment that serves the API elsewhere without setting `VITE_API_ORIGIN` hands out a link that does not work | S12 (deployment config) |
 
 ## Staff console
 
@@ -41,8 +41,6 @@ Found by the P08 test pass (26 Nov) and still open. File and line are as of that
 |---|---|---|---|---|
 | K-20 | Medium | `settings/BranchPane.tsx` ~307, ~400, ~541 | Saving hours, holidays or overrides clears the draft before the server answers; a failed save loses the edit without a message, and a failed room add is silent | S12 |
 | K-21 | Medium | `TrainingBuilder.tsx` ~85 (and `mutate` ~42) | Errors from adding a day or an exercise appear in the banner behind the dialog; `DayForm` never shows a pending state | S07, S12 |
-| K-22 | Low | `schedule/Series.tsx` ~109 | `?create=1` is read once from `window.location`; the palette's "Create class" does nothing when the Recurring tab is already open | S07 |
-| K-23 | Low | `schedule/Series.tsx` ~145, ~196 | A failed rooms or trainers read shows no error; "New recurring class" turns into Close with no form | S07 |
 | K-24 | Low | `members/BulkActions.tsx` ~283 | "Could not load trainers." has no retry | S12 |
 | K-25 | Low | `Billing.tsx` ~774 | A failed dunning read makes the section disappear without a word | S04 |
 | K-26 | Low | `Billing.tsx` ~165, `Schedule.tsx` ~362, `CommandCenter.tsx` ~103 | Error copy always says "The API did not answer", even when the server gave a reason (a 403, for example) | S12 |
@@ -57,5 +55,5 @@ Found by the P08 test pass (26 Nov) and still open. File and line are as of that
 |---|---|---|---|---|
 | K-40 | Low | `e2e` (Playwright) | On a loaded or suspended machine some specs overrun their timeout on the first attempt and pass on retry (CI allows two). In the final S01 gate (9 Dec): `console-step-up` webhook (a 10.9-minute attempt), `mobile/offline-and-updates` offline reload, and the `exclusive` build-update spec. Console specs also sign the owner in through the UI, one 30-second TOTP step each, so two workers can wait on each other. A saved, shared console session and a quieter runner would remove most of it | S11 |
 | K-41 | Low | `apps/admin-web` `ui/__tests__/CommandPalette.test.tsx` ~131 | Races the palette's real search debounce; has failed once in a full run | S12 |
-| K-42 | Low | `e2e/specs` | No Playwright spec covers class booking, waitlist offers, membership freeze or plan purchase end to end (they are covered by API integration tests and component tests) | S04, S07 |
+| K-42 | Low | `e2e/specs` | No Playwright spec covers waitlist seat offers or plan purchase end to end (they are covered by API integration tests and component tests). `member-class-booking.spec.ts` (S07) covers booking, joining a waitlist and cancelling, but was only typechecked: it has not run in a browser yet | S04, S07 |
 | K-43 | Low | `docs/PERFORMANCE-BASELINE.md` | The committed p50/p95 numbers were measured on 27 Aug 2026 and were not re-run on this branch | S11 |
