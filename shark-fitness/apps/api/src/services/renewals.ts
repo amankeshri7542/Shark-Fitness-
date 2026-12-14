@@ -438,4 +438,3 @@ export function openWinBack(ctx: RequestContext, memberId: string): WinBackResul
   const opened = openLeadForMember(ctx.tenantId, memberId);
   return { leadId: opened?.id ?? leadId, created: opened?.id === leadId };
 }
-
