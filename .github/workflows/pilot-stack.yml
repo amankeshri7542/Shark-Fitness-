@@ -156,6 +156,10 @@ jobs:
           # The drill copy is gone afterwards; the live database is untouched.
           test -z "$(sudo find /srv/shark-fitness/drill -mindepth 1 -maxdepth 1 -type d -name '20*')"
           curl -fsSk https://localhost/ready -o /dev/null
+          # The copy we brought in is ours to remove, as an operator would: the
+          # drill leaves a file it was handed alone. Without this, the off-site
+          # drill's "no decrypted copy left behind" check below finds it.
+          sudo rm -f "/srv/shark-fitness/drill/inbox/$(basename "$backup")" "/srv/shark-fitness/drill/inbox/$(basename "$backup").manifest.json"
 
       - name: Encrypted off-site backup through the nightly unit
         run: |

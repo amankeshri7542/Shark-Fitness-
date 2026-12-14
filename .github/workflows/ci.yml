@@ -224,6 +224,11 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Production refuses to boot without an MFA key (P06). A throwaway key
+          # is enough here: the smoke signs in as the manager, who has no TOTP.
+          SHARK_MFA_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export SHARK_MFA_ENCRYPTION_KEY
+
           pnpm -F @shark/api start >/tmp/shark-static-smoke.log 2>&1 &
           api_pid=$!
           chrome_pid=''
