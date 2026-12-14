@@ -14,6 +14,7 @@ import {
   TextAreaField,
   Toolbar,
 } from '../../ui/console';
+import DltFields, { dltBody, type DltState, type DltValues } from './DltFields';
 
 /* ============================================================================
    The messages themselves (PF-COMM-003).
@@ -36,6 +37,12 @@ interface TemplateRow {
   subject: string | null;
   body: string;
   variables: string[];
+  /** S06: India DLT registration of an SMS template version. */
+  dltEntityId?: string | null;
+  dltTemplateId?: string | null;
+  senderId?: string | null;
+  dltApprovalState?: DltState;
+  dltReady?: boolean;
 }
 
 const CHANNELS = [
@@ -103,6 +110,7 @@ export default function Templates() {
                 <span className="flex items-center gap-2">
                   <Chip tone="neutral">{template.channel.replace(/_/g, '-')}</Chip>
                   <Chip tone="neutral">v{template.version}</Chip>
+                  {template.channel === 'sms' && template.dltReady ? <Chip tone="good">DLT</Chip> : null}
                   <Button variant="ghost" onClick={() => { setCreating(false); setEditing(template); }}>
                     Edit
                   </Button>
@@ -157,12 +165,27 @@ function Editor({
   const [channel, setChannel] = useState(template.channel);
   const [subject, setSubject] = useState(template.subject ?? '');
   const [body, setBody] = useState(template.body);
+  const [dlt, setDlt] = useState<DltValues>({
+    dltEntityId: template.dltEntityId ?? '',
+    dltTemplateId: template.dltTemplateId ?? '',
+    senderId: template.senderId ?? '',
+    dltApprovalState: template.dltApprovalState ?? 'draft',
+  });
+  const wordingChanged = isNew || body.trim() !== template.body.trim() || channel !== template.channel;
 
   const save = useMutation({
     mutationFn: () =>
       api('/admin/automations/templates', {
         method: 'POST',
-        body: { code: code.trim(), channel, subject: subject.trim() || null, body: body.trim() },
+        body: {
+          code: code.trim(),
+          channel,
+          subject: subject.trim() || null,
+          body: body.trim(),
+          // New words are a new registration: the server keeps the template ID and
+          // approval only when the wording is unchanged.
+          ...(channel === 'sms' ? dltBody(dlt) : {}),
+        },
         idempotencyKey: idempotencyKey('automation-template', code.trim(), String(template.version + 1), body.trim()),
       }),
     onSuccess: onSaved,
@@ -216,6 +239,16 @@ function Editor({
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />
+
+          {channel === 'sms' ? (
+            <DltFields
+              values={dlt}
+              onChange={setDlt}
+              templateId={isNew ? null : template.id}
+              wordingChanged={wordingChanged}
+              ready={!wordingChanged && Boolean(template.dltReady)}
+            />
+          ) : null}
 
           {unique.length > 0 ? (
             <p className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-45">

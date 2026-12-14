@@ -1,6 +1,7 @@
 import { ADMIN_NAV, MODULES } from '@shark/domain';
 import { deskMessages } from './en-desk';
 import { frontDeskMessages } from './en-front-desk';
+import { campaignsMessages } from './en-campaigns';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -40,6 +41,8 @@ const messages = {
   ...deskMessages,
   // S05: devices, guest passes, staff clock, walk-ins and quick sale (en-front-desk.ts).
   ...frontDeskMessages,
+  // S06: campaigns, DLT on SMS templates and the Sales reports (en-campaigns.ts).
+  ...campaignsMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',
