@@ -45,7 +45,15 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
     expect(opened.status).toBe(200);
     pass = await member.get<PassPayload>(`/v1/member/pass?branchId=${branch.id}`);
     expect(pass.code, 'an entry code for the member').not.toBeNull();
-    const token = pass.code!.passes[0]!.token;
+    // The member's phone shows the code for the current 30-second window; the
+    // server judges an offline scan as of the moment it was captured.
+    const passes = pass.code!.passes;
+    const codeForNow = () => {
+      const current = Math.floor(Date.now() / 30_000);
+      const match = passes.find((p) => p.window === current);
+      expect(match, 'a code for the current window').toBeDefined();
+      return match!.token;
+    };
 
     // One online visit with the worker in control: the shell and the Floor's code are kept.
     await signInToConsole(page);
@@ -67,7 +75,7 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
       await page.reload();
       await expect(page.getByText(/This machine is offline/)).toBeVisible();
       const codeBox = page.getByLabel('Pass code');
-      await codeBox.fill(token);
+      await codeBox.fill(codeForNow());
       await codeBox.press('Enter');
       // Named from the saved roster, and still only recorded: nobody is told they are in.
       const verdict = page.getByRole('status').filter({ hasText: 'recorded, not yet checked' });
