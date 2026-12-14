@@ -123,10 +123,11 @@ describe('Pack referral card', () => {
   it('with a reward rule: says what the referrer gets, that approval is needed, and that the friend gets nothing', async () => {
     serve({ reward: { kind: 'class', units: 2, validDays: 90, requiresApproval: true } });
     const region = await card();
-    const note = region.getByText(/You get 2 class credits for each friend who joins with your code\./);
-    expect(note).toHaveTextContent('Your gym approves each reward after your friend becomes a member.');
-    expect(note).toHaveTextContent('The reward is yours; your friend does not get one.');
-    expect(note).toHaveTextContent('Credits can be used for 90 days.');
+    const note = region.getByText(/You get 2 class credits for each friend who joins with your code, /);
+    expect(note).toHaveTextContent('after they become a member and your gym approves it.');
+    expect(note).toHaveTextContent('Your friend gets no reward.');
+    expect(note).toHaveTextContent('Credits last 90 days.');
+    expect(note).toHaveTextContent('Unusual referrals are held for staff to check.');
     expect(region.queryByRole('progressbar')).toBeNull();
 
     region.getByRole('button', { name: 'Copy' }).click();
@@ -137,7 +138,7 @@ describe('Pack referral card', () => {
     serve({ target: 4, joined: 1, reward: { kind: 'pt', units: 1, validDays: null, requiresApproval: false } });
     const region = await card();
     const note = region.getByText(/You get 1 PT session credit for each friend/);
-    expect(note).toHaveTextContent('It is added once your friend becomes a member.');
+    expect(note).toHaveTextContent('for each friend who joins with your code, once they become a member.');
     expect(note).toHaveTextContent('Credits do not expire.');
     expect(note).not.toHaveTextContent('approves');
     expect(region.getByText('1 of 4 friends joined')).toBeInTheDocument();
@@ -150,7 +151,7 @@ describe('Pack referral card', () => {
     renderPack();
     const region = within(await screen.findByRole('region', { name: 'दोस्त को बुलाएँ' }));
     expect(region.getByText('2 दोस्त जुड़े')).toBeInTheDocument();
-    expect(region.getByText(/आपको 2 क्लास क्रेडिट मिलते हैं/)).toHaveTextContent('इनाम सिर्फ़ आपका है');
+    expect(region.getByText(/आपको 2 क्लास क्रेडिट मिलते हैं/)).toHaveTextContent('दोस्त को इनाम नहीं मिलता');
     expect(region.getByRole('button', { name: 'कॉपी करें' })).toBeInTheDocument();
   });
 });

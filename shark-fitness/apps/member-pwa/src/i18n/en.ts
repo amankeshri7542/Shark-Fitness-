@@ -282,17 +282,9 @@ const messages = {
   'pack.referral.progress': '{joined} of {target} friends joined',
   'pack.referral.code': 'Your referral code',
   'pack.referral.copy': 'Copy',
-  'pack.referral.share': 'Train with me at {place}. Use my code {code} when you join.',
-  'pack.referral.shareNoPlace': 'Train with me. Use my code {code} when you join.',
+  'pack.referral.share': '{place, select, none {Train with me.} other {Train with me at {place}.}} Use my code {code} when you join.',
   'pack.referral.note.off': 'Your gym is not offering a referral reward right now. Your code tells the gym who sent your friend.',
-  'pack.referral.note.reward.class': '{count, plural, one {You get # class credit for each friend who joins with your code.} other {You get # class credits for each friend who joins with your code.}}',
-  'pack.referral.note.reward.pt': '{count, plural, one {You get # PT session credit for each friend who joins with your code.} other {You get # PT session credits for each friend who joins with your code.}}',
-  'pack.referral.note.approval': 'Your gym approves each reward after your friend becomes a member.',
-  'pack.referral.note.automatic': 'It is added once your friend becomes a member.',
-  'pack.referral.note.yoursOnly': 'The reward is yours; your friend does not get one.',
-  'pack.referral.note.validDays': '{count, plural, one {Credits can be used for # day.} other {Credits can be used for # days.}}',
-  'pack.referral.note.noExpiry': 'Credits do not expire.',
-  'pack.referral.note.held': 'Referrals that look unusual are held for staff to check.',
+  'pack.referral.note.reward': 'You get {count} {kind, select, pt {PT session} other {class}} {count, plural, one {credit} other {credits}} for each friend who joins with your code, {approval, select, yes {after they become a member and your gym approves it} other {once they become a member}}. Your friend gets no reward. {days, plural, =0 {Credits do not expire.} one {Credits last # day.} other {Credits last # days.}} Unusual referrals are held for staff to check.',
 } as const;
 
 export const en = { ...tone, ...messages };

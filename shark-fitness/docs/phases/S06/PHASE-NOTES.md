@@ -155,3 +155,6 @@ an offline start. Test: `src/lib/__tests__/query-client.test.ts` (offline start 
 - No drag and drop on the board: the menu is the way to move a card.
 - Hindi copy is a draft, the member app's referral card (`pack.referral.*`) included.
 - Creating a lead in a colleague's name still needs only `lead.manage` (K-60).
+- The member app's main chunk is 130 bytes under its 250 KiB precache file limit (K-61). The referral note is one
+  ICU message (count, kind, approval, days) and the share line one more, to fit; the next main-catalogue strings need
+  screen-only messages moved out of the main chunk first.
