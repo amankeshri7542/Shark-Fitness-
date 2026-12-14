@@ -115,7 +115,7 @@ Every write is audited: `device.created`, `.updated`, `.key_rotated`, `.member_e
 |---|---|
 | Desk outbox in IndexedDB, scoped to gym, person and branch; each attempt's id is its `Idempotency-Key` | `apps/admin-web/src/lib/desk-outbox.ts`, `desk-mode.ts`, `offline-boot.ts` |
 | Idempotent `POST /v1/admin/attendance/check-in`; `POST /v1/admin/attendance/offline-sync` judges a capture as of `capturedAt` | `apps/api/src/services/desk-offline.ts`, `routes/admin/attendance.ts` |
-| Kiosk: `POST /v1/admin/attendance/kiosk/unlock` (permission `attendance.kiosk`, fresh password check) issues a kiosk credential accepted only under `/v1/kiosk` (`/session`, `/scan`, `/search`, `/check-in`, `/exit`) | `services/kiosk.ts`, `routes/kiosk.ts`, `apps/admin-web/src/screens/Kiosk.tsx`, `floor/KioskLaunch.tsx` |
+| Kiosk: `POST /v1/admin/attendance/kiosk/unlock` (permission `attendance.kiosk`, fresh password check) issues a kiosk credential accepted only under `/v1/kiosk` (`/session`, `/scan`, `/search`, `/check-in`, `/sync`, `/exit`) | `services/kiosk.ts`, `routes/kiosk.ts`, `apps/admin-web/src/screens/Kiosk.tsx`, `floor/KioskLaunch.tsx` |
 | Settings tab "Offline desk, kiosk" | `apps/admin-web/src/screens/settings/DeskModeSettings.tsx` |
 | Service worker: only `/admin/floor` and `/admin/kiosk` fall back to a cached shell offline; API responses never cached | `apps/admin-web/src/sw/sw.ts` |
 | Floor search checks members in at the desk's branch, not their home branch | `apps/admin-web/src/screens/Floor.tsx` |
