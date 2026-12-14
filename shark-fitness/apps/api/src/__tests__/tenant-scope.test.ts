@@ -40,7 +40,6 @@ const REEF_BRANCH = 'brn_reef_main';
 let db: typeof Client.db;
 let connection: typeof Client.sqlite;
 let transact: typeof Client.transact;
-let copyDir: string;
 let sharkBranch: string;
 
 const now = Date.now();
@@ -145,20 +144,26 @@ function idsVisibleTo(tenantId: string, read: () => Array<{ id: string }>): stri
   }
 }
 
+// Copied and opened at module level, not in beforeAll: a setup file's hook
+// (helpers/route-recorder.ts, on when SHARK_ROUTE_COVERAGE_LOG is set, as in CI)
+// runs before this file's hooks and imports the app, which opens the shared
+// database first. Module-level code runs before any hook, so the client is
+// bound to this file's copy whichever loads it.
+const shared = process.env.SHARK_DB!;
+const copyDir = mkdtempSync(join(tmpdir(), 'shark-tenant-scope-'));
+const copy = join(copyDir, 'shark.db');
+const source = new Database(shared, { readonly: true });
+source.exec(`VACUUM INTO '${copy.replace(/'/g, "''")}'`);
+source.close();
+// The client opens SHARK_DB when first imported in this file's module graph.
+process.env.SHARK_DB = copy;
+try {
+  ({ db, sqlite: connection, transact } = await import('../db/client.js'));
+} finally {
+  process.env.SHARK_DB = shared;
+}
+
 beforeAll(async () => {
-  const shared = process.env.SHARK_DB!;
-  copyDir = mkdtempSync(join(tmpdir(), 'shark-tenant-scope-'));
-  const copy = join(copyDir, 'shark.db');
-  const source = new Database(shared, { readonly: true });
-  source.exec(`VACUUM INTO '${copy.replace(/'/g, "''")}'`);
-  source.close();
-  // The client opens SHARK_DB when first imported in this file's module graph.
-  process.env.SHARK_DB = copy;
-  try {
-    ({ db, sqlite: connection, transact } = await import('../db/client.js'));
-  } finally {
-    process.env.SHARK_DB = shared;
-  }
   expect(connection.name).toBe(copy);
 
   const branch = system(() => db.select({ id: schema.branches.id }).from(schema.branches).where(eq(schema.branches.tenantId, A)).get());
