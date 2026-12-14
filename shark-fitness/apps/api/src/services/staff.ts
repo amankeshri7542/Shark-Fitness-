@@ -8,6 +8,8 @@ import { conflict, forbidden, invalid, notFound } from '../lib/errors.js';
 import { id, initialsOf, normalizeEmail, normalizePhone } from '../lib/ids.js';
 import { now } from '../lib/time.js';
 import { memberScopeCondition } from './members.js';
+import { assertWithinLimit } from './licences.js';
+import { assertNotRegionScoped } from './regions.js';
 
 /**
  * Staff directory, employment and availability (PF-STAFF).
@@ -240,6 +242,9 @@ export function createStaffMember(ctx: RequestContext, input: CreateStaffInput) 
   const phone = normalizePhone(input.phone);
 
   return transact(() => {
+    // Plan limit (S03): checked inside the transaction so two invites at once
+    // cannot both take the last seat.
+    assertWithinLimit(ctx.tenantId, 'staffSeats');
     if (email) {
       const dupe = db
         .select({ id: schema.users.id })
@@ -331,7 +336,12 @@ export function updateEmployment(ctx: RequestContext, staffId: string, patch: Em
   const nextRole = patch.role ?? user.role;
   assertRoleGrant(ctx, user.role, nextRole);
   const nextBranchIds = patch.branchIds ?? staff.branchIds;
-  if (patch.branchIds) assertBranchesInScope(ctx, nextBranchIds);
+  if (patch.branchIds) {
+    // S03: a region-scoped person's branches follow their regions.
+    const changed = patch.branchIds.length !== staff.branchIds.length || patch.branchIds.some((b) => !staff.branchIds.includes(b));
+    if (changed) assertNotRegionScoped(staff);
+    assertBranchesInScope(ctx, nextBranchIds);
+  }
   const nextEmail = patch.email === undefined ? user.email : normalizeEmail(patch.email);
   if (nextEmail && nextEmail !== user.email) {
     const duplicate = db

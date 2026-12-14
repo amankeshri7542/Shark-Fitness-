@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { useCopy, useViewer } from '../lib/store';
 import { useOnline } from '../lib/realtime';
+import { useRouteLicensed } from '../lib/modules';
 import {
   REFRESH_WHEN_REMAINING,
   clockOffsetMs,
@@ -401,18 +402,20 @@ function MemberCard({ memberNo, name }: { memberNo: string; name: string }) {
 }
 
 function StateNotice({ notice }: { notice: NonNullable<PassPayload['notice']> }) {
+  // Billing is its own module (S03): without it, the front desk is the way.
+  const billing = useRouteLicensed()('/billing');
   return (
     <Panel tone="warn" className="p-4" role="status">
       <h2 className="font-utility text-[15px] font-semibold uppercase tracking-[0.12em]">{notice.title}</h2>
       <p className="mt-2 text-[14px] leading-relaxed text-foam-80">{notice.body}</p>
-      {notice.action === 'billing' ? (
+      {notice.action === 'billing' && billing ? (
         <Link
           to="/billing"
           className="mt-3 inline-flex min-h-11 items-center border border-line-strong px-4 font-utility text-[12px] font-semibold uppercase tracking-[0.12em] hover:border-sonar hover:text-sonar"
         >
           Open Billing
         </Link>
-      ) : notice.action === 'reception' ? (
+      ) : notice.action === 'reception' || notice.action === 'billing' ? (
         <p className="mt-3 text-[13px] text-foam-65">Reception can help with this when you arrive.</p>
       ) : null}
     </Panel>

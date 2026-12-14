@@ -3,6 +3,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatDateTime, formatMoney } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
+import { useApiErrorText } from '../lib/api-errors';
 import { useBranchTimeZone, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
 import { Button, Chip, ErrorState, Field, Label, Panel, PermissionState, Seam, SelectField, Skeleton, type Tone } from '../ui/console';
@@ -75,6 +76,7 @@ export default function LeadDetailScreen() {
   const [taskOpen, setTaskOpen] = useState(false);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const errorText = useApiErrorText();
   const [lossSheet, setLossSheet] = useState<LossKind | null>(null);
 
   const {
@@ -119,7 +121,8 @@ export default function LeadDetailScreen() {
       setError(null);
       invalidate();
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : 'That did not work.'),
+    // Converting enrols a member, so a full plan (LIMIT_REACHED) can refuse it.
+    onError: (e) => setError(errorText(e, 'That did not work.')),
   });
 
   // Every hook above this line has to run on each render. Returning early for

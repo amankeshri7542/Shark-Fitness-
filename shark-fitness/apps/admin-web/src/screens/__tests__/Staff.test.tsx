@@ -167,6 +167,26 @@ describe('Staff', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Invite staff' })).not.toBeInTheDocument());
   });
 
+  it('says plainly when the plan has no staff seats left (S03)', async () => {
+    api.mockImplementation((path: string, options?: { method?: string }) =>
+      options?.method === 'POST'
+        ? refuse(
+            new ApiError(409, {
+              error: { code: 'LIMIT_REACHED', message: 'Staff seat limit reached.', requestId: 'r', details: { limit: 'staffSeats', used: 5, max: 5 } },
+            }),
+          )
+        : Promise.resolve(directory()),
+    );
+    renderScreen('/staff', screens);
+    await userEvent.click(await screen.findByRole('button', { name: 'Add staff' }));
+    const dialog = screen.getByRole('dialog', { name: 'Invite staff' });
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'Kavya Iyer');
+    await userEvent.type(within(dialog).getByLabelText('Email'), 'kavya@sharkfitness.in');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Invite staff' }));
+    expect(await within(dialog).findByText('Your plan allows 5 staff seats and you have 5. Ask Shark support to raise the limit.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Invite staff' })).toBeInTheDocument();
+  });
+
   it('keeps the directory readable offline and stops invitations', async () => {
     setOnline(false);
     api.mockResolvedValue(directory());

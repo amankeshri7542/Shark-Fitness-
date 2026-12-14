@@ -198,6 +198,7 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'leadId', schema.leads],
   [/./, 'staffId', schema.staff],
   [/./, 'branchId', schema.branches],
+  [/./, 'regionId', schema.regions],
   [/./, 'roomId', schema.rooms],
   [/./, 'lineId', schema.commissionLines],
   [/./, 'shiftId', schema.shifts],

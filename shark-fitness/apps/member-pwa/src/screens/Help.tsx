@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useActiveBranch } from '../lib/store';
+import { useRouteLicensed } from '../lib/modules';
 import { ScreenBody, Stack } from '../ui/shell';
 import { Display, Eyebrow, Panel, SectionRule } from '../ui/primitives';
 
@@ -10,6 +11,7 @@ import { Display, Eyebrow, Panel, SectionRule } from '../ui/primitives';
 export default function HelpScreen() {
   const branch = useActiveBranch();
   const phone = branch?.phone ?? null;
+  const licensed = useRouteLicensed();
 
   return (
     <ScreenBody>
@@ -27,9 +29,11 @@ export default function HelpScreen() {
             <p className="text-[13px] leading-relaxed text-foam-65">
               Questions about your membership, a payment, a class or your plan go to the front desk or your coach.
             </p>
-            <Link to="/messages" className="sf-btn">
-              Send a message
-            </Link>
+            {licensed('/messages') ? (
+              <Link to="/messages" className="sf-btn">
+                Send a message
+              </Link>
+            ) : null}
             {phone ? (
               <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="sf-btn">
                 Call {branch?.name ?? 'reception'} · {phone}

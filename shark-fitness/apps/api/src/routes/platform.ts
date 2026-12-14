@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { and, eq } from 'drizzle-orm';
-import { EntitlementsInput, ImpersonateInput, MfaResetInput, TenantStatusInput } from '@shark/contracts';
+import { CreateTenantInput, EntitlementsInput, ImpersonateInput, MfaResetInput, TenantLicencesInput, TenantStatusInput } from '@shark/contracts';
 import { IMPERSONATION_MINUTES } from '@shark/domain';
 import { db, schema } from '../db/client.js';
 import { notFound } from '../lib/errors.js';
@@ -10,7 +10,9 @@ import { setBrowserSession } from './auth.js';
 import { clientIp, ctxOf, platformOnly } from '../middleware/index.js';
 import { validate } from '../middleware/validate.js';
 import {
+  createTenant,
   endImpersonation,
+  setLicences,
   listTenants,
   platformHealth,
   setEntitlements,
@@ -50,6 +52,19 @@ platformRoutes.post('/tenants/:tenantId/status', platformOnly('platform.admin'),
 platformRoutes.patch('/tenants/:tenantId/entitlements', platformOnly('platform.admin'), validate('json', EntitlementsInput), (c) =>
   c.json({ tenant: setEntitlements(ctxOf(c), c.req.param('tenantId'), c.req.valid('json')) }),
 );
+
+/* — Module licences and new gyms (S03) ———————————————————————
+   Opening a gym needs a fresh password (+ two-step) proof: it creates an owner
+   account and a link that sets its password. The response carries that link
+   once and is never cached. */
+platformRoutes.put('/tenants/:tenantId/licences', platformOnly('platform.admin'), validate('json', TenantLicencesInput), (c) =>
+  c.json({ tenant: setLicences(ctxOf(c), c.req.param('tenantId'), c.req.valid('json')) }),
+);
+
+platformRoutes.post('/tenants', platformOnly('platform.admin'), freshAuth('platform.tenant.create'), validate('json', CreateTenantInput), (c) => {
+  c.header('Cache-Control', 'no-store');
+  return c.json(createTenant(ctxOf(c), c.req.valid('json')), 201);
+});
 
 /* — Observability (PF-PLAT-003) ————————————————————————— */
 

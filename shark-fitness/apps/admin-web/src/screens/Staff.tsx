@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api } from '../lib/api';
+import { useApiErrorText } from '../lib/api-errors';
 import { useAdmin, useBranchScope, usePermission } from '../lib/store';
 import { useOnline } from '../lib/realtime';
 import { Page } from '../ui/shell';
@@ -89,6 +90,7 @@ function CreateStaffSheet({ branches, onClose }: { branches: Array<{ id: string;
   const activeBranchId = useAdmin((state) => state.activeBranchId);
   const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [phone, setPhone] = useState(''); const [role, setRole] = useState('trainer'); const [branchIds, setBranchIds] = useState(activeBranchId ? [activeBranchId] : branches[0] ? [branches[0].id] : []); const [specialties, setSpecialties] = useState(''); const [fieldError, setFieldError] = useState<string | null>(null);
   const attempt = useIdempotentAttempt('staff-invite');
+  const errorText = useApiErrorText();
   const create = useMutation({
     mutationFn: () => {
       const payload = { name: name.trim(), email: email.trim() || null, phone: phone.trim() || null, role, branchIds, specialties: specialties.split(',').map((value) => value.trim()).filter(Boolean) };
@@ -97,7 +99,8 @@ function CreateStaffSheet({ branches, onClose }: { branches: Array<{ id: string;
     onSuccess: () => { attempt.retire(); void queryClient.invalidateQueries({ queryKey: ['staff'] }); onClose(); },
   });
   const toggle = (id: string): void => setBranchIds((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
-  const error = create.error instanceof ApiError ? create.error.message : create.isError ? 'That invitation could not be created.' : fieldError;
+  // A full plan (LIMIT_REACHED) is said from its numbers; see lib/api-errors.
+  const error = create.isError ? errorText(create.error, 'That invitation could not be created.') : fieldError;
   return (
     <Modal
       open

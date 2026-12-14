@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 const state = vi.hoisted(() => ({ viewer: { role: 'reception' }, branches: [{ id: 'main', name: 'Main' }], activeBranchId: 'main', allowed: true }));
 vi.mock('../../lib/store', () => ({ useBranchTimeZone: () => 'Asia/Kolkata', usePermission: () => state.allowed, useAdmin: (select: (s: typeof state) => unknown) => select(state) }));
 vi.mock('../../lib/api', async (original) => ({ ...await original<typeof import('../../lib/api')>(), api: vi.fn() }));
-import { api } from '../../lib/api';
+import { ApiError, api } from '../../lib/api';
 import { MemberEditor } from '../MemberEditor';
 import { RosterImport, csvReportCell } from '../RosterImport';
 
@@ -80,6 +80,26 @@ it('previews before import, requires confirmation, and retains the same key afte
   expect(commits[0]?.[1]?.idempotencyKey).toBeTruthy();
   expect(commits[0]?.[1]?.idempotencyKey).toBe(commits[1]?.[1]?.idempotencyKey);
   expect(commits[0]?.[1]?.body).toMatchObject({ confirmed: true, previewToken: 'signed-preview', branchId: 'main' });
+});
+
+it('stops an import that would pass the plan\'s member limit and says so (S03)', async () => {
+  const rows = [{ row: 2, name: 'Synthetic Person', status: 'ready', messages: [] }];
+  vi.mocked(api).mockImplementation(async (path) => {
+    if (path.endsWith('/preview')) return { headers: ['firstName', 'lastName', 'email'], rows, ready: 1, skipped: 0, rejected: 0, previewToken: 'signed-preview', expiresAt: Date.now() + 60_000 } as never;
+    throw new ApiError(409, { error: { code: 'LIMIT_REACHED', message: 'Active member limit reached.', requestId: 'r', details: { limit: 'activeMembers', used: 300, max: 300 } } });
+  });
+  show(<RosterImport />);
+  fireEvent.click(screen.getByRole('button', { name: 'Import contacts' }));
+  const file = new File(['firstName,lastName,email\nSynthetic,Person,synthetic@example.test'], 'roster.csv', { type: 'text/csv' });
+  Object.defineProperty(file, 'text', { value: async () => 'firstName,lastName,email\nSynthetic,Person,synthetic@example.test' });
+  fireEvent.change(screen.getByLabelText('CSV file'), { target: { files: [file] } });
+  const preview = screen.getByRole('button', { name: 'Validate and preview' });
+  await waitFor(() => expect(preview).toBeEnabled());
+  fireEvent.click(preview);
+  const confirm = await screen.findByRole('button', { name: 'Confirm contact import' });
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(confirm);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Your plan allows 300 active members and you have 300. Ask Shark support to raise the limit.');
 });
 
 it('hides roster controls without permission and neutralizes spreadsheet formula cells', () => {

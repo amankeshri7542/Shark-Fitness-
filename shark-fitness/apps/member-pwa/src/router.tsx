@@ -19,6 +19,7 @@ import { useActiveBranch, useSession } from './lib/store';
 // or touched, so navigation still feels immediate.
 import SignInScreen from './screens/SignIn';
 import { RecoveryScreen } from './ui/ErrorBoundary';
+import { LicenceGate } from './ui/NotLicensed';
 import { APP_BASE } from './lib/paths';
 
 const HomeScreen = lazyRouteComponent(() => import('./screens/Home'));
@@ -66,7 +67,9 @@ function TabLayout() {
       <AppHeader branchName={branch?.name ?? 'Shark Fitness'} />
       <OfflineBanner />
       <UpdateBar />
-      <Outlet />
+      <LicenceGate>
+        <Outlet />
+      </LicenceGate>
       <BottomNav />
     </>
   );
@@ -108,7 +111,11 @@ const bareRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'bare',
   beforeLoad: requireSession,
-  component: Outlet,
+  component: () => (
+    <LicenceGate fullPage>
+      <Outlet />
+    </LicenceGate>
+  ),
 });
 
 const homeRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/', component: HomeScreen });

@@ -240,4 +240,21 @@ describe('StaffDetail', () => {
     expect(screen.getByRole('region', { name: 'Account activation' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit profile' })).not.toBeInTheDocument();
   });
+
+  it('shows the regions a person follows to the owner only (S03)', async () => {
+    const regions = { items: [{ id: 'reg_south', name: 'Bengaluru South', branchIds: ['br_kor'], staffCount: 1 }] };
+    respond((path) => (path === '/admin/settings/regions' ? Promise.resolve(regions) : undefined), profile({ regionIds: ['reg_south'] }));
+    const first = renderScreen('/staff/stf_rehan', screens);
+    expect(await screen.findByRole('heading', { name: 'Rehan Shaikh', level: 1 })).toBeInTheDocument();
+    // A regional manager must never be offered a way to widen anyone's reach.
+    expect(screen.queryByRole('region', { name: 'Regions' })).not.toBeInTheDocument();
+    expect(api).not.toHaveBeenCalledWith('/admin/settings/regions');
+    first.unmount();
+
+    signInAs('owner');
+    renderScreen('/staff/stf_rehan', screens);
+    const panel = await screen.findByRole('region', { name: 'Regions' });
+    expect(await within(panel).findByRole('button', { name: 'Bengaluru South' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(panel).getByText('Their branches follow 1 region.')).toBeInTheDocument();
+  });
 });

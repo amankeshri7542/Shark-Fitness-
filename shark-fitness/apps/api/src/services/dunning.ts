@@ -14,6 +14,7 @@ import { branchTimeZone } from '../lib/branch-time.js';
 import { branchPolicy } from '../lib/policy.js';
 import { NO_PROVIDER, NO_STORED_MANDATE, resolvePaymentProvider, submitRetry } from '../lib/payment-provider.js';
 import { notifyUser } from './notifications.js';
+import { licenceCheckerFor } from './licences.js';
 
 /**
  * Dunning (PF-BILL-005) — the internal state machine.
@@ -191,7 +192,11 @@ export function runDueDunning(atMs = now()): DunningRunResult {
     .orderBy(asc(schema.dunningAttempts.scheduledFor))
     .all();
 
+  // Billing module (S03): a gym without it sends no dunning. Its steps stay
+  // due and are not claimed, so nothing is lost if the licence comes back.
+  const billingLicensed = licenceCheckerFor('billing', atMs);
   for (const step of due) {
+    if (!billingLicensed(step.tenantId)) continue;
     result.considered += 1;
     // Claim it. The `where` restates the state and lock we read, so if another
     // worker took it in between, this updates nothing and we skip.

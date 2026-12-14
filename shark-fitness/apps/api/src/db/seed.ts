@@ -19,6 +19,7 @@ import {
   sessionVolumeKg,
   totalsFor,
   XP_AWARDS,
+  SELLABLE_MODULES,
 } from '@shark/domain';
 import { db, schema, sqlite } from './client.js';
 import { hashPassword } from '../lib/crypto.js';
@@ -128,11 +129,24 @@ const BRANCHES = [
   { id: 'br_hsr', name: 'HSR Trench', slug: 'hsr', address: '27th Main, Sector 2', capacity: 75 },
 ];
 
+/* Every module licensed and open-ended (S03): the demo gym shows the whole
+   product. One SAMPLE region holds all three branches so region scoping has
+   something to act on. */
+for (const module of SELLABLE_MODULES) {
+  db.insert(schema.tenantModuleLicences)
+    .values({ id: `lic_${tenantId}_${module}`, tenantId, module, status: 'active', trialEndsAt: null, expiresAt: null, createdAt: NOW - 900 * DAY, updatedAt: NOW })
+    .run();
+}
+db.insert(schema.regions)
+  .values({ id: 'reg_blr', tenantId, name: 'Bengaluru (SAMPLE)', deletedAt: null, createdAt: NOW - 900 * DAY, updatedAt: NOW })
+  .run();
+
 for (const b of BRANCHES) {
   db.insert(schema.branches)
     .values({
       id: b.id,
       tenantId,
+      regionId: 'reg_blr',
       name: b.name,
       slug: b.slug,
       addressLine: b.address,
@@ -4086,6 +4100,15 @@ db.insert(schema.tenants)
     updatedAt: NOW,
   })
   .run();
+
+/* Reef is on trial, so its licences are trials too, every module included:
+   the cross-gym suites walk every route as Reef and expect "not found", which
+   a "not licensed" refusal would hide. Licence refusals have their own suite. */
+for (const module of SELLABLE_MODULES) {
+  db.insert(schema.tenantModuleLicences)
+    .values({ id: `lic_${REEF_TENANT}_${module}`, tenantId: REEF_TENANT, module, status: 'trial', trialEndsAt: NOW + 14 * DAY, expiresAt: null, createdAt: NOW - 40 * DAY, updatedAt: NOW })
+    .run();
+}
 
 db.insert(schema.branches)
   .values({

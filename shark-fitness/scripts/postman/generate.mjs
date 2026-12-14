@@ -400,7 +400,7 @@ export async function generate({ baseUrl, outDir, password, readOnly }) {
   ];
 
   /* ——— 2. Every GET route, for every role it concerns ——— */
-  const SKIP_GET = new Set(['/health', '/ready', '/v1/auth/tenants', '/v1/auth/csrf', '/v1/auth/session']);
+  const SKIP_GET = new Set(['/health', '/ready', '/v1/auth/csrf', '/v1/auth/session']);
   const getSweep = [];
   for (const { method, path } of routes) {
     if (method !== 'GET' || SKIP_GET.has(path)) continue;

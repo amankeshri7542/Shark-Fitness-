@@ -2,11 +2,13 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { SetupChecklist } from '@shark/contracts';
 import { api } from '../lib/api';
+import { useT } from '../lib/i18n';
 import { usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
 import { Chip, PermissionState, Tabs } from '../ui/console';
 import Business from './settings/Business';
 import Branches from './settings/Branches';
+import Regions from './settings/Regions';
 import Privacy from './settings/Privacy';
 import Setup from './settings/Setup';
 import Security from './settings/Security';
@@ -30,6 +32,8 @@ import Integrations from './settings/Integrations';
 const TABS = [
   { key: 'business', label: 'Business' },
   { key: 'branches', label: 'Locations' },
+  // S03: the label comes from the i18n catalogue (settings.tabs.regions).
+  { key: 'regions', label: null },
   { key: 'privacy', label: 'Privacy' },
   { key: 'security', label: 'Security' },
   { key: 'integrations', label: 'Integrations' },
@@ -40,6 +44,8 @@ export type SettingsTab = (typeof TABS)[number]['key'];
 
 export default function SettingsScreen() {
   const canManage = usePermission('settings.manage');
+  const t = useT();
+  const labelOf = (item: (typeof TABS)[number]): string => item.label ?? t('settings.tabs.regions');
   const { tab } = useSearch({ from: '/console/settings' });
   const navigate = useNavigate({ from: '/settings' });
 
@@ -65,7 +71,7 @@ export default function SettingsScreen() {
   return (
     <Page
       title="Settings"
-      kicker={TABS.find((t) => t.key === tab)?.label}
+      kicker={TABS.filter((item) => item.key === tab).map(labelOf)[0]}
       actions={
         setup.data && !setup.data.readyToOpen ? (
           <Chip tone="warn">
@@ -79,16 +85,17 @@ export default function SettingsScreen() {
       <Tabs
         label="Settings"
         active={tab}
-        items={TABS.map((t) => ({
-          key: t.key,
-          label: t.label,
-          ...(t.key === 'setup' && outstanding > 0 ? { hint: String(outstanding) } : {}),
+        items={TABS.map((item) => ({
+          key: item.key,
+          label: labelOf(item),
+          ...(item.key === 'setup' && outstanding > 0 ? { hint: String(outstanding) } : {}),
         }))}
         onChange={(key) => void navigate({ search: () => ({ tab: key as SettingsTab }), replace: true })}
       />
 
       {tab === 'business' ? <Business canManage={canManage} /> : null}
       {tab === 'branches' ? <Branches canManage={canManage} /> : null}
+      {tab === 'regions' ? <Regions canManage={canManage} /> : null}
       {tab === 'privacy' ? <Privacy canManage={canManage} /> : null}
       {tab === 'security' ? <Security canManage={canManage} /> : null}
       {tab === 'integrations' ? <Integrations canManage={canManage} /> : null}

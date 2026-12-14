@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { LOCALES, createTranslator, matchLocale, negotiateLocale, type I18nIssue, type Locale, type Translator } from '@shark/i18n';
-import type { NavModule } from '@shark/domain';
-import { en, type MessageKey } from '../i18n/en';
+import { MODULES, isModuleKey, type NavModule } from '@shark/domain';
+import { en, moduleMessageKey, type MessageKey } from '../i18n/en';
 import { hi } from '../i18n/hi';
 
 /**
@@ -115,4 +115,11 @@ export function useT(): T {
 export function navLabel(t: T, module: Pick<NavModule, 'key' | 'label'>): string {
   const key = `nav.${module.key}` as const;
   return Object.hasOwn(en, key) ? t(key) : module.label;
+}
+
+/** A sellable module's name (S03) in the current language; the key itself for one nobody has heard of. */
+export function moduleLabel(t: T, key: string): string {
+  const messageKey = moduleMessageKey(key);
+  if (Object.hasOwn(en, messageKey)) return t(messageKey);
+  return isModuleKey(key) ? MODULES[key].label : key;
 }

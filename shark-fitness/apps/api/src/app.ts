@@ -66,6 +66,7 @@ import { coachingRoutes } from './routes/admin/coaching.js';
 import { broadcastRoutes } from './routes/admin/broadcasts.js';
 import { searchRoutes } from './routes/admin/search.js';
 import { quickAddRoutes } from './routes/admin/quick-add.js';
+import { adminModuleGuard, memberModuleGuard, requireModule } from './services/licences.js';
 
 export const app = new Hono();
 export const PROTECTED_API_IP_MAX = 2_000;
@@ -177,10 +178,12 @@ app.route('/v1/me/push-subscriptions', pushSubscriptionRoutes);
 app.route('/v1/me', meRoutes);
 
 /* Message attachments: members and staff, each re-checked per file (P07). */
-app.use('/v1/attachments/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit);
+app.use('/v1/attachments/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit, requireModule('messaging'));
 app.route('/v1/attachments', attachmentRoutes);
 
 app.use('/v1/member/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit, memberOnly);
+// Module licences (S03): the member app, and the area's own module.
+app.use('/v1/member/*', memberModuleGuard);
 app.route('/v1/member/home', homeRoutes);
 app.route('/v1/member/pass', passRoutes);
 app.route('/v1/member/schedule', memberScheduleRoutes);
@@ -195,6 +198,8 @@ app.route('/v1/member/media/uploads', uploadRoutes);
 app.route('/v1/member/media', mediaRoutes);
 
 app.use('/v1/admin/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit, staffOnly);
+// Module licences (S03): each area's module, from ADMIN_MOUNT_MODULES.
+app.use('/v1/admin/*', adminModuleGuard);
 app.route('/v1/admin/dashboard', dashboardRoutes);
 app.route('/v1/admin/members/quick-add', quickAddRoutes);
 app.route('/v1/admin/members', memberOperationsRoutes);

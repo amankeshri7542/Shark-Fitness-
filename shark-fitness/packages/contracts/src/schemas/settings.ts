@@ -126,6 +126,8 @@ export const BranchDetail = z.object({
   phone: z.string().nullable(),
   email: z.string().nullable(),
   state: BranchState,
+  /** S03: the region the branch belongs to, if the gym uses regions. */
+  regionId: Id.nullable(),
   stateMeaning: z.string(),
   /** Accepts new bookings, check-ins and sales. */
   trades: z.boolean(),
@@ -168,6 +170,27 @@ export const BranchPatch = BranchInput.partial().extend({
   acknowledge: z.array(z.string()).optional(),
 });
 export type BranchPatch = z.infer<typeof BranchPatch>;
+
+/* — Regions (S03): tenant → region → branch ——————————————————— */
+
+export const Region = z.object({
+  id: Id,
+  name: z.string(),
+  branchIds: z.array(Id),
+  /** Staff whose reach is this region (their branches follow it). */
+  staffCount: z.number().int(),
+});
+export type Region = z.infer<typeof Region>;
+
+export const RegionInput = z.object({ name: z.string().trim().min(1).max(80) }).strict();
+export type RegionInput = z.infer<typeof RegionInput>;
+
+export const BranchRegionInput = z.object({ regionId: Id.nullable() }).strict();
+export type BranchRegionInput = z.infer<typeof BranchRegionInput>;
+
+/** An empty list returns the staff member to branch-by-branch reach. */
+export const StaffRegionsInput = z.object({ regionIds: z.array(Id).max(50) }).strict();
+export type StaffRegionsInput = z.infer<typeof StaffRegionsInput>;
 
 export const BranchStateInput = z.object({
   state: BranchState,

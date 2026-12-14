@@ -6,7 +6,7 @@ test('each surface is served with its own enforced Content-Security-Policy', asy
   const admin = await request.get('/admin/');
   const member = await request.get('/app/');
   const website = await request.get('/');
-  const apiResponse = await request.get('/v1/auth/tenants');
+  const apiResponse = await request.get('/v1/auth/session');
   for (const response of [admin, member, website, apiResponse]) {
     expect(response.headers()['content-security-policy-report-only']).toBeUndefined();
     expect(response.headers()['content-security-policy']).not.toMatch(/unsafe-inline|unsafe-eval|\*/);

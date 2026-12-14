@@ -53,6 +53,13 @@ export const Viewer = z.object({
   homeBranchId: Id.nullable(),
   permittedBranchIds: z.array(Id),
   permissions: z.array(z.string()),
+  /**
+   * The modules this gym is licensed for now, core included (S03). The server
+   * enforces licences on every route; screens use this only to hide what would
+   * be refused. Optional for clients built before S03: absent means "not told",
+   * and a screen that cannot tell shows the area and lets the server answer.
+   */
+  modules: z.array(z.string()).optional(),
   preferences: z.object({
     register: z.enum(['predator', 'plain']),
     unitSystem: Unit,

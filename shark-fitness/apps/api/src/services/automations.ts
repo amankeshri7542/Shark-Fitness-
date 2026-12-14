@@ -23,6 +23,7 @@ import { branchScope, requirePermission, type RequestContext } from '../lib/cont
 import { notificationDrivers } from './notifications/drivers.js';
 import { channelAvailability, queueNotification } from './notifications/service.js';
 import type { NotificationChannel } from '@shark/domain';
+import { licenceCheckerFor } from './licences.js';
 
 /** True when a message on this channel can reach a person on this server:
  *  in-app always; the others only with a real provider (not the log driver). */
@@ -1216,6 +1217,8 @@ export function runDueAutomations(atMs = now()): { ran: number; sent: number } {
     .where(and(eq(schema.automations.state, 'active'), eq(schema.automations.dryRun, false)))
     .all();
 
+  // Messaging module (S03): a gym without it runs no automations.
+  const messagingLicensed = licenceCheckerFor('messaging', atMs);
   for (const automation of rows) {
     const tenant = db
       .select({ status: schema.tenants.status })
@@ -1223,6 +1226,7 @@ export function runDueAutomations(atMs = now()): { ran: number; sent: number } {
       .where(eq(schema.tenants.id, automation.tenantId))
       .get();
     if (!tenant || !TENANT_STATUSES[tenant.status as TenantStatus]?.operational) continue;
+    if (!messagingLicensed(automation.tenantId)) continue;
     const ctx = systemContext(automation.tenantId);
     try {
       const plan = planRun(ctx, automation, atMs);

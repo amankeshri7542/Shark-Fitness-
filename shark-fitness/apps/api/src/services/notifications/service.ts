@@ -18,6 +18,7 @@ import { policyValue } from '../../lib/policy.js';
 import { MINUTE, localMinutes, now } from '../../lib/time.js';
 import { toE164 } from '../otp-delivery.js';
 import { notificationDrivers, type DriverChannel } from './drivers.js';
+import { recordMeteredSend } from '../usage-meters.js';
 
 /**
  * NotificationService — the one way the product reaches a member outside the
@@ -459,6 +460,7 @@ async function processOne(deliveryId: string, atMs: number): Promise<DeliverySta
       { state: 'sent', reason: '', provider: driver.name, providerMessageId: result.providerMessageId, destinationHint: hint, deliveredAt: doneAt },
       doneAt,
     );
+    recordMeteredSend(row.tenantId, channel, doneAt);
     return 'sent';
   }
   if (result.outcome === 'retry' && row.attempts < MAX_NOTIFICATION_ATTEMPTS) {

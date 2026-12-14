@@ -1,13 +1,12 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { PasswordSignInInput, StartOtpInput, StepUpInput, type MfaState, type Viewer } from '@shark/contracts';
 import { validate } from '../middleware/validate.js';
 import { authenticate, authenticatePartial, clientIp, ctxOf, rateLimit, requireHeldSession, sessionIfAny } from '../middleware/index.js';
 import {
   MEMBER_SESSION_TTL,
-  OPERATIONAL_TENANT_STATUSES,
   PARTIAL_SESSION_TTL,
   STAFF_SESSION_TTL,
   markActivity,
@@ -114,7 +113,6 @@ authRoutes.post('/activation/redeem', rateLimit(10, 60_000), validate('json', z.
  * routes a page load calls are wide; the credential routes keep their tight
  * ones.
  */
-const gymListLimit = rateLimit(60, 60_000, { identity: 'ip', bucket: 'auth-tenants' });
 
 /**
  * The CSRF boot and sign-out are called with a session and without one. Their
@@ -147,20 +145,9 @@ const dropSessionCookies: MiddlewareHandler = async (c, next) => {
   await next();
 };
 
-authRoutes.get('/tenants', gymListLimit, (c) => {
-  // The gym picker on the sign-in screen: public names of operational gyms.
-  const rows = asSystem('sign-in gym picker', () => db
-    .select({ slug: schema.tenants.slug, displayName: schema.tenants.displayName, currency: schema.tenants.currency })
-    .from(schema.tenants)
-    .where(
-      and(
-        eq(schema.tenants.kind, 'customer'),
-        inArray(schema.tenants.status, OPERATIONAL_TENANT_STATUSES),
-      ),
-    )
-    .all());
-  return c.json({ items: rows });
-});
+/* K-02 (S03): there is no public list of gyms. Sign-in takes the gym's own
+   code (its slug, from the gym's sign-in link), so the customer list is not
+   published to anyone who asks. */
 
 authRoutes.post('/otp/start', rateLimit(10, 60_000), validate('json', StartOtpInput), async (c) => {
   const body = c.req.valid('json');

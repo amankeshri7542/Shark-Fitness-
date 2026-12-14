@@ -27,6 +27,7 @@ import { log } from '../lib/observability.js';
 import { HOUR, addDays, daysBetween, isoDate, localClockOnDay, localTime, now } from '../lib/time.js';
 import { sessionQuery } from './booking.js';
 import { emitIntegrationEvent } from './integration-events.js';
+import { isLicensed } from './licences.js';
 
 /**
  * The public website's reads and writes (`routes/public.ts`).
@@ -67,6 +68,9 @@ export function resolvePublicTenant(slug: string): PublicTenant {
   if (!tenant || tenant.kind !== 'customer' || !PUBLIC_TENANT_STATUSES.has(tenant.status)) {
     throw new AppError('NOT_FOUND', 'That endpoint does not exist.');
   }
+  // Website module (S03): without it the gym has no public site. Answered as
+  // "not found", like an unknown gym, so the public cannot read a gym's plan.
+  if (!isLicensed(tenant.id, 'website')) throw new AppError('NOT_FOUND', 'That endpoint does not exist.');
   return tenant;
 }
 

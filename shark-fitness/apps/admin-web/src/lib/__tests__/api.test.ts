@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api, csrf } from '../api';
+import { api, csrf, onModuleNotLicensed } from '../api';
 function reply(status: number, body: unknown): Response {
   return { status, ok: status >= 200 && status < 300, text: async () => JSON.stringify(body) } as Response;
 }
@@ -27,5 +27,32 @@ describe('admin API client activation', () => {
     await expect(api('/auth/recovery/redeem', { method: 'POST', body })).resolves.toEqual({ recovered: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/v1/auth/recovery/redeem');
+  });
+});
+describe('admin API client licence refusals (S03)', () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => { sessionStorage.clear(); fetchMock.mockReset(); vi.stubGlobal('fetch', fetchMock); });
+  afterEach(() => { vi.unstubAllGlobals(); onModuleNotLicensed(null); });
+  it('reports a module refusal once and does not retry it as a stale CSRF token', async () => {
+    const refused = vi.fn();
+    onModuleNotLicensed(refused);
+    csrf.set('session-csrf');
+    fetchMock.mockResolvedValue(reply(403, { error: { code: 'MODULE_NOT_LICENSED', message: 'Not in plan.', requestId: 'req_test', details: { module: 'billing' } } }));
+    await expect(api('/admin/billing/invoices', { method: 'POST', body: {} })).rejects.toMatchObject({ status: 403, code: 'MODULE_NOT_LICENSED' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(refused).toHaveBeenCalledExactlyOnceWith('billing');
+    expect(csrf.get()).toBe('session-csrf');
+  });
+  it('still retries an ordinary 403 once with a fresh CSRF token, and reports no refusal', async () => {
+    const refused = vi.fn();
+    onModuleNotLicensed(refused);
+    csrf.set('stale-csrf');
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith('/auth/csrf')) return reply(200, { csrfToken: 'fresh-csrf' });
+      return fetchMock.mock.calls.length === 1 ? reply(403, envelope('FORBIDDEN', 'Bad token.')) : reply(200, { ok: true });
+    });
+    await expect(api('/admin/members', { method: 'POST', body: {} })).resolves.toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(refused).not.toHaveBeenCalled();
   });
 });

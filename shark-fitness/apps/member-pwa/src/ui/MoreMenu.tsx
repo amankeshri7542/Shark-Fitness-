@@ -4,6 +4,7 @@ import { promptInstall, useInstallOption } from '../lib/install';
 import { Chip, SectionRule, cx } from './primitives';
 import { IosInstallSheet } from './Install';
 import { useT } from '../lib/i18n';
+import { useRouteLicensed } from '../lib/modules';
 
 const row =
   'flex min-h-[56px] w-full cursor-pointer items-center gap-3 border-b border-line px-4 text-left last:border-b-0 hover:bg-wash-sonar-soft';
@@ -24,6 +25,9 @@ const Arrow = () => (
 );
 
 function LinkRow({ to, title, hint }: { to: '/billing' | '/library' | '/messages' | '/help'; title: string; hint: string }) {
+  // An area the gym has not bought is not offered (S03).
+  const licensed = useRouteLicensed();
+  if (!licensed(to)) return null;
   return (
     <Link to={to} className={row}>
       <RowText title={title} hint={hint} />

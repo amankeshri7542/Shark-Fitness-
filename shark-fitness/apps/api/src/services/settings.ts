@@ -35,6 +35,8 @@ import { id } from '../lib/ids.js';
 import { isValidTimeZone, now } from '../lib/time.js';
 import type { RequestContext } from '../lib/context.js';
 import { requirePermission } from '../lib/context.js';
+import { assertWithinLimit } from './licences.js';
+import { recomputeRegionalReach } from './regions.js';
 
 /**
  * Tenant and branch configuration (PF-TEN-001…006).
@@ -306,6 +308,7 @@ function toBranchDetail(ctx: RequestContext, row: typeof schema.branches.$inferS
     phone: row.phone,
     email: row.email,
     state,
+    regionId: row.regionId ?? null,
     stateMeaning: BRANCH_STATES[state].meaning,
     trades: BRANCH_STATES[state].trades,
     stateChangedAt: row.stateChangedAt ? new Date(row.stateChangedAt).toISOString() : null,
@@ -499,6 +502,7 @@ export function createBranch(ctx: RequestContext, input: BranchInput): BranchDet
   const atMs = now();
 
   transact(() => {
+    assertWithinLimit(ctx.tenantId, 'branches');
     db.insert(schema.branches)
       .values({
         id: branchId,
@@ -666,6 +670,8 @@ export function changeBranchState(ctx: RequestContext, branchId: string, input: 
       before: { state: from },
       after: { state: input.state, futureBookings: counts.futureBookings, homeMembers: counts.members },
     });
+    // S03: archiving or re-opening a branch changes who reaches it by region.
+    recomputeRegionalReach(ctx.tenantId);
   });
 
   return branchDetail(ctx, branchId);

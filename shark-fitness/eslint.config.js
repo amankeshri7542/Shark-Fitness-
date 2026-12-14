@@ -40,6 +40,7 @@ export const TENANT_SCOPE_BOUNDARY = {
   'apps/api/src/routes/door.ts': 'a door reader binds the request to the gym it is installed in',
   'apps/api/src/services/payments/webhooks.ts': 'Razorpay events are matched to a gym by provider ids',
   'apps/api/src/services/platform.ts': 'platform console: support sessions and audit written into the gym',
+  'apps/api/src/services/licences.ts': 'a gym\'s licences and usage are read by jobs that sweep every gym, the door and the platform console',
   'apps/api/src/services/metrics.ts': 'deployment-wide gauges (outbox backlog, database size)',
   'apps/api/src/services/media.ts': 'refuses provider calls inside an open transaction (sqlite.inTransaction)',
   'apps/api/src/lib/events.ts': 'the outbox sequence is global across gyms',
@@ -53,9 +54,16 @@ const I18N_CONVERTED = [
   'apps/member-pwa/src/main.tsx',
   'apps/member-pwa/src/ui/shell.tsx',
   'apps/member-pwa/src/ui/MoreMenu.tsx',
+  'apps/member-pwa/src/ui/NotLicensed.tsx',
   'apps/member-pwa/src/ui/OfflineBanner.tsx',
   'apps/member-pwa/src/ui/UpdateBar.tsx',
   'apps/admin-web/src/ui/shell.tsx',
+  'apps/admin-web/src/ui/NotLicensed.tsx',
+  'apps/admin-web/src/screens/settings/Regions.tsx',
+  'apps/admin-web/src/screens/staff/StaffRegions.tsx',
+  'apps/admin-web/src/screens/platform/TenantPlan.tsx',
+  'apps/admin-web/src/screens/platform/NewTenant.tsx',
+  'apps/admin-web/src/screens/platform/shared.tsx',
 ];
 
 export default tseslint.config(

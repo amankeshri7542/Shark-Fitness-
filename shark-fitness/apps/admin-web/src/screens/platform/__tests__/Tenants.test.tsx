@@ -60,6 +60,15 @@ const detail: TenantDetail = {
   suspensionNotice: 'Suspending stops sign-in for staff and members. Data is kept.',
   owners: [{ id: 'usr_owner', name: 'Priya Nair', email: 'owner@example.test', role: 'owner', accountState: 'active' }],
   recentActions: [],
+  licences: [
+    { module: 'core', label: 'Core', status: 'active', state: 'active', trialEndsAt: null, expiresAt: null, dependsOn: [] },
+    { module: 'billing', label: 'Billing', status: 'active', state: 'active', trialEndsAt: null, expiresAt: null, dependsOn: [] },
+  ],
+  usage: [
+    { key: 'branches', label: 'Branches', used: 3, max: null },
+    { key: 'staffSeats', label: 'Staff seats', used: 18, max: 25 },
+    { key: 'activeMembers', label: 'Active members', used: 1240, max: null },
+  ],
 };
 
 function answer(list: unknown = { items: [summary, quiet] }) {
@@ -152,6 +161,59 @@ describe('Tenants', () => {
     await within(dialog).findByText('Operating normally.');
     expect(within(dialog).queryByRole('region', { name: 'Change status' })).toBeNull();
     expect(within(dialog).getByRole('region', { name: 'Support access' })).toBeInTheDocument();
+    // Support reads what the gym has bought and its limits, and changes neither.
+    expect(within(dialog).getByRole('region', { name: 'Modules' })).toHaveTextContent('Billing');
+    expect(within(dialog).getByRole('region', { name: 'Plan limits' })).toHaveTextContent('18 / 25');
+    expect(within(dialog).queryByRole('button', { name: 'Change modules' })).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: 'Change limits' })).toBeNull();
+  });
+
+  it('offers a new gym to administrators only', async () => {
+    answer();
+    const { unmount } = renderPanel(<Tenants canAdminister />);
+    expect(await screen.findByRole('button', { name: 'New gym' })).toBeInTheDocument();
+    unmount();
+    renderPanel(<Tenants canAdminister={false} />);
+    await screen.findByRole('table', { name: 'Customers' });
+    expect(screen.queryByRole('button', { name: 'New gym' })).toBeNull();
+  });
+
+  it('shows a customer’s modules and refreshes them after a change', async () => {
+    const user = userEvent.setup();
+    let current: TenantDetail = detail;
+    const suspended: TenantDetail = {
+      ...detail,
+      licences: detail.licences.map((l) => (l.module === 'billing' ? { ...l, status: 'suspended', state: 'suspended' } : l)),
+    };
+    apiMock.mockImplementation((path: string, options?: { method?: string }) => {
+      if (path === '/platform/tenants') return Promise.resolve({ items: [summary] });
+      if (path === '/platform/tenants/ten_shark') return Promise.resolve({ tenant: current });
+      if (path === '/platform/tenants/ten_shark/licences' && options?.method === 'PUT') {
+        current = suspended;
+        return Promise.resolve({ tenant: suspended });
+      }
+      throw new Error(`Unexpected API call: ${path}`);
+    });
+    renderPanel(<Tenants canAdminister />);
+    await user.click(await screen.findByRole('button', { name: 'Shark Fitness' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Shark Fitness' });
+    const modules = await within(dialog).findByRole('region', { name: 'Modules' });
+    expect(within(modules).getByText('Always included')).toBeInTheDocument();
+    expect(within(modules).getByText('Active')).toBeInTheDocument();
+
+    await user.click(within(modules).getByRole('button', { name: 'Change modules' }));
+    await user.selectOptions(within(modules).getByLabelText('Billing licence'), 'suspended');
+    await user.type(within(modules).getByLabelText('Reason'), 'Unpaid platform invoice');
+    await user.click(within(modules).getByRole('button', { name: 'Save modules' }));
+
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenCalledWith('/platform/tenants/ten_shark/licences', {
+        method: 'PUT',
+        body: { licences: [{ module: 'billing', status: 'suspended', trialEndsAt: null, expiresAt: null }], reason: 'Unpaid platform invoice' },
+      }),
+    );
+    expect(await within(modules).findByText('Suspended')).toBeInTheDocument();
+    expect(within(modules).queryByRole('button', { name: 'Save modules' })).toBeNull();
   });
 
   it('says a customer could not be read instead of loading for ever, and retries', async () => {

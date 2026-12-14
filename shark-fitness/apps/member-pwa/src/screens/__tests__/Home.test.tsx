@@ -219,3 +219,33 @@ describe('Home', () => {
     expect(screen.queryByRole('heading', { name: 'Could not load your day' })).not.toBeInTheDocument();
   });
 });
+
+describe('Home for a gym that has not bought every module (S03)', () => {
+  it('leaves out the cards and quick actions of areas the gym does not have', async () => {
+    useSession.setState({ viewer: { ...viewer, modules: ['core', 'member_app', 'training', 'access'] }, status: 'signed-in' } as never);
+    api.mockResolvedValue(payload());
+    renderHome();
+    // Training and the pass are in the plan.
+    expect(await screen.findByRole('heading', { level: 2, name: 'Lower A' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Entry code' })).toHaveAttribute('href', '/pass');
+    expect(screen.getByRole('link', { name: 'Daily habits' })).toHaveAttribute('href', '/habits');
+    // Classes, messaging, engagement and billing are not.
+    expect(screen.queryByText('Engine Room')).not.toBeInTheDocument();
+    expect(screen.queryByText('Great squats yesterday. Add 2.5 kg on Monday.')).not.toBeInTheDocument();
+    expect(screen.queryByText('November attendance')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Book a class' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Message coach' })).not.toBeInTheDocument();
+    // The money still speaks; only the way to pay in the app goes.
+    expect(screen.getByText('Payment overdue')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pay now' })).not.toBeInTheDocument();
+  });
+
+  it('shows everything when the server did not send modules', async () => {
+    api.mockResolvedValue(payload());
+    renderHome();
+    expect(await screen.findByText('Engine Room')).toBeInTheDocument();
+    expect(screen.getByText('November attendance')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Message coach' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pay now' })).toBeInTheDocument();
+  });
+});

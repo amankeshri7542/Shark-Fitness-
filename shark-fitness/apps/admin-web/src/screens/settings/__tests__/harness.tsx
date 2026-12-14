@@ -34,6 +34,7 @@ export function branch(overrides: Partial<BranchDetail> = {}): BranchDetail {
     city: 'Bengaluru',
     timezone: 'Asia/Kolkata',
     capacity: 120,
+    regionId: null,
     opensAt: '05:00',
     closesAt: '23:00',
     hours: null,

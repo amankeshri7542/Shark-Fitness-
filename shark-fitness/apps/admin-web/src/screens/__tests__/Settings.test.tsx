@@ -12,7 +12,7 @@ vi.mock('../../lib/api', async (importOriginal) => {
 
 import SettingsScreen from '../Settings';
 
-const TABS = ['business', 'branches', 'privacy', 'security', 'integrations', 'setup'];
+const TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'setup'];
 const screens = [
   {
     path: '/settings',
@@ -114,5 +114,18 @@ describe('Settings', () => {
     await waitFor(() => expect(router.state.location.search).toMatchObject({ tab: 'privacy' }));
     expect(screen.getByRole('tab', { name: 'Privacy' })).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByText('No open requests')).toBeInTheDocument();
+  });
+  it('opens the Regions tab beside Locations (S03)', async () => {
+    respond();
+    const base = api.getMockImplementation()!;
+    api.mockImplementation((path: string, options?: unknown) => {
+      if (path === '/admin/settings/regions') return Promise.resolve({ items: [] });
+      if (path === '/admin/settings/branches') return Promise.resolve({ items: [] });
+      return base(path, options);
+    });
+    const { router } = renderScreen('/settings', screens);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Regions' }));
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ tab: 'regions' }));
+    expect(await screen.findByText('No regions yet')).toBeInTheDocument();
   });
 });

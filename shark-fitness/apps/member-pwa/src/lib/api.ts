@@ -6,6 +6,8 @@ export class ApiError extends Error {
   readonly fields: Array<{ path: string; message: string }>;
   readonly requestId: string;
   readonly retryAfterSec?: number;
+  /** Extra facts the server attached, e.g. `{ module }` on MODULE_NOT_LICENSED. */
+  readonly details: Record<string, unknown>;
 
   constructor(status: number, envelope: ErrorEnvelope) {
     super(envelope.error.message);
@@ -14,6 +16,7 @@ export class ApiError extends Error {
     this.code = envelope.error.code;
     this.fields = envelope.error.fields ?? [];
     this.requestId = envelope.error.requestId;
+    this.details = envelope.error.details ?? {};
     if (envelope.error.retryAfterSec !== undefined) this.retryAfterSec = envelope.error.retryAfterSec;
   }
 }
@@ -84,6 +87,22 @@ function reportExpiry(path: string): void {
   sessionExpiredHandler?.();
 }
 
+/**
+ * Called when the server refuses a request because the gym is not licensed
+ * for that module (S03): 403 MODULE_NOT_LICENSED with `details.module`.
+ * lib/modules.ts turns it into the "not included in your gym's plan" state.
+ */
+let notLicensedHandler: ((module: string) => void) | null = null;
+export function onModuleNotLicensed(handler: ((module: string) => void) | null): void {
+  notLicensedHandler = handler;
+}
+function reportNotLicensed(status: number, payload: unknown): void {
+  const error = (payload as Partial<ErrorEnvelope> | null)?.error;
+  if (status !== 403 || error?.code !== 'MODULE_NOT_LICENSED') return;
+  const module = error.details?.module;
+  notLicensedHandler?.(typeof module === 'string' ? module : 'member_app');
+}
+
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const CSRF_EXEMPT = new Set(['/auth/password', '/auth/otp/start', '/auth/otp/verify', '/auth/activation/redeem', '/auth/recovery/redeem']);
 
@@ -104,7 +123,9 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     // Nothing clears it, so that tab's every write fails until it is closed.
     // Take a fresh token and run the write once more instead. Retrying is safe
     // because a CSRF refusal happens in middleware, before any handler runs.
-    if (guarded && error instanceof ApiError && error.status === 403 && csrf.get()) {
+    // A module the gym is not licensed for is also a 403, but no fresh token
+    // changes that answer.
+    if (guarded && error instanceof ApiError && error.status === 403 && error.code !== 'MODULE_NOT_LICENSED' && csrf.get()) {
       csrf.clear();
       await refreshCsrf();
       return await send<T>(path, options, method);
@@ -143,6 +164,7 @@ async function send<T>(path: string, options: RequestOptions, method: string): P
       csrf.clear();
       reportExpiry(path);
     }
+    reportNotLicensed(response.status, payload);
     throw new ApiError(response.status, payload as ErrorEnvelope);
   }
 
@@ -197,7 +219,10 @@ export async function uploadFile<T>(path: string, file: File): Promise<T> {
   }
   const text = await response.text();
   const payload = text ? (JSON.parse(text) as unknown) : null;
-  if (!response.ok) throw new ApiError(response.status, payload as ErrorEnvelope);
+  if (!response.ok) {
+    reportNotLicensed(response.status, payload);
+    throw new ApiError(response.status, payload as ErrorEnvelope);
+  }
   return payload as T;
 }
 

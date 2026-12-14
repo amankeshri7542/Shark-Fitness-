@@ -31,7 +31,7 @@ export const SEED_WIPE_TABLES = [
   'automation_runs', 'automation_deliveries', 'metric_rollups', 'automations', 'message_templates', 'notifications',
   'privacy_artifacts', 'privacy_requests', 'legal_holds',
   'job_runs', 'idempotency_keys', 'outbox_events', 'audit_log', 'consents', 'otp_challenges', 'sessions', 'users',
-  'branches', 'tenants',
+  'tenant_module_licences', 'branches', 'regions', 'tenants',
 ] as const;
 
 interface StoredTrigger {
