@@ -191,4 +191,12 @@ describe('raw SQL in app code', () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  it('uses no sql.raw or sql.identifier outside the data layer (text the scoped compiler cannot see)', () => {
+    const offenders = files(root)
+      .map((file) => relative(resolve(root, '..'), file))
+      .filter((name) => !name.startsWith('src/db/') && !ALLOWED.has(name))
+      .filter((name) => /\bsql\.(raw|identifier)\(/.test(readFileSync(resolve(root, '..', name), 'utf8')));
+    expect(offenders).toEqual([]);
+  });
 });
