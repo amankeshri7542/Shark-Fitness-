@@ -3,7 +3,7 @@ import { and, asc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { channels } from '@shark/contracts';
-import { classifyCancellation, evaluateEligibility, formatCalendarDate, formatDate, formatMoney } from '@shark/domain';
+import { classifyCancellation, evaluateEligibility, formatCalendarDate, formatDate, formatMoney, spotLayoutOf } from '@shark/domain';
 import { db, schema, transact } from '../../db/client.js';
 import { ctxOf } from '../../middleware/index.js';
 import { requireBranch } from '../../lib/context.js';
@@ -25,9 +25,12 @@ import {
   sessionById,
   sessionQuery,
   restoreBookingCredits,
+  takenSpots,
   type EligibilityContext,
   type SessionRow,
 } from '../../services/booking.js';
+import { bookingRuleScope, raiseLateCancelFee } from '../../services/class-rules.js';
+import { calendarFeedView, resetCalendarFeed, revokeCalendarFeed } from '../../services/calendar-feed.js';
 import { emitIntegrationEvent } from '../../services/integration-events.js';
 import { acceptOffer, joinWaitlist, leaveWaitlist, liveWaitlistCount, offerFreedSeats, offerTerms, waitlistRank } from '../../services/waitlist.js';
 
@@ -71,11 +74,15 @@ function serialiseSession(
     branchName: string;
     effectiveBooked: number;
     waitlistCount: number;
-    myBooking: { id: string; state: string; seatNo: number | null } | null;
+    myBooking: { id: string; state: string; seatNo: number | null; spotId: string | null } | null;
     myWaitlist: { id: string; position: number; state: string; offerExpiresAt: number | null } | null;
     eligibility: ReturnType<typeof evaluateEligibility>;
   },
 ) {
+  // S07: the class's spots, each marked taken or free; null when it has none
+  // (then there is nothing to pick). Who holds a spot is never sent.
+  const layout = spotLayoutOf(session.spotLayout);
+  const taken = layout ? takenSpots(session.id) : null;
   return {
     id: session.id,
     branchId: session.branchId,
@@ -102,6 +109,13 @@ function serialiseSession(
     cancelledReason: session.cancelledReason,
     substituteFor: session.substituteFor,
     myBooking: args.myBooking,
+    spots: layout
+      ? {
+          rows: layout.rows,
+          cols: layout.cols,
+          spots: layout.spots.map((spot) => ({ ...spot, taken: taken!.has(spot.id) })),
+        }
+      : null,
     myWaitlist: args.myWaitlist
       ? {
           id: args.myWaitlist.id,
@@ -127,6 +141,7 @@ function serialiseBooking(booking: typeof schema.bookings.$inferSelect) {
     creditsUsed: booking.creditsUsed,
     chargeMinor: booking.chargeMinor,
     cameFromWaitlist: booking.cameFromWaitlist,
+    spotId: booking.spotId,
   };
 }
 
@@ -302,6 +317,7 @@ scheduleRoutes.get('/', validate('query', ListQuery), (c) => {
     branchIds: ctx.branchIds,
     creditsHeld,
     otherBookings: myBookingsAround(memberId, dayAnchor - DAY, dayAnchor + 2 * DAY),
+    rules: bookingRuleScope(ctx.tenantId, memberId, atMs),
   };
 
   const items = all
@@ -316,11 +332,11 @@ scheduleRoutes.get('/', validate('query', ListQuery), (c) => {
         branchName: branch.name,
         effectiveBooked,
         waitlistCount: waitlistCounts.get(session.id) ?? 0,
-        myBooking: booking ? { id: booking.id, state: booking.state, seatNo: booking.seatNo } : null,
+        myBooking: booking ? { id: booking.id, state: booking.state, seatNo: booking.seatNo, spotId: booking.spotId } : null,
         myWaitlist: waiting
           ? {
               id: waiting.id,
-              position: waitlistRank(waiting.sessionId, waiting.position),
+              position: waitlistRank(waiting.sessionId, waiting.position, waiting.priorityTier),
               state: waiting.state,
               offerExpiresAt: waiting.offerExpiresAt,
             }
@@ -422,6 +438,8 @@ const BookBody = z.object({
   sessionId: z.string().min(1),
   idempotencyKey: z.string().min(8),
   acceptDropInCharge: z.boolean().default(false),
+  /** S07: a spot in a class with a spot layout. Absent: the first free one. */
+  spotId: z.string().min(1).max(40).optional(),
 });
 
 scheduleRoutes.post('/book', validate('json', BookBody), (c) => {
@@ -447,6 +465,7 @@ scheduleRoutes.post('/book', validate('json', BookBody), (c) => {
       bookedByStaff: false,
       today,
       atMs,
+      spotId: body.spotId ?? null,
     }),
   );
 
@@ -480,7 +499,7 @@ scheduleRoutes.post('/book', validate('json', BookBody), (c) => {
             ),
           )
           .get()?.n ?? 0,
-      myBooking: { id: result.booking.id, state: result.booking.state, seatNo: result.booking.seatNo },
+      myBooking: { id: result.booking.id, state: result.booking.state, seatNo: result.booking.seatNo, spotId: result.booking.spotId },
       myWaitlist: null,
       eligibility: eligibilityFor(after, after.booked, {
         atMs,
@@ -489,6 +508,7 @@ scheduleRoutes.post('/book', validate('json', BookBody), (c) => {
         branchIds: ctx.branchIds,
         creditsHeld,
         otherBookings: [],
+        rules: bookingRuleScope(ctx.tenantId, memberId, atMs),
       }, { booked: true, waitlisted: false }),
     }),
   });
@@ -542,6 +562,10 @@ scheduleRoutes.delete('/booking/:id', (c) => {
     // point of the deadline, and the member was told the time up front.
     if (outcome.refundCredit) restoreBookingCredits(ctx.tenantId, booking, `Cancelled ${session.name}`, atMs);
 
+    // S07 (K-07): when the gym invoices late cancellation fees, the fee the
+    // member was shown becomes an invoice now, once per booking.
+    const fee = outcome.state === 'late_cancelled' ? raiseLateCancelFee(ctx, booking, session, session.name) : null;
+
     audit(ctx, {
       action: outcome.state === 'late_cancelled' ? 'booking.late_cancelled' : 'booking.cancelled',
       entityType: 'booking',
@@ -571,10 +595,11 @@ scheduleRoutes.delete('/booking/:id', (c) => {
     });
 
     const offers = offerFreedSeats(ctx, session.id, atMs);
-    return offers[0] ?? null;
+    return { promoted: offers[0] ?? null, fee };
   });
 
   const feeMinor = outcome.refundCredit ? 0 : session.lateCancelFeeMinor;
+  const feeInvoiced = promotion.fee !== null;
 
   return c.json({
     booking: serialiseBooking(
@@ -585,16 +610,19 @@ scheduleRoutes.delete('/booking/:id', (c) => {
       late: outcome.state === 'late_cancelled',
       creditsRefunded: outcome.refundCredit ? booking.creditsUsed : 0,
       feeMinor,
+      feeInvoiced,
       message:
         outcome.state === 'late_cancelled'
           ? feeMinor > 0
-            ? `Cancelled after the deadline, so the class credit is used and a late cancellation fee of ${formatMoney(feeMinor, 'INR', { dropZeroDecimals: true })} applies.`
+            ? feeInvoiced
+              ? `Cancelled after the deadline, so the class credit is used and a late cancellation fee of ${formatMoney(feeMinor, 'INR', { dropZeroDecimals: true })} is added to your account. Settle it in Billing or at reception.`
+              : `Cancelled after the deadline, so the class credit is used and a late cancellation fee of ${formatMoney(feeMinor, 'INR', { dropZeroDecimals: true })} applies.`
             : 'Cancelled after the deadline, so the class credit is used. There is no fee this time.'
           : booking.creditsUsed > 0
             ? 'Cancelled in time. Your class credit is back.'
             : 'Cancelled in time. Your seat is back in the pool.',
     },
-    promoted: promotion,
+    promoted: promotion.promoted,
     creditsHeld: classCreditsHeld(memberId, isoDate(atMs, tz)),
   });
 });
@@ -609,7 +637,7 @@ function serialiseEntry(entry: typeof schema.waitlistEntries.$inferSelect) {
     id: entry.id,
     sessionId: entry.sessionId,
     memberId: entry.memberId,
-    position: waitlistRank(entry.sessionId, entry.position),
+    position: waitlistRank(entry.sessionId, entry.position, entry.priorityTier),
     state: entry.state,
     joinedAt: new Date(entry.joinedAt).toISOString(),
     offeredAt: entry.offeredAt === null ? null : new Date(entry.offeredAt).toISOString(),
@@ -635,7 +663,7 @@ scheduleRoutes.post('/waitlist', validate('json', WaitlistBody), (c) => {
 
   const entry = joinWaitlist(ctx, memberId, session, atMs);
   const terms = offerTerms(ctx.tenantId, session.branchId);
-  const position = waitlistRank(entry.sessionId, entry.position);
+  const position = waitlistRank(entry.sessionId, entry.position, entry.priorityTier);
 
   return c.json({
     waitlist: serialiseEntry(entry),
@@ -708,3 +736,14 @@ scheduleRoutes.post('/waitlist/:id/accept', validate('json', AcceptBody), (c) =>
           : 'Seat taken. See you there.',
   });
 });
+
+/* ============================================================================
+   Calendar feed (S07): a secret address a calendar app subscribes to.
+   ========================================================================= */
+
+scheduleRoutes.get('/calendar-feed', (c) => c.json(calendarFeedView(ctxOf(c))));
+
+/** Makes the address, or a new one: the old address stops working at once. */
+scheduleRoutes.post('/calendar-feed', (c) => c.json(resetCalendarFeed(ctxOf(c))));
+
+scheduleRoutes.delete('/calendar-feed', (c) => c.json(revokeCalendarFeed(ctxOf(c))));

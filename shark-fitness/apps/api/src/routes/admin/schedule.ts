@@ -31,7 +31,17 @@ import {
   listSeries,
   seriesDetail,
 } from '../../services/schedule-series.js';
-import { formatCalendarDate } from '@shark/domain';
+import { formatCalendarDate, spotLayoutOf } from '@shark/domain';
+import { ClassRulesBody, ReasonBody, RoomSpotLayoutBody, SessionSpotLayoutBody } from '@shark/contracts';
+import {
+  classRulesView,
+  clearBookingBlock,
+  listBookingBlocks,
+  listClassFees,
+  updateClassRules,
+  waiveClassFee,
+} from '../../services/class-rules.js';
+import { setRoomSpotLayout, setSeriesSpotLayout, setSessionSpotLayout } from '../../services/spot-layouts.js';
 
 /**
  * Calendar and class operations — UX-A09, PF-SCH.
@@ -216,10 +226,12 @@ scheduleRoutes.get('/resources', (c) => {
             name: schema.rooms.name,
             branchId: schema.rooms.branchId,
             capacity: schema.rooms.capacity,
+            spotLayout: schema.rooms.spotLayout,
           })
           .from(schema.rooms)
           .where(and(eq(schema.rooms.tenantId, ctx.tenantId), inArray(schema.rooms.branchId, scope)))
           .all()
+          .map((room) => ({ ...room, spotLayout: spotLayoutOf(room.spotLayout) }))
       : [],
     // Role lives on the user, not the staff row, and someone who has left
     // should not appear in a "who can teach this" list.
@@ -281,6 +293,7 @@ scheduleRoutes.get('/session/:id', (c) => {
       attendedAt: schema.bookings.attendedAt,
       cameFromWaitlist: schema.bookings.cameFromWaitlist,
       creditsUsed: schema.bookings.creditsUsed,
+      spotId: schema.bookings.spotId,
       memberNo: schema.members.memberNo,
       firstName: schema.members.firstName,
       lastName: schema.members.lastName,
@@ -347,6 +360,7 @@ scheduleRoutes.get('/session/:id', (c) => {
       notes: session.notes,
       version: session.version,
       started: session.startsAt <= now(),
+      spots: spotLayoutOf(session.spotLayout),
     },
     counts: {
       live: live.length,
@@ -367,6 +381,7 @@ scheduleRoutes.get('/session/:id', (c) => {
       attendedAt: row.attendedAt === null ? null : new Date(row.attendedAt).toISOString(),
       cameFromWaitlist: row.cameFromWaitlist,
       creditsUsed: row.creditsUsed,
+      spotId: row.spotId,
     })),
     waitlist: waitlist.map((row) => ({
       waitlistId: row.id,
@@ -654,6 +669,7 @@ const BookBody = z.object({
   memberId: z.string().min(1),
   idempotencyKey: z.string().min(8),
   acceptDropInCharge: z.boolean().default(false),
+  spotId: z.string().min(1).max(40).optional(),
 });
 
 scheduleRoutes.post('/session/:id/book', validate('json', BookBody), (c) => {
@@ -663,7 +679,7 @@ scheduleRoutes.post('/session/:id/book', validate('json', BookBody), (c) => {
   const result = bookMemberOntoSession(ctx, { sessionId: c.req.param('id'), ...body });
   return c.json({
     replayed: result.replayed,
-    booking: { id: result.booking.id, seatNo: result.booking.seatNo, state: result.booking.state },
+    booking: { id: result.booking.id, seatNo: result.booking.seatNo, state: result.booking.state, spotId: result.booking.spotId },
     charge: result.chargeMinor > 0 ? { amountMinor: result.chargeMinor } : null,
   });
 });
@@ -709,3 +725,39 @@ scheduleRoutes.post('/booking/:id/attendance', validate('json', AttendanceBody),
   const booking = markAttendance(ctx, c.req.param('id'), c.req.valid('json').state);
   return c.json({ booking: { id: booking.id, state: booking.state, attendedAt: booking.attendedAt } });
 });
+
+/* ============================================================================
+   Class booking rules, fees, pauses and spots (S07).
+   ========================================================================= */
+
+scheduleRoutes.get('/rules', (c) => c.json(classRulesView(ctxOf(c))));
+
+scheduleRoutes.put('/rules', validate('json', ClassRulesBody), (c) => c.json(updateClassRules(ctxOf(c), c.req.valid('json'))));
+
+const FeeQuery = z.object({ state: z.enum(['invoiced', 'waived']).optional(), branchId: z.string().optional() });
+
+scheduleRoutes.get('/class-fees', validate('query', FeeQuery), (c) => c.json(listClassFees(ctxOf(c), c.req.valid('query'))));
+
+scheduleRoutes.post('/class-fees/:feeId/waive', validate('json', ReasonBody), (c) =>
+  c.json(waiveClassFee(ctxOf(c), c.req.param('feeId'), c.req.valid('json').reason)),
+);
+
+const BlockQuery = z.object({ branchId: z.string().optional(), memberId: z.string().optional() });
+
+scheduleRoutes.get('/blocks', validate('query', BlockQuery), (c) => c.json(listBookingBlocks(ctxOf(c), c.req.valid('query'))));
+
+scheduleRoutes.post('/blocks/:blockId/clear', validate('json', ReasonBody), (c) =>
+  c.json(clearBookingBlock(ctxOf(c), c.req.param('blockId'), c.req.valid('json').reason)),
+);
+
+scheduleRoutes.put('/rooms/:roomId/spot-layout', validate('json', RoomSpotLayoutBody), (c) =>
+  c.json(setRoomSpotLayout(ctxOf(c), c.req.param('roomId'), c.req.valid('json').layout)),
+);
+
+scheduleRoutes.put('/session/:id/spot-layout', validate('json', SessionSpotLayoutBody), (c) =>
+  c.json(setSessionSpotLayout(ctxOf(c), c.req.param('id'), c.req.valid('json'))),
+);
+
+scheduleRoutes.put('/series/:id/spot-layout', validate('json', SessionSpotLayoutBody), (c) =>
+  c.json(setSeriesSpotLayout(ctxOf(c), c.req.param('id'), c.req.valid('json'))),
+);

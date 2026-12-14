@@ -41,11 +41,11 @@ function tableColumns(): Map<string, string[]> {
 describe('tenant guards in the live database', () => {
   const tables = tenantTables();
 
-  it('covers the 136 tenant-owned tables the schema has', () => {
+  it('covers the 139 tenant-owned tables the schema has', () => {
     // `tenants`, `job_runs` and `achievements` are the only tables without a tenant.
     // S05 added devices, device_enrollments, device_punches, guest_visits, staff_clock_entries.
     // S06 added renewal_contacts (pipeline, renewals, referrals) and campaigns.
-    expect(tables.length).toBe(136);
+    expect(tables.length).toBe(139);
   });
 
   it('has a unique (tenant_id, key) index on every tenant-owned table', () => {

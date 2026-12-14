@@ -2,7 +2,19 @@ import { reconcileMembershipDates } from './membership-dates.js';
 import { creditBalance, restoreSpend, spendCredits } from './credit-ledger.js';
 import { and, desc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { channels, type BranchState } from '@shark/contracts';
-import { branchTrades, evaluateEligibility, holdIsLive, isEntitled } from '@shark/domain';
+import {
+  branchTrades,
+  effectiveBookingOpensAt,
+  evaluateEligibility,
+  firstFreeSpot,
+  holdIsLive,
+  isEntitled,
+  planBookingOpensAt,
+  spotById,
+  spotLayoutOf,
+  upcomingCapOf,
+  type SpotLayout,
+} from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
 import type { RequestContext } from '../lib/context.js';
 import { audit } from '../lib/audit.js';
@@ -11,6 +23,7 @@ import { id } from '../lib/ids.js';
 import { DAY } from '../lib/time.js';
 import { AppError, capacityExhausted, conflict, entitlementMissing, forbidden, precondition } from '../lib/errors.js';
 import { emitIntegrationEvent } from './integration-events.js';
+import { bookingRuleScope, type BookingRuleScope } from './class-rules.js';
 
 /**
  * The canonical booking engine — one claim, used by the member's own booking
@@ -67,6 +80,8 @@ export interface SessionRow {
   intensity: string;
   roomName: string | null;
   trainerName: string | null;
+  /** S07: the class's own spot layout (raw JSON; read through `spotLayoutOf`). */
+  spotLayout: unknown;
 }
 
 export const sessionColumns = {
@@ -94,6 +109,7 @@ export const sessionColumns = {
   intensity: schema.classTypes.intensity,
   roomName: schema.rooms.name,
   trainerName: schema.users.name,
+  spotLayout: schema.classSessions.spotLayout,
 };
 
 export function sessionQuery() {
@@ -118,6 +134,12 @@ export interface MembershipStanding {
   reason: string | null;
   productName: string | null;
   allBranches: boolean;
+  /** S07: the plan's booking window in hours (null: none), frozen on the membership. */
+  bookingWindowHours: number | null;
+  /** S07: the plan's class priority tier (higher goes first on a waitlist when the gym says so). */
+  priorityTier: number;
+  /** S07: the plan's cap on upcoming bookings (null: no cap). */
+  maxUpcomingBookings: number | null;
 }
 
 /** Money and access always speak plainly — never the predator register. */
@@ -137,6 +159,9 @@ export function membershipStanding(memberId: string): MembershipStanding {
       reason: 'You do not have a membership yet. Reception can set one up in a few minutes.',
       productName: null,
       allBranches: false,
+      bookingWindowHours: null,
+      priorityTier: 0,
+      maxUpcomingBookings: null,
     };
   }
 
@@ -156,6 +181,9 @@ export function membershipStanding(memberId: string): MembershipStanding {
     reason: entitled ? null : (reasons[membership.state] ?? 'Your membership does not cover bookings right now.'),
     productName: membership.productName,
     allBranches: membership.productSnapshot.access.allBranches,
+    bookingWindowHours: membership.productSnapshot.access.bookingWindowHours ?? null,
+    priorityTier: membership.productSnapshot.access.classPriorityTier ?? 0,
+    maxUpcomingBookings: upcomingCapOf(membership.productSnapshot.access),
   };
 }
 
@@ -342,6 +370,8 @@ export interface EligibilityContext {
   branchIds: string[];
   creditsHeld: number;
   otherBookings: Array<{ sessionId: string; startsAt: number; endsAt: number }>;
+  /** S07: the gym's class rules and this member's pause and upcoming count. Absent: no S07 rule applies. */
+  rules?: BookingRuleScope;
 }
 
 export function eligibilityFor(
@@ -350,10 +380,18 @@ export function eligibilityFor(
   scope: EligibilityContext,
   mine: { booked: boolean; waitlisted: boolean },
 ) {
+  const rules = scope.rules;
+  const planOpens = planBookingOpensAt(session.startsAt, scope.standing.bookingWindowHours, rules?.rules.planBookingWindow ?? false);
+  const opens = effectiveBookingOpensAt(session.bookingOpensAt, planOpens);
   return evaluateEligibility({
     now: new Date(scope.atMs),
     startsAt: new Date(session.startsAt),
-    bookingOpensAt: session.bookingOpensAt === null ? null : new Date(session.bookingOpensAt),
+    bookingOpensAt: opens.at === null ? null : new Date(opens.at),
+    bookingOpensSource: opens.source,
+    planWindowHours: scope.standing.bookingWindowHours,
+    blockedUntil: rules?.blockedUntil ? new Date(rules.blockedUntil) : null,
+    upcomingBookings: rules?.upcomingBookings ?? 0,
+    maxUpcomingBookings: rules ? scope.standing.maxUpcomingBookings : null,
     cancelDeadlineAt: session.cancelDeadlineAt === null ? null : new Date(session.cancelDeadlineAt),
     capacity: session.capacity,
     booked: effectiveBooked,
@@ -389,7 +427,12 @@ function branchTimeZone(branchId: string): string {
  *  the caller reads the same sentence whichever door they came through. */
 export function refuse(eligibility: ReturnType<typeof evaluateEligibility>, session: SessionRow): AppError {
   const reason = eligibility.reason;
+  const code = eligibility.code;
   if (session.state === 'cancelled') return precondition(reason);
+  // S07 refusals carry their code in `details.code`, so a client can say why.
+  if (code === 'BOOKING_BLOCKED') return new AppError('FORBIDDEN', reason, { details: { code } });
+  if (code === 'BOOKING_CAP_REACHED') return new AppError('LIMIT_REACHED', reason, { details: { code } });
+  if (code === 'PLAN_BOOKING_WINDOW') return new AppError('BOOKING_WINDOW_CLOSED', reason, { details: { code } });
   if (eligibility.action === 'closed') return new AppError('BOOKING_WINDOW_CLOSED', reason);
   if (eligibility.conflictsWithSessionId) return conflict(reason);
   if (eligibility.action === 'waitlist') return capacityExhausted(reason);
@@ -397,6 +440,45 @@ export function refuse(eligibility: ReturnType<typeof evaluateEligibility>, sess
   if (reason === 'You are on the waitlist.') return conflict(reason);
   if (reason === 'Your membership does not include this branch.') return forbidden(reason);
   return entitlementMissing(reason);
+}
+
+/* ——— Spots (S07) ——————————————————————————————————————————————————————— */
+
+export const spotTaken = () =>
+  new AppError('CONFLICT', 'Someone has just taken that spot. Pick another one.', { details: { code: 'SPOT_TAKEN' } });
+
+/** Spots held by live bookings in a class. */
+export function takenSpots(sessionId: string): Set<string> {
+  return new Set(
+    db
+      .select({ spotId: schema.bookings.spotId })
+      .from(schema.bookings)
+      .where(and(eq(schema.bookings.sessionId, sessionId), inArray(schema.bookings.state, [...LIVE_BOOKING_STATES]), sql`${schema.bookings.spotId} is not null`))
+      .all()
+      .map((row) => row.spotId!),
+  );
+}
+
+/**
+ * The spot a new booking takes. A class with no layout has no spots, and
+ * asking for one there is a mistake. A named spot must exist and be free; with
+ * none named the first free spot is given, so every booking in a class with a
+ * layout holds one. Call inside the claim's transaction: the partial unique
+ * index `bookings_live_spot_uq` is the guard if two claims still meet.
+ */
+export function chooseSpot(session: { id: string; spotLayout: unknown }, requested: string | null | undefined): string | null {
+  const layout: SpotLayout | null = spotLayoutOf(session.spotLayout);
+  if (!layout) {
+    if (requested) throw new AppError('VALIDATION_FAILED', 'This class has no spots to choose from.', { details: { code: 'SPOT_UNKNOWN' } });
+    return null;
+  }
+  const taken = takenSpots(session.id);
+  if (requested) {
+    if (!spotById(layout, requested)) throw new AppError('VALIDATION_FAILED', 'That spot is not in this room.', { details: { code: 'SPOT_UNKNOWN' } });
+    if (taken.has(requested)) throw spotTaken();
+    return requested;
+  }
+  return firstFreeSpot(layout, taken)?.id ?? null;
 }
 
 /** The database refuses an overbook whatever the service layer believes. If
@@ -409,6 +491,7 @@ export function runClaim<T>(fn: () => T): T {
     if (err instanceof AppError) throw err;
     const message = err instanceof Error ? err.message : String(err);
     if (message.includes('CAPACITY_EXHAUSTED')) throw capacityExhausted();
+    if (message.includes('bookings_live_spot_uq')) throw spotTaken();
     if (message.includes('bookings_live_uq')) throw conflict('That member already has a seat in this class.');
     if (message.includes('bookings_idem_uq')) {
       throw conflict('That booking was already recorded. Refresh to see it.');
@@ -425,6 +508,8 @@ export interface ClaimSeatInput {
   bookedByStaff: boolean;
   today: string;
   atMs: number;
+  /** S07: the spot asked for, in a class with a spot layout. Absent: the first free spot. */
+  spotId?: string | null;
 }
 
 export interface ClaimSeatResult {
@@ -490,6 +575,7 @@ export function claimSeat(ctx: RequestContext, input: ClaimSeatInput): ClaimSeat
 
     const standing = membershipStanding(memberId);
     const creditsHeld = classCreditsHeld(memberId, input.today);
+    const rules = bookingRuleScope(ctx.tenantId, memberId, input.atMs);
     const eligibility = eligibilityFor(
       fresh,
       heldOffer ? fresh.booked - 1 : fresh.booked,
@@ -500,6 +586,7 @@ export function claimSeat(ctx: RequestContext, input: ClaimSeatInput): ClaimSeat
         branchIds: permittedBranchIds,
         creditsHeld,
         otherBookings: myBookingsAround(memberId, fresh.startsAt - DAY, fresh.endsAt + DAY),
+        rules,
       },
       { booked: false, waitlisted: !heldOffer && Boolean(myWaitlistFor(memberId, fresh.id)) },
     );
@@ -512,6 +599,7 @@ export function claimSeat(ctx: RequestContext, input: ClaimSeatInput): ClaimSeat
     if (payingCash && !input.acceptDropInCharge) {
       throw new AppError('PAYMENT_REQUIRED', eligibility.reason, { details: { dropInPriceMinor: fresh.dropInPriceMinor } });
     }
+    const spotId = chooseSpot(fresh, input.spotId);
 
     if (heldOffer) {
       // The held seat becomes the booking. The entry leaves `offered` before
@@ -575,6 +663,7 @@ export function claimSeat(ctx: RequestContext, input: ClaimSeatInput): ClaimSeat
         cameFromWaitlist,
         idempotencyKey,
         attendedAt: null,
+        spotId,
       })
       .run();
 
@@ -604,7 +693,7 @@ export function claimSeat(ctx: RequestContext, input: ClaimSeatInput): ClaimSeat
       entityId: bookingId,
       entityLabel: fresh.name,
       branchId: fresh.branchId,
-      after: { seatNo, creditsUsed, chargeMinor, sessionId: fresh.id, bookedByStaff: input.bookedByStaff },
+      after: { seatNo, creditsUsed, chargeMinor, sessionId: fresh.id, bookedByStaff: input.bookedByStaff, spotId },
     });
 
     emit({
@@ -688,6 +777,8 @@ export function claimSeatOverride(ctx: RequestContext, input: ClaimSeatOverrideI
     const seatNo =
       db.select({ booked: schema.classSessions.booked }).from(schema.classSessions).where(eq(schema.classSessions.id, fresh.id)).get()
         ?.booked ?? fresh.booked + 1;
+    // A comped seat in a class with spots still gets one: the first free.
+    const spotId = chooseSpot(fresh, null);
 
     const bookingId = id('bkg');
     db.insert(schema.bookings)
@@ -706,6 +797,7 @@ export function claimSeatOverride(ctx: RequestContext, input: ClaimSeatOverrideI
         cameFromWaitlist: false,
         idempotencyKey,
         attendedAt: null,
+        spotId,
       })
       .run();
 
@@ -716,7 +808,7 @@ export function claimSeatOverride(ctx: RequestContext, input: ClaimSeatOverrideI
       entityLabel: fresh.name,
       reason,
       branchId: fresh.branchId,
-      after: { seatNo, sessionId: fresh.id, override: true, overrideReason: reason },
+      after: { seatNo, sessionId: fresh.id, override: true, overrideReason: reason, spotId },
     });
 
     emit({

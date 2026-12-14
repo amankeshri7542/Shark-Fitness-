@@ -221,6 +221,8 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'assetId', schema.mediaAssets],
   [/./, 'commentId', schema.comments],
   [/./, 'deviceId', schema.devices],
+  [/./, 'feeId', schema.classFees],
+  [/./, 'blockId', schema.bookingBlocks],
   [/\/access\/clock\/entries\/:entryId/, 'entryId', schema.staffClockEntries],
 ];
 
@@ -236,6 +238,7 @@ const NON_ID_PARAMS: Record<string, (route: RouteInfo) => string> = {
 const IDOR_OUT_OF_SCOPE: Array<[RegExp, string]> = [
   [/^\/v1\/platform\//, 'platform operators read across gyms by design; platformOnly refuses every gym role (phase13-platform tests)'],
   [/^\/v1\/public\//, 'the public website addresses a gym by slug, not a record id'],
+  [/^\/v1\/calendar\//, 'a calendar feed is addressed by its secret token, not a record id (s07-calendar-feed tests)'],
 ];
 
 const fixtures: Array<{ table: Table; id: string }> = [];

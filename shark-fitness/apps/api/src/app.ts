@@ -78,6 +78,7 @@ import { broadcastRoutes } from './routes/admin/broadcasts.js';
 import { campaignRoutes } from './routes/admin/campaigns.js';
 import { searchRoutes } from './routes/admin/search.js';
 import { quickAddRoutes } from './routes/admin/quick-add.js';
+import { calendarFeedRoutes } from './routes/calendar.js';
 import { adminModuleGuard, memberModuleGuard, requireModule } from './services/licences.js';
 
 export const app = new Hono();
@@ -189,6 +190,8 @@ app.route('/v1/kiosk', kioskRoutes);
 app.route('/v1/devices', deviceIntakeRoutes);
 // The public website (PF-CRM-001). No session; see routes/public.ts.
 app.route('/v1/public/:tenantSlug', publicRoutes);
+// A member's class calendar feed (S07): the secret address is the credential.
+app.route('/v1/calendar', calendarFeedRoutes);
 
 app.use('/v1/me/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit);
 app.route('/v1/me/push-subscriptions', pushSubscriptionRoutes);

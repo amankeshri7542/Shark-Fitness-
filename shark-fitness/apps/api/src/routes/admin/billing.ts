@@ -45,6 +45,8 @@ const AccessRulesBody = z.object({
   guestPassesPerMonth: z.number().int(),
   classPriorityTier: z.number().int(),
   bookingWindowHours: z.number().int(),
+  /** S07: the plan's cap on upcoming class bookings; null or absent: no cap. */
+  maxUpcomingBookings: z.number().int().min(1).max(100).nullable().optional(),
   network: NetworkAccessBody.optional(),
 });
 

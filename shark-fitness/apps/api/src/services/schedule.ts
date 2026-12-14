@@ -14,6 +14,8 @@ import { loadMemberInScope } from './members.js';
 import { branchTimeZone } from '../lib/branch-time.js';
 import { notifyUser } from './notifications.js';
 import { emitIntegrationEvent } from './integration-events.js';
+import { applyNoShowRule, raiseLateCancelFee } from './class-rules.js';
+import { assertCapacityFitsSpots, roomLayoutFor } from './spot-layouts.js';
 
 /**
  * Class operations from the console (PF-SCH, UX-A09).
@@ -342,6 +344,8 @@ export function createSession(ctx: RequestContext, input: SessionInput) {
         version: 1,
         createdAt: atMs,
         updatedAt: atMs,
+        // S07: a room with a spot layout lends the class its own copy, when it fits.
+        spotLayout: roomLayoutFor(ctx.tenantId, input.roomId, input.capacity),
       })
       .run();
 
@@ -402,6 +406,7 @@ export function updateSession(ctx: RequestContext, sessionId: string, patch: Ses
     trainerId,
     capacity,
   });
+  assertCapacityFitsSpots(session.spotLayout, capacity);
 
   // Shrinking a class below the people already in it is allowed and cancels
   // nobody (Compliance PRD edge case "Class capacity is reduced below current
@@ -726,7 +731,7 @@ export function cancelSessions(
  */
 export function bookMemberOntoSession(
   ctx: RequestContext,
-  input: { sessionId: string; memberId: string; idempotencyKey: string; acceptDropInCharge: boolean },
+  input: { sessionId: string; memberId: string; idempotencyKey: string; acceptDropInCharge: boolean; spotId?: string | null },
 ) {
   const atMs = now();
   const member = loadMemberInScope(ctx, input.memberId);
@@ -745,6 +750,7 @@ export function bookMemberOntoSession(
       bookedByStaff: true,
       today,
       atMs,
+      spotId: input.spotId ?? null,
     }),
   );
 }
@@ -790,11 +796,18 @@ export function releaseBooking(ctx: RequestContext, bookingId: string, reason: s
     session.cancelDeadlineAt === null ? null : new Date(session.cancelDeadlineAt),
   );
 
-  const promoted = transact(() =>
-    closeLiveBooking(ctx, { booking, session, state: outcome.state, refundCredit: outcome.refundCredit, reason, creditReason: 'Booking cancelled at the desk', cancelledBy: 'staff', atMs }),
-  );
+  const { promoted, fee } = transact(() => {
+    const promoted = closeLiveBooking(ctx, { booking, session, state: outcome.state, refundCredit: outcome.refundCredit, reason, creditReason: 'Booking cancelled at the desk', cancelledBy: 'staff', atMs });
+    // S07 (K-07): the desk raises the same late cancellation fee the member
+    // would have, when the gym invoices them. Waiving it is a separate,
+    // audited step (`class-rules.ts`), not a way round the rule.
+    const className =
+      db.select({ name: schema.classTypes.name }).from(schema.classTypes).where(eq(schema.classTypes.id, session.classTypeId)).get()?.name ?? 'Class';
+    const fee = outcome.state === 'late_cancelled' ? raiseLateCancelFee(ctx, booking, session, className) : null;
+    return { promoted, fee };
+  });
 
-  return { state: outcome.state, creditsReturned: outcome.refundCredit ? booking.creditsUsed : 0, promoted };
+  return { state: outcome.state, creditsReturned: outcome.refundCredit ? booking.creditsUsed : 0, promoted, feeInvoiced: fee !== null };
 }
 
 /**
@@ -906,6 +919,11 @@ export function markAttendance(
       before: { state: booking.state },
       after: { state },
     });
+
+    // S07: a no-show may be the strike that pauses booking, by the gym's rule.
+    // Marking the same booking again starts nothing new; correcting it back to
+    // attended leaves any pause for staff to lift with a reason.
+    if (state === 'no_show' && booking.state !== 'no_show') applyNoShowRule(ctx, booking, atMs);
 
     emit({
       tenantId: ctx.tenantId,

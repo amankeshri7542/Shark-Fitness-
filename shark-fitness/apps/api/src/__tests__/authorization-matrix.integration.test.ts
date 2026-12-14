@@ -247,6 +247,10 @@ function idFor(path: string, param: string): string {
       return pick('regions');
     case 'deviceId':
       return pick('devices');
+    case 'feeId':
+      return pick('class_fees');
+    case 'blockId':
+      return pick('booking_blocks');
     case 'entryId':
       return pick('staff_clock_entries');
     case 'id':
