@@ -53,8 +53,11 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
     await page.reload();
     await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/admin/sw.js'));
     await page.getByLabel('Active branch').selectOption(branch.id);
+    // The desk saves the branch roster while online; offline, it names the member a code belongs to.
+    const rosterSaved = page.waitForResponse((r) => r.url().includes('/v1/admin/attendance/roster') && r.ok());
     await page.goto('/admin/floor');
     await expect(page.getByLabel('Pass code')).toBeVisible();
+    await rosterSaved;
 
     // Offline, including the worker's own fetches: every request fails like a dead network.
     const dead = (route: import('@playwright/test').Route) => route.abort('internetdisconnected');
@@ -66,7 +69,10 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
       const codeBox = page.getByLabel('Pass code');
       await codeBox.fill(token);
       await codeBox.press('Enter');
-      await expect(page.getByText(/Pass recorded, not yet checked/)).toBeVisible();
+      // Named from the saved roster, and still only recorded: nobody is told they are in.
+      const verdict = page.getByRole('status').filter({ hasText: 'recorded, not yet checked' });
+      await expect(verdict).toBeVisible();
+      await expect(verdict).toContainText(account.name);
       await expect(page.getByText('1 waiting')).toBeVisible();
 
       // The attempt is on the device, not only in memory.
