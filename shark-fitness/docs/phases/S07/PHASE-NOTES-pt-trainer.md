@@ -18,7 +18,7 @@ Nothing here touches `apps/member-pwa`. The member side is API only (see K-62).
 | Piece | Where |
 |---|---|
 | Domain rules: slots for a day from windows and exceptions, cancel outcome under the policy, bookable notice, pack covers trainer, `PT_POLICY_DEFAULT` (`null`/`null`) | `packages/domain/src/pt.ts` (+ test) |
-| Contracts (bodies and views) | `packages/contracts/src/schemas/pt.ts` |
+| Contracts (bodies and views) | `packages/contracts/src/schemas/pt.ts`. The package index re-exports its **types only**; the API imports the request schemas from `@shark/contracts/pt`. The member app's main chunk keeps every schema in the index, and it is at its precache limit (K-61), so these stay out of it |
 | Migration 0034 | See below |
 | Availability, open slots, booking, cancel, complete, the session list, member reads | `apps/api/src/services/pt.ts`; `routes/admin/pt.ts` at `/v1/admin/pt` (`pt` licence); `routes/member/pt.ts` at `/v1/member/pt` (`pt` licence) |
 | Trainer console reads and writes: today, clients, diet plans, private notes, trainer measurements | `services/trainer.ts`; `routes/admin/trainer.ts` at `/v1/admin/trainer` (`training` licence; the PT parts inside answer `ptLicensed: false` / `null` when PT is off) |

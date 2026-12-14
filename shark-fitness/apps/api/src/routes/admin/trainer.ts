@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { DietPlanBody, TrainerMeasurementBody, TrainerNoteBody } from '@shark/contracts';
+import { DietPlanBody, TrainerMeasurementBody, TrainerNoteBody } from '@shark/contracts/pt';
 import { validate } from '../../middleware/validate.js';
 import { ctxOf } from '../../middleware/index.js';
 import {

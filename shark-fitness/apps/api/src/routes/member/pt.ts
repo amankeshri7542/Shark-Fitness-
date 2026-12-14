@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { PtCancelBody, PtMemberBookingBody } from '@shark/contracts';
+import { PtCancelBody, PtMemberBookingBody } from '@shark/contracts/pt';
 import { validate } from '../../middleware/validate.js';
 import { ctxOf } from '../../middleware/index.js';
 import { invalid } from '../../lib/errors.js';

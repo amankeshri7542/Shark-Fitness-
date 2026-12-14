@@ -7,7 +7,7 @@ import {
   PtCompleteBody,
   PtPolicyBody,
   PtStaffBookingBody,
-} from '@shark/contracts';
+} from '@shark/contracts/pt';
 import { validate } from '../../middleware/validate.js';
 import { ctxOf } from '../../middleware/index.js';
 import { branchScope, requirePermission } from '../../lib/context.js';
