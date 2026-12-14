@@ -230,7 +230,8 @@ export interface SettleInvoicePaymentInput {
   invoice: typeof schema.invoices.$inferSelect;
   amountMinor: number;
   method: string;
-  provider: 'razorpay' | null;
+  /** `mock`: the test-mode autopay provider (S04 round 2, ADR 0007), never in production. */
+  provider: 'razorpay' | 'mock' | null;
   providerRef: string | null;
   idempotencyKey: string;
   recordedByName: string | null;

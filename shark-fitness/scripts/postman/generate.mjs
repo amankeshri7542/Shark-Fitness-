@@ -52,6 +52,7 @@ const QUERY = {
   '/v1/admin/billing/members/:memberId/transfer-quote': 'targetBranchId=br_ind',
   '/v1/admin/billing/members/:memberId/plan-change-quote': 'productId=prd_elite_annual',
   '/v1/member/billing/membership/transfer-quote': 'targetBranchId=br_ind',
+  '/v1/admin/billing/settlements': 'fromMonth=2026-01&toMonth=2026-12',
 };
 /* Quotes for a change the plan's owner-set rules decide (S04). The demo plans
    allow none, so a refusal (412, with the rule's code) is a right answer. */

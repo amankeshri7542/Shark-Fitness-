@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { deriveState } from '@shark/domain';
 import { channels, type MembershipState } from '@shark/contracts';
 import { db, schema, transact } from '../db/client.js';
@@ -7,14 +7,33 @@ import { id } from '../lib/ids.js';
 import { addDays, isoDate, now } from '../lib/time.js';
 import { branchTimeZone } from '../lib/branch-time.js';
 import { completeEndedPauses, startDuePauses } from './membership-pauses.js';
+import { payersOf } from './family-links.js';
+import { syncFamilyMemberships } from './family-plans.js';
 
-/** Reconcile on reads as well as the scheduler: a missed job cannot extend access. */
+/**
+ * Reconcile on reads as well as the scheduler: a missed job cannot extend access.
+ *
+ * Family plans (S04 round 2): a dependent's linked membership is never judged
+ * on its own dates. The payer's membership is reconciled first, then every
+ * linked membership is copied from its primary, so a door scan of a dependent
+ * sees the payer's pause, grace or expiry the moment it applies.
+ */
 export function reconcileMembershipDates(memberId?: string): number {
+  let changed = 0;
+  if (memberId) {
+    for (const payerId of payersOf(memberId)) if (payerId !== memberId) changed += reconcileOwnMembershipDates(payerId);
+  }
+  changed += reconcileOwnMembershipDates(memberId);
+  return changed + syncFamilyMemberships(memberId);
+}
+
+function reconcileOwnMembershipDates(memberId?: string): number {
   // A scheduled pause whose first day has begun starts before the dates are
   // judged, so the term it extends is the one reconciled.
   startDuePauses(memberId ? { memberId } : {});
   const rows = db.select().from(schema.memberships).where(and(
     memberId ? eq(schema.memberships.memberId, memberId) : undefined,
+    isNull(schema.memberships.primaryMembershipId),
     sql`${schema.memberships.state} in ('active','grace','frozen','cancel_scheduled')`,
   )).all();
   let changed = 0;

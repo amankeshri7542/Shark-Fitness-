@@ -3,7 +3,7 @@ import { taxDocumentKind } from '../../services/tax-invoice.js';
 import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
-import { BillingCadence, PlanChangeRules, ProductKind, TransferRules } from '@shark/contracts';
+import { BillingCadence, FamilyRules, PlanChangeRules, ProductKind, TransferRules } from '@shark/contracts';
 import { can, formatMoney, planSoldAt } from '@shark/domain';
 import { db, schema } from '../../db/client.js';
 import { ctxOf } from '../../middleware/index.js';
@@ -85,6 +85,8 @@ const ProductBody = z.object({
   /** S04: the owner's transfer and plan-change rules. Left out, nothing is allowed. */
   transfer: TransferRules.optional(),
   planChange: PlanChangeRules.optional(),
+  /** S04 round 2: family/couple plan. Left out, the plan covers one person. */
+  family: FamilyRules.optional(),
 });
 
 type CatalogueAccess = z.infer<typeof AccessRulesBody>;
@@ -195,6 +197,7 @@ billingRoutes.get('/products', (c) => {
       eligibility: p.eligibility,
       transfer: p.transfer,
       planChange: p.planChange,
+      family: p.family,
       branchIds: p.branchIds,
       status: p.status,
       public: p.isPublic,
@@ -230,6 +233,7 @@ billingRoutes.post('/products', validate('json', ProductBody), (c) => {
       eligibility: body.eligibility,
       ...(body.transfer ? { transfer: body.transfer } : {}),
       ...(body.planChange ? { planChange: body.planChange } : {}),
+      ...(body.family ? { family: body.family } : {}),
       branchIds: normalizedAccess.branchIds,
       status: 'draft',
       createdAt: now(),
@@ -332,6 +336,7 @@ billingRoutes.post('/products/:productId/duplicate', (c) => {
       eligibility: product.eligibility,
       transfer: product.transfer,
       planChange: product.planChange,
+      family: product.family,
       branchIds: product.branchIds,
       status: 'draft',
       createdAt: now(),

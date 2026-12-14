@@ -3,6 +3,9 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 vi.mock('../../lib/store', () => ({ useCopy: () => (key: string) => key }));
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to, children, className }: { to: string; children: React.ReactNode; className?: string }) => <a href={to} className={className}>{children}</a>,
+}));
 vi.mock('../../lib/api', () => ({ API_ORIGIN: '', api: vi.fn(async () => ({
   outstandingMinor: 10000, outstandingLabel: '₹100.00',
   membership: { id: 'membership', productName: 'Monthly', state: 'pending_payment', endsOn: null, autoRenew: false, priceLabel: '₹100.00' },
@@ -71,4 +74,17 @@ it('links each invoice to its tax invoice, named for what it is', () => {
     '/v1/member/billing/invoices/inv-plain/tax-invoice',
   ]);
   expect(screen.getAllByRole('link', { name: 'Print / PDF' })[0]).toHaveAttribute('href', '/v1/member/billing/invoices/inv-gst/tax-invoice?format=html');
+});
+
+it('links an active membership to pause days, moving branch and credit notes (S04)', async () => {
+  vi.mocked(api).mockResolvedValueOnce({
+    outstandingMinor: 0, outstandingLabel: '₹0', invoices: [], receipts: [],
+    membership: { id: 'membership', productName: 'Monthly', state: 'active', endsOn: '2027-01-10', autoRenew: false, priceLabel: '₹100.00' },
+  });
+  render(<QueryClientProvider client={new QueryClient()}><Billing /></QueryClientProvider>);
+  const nav = await screen.findByRole('navigation', { name: 'Change your membership' });
+  expect(nav.querySelectorAll('a')).toHaveLength(3);
+  expect(screen.getByRole('link', { name: /Pause days/ })).toHaveAttribute('href', '/billing/pause');
+  expect(screen.getByRole('link', { name: /Move branch/ })).toHaveAttribute('href', '/billing/transfer');
+  expect(screen.getByRole('link', { name: /Credit notes/ })).toHaveAttribute('href', '/billing/credit-notes');
 });

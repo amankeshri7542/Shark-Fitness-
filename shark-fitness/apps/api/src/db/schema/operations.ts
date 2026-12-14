@@ -291,6 +291,39 @@ export const checkIns = sqliteTable(
   }),
 );
 
+/**
+ * Cross-branch settlement ledger (S04 round 2). One row per admitted visit at
+ * a branch that is not the member's home branch, while the owner's
+ * `tenants.policy.settlement` is on: the home branch (`owing`) owes the
+ * visited branch (`owed`) `amount_minor`. Append-only (migration 0029 refuses
+ * update and delete); no money moves. `month` and `visit_on` are the visited
+ * branch's local calendar at the visit.
+ */
+export const settlementEntries = sqliteTable(
+  'settlement_entries',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    checkInId: text('check_in_id').notNull(),
+    memberId: text('member_id').notNull(),
+    owingBranchId: text('owing_branch_id').notNull(),
+    owedBranchId: text('owed_branch_id').notNull(),
+    /** listed_branch | all_branches | granted_branch | network_visit */
+    basis: text('basis').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    currency: text('currency').notNull().default('INR'),
+    /** YYYY-MM at the visited branch. */
+    month: text('month').notNull(),
+    visitOn: text('visit_on').notNull(),
+    enteredAt: integer('entered_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => ({
+    oneForEachVisit: uniqueIndex('settlement_entries_check_in_uq').on(t.tenantId, t.checkInId),
+    byMonth: index('settlement_entries_month_idx').on(t.tenantId, t.month, t.owingBranchId, t.owedBranchId),
+  }),
+);
+
 /* ——— Schedule ————————————————————————————————————————————— */
 
 export const classTypes = sqliteTable('class_types', {

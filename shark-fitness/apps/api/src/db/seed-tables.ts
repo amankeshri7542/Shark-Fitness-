@@ -7,6 +7,7 @@ export const SEED_WIPE_TABLES = [
   'webhook_attempts', 'webhook_deliveries', 'webhook_endpoints', 'mfa_recovery_codes', 'user_mfa',
   'account_recoveries', 'payment_receipts', 'invoice_tax_documents',
   'membership_changes', 'membership_pauses', 'credit_notes',
+  'settlement_entries', 'autopay_debits', 'autopay_mandates',
   'media_progress', 'media_assets', 'live_sessions', 'usage_meters',
   'ticket_events', 'interventions', 'feedback',
   'messages', 'conversations', 'tickets',

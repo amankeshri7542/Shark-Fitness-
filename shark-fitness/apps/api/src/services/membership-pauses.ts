@@ -20,6 +20,7 @@ import { emit } from '../lib/events.js';
 import { id } from '../lib/ids.js';
 import { iso, isoDate, now } from '../lib/time.js';
 import { LIVE_BOOKING_STATES, releaseBookingWithoutFault } from './schedule.js';
+import { assertNotDependent, isLinkedMembership } from './family-links.js';
 
 /**
  * The pause-days wallet (S04, PRD-v3 §5).
@@ -141,7 +142,8 @@ export function readPauseWallet(member: MemberRow): PauseWallet {
   const current = pauses.find((row) => (LIVE_PAUSE_STATES as readonly string[]).includes(row.state));
   return {
     membershipId: membership.id,
-    allowed: rules.allowed,
+    // A family dependent's membership pauses with the payer's, never alone.
+    allowed: rules.allowed && !isLinkedMembership(membership),
     grantedDays: figures.grantedDays,
     usedDays: figures.usedDays,
     reservedDays: figures.reservedDays,
@@ -188,6 +190,7 @@ export function schedulePause(
 ): { pause: PauseRecord; wallet: PauseWallet; message: string } {
   const { member } = input;
   const membership = requireCurrentMembership(ctx.tenantId, member.id);
+  assertNotDependent(membership, 'be paused');
   const timeZone = memberTimeZone(member);
   const today = isoDate(now(), timeZone);
   const pauses = pausesOf(ctx.tenantId, membership.id);
@@ -316,6 +319,7 @@ export function resumePause(
 ): { state: string; daysReturned: number; endsOn: string | null; wallet: PauseWallet; message: string } {
   const { member } = input;
   const membership = requireCurrentMembership(ctx.tenantId, member.id);
+  assertNotDependent(membership, 'be resumed');
   const pauses = pausesOf(ctx.tenantId, membership.id);
   const active = pauses.find((row) => row.state === 'active');
   if (membership.state !== 'frozen') {

@@ -1,5 +1,5 @@
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import type { AccessRules, CancellationPolicy, FreezeRules, PlanChangeRules, Product, TransferRules } from '@shark/contracts';
+import type { AccessRules, CancellationPolicy, FamilyRules, FreezeRules, PlanChangeRules, Product, TransferRules } from '@shark/contracts';
 
 export const members = sqliteTable(
   'members',
@@ -94,6 +94,12 @@ export const products = sqliteTable(
       .$type<PlanChangeRules>()
       .notNull()
       .default({ upgradeAllowed: false, downgradeAllowed: false }),
+    /** Family and couple plans (S04 round 2): people one membership covers,
+     *  the payer included. The default covers the payer alone (PRD-v3 §13). */
+    family: text('family', { mode: 'json' })
+      .$type<FamilyRules>()
+      .notNull()
+      .default({ allowed: false, maxMembers: 1 }),
     eligibility: text('eligibility', { mode: 'json' })
       .$type<{ minAge: number | null; maxAge: number | null; corporateOnly: boolean; requiresApproval: boolean }>()
       .notNull(),
@@ -134,6 +140,12 @@ export const memberships = sqliteTable(
     graceEndsOn: text('grace_ends_on'),
     cancelEffectiveOn: text('cancel_effective_on'),
     previousMembershipId: text('previous_membership_id'),
+    /**
+     * Family plans (S04 round 2): set on a dependent's linked membership, the
+     * payer's membership it shares dates with. Its state and dates are copied
+     * from that primary (services/family-plans.ts) and never derived on their own.
+     */
+    primaryMembershipId: text('primary_membership_id'),
     version: integer('version').notNull().default(1),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
@@ -141,6 +153,7 @@ export const memberships = sqliteTable(
   (t) => ({
     byMember: index('memberships_member_idx').on(t.memberId, t.state),
     byTenantState: index('memberships_tenant_state_idx').on(t.tenantId, t.state, t.endsOn),
+    byPrimary: index('memberships_primary_idx').on(t.tenantId, t.primaryMembershipId),
   }),
 );
 

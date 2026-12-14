@@ -15,6 +15,7 @@ import { HOUR, localMinutes, now } from '../lib/time.js';
 import { emitIntegrationEvent } from './integration-events.js';
 import { assertLicensed } from './licences.js';
 import { networkFacts, networkVisitsSummary } from './access-network.js';
+import { recordSettlementEntry } from './settlement.js';
 
 export interface ScanActor {
   requestId: string;
@@ -375,6 +376,18 @@ function decideScan(
         visitNumber,
       })
       .run();
+
+    if (outcome.granted) {
+      recordSettlementEntry({
+        tenantId,
+        checkInId,
+        memberId,
+        homeBranchId: member.homeBranchId,
+        branchId: branch.id,
+        basis: 'basis' in outcome ? outcome.basis : null,
+        enteredAt: now(),
+      });
+    }
   });
 
   const auditCtx: RequestContext = staff ?? readerContext(input.actor, tenantId, branch.id);

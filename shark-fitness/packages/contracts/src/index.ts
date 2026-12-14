@@ -21,3 +21,6 @@ export * from './schemas/client-errors.js';
 export * from './schemas/public-site.js';
 export * from './schemas/security.js';
 export * from './schemas/dues.js';
+export * from './schemas/family-plans.js';
+export * from './schemas/settlement.js';
+export * from './schemas/autopay.js';

@@ -133,6 +133,22 @@ export const PlanChangeRules = z.object({
 });
 export type PlanChangeRules = z.infer<typeof PlanChangeRules>;
 
+/**
+ * Family and couple plans (S04, PRD-v3 §5 "family/couple plans: shared
+ * billing, separate passes"). The payer's membership is the primary; staff
+ * link up to `maxMembers - 1` other members of the gym to it, and each gets a
+ * linked membership that shares the primary's dates. How many people a plan
+ * covers, and its price, are the owner's decisions (PRD-v3 §13): the default
+ * covers the payer alone. The plan's own price is the family price; linking
+ * a dependent charges nothing more. 20 is a technical bound, not a business one.
+ */
+export const FamilyRules = z.object({
+  allowed: z.boolean(),
+  /** People one membership covers, the payer included. */
+  maxMembers: z.number().int().min(1).max(20),
+});
+export type FamilyRules = z.infer<typeof FamilyRules>;
+
 export const CancellationPolicy = z.object({
   noticeDays: z.number().int(),
   commitmentMonths: z.number().int(),
@@ -161,6 +177,8 @@ export const Product = z.object({
   /** Absent on terms bought before S04: read as "nothing allowed". */
   transfer: TransferRules.optional(),
   planChange: PlanChangeRules.optional(),
+  /** Absent on terms bought before S04 round 2: read as "the payer alone". */
+  family: FamilyRules.optional(),
   eligibility: z.object({
     minAge: z.number().int().nullable(),
     maxAge: z.number().int().nullable(),

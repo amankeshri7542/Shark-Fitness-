@@ -101,3 +101,80 @@ export const paymentReconciliationExceptions = sqliteTable(
     byState: index('payment_recon_state_idx').on(t.tenantId, t.state, t.createdAt),
   }),
 );
+
+/**
+ * UPI autopay mandates, test mode only (S04 round 2, ADR 0007). The member's
+ * standing permission for the mock provider to debit a renewal. Never created
+ * by a real provider in this build.
+ *
+ * state: pending | active | cancelled
+ */
+export const autopayMandates = sqliteTable(
+  'autopay_mandates',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    memberId: text('member_id').notNull(),
+    /** Always `mock` in this build. */
+    provider: text('provider').notNull(),
+    providerRef: text('provider_ref').notNull(),
+    state: text('state').notNull(),
+    /** The owner's per-debit limit when the mandate was made. */
+    maxAmountMinor: integer('max_amount_minor').notNull(),
+    currency: text('currency').notNull().default('INR'),
+    /** Member's home-branch day the mandate became active; no due date before it is debited. */
+    activeOn: text('active_on'),
+    createdById: text('created_by_id'),
+    confirmedAt: integer('confirmed_at'),
+    cancelledAt: integer('cancelled_at'),
+    cancelledById: text('cancelled_by_id'),
+    cancelReason: text('cancel_reason'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => ({
+    byMember: index('autopay_mandates_member_idx').on(t.tenantId, t.memberId, t.state),
+    providerRefUq: uniqueIndex('autopay_mandates_provider_ref_uq').on(t.tenantId, t.provider, t.providerRef),
+  }),
+);
+
+/**
+ * One renewal debit under a mandate: written when the pre-debit notice goes
+ * out, claimed (`charging`) before the provider is asked, settled through the
+ * ordinary invoice path. Unique per mandate and due date, so a due date can be
+ * debited once.
+ *
+ * state: notified | charging | succeeded | failed | skipped
+ */
+export const autopayDebits = sqliteTable(
+  'autopay_debits',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    mandateId: text('mandate_id').notNull(),
+    memberId: text('member_id').notNull(),
+    /** The term whose renewal this pays for. */
+    membershipId: text('membership_id').notNull(),
+    dueOn: text('due_on').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    currency: text('currency').notNull().default('INR'),
+    state: text('state').notNull(),
+    /** The pre-debit notice's delivery row (notification_deliveries). */
+    notificationDeliveryId: text('notification_delivery_id'),
+    notifiedAt: integer('notified_at').notNull(),
+    attemptedAt: integer('attempted_at'),
+    invoiceId: text('invoice_id'),
+    newMembershipId: text('new_membership_id'),
+    paymentId: text('payment_id'),
+    providerRef: text('provider_ref'),
+    failureCode: text('failure_code'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => ({
+    oncePerDueDate: uniqueIndex('autopay_debits_due_uq').on(t.tenantId, t.mandateId, t.dueOn),
+    byState: index('autopay_debits_state_idx').on(t.tenantId, t.state),
+    byMember: index('autopay_debits_member_idx').on(t.tenantId, t.memberId),
+  }),
+);
+

@@ -204,6 +204,13 @@
       "when": 1797246227283,
       "tag": "0028_s04_billing_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1797249385936,
+      "tag": "0029_s04_family_settlement_autopay",
+      "breakpoints": true
     }
   ]
 }

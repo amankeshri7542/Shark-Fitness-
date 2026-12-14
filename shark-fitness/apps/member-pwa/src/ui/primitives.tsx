@@ -393,11 +393,13 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
 }
 
 /** Errors explain what happened and how to fix it. They do not apologise. */
-export function ErrorState({ title, body, onRetry, requestId }: {
+export function ErrorState({ title, body, onRetry, requestId, retryLabel = 'Try again' }: {
   title: string;
   body: string;
   onRetry?: () => void;
   requestId?: string;
+  /** The retry button's words, for a screen whose copy is translated. */
+  retryLabel?: string;
 }) {
   return (
     <Panel tone="bad" className="flex flex-col items-start gap-3 p-5">
@@ -412,7 +414,7 @@ export function ErrorState({ title, body, onRetry, requestId }: {
       <p className="max-w-[38ch] text-[13px] leading-relaxed text-foam-65">{body}</p>
       {onRetry ? (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Try again
+          {retryLabel}
         </Button>
       ) : null}
       {requestId ? <p className="font-utility text-[10px] tracking-[0.1em] text-foam-35">Ref {requestId}</p> : null}

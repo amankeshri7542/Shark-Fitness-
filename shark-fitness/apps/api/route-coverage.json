@@ -1,8 +1,8 @@
 {
-  "totalRoutes": 430,
-  "coveredRoutes": 427,
+  "totalRoutes": 445,
+  "coveredRoutes": 442,
   "exceptionRoutes": 0,
-  "coveragePercent": 99.3,
+  "coveragePercent": 99.33,
   "uncovered": [
     "POST /v1/me/notifications/read",
     "POST /v1/member/habits/metrics",

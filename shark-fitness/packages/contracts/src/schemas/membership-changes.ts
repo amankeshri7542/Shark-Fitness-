@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Id, IsoDate, IsoDateTime, Money } from './identity.js';
+import { BranchTransferRules } from './membership.js';
 
 /* ============================================================================
    Memberships and billing v2 (S04): the pause-days wallet, branch and person
@@ -148,3 +149,47 @@ export const CreditNoteRecord = z.object({
   reason: z.string(),
 });
 export type CreditNoteRecord = z.infer<typeof CreditNoteRecord>;
+
+/* — Read models the apps render (S04 UI) ———————————————————————— */
+
+/** `GET …/transfer-options`: the plan's branch rules, how many are used, and where it could go. */
+export const BranchTransferOptions = z.object({
+  membershipId: Id,
+  homeBranchId: Id,
+  rules: BranchTransferRules.extend({ used: z.number().int() }),
+  branches: z.array(
+    z.object({
+      id: Id,
+      name: z.string(),
+      /** The member's own plan is sold there, so it can move without changing plan. */
+      samePlan: z.boolean(),
+      plans: z.array(
+        z.object({ id: Id, name: z.string(), priceMinor: Money, durationDays: z.number().int().nullable(), currency: z.string() }),
+      ),
+    }),
+  ),
+});
+export type BranchTransferOptions = z.infer<typeof BranchTransferOptions>;
+
+/** One row of `GET …/membership-changes`. */
+export const MembershipChangeRecord = z.object({
+  id: Id,
+  kind: z.enum(['branch_transfer', 'person_transfer', 'plan_change']),
+  membershipId: Id,
+  fromBranchId: Id.nullable(),
+  toBranchId: Id.nullable(),
+  fromProductId: Id.nullable(),
+  toProductId: Id.nullable(),
+  toMemberId: Id.nullable(),
+  invoiceId: Id.nullable(),
+  creditNoteId: Id.nullable(),
+  chargeMinor: Money,
+  creditMinor: Money,
+  feeMinor: Money,
+  daysRemaining: z.number().int(),
+  effectiveOn: IsoDate,
+  reason: z.string(),
+  source: z.enum(['staff', 'member']),
+  actorName: z.string(),
+});
+export type MembershipChangeRecord = z.infer<typeof MembershipChangeRecord>;

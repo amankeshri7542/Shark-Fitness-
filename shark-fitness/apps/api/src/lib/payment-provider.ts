@@ -22,6 +22,7 @@
 
 import { runtimeConfig } from './config.js';
 import { createRazorpayProvider } from '../services/payments/razorpay.js';
+import { mockMandateProvider } from '../services/payments/mock-mandates.js';
 
 export interface CreateOrderRequest {
   amountMinor: number;
@@ -194,4 +195,71 @@ export function submitRetry(_request: ChargeRequest): ChargeResult {
   const provider = resolvePaymentProvider();
   if (!provider) return { submitted: false, reason: NO_PROVIDER, provider: null };
   return { submitted: false, reason: NO_STORED_MANDATE, provider: provider.name };
+}
+
+/* ——— Mandates (S04 round 2, ADR 0007) ———————————————————————————
+ *
+ * The mandate side of the provider boundary. ADR 0007 supersedes ADR-003's
+ * "no mandates" for one thing only: a **test-mode mock** behind the gym's
+ * `autopay` setting, off by default. No real mandate provider is wired up;
+ * connecting one needs the owner's decision, a provider choice, the RBI
+ * e-mandate rules (additional factor of authentication above the limit RBI
+ * sets, pre-debit notice) checked against their current text, and a legal
+ * review. Until then `resolveMandateProvider()` answers the mock outside
+ * production and null in production, so a mock "debit" can never settle a
+ * real gym's invoice.
+ *
+ * Methods are async, as a real provider's would be, and must never run inside
+ * `transact()`. Each is idempotent on the reference or key it is given.
+ */
+
+export type MandateProviderState = 'pending' | 'active' | 'cancelled';
+
+export interface CreateMandateRequest {
+  /** Stable per logical request: the same reference returns the same mandate. */
+  reference: string;
+  maxAmountMinor: number;
+  currency: string;
+}
+
+export interface ProviderMandate {
+  providerRef: string;
+  state: MandateProviderState;
+  maxAmountMinor: number;
+  currency: string;
+}
+
+export interface MandateChargeRequest {
+  providerRef: string;
+  amountMinor: number;
+  currency: string;
+  /** One debit: a second call with the same key returns the first outcome and moves no money. */
+  idempotencyKey: string;
+}
+
+export type MandateChargeResult =
+  | { ok: true; paymentRef: string }
+  | { ok: false; code: string };
+
+export interface MandateProvider {
+  readonly name: 'mock';
+  readonly testMode: true;
+  createMandate(request: CreateMandateRequest): Promise<ProviderMandate>;
+  /** The member approving in their UPI app; the mock lets a test or the member screen do it. */
+  confirmMandate(providerRef: string): Promise<ProviderMandate>;
+  cancelMandate(providerRef: string): Promise<ProviderMandate>;
+  chargeMandate(request: MandateChargeRequest): Promise<MandateChargeResult>;
+}
+
+let mandateOverride: MandateProvider | null | undefined;
+
+/** The mock outside production; null in production. */
+export function resolveMandateProvider(): MandateProvider | null {
+  if (mandateOverride !== undefined) return mandateOverride;
+  return runtimeConfig.isProduction ? null : mockMandateProvider;
+}
+
+/** Tests may take the provider away (null) and pass `undefined` to restore it. */
+export function setMandateProviderForTests(provider: MandateProvider | null | undefined): void {
+  mandateOverride = provider;
 }

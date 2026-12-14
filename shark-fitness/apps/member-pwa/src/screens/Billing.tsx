@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import type { CreditAccount } from '@shark/contracts';
 import { api, API_ORIGIN } from '../lib/api';
+import { useT } from '../lib/i18n';
 import { useCheckout } from '../lib/checkout';
 import { ScreenBody, Stack } from '../ui/shell';
 import { Button, Chip, Display, EmptyState, ErrorState, Label, Metric, Panel, Seam, SeamCell, SectionRule, Skeleton, type Tone } from '../ui/primitives';
@@ -61,6 +63,38 @@ const MEMBERSHIP_TONE: Record<string, Tone> = {
 function requestedPlanFromUrl(): string | null {
   const plan = new URLSearchParams(window.location.search).get('plan');
   return plan && /^[A-Za-z0-9_-]{1,64}$/.test(plan) ? plan : null;
+}
+
+const CHANGEABLE = new Set(['active', 'grace', 'frozen']);
+
+/** S04: pause days, moving branch and credit notes, each on its own screen. */
+function MembershipChanges() {
+  const t = useT();
+  const rows = [
+    { to: '/billing/pause', title: t('membership.links.pause'), hint: t('membership.links.pauseHint') },
+    { to: '/billing/transfer', title: t('membership.links.transfer'), hint: t('membership.links.transferHint') },
+    { to: '/billing/credit-notes', title: t('membership.links.creditNotes'), hint: t('membership.links.creditNotesHint') },
+  ] as const;
+  return (
+    <nav aria-label={t('membership.links.title')}>
+      <SectionRule>{t('membership.links.title')}</SectionRule>
+      <ul className="flex flex-col divide-y divide-line border border-line">
+        {rows.map((row) => (
+          <li key={row.to}>
+            <Link to={row.to} className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 hover:text-sonar">
+              <span className="flex flex-col">
+                <span className="text-[14px]">{row.title}</span>
+                <span className="text-[12px] text-foam-45">{row.hint}</span>
+              </span>
+              <span aria-hidden="true" className="text-foam-45">
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
 export default function BillingScreen() {
@@ -178,6 +212,9 @@ export default function BillingScreen() {
             ) : undefined}
           />
         )}
+
+        {/* Only a running membership can be paused or moved: not before the first payment, not after it ends. */}
+        {data.membership && CHANGEABLE.has(data.membership.state) ? <MembershipChanges /> : null}
 
         <SectionRule>Invoices</SectionRule>
         {data.invoices.length === 0 ? (

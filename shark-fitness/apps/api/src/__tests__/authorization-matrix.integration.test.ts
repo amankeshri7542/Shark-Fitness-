@@ -165,6 +165,7 @@ function idFor(path: string, param: string): string {
   const pick = (table: string, where?: string) => sharkId(table, where) ?? MISSING;
   switch (param) {
     case 'memberId':
+    case 'dependentMemberId':
       return pick('members');
     case 'leadId':
       return pick('leads');

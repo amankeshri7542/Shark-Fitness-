@@ -4,6 +4,7 @@ import { channels } from '@shark/contracts';
 import type { AccessDecision, BranchState } from '@shark/contracts';
 import { DENIAL_COPY, branchTrades, decideAccess, occupancyLabel } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
+import { recordSettlementEntry } from './settlement.js';
 import { openWindow, policyValue } from '../lib/policy.js';
 import { branchScope, type RequestContext } from '../lib/context.js';
 import { audit } from '../lib/audit.js';
@@ -453,6 +454,15 @@ export function manualCheckIn(
 
     if (verdict.granted) {
       db.update(schema.members).set({ lastVisitAt: atMs }).where(eq(schema.members.id, member.id)).run();
+      recordSettlementEntry({
+        tenantId: ctx.tenantId,
+        checkInId,
+        memberId: member.id,
+        homeBranchId: member.homeBranchId,
+        branchId: branch.id,
+        basis: verdict.basis,
+        enteredAt: atMs,
+      });
     }
 
     audit(ctx, {

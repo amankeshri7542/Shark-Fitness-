@@ -57,6 +57,10 @@ const I18N_CONVERTED = [
   'apps/member-pwa/src/ui/NotLicensed.tsx',
   'apps/member-pwa/src/ui/OfflineBanner.tsx',
   'apps/member-pwa/src/ui/UpdateBar.tsx',
+  'apps/member-pwa/src/ui/MembershipStates.tsx',
+  'apps/member-pwa/src/screens/membership/Pause.tsx',
+  'apps/member-pwa/src/screens/membership/Transfer.tsx',
+  'apps/member-pwa/src/screens/membership/CreditNotes.tsx',
   'apps/admin-web/src/ui/shell.tsx',
   'apps/admin-web/src/ui/NotLicensed.tsx',
   'apps/admin-web/src/screens/settings/Regions.tsx',
@@ -66,6 +70,12 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/platform/shared.tsx',
   'apps/admin-web/src/screens/billing/AgeingPanel.tsx',
   'apps/admin-web/src/screens/settings/BillingSettings.tsx',
+  'apps/admin-web/src/screens/members/MembershipActions.tsx',
+  'apps/admin-web/src/screens/members/PauseSheet.tsx',
+  'apps/admin-web/src/screens/members/TransferSheets.tsx',
+  'apps/admin-web/src/screens/members/PlanChangeSheet.tsx',
+  'apps/admin-web/src/screens/members/QuoteTable.tsx',
+  'apps/admin-web/src/screens/billing/PlanRules.tsx',
 ];
 
 export default tseslint.config(

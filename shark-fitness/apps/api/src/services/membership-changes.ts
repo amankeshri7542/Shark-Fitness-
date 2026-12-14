@@ -24,6 +24,7 @@ import { createInvoiceForCharges, type InvoiceCharge } from './billing.js';
 import { creditableTaxableMinor, invoiceTaxRateBp, issueCreditNote } from './credit-notes.js';
 import { actorOf, currentMembership, refusal } from './membership-pauses.js';
 import { validateMembershipProduct } from './billing-membership.js';
+import { assertNoDependents, assertNotDependent } from './family-links.js';
 
 /**
  * Moving a membership (S04, PRD-v3 §5): to another branch, to another person,
@@ -54,6 +55,8 @@ function memberToday(member: MemberRow): string {
 function requireMembership(member: MemberRow): MembershipRow {
   const membership = currentMembership(member.tenantId, member.id);
   if (!membership) throw notFound('A current membership');
+  // A family dependent's membership follows the payer's (S04 round 2).
+  assertNotDependent(membership, 'move or change plan');
   return membership;
 }
 
@@ -321,6 +324,7 @@ function priceBranchTransfer(ctx: RequestContext, member: MemberRow, input: { ta
     }
     product = live!;
   } else {
+    assertNoDependents(membership, 'change plan');
     const chosen = productById(ctx.tenantId, input.targetProductId);
     if (!chosen) throw notFound('That plan');
     if (chosen.status !== 'active' || chosen.kind !== membership.productSnapshot.kind || !planSoldAt(chosen.access, target.id)) {
@@ -424,6 +428,7 @@ function owes(tenantId: string, memberId: string): boolean {
 export function applyPersonTransfer(ctx: RequestContext, input: { giver: MemberRow; recipient: MemberRow; reason: string }) {
   const { giver, recipient } = input;
   const membership = requireMembership(giver);
+  assertNoDependents(membership, 'give this membership away');
   const rules = transferRulesOf(membership.productSnapshot).person;
   const check = checkPersonTransfer({
     rules,
@@ -509,6 +514,7 @@ export function applyPersonTransfer(ctx: RequestContext, input: { giver: MemberR
 
 function pricePlanChange(ctx: RequestContext, member: MemberRow, productId: string) {
   const membership = requireMembership(member);
+  assertNoDependents(membership, 'change plan');
   if (membership.state !== 'active') {
     throw refusal(`Only an active membership can change plan. This one is ${membership.state.replace('_', ' ')}.`, 'PLAN_CHANGE_STATE');
   }
