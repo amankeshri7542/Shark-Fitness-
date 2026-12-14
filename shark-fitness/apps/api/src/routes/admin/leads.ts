@@ -746,7 +746,7 @@ leadsRoutes.post('/:leadId/convert', (c) => {
     throw new AppError(
       'CONFLICT',
       `${lead.name} matches an existing member, ${existingMember.name}. Link this lead to that member instead of converting it separately.`,
-      { details: { code: 'LEAD_MATCHES_MEMBER', existingMemberId: existingMember.id } },
+      { details: { code: 'LEAD_MATCHES_MEMBER', existingMemberId: existingMember.id, existingMemberName: existingMember.name } },
     );
   }
   if (lead.emailNormalized) {

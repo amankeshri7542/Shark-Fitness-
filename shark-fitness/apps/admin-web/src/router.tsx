@@ -20,6 +20,9 @@ import { RecoveryScreen } from './ui/ErrorBoundary';
 
 const CommandCenterScreen = lazyRouteComponent(() => import('./screens/CommandCenter'));
 const LeadsScreen = lazyRouteComponent(() => import('./screens/Leads'));
+// S06: the renewal desk and referrals.
+const RenewalsScreen = lazyRouteComponent(() => import('./screens/Renewals'));
+const ReferralsScreen = lazyRouteComponent(() => import('./screens/Referrals'));
 const LeadDetailScreen = lazyRouteComponent(() => import('./screens/LeadDetail'));
 const MembersScreen = lazyRouteComponent(() => import('./screens/Members'));
 const MemberDetailScreen = lazyRouteComponent(() => import('./screens/MemberDetail'));
@@ -119,6 +122,8 @@ const consoleRoute = createRoute({
 const homeRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/', component: CommandCenterScreen });
 const leadsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/leads', component: LeadsScreen });
 const leadDetailRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/leads/$leadId', component: LeadDetailScreen });
+const renewalsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/renewals', component: RenewalsScreen });
+const referralsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/referrals', component: ReferralsScreen });
 const MEMBER_LIFECYCLES = ['all', 'engaged', 'active', 'trial', 'frozen', 'grace', 'expired', 'former'] as const;
 const MEMBER_RISKS = ['any', 'high', 'watch'] as const;
 type MembersSearch = {
@@ -378,6 +383,8 @@ const routeTree = rootRoute.addChildren([
     homeRoute,
     leadsRoute,
     leadDetailRoute,
+    renewalsRoute,
+    referralsRoute,
     membersRoute,
     memberDetailRoute,
     plansRoute,

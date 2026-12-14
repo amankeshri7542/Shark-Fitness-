@@ -100,7 +100,16 @@ const translators = new Map<Locale, T>();
 export function translatorFor(locale: Locale): T {
   let translator = translators.get(locale);
   if (!translator) {
-    translator = createTranslator({ locale, source: en, messages: CATALOGUES[locale], strict: import.meta.env.MODE === 'test', onIssue: report });
+    // The catalogue's type is named rather than inferred: inferring it from
+    // `en` (over a thousand literal keys plus the nav and module templates)
+    // passes TypeScript's union-size limit (TS2590) once S06 added its keys.
+    translator = createTranslator<Record<MessageKey, string>>({
+      locale,
+      source: en,
+      messages: CATALOGUES[locale],
+      strict: import.meta.env.MODE === 'test',
+      onIssue: report,
+    });
     translators.set(locale, translator);
   }
   return translator;

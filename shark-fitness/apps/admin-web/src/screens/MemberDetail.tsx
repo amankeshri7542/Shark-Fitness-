@@ -19,6 +19,8 @@ import { AccountRecovery } from '../ui/AccountRecovery';
 import { AccountActivation } from '../ui/AccountActivation';
 import { RecordPaymentSheet } from './Billing';
 import { NewTaskDialog } from '../ui/NewTaskDialog';
+import type { MemberOrigin } from '@shark/contracts';
+import { MemberCrmPanel } from './members/MemberCrm';
 
 interface Detail {
   member: {
@@ -48,6 +50,9 @@ interface Detail {
     riskBand: 'high' | 'watch' | 'low' | null;
     riskReasons: Array<{ code: string; label: string; points: number }>;
     version: number;
+    /** S06: present only when the gym holds CRM. */
+    origin?: MemberOrigin | null;
+    referralCode?: string | null;
   };
   training: {
     activeAssignment: {
@@ -442,6 +447,8 @@ export default function MemberDetailScreen() {
               </div>
             ) : null}
           </Panel>
+
+          {'referralCode' in m ? <MemberCrmPanel memberId={m.id} origin={m.origin ?? null} referralCode={m.referralCode ?? null} /> : null}
 
           {/* Private staff notes are only rendered when the role may read them —
               the key is absent from the payload otherwise. */}

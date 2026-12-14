@@ -172,6 +172,9 @@ describe('link a lead to a member', () => {
       const off = await post(owner, `/v1/admin/leads/${lead.id}/link-member`, { memberId: local.memberId });
       expect(off.status).toBe(403);
       expect((await json<{ error: { code: string } }>(off)).error.code).toBe('MODULE_NOT_LICENSED');
+      // Without CRM the member profile carries no origin or referral code at all.
+      const profile = await json<{ member: Record<string, unknown> }>(await get(owner, `/v1/admin/members/${local.memberId}`));
+      expect('origin' in profile.member || 'referralCode' in profile.member).toBe(false);
     } finally {
       setCrmLicence('active');
     }

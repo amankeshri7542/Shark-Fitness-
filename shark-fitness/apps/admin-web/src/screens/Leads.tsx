@@ -7,6 +7,12 @@ import { Page } from '../ui/shell';
 import { Button, Chip, EmptyState, ErrorState, Field, Panel, PermissionState, Segmented, SelectField, Skeleton } from '../ui/console';
 import { Modal } from '../ui/overlay';
 import { SOURCE_LABEL } from './lead-source';
+import type { LeadStage } from '@shark/contracts';
+import { isOpenLeadStage } from '@shark/domain';
+import { useT } from '../lib/i18n';
+import { LeadMoveMenu } from './crm/MoveMenu';
+import { FollowUpPool } from './crm/Pool';
+import { stageName } from './crm/words';
 
 interface LeadRow {
   id: string;
@@ -37,6 +43,7 @@ interface LeadsPayload {
 const STAGES = ['new', 'contacted', 'qualified', 'trial_booked', 'trial_completed', 'nurture', 'won', 'lost', 'disqualified'] as const;
 
 type SourceFilter = 'all' | 'website';
+type View = 'board' | 'pool';
 
 const SOURCES = [
   { value: 'walk_in', label: 'Walk-in' },
@@ -50,14 +57,53 @@ const SOURCES = [
 ] as const;
 
 export default function LeadsScreen() {
+  const t = useT();
   const canView = usePermission('lead.view');
   const canManage = usePermission('lead.manage');
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [source, setSource] = useState<SourceFilter>('all');
   const [showCreate, setShowCreate] = useState(false);
+  const [view, setView] = useState<View>('board');
+  const [moveNotice, setMoveNotice] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
+  const boardKey = ['leads', search, source] as const;
+
+  /* S06 "Move to…": the card moves at once and moves back if the server
+     refuses, with the server's reason. The board is refetched either way. */
+  const move = useMutation({
+    mutationFn: ({ lead, to, reason }: { lead: LeadRow; to: LeadStage; reason?: string }) =>
+      api(`/admin/leads/${lead.id}/stage`, { method: 'POST', body: { to, ...(reason ? { reason } : {}) } }),
+    onMutate: async ({ lead, to }) => {
+      setMoveNotice(null);
+      await queryClient.cancelQueries({ queryKey: boardKey });
+      const previous = queryClient.getQueryData<LeadsPayload>(boardKey);
+      if (previous) {
+        const byStage = { ...previous.byStage };
+        byStage[lead.stage] = Math.max(0, (byStage[lead.stage] ?? 1) - 1);
+        byStage[to] = (byStage[to] ?? 0) + 1;
+        queryClient.setQueryData<LeadsPayload>(boardKey, {
+          ...previous,
+          byStage,
+          items: previous.items.map((item) => (item.id === lead.id ? { ...item, stage: to } : item)),
+        });
+      }
+      return { previous };
+    },
+    onError: (error, { lead }, context) => {
+      if (context?.previous) queryClient.setQueryData(boardKey, context.previous);
+      setMoveNotice({
+        tone: 'bad',
+        text: t('crm.move.failed', { name: lead.name, reason: error instanceof ApiError ? error.message : '' }),
+      });
+    },
+    onSuccess: (_, { lead, to }) => setMoveNotice({ tone: 'good', text: t('crm.move.moved', { name: lead.name, stage: stageName(t, to) }) }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['leads'] });
+    },
+  });
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['leads', search, source],
+    queryKey: boardKey,
     queryFn: () =>
       api<LeadsPayload>(
         `/admin/leads?limit=500${search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''}${source === 'website' ? '&source=website' : ''}`,
@@ -73,9 +119,30 @@ export default function LeadsScreen() {
     );
   }
 
+  const viewSwitch = (
+    <Segmented<View>
+      label={t('crm.leads.view')}
+      value={view}
+      onChange={setView}
+      size="md"
+      options={[
+        { value: 'board', label: t('crm.leads.view.board') },
+        { value: 'pool', label: t('crm.leads.view.pool') },
+      ]}
+    />
+  );
+
+  if (view === 'pool') {
+    return (
+      <Page title="Leads" kicker={t('crm.leads.view.pool')} actions={viewSwitch}>
+        <FollowUpPool />
+      </Page>
+    );
+  }
+
   if (isLoading) {
     return (
-      <Page title="Leads" kicker="Loading">
+      <Page title="Leads" kicker="Loading" actions={viewSwitch}>
         <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-40" />
@@ -105,6 +172,7 @@ export default function LeadsScreen() {
       kicker={`${data.total} in view`}
       actions={
         <div className="flex items-center gap-3">
+          {viewSwitch}
           <span className="font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">
             {breachCount > 0 ? `${breachCount} overdue` : 'All on schedule'}
           </span>
@@ -146,6 +214,12 @@ export default function LeadsScreen() {
             just can't fit that many in one request.
           </p>
         </Panel>
+      ) : null}
+
+      {moveNotice ? (
+        <p role={moveNotice.tone === 'bad' ? 'alert' : 'status'} className={`border-b border-line px-3.5 py-2 text-[12px] ${moveNotice.tone === 'bad' ? 'text-flare' : 'text-kelp'}`}>
+          {moveNotice.text}
+        </p>
       ) : null}
 
       {data.items.length === 0 ? (
@@ -222,6 +296,17 @@ export default function LeadsScreen() {
                           <div className="mt-1.5 text-[11px] text-foam-65">{lead.nextActionLabel}</div>
                         ) : null}
                       </Link>
+                      {canManage && isOpenLeadStage(lead.stage) && !lead.convertedMemberId ? (
+                        <div className="border-x border-b border-line-strong px-2.5 py-1.5">
+                          <LeadMoveMenu
+                            leadId={lead.id}
+                            name={lead.name}
+                            stage={lead.stage}
+                            disabled={move.isPending && move.variables?.lead.id === lead.id}
+                            onMove={(to, reason) => move.mutate({ lead, to, reason })}
+                          />
+                        </div>
+                      ) : null}
                     </li>
                   ))}
                   {items.length === 0 ? <li className="p-2 text-[11px] text-foam-35">Empty</li> : null}
@@ -247,6 +332,7 @@ interface Owner {
  *  that never silently merges — the new lead is always created as its own
  *  record and left for a person to review. */
 function CreateLeadSheet({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const branches = useAdmin((s) => s.branches);
   const activeBranchId = useAdmin((s) => s.activeBranchId);
@@ -261,6 +347,7 @@ function CreateLeadSheet({ onClose }: { onClose: () => void }) {
   const [expectedValue, setExpectedValue] = useState('');
   const [nextActionLabel, setNextActionLabel] = useState('');
   const [tags, setTags] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
 
   const owners = useQuery({
@@ -283,6 +370,7 @@ function CreateLeadSheet({ onClose }: { onClose: () => void }) {
           ...(ownerId ? { ownerId } : {}),
           expectedValueMinor: expectedValue.trim() ? Math.round(Number(expectedValue) * 100) : 0,
           ...(nextActionLabel.trim() ? { nextActionLabel: nextActionLabel.trim() } : {}),
+          ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
           tags: tags
             .split(',')
             .map((t) => t.trim())
@@ -421,6 +509,14 @@ function CreateLeadSheet({ onClose }: { onClose: () => void }) {
               placeholder="e.g. Call tomorrow"
             />
           </div>
+
+          <Field
+            label={t('crm.create.referralCode')}
+            hint={t('crm.create.referralHint')}
+            value={referralCode}
+            onChange={(e) => setReferralCode(e.target.value)}
+            placeholder="ASHA-4821"
+          />
 
           <Field label="Tags" value={tags} onChange={(e) => setTags(e.target.value)} hint="Comma-separated" placeholder="corporate, referred" />
 

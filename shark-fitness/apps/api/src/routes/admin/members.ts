@@ -466,11 +466,10 @@ membersRoutes.get('/:memberId', (c) => {
       version: member.version,
       importedContactOnly: Boolean(db.select({ id: schema.auditLog.id }).from(schema.auditLog).where(and(eq(schema.auditLog.tenantId, ctx.tenantId), eq(schema.auditLog.entityId, member.id), eq(schema.auditLog.action, 'member.imported'))).get()),
       // S06: where the member came from and their referral code, when the gym
-      // holds CRM. Origin needs lead.view; the code is shown to anyone who
+      // holds CRM; both keys are absent otherwise, so the console shows no
+      // CRM panel. Origin needs lead.view; the code is shown to anyone who
       // may open the profile, because the member shares it themselves.
-      ...(crmLicensed
-        ? { origin: memberOrigin(ctx, member), referralCode: member.referralCode }
-        : { origin: null, referralCode: null }),
+      ...(crmLicensed ? { origin: memberOrigin(ctx, member), referralCode: member.referralCode } : {}),
     },
     training: memberTrainingSummary(ctx, memberId),
     level: levelFor(xp?.total ?? 0),
