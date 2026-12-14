@@ -7,6 +7,7 @@ import { Button, Chip, LiveDot, cx } from './console';
 import { useAdmin, useBranchTimeZone, usePermission, useViewer } from '../lib/store';
 import { useConnection, useOnline } from '../lib/realtime';
 import { navLabel, useT } from '../lib/i18n';
+import { licensedNav } from '../lib/modules';
 
 /* Each module gets a mark rather than an icon font — a clip-path shape in the
    same vocabulary as the member app's nav, so the two products read as one. */
@@ -37,7 +38,9 @@ const MARKS: Record<string, string> = {
 export function Rail() {
   const viewer = useViewer();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const modules = viewer ? navFor(viewer.role) : [];
+  // Permission decides what a role may open; the gym's plan (S03) decides
+  // which of those areas exist at all.
+  const modules = viewer ? licensedNav(navFor(viewer.role), viewer.modules) : [];
   const t = useT();
 
   return (

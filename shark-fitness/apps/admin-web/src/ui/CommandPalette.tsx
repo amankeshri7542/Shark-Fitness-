@@ -1,8 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { can as canRole, modulesFor, type Permission } from '@shark/domain';
+import { can as canRole, modulesFor, type ModuleKey, type Permission } from '@shark/domain';
 import { ApiError, OfflineError, api } from '../lib/api';
+import { licensedNav, routeLicensed } from '../lib/modules';
 import { PALETTE_RECENT_PREFIX, useAdmin, useViewer } from '../lib/store';
 import { cx } from './console';
 import { useFocusTrap } from './overlay';
@@ -146,6 +147,8 @@ export function CommandPalette() {
   }, [togglePalette]);
 
   const role = viewer?.role;
+  // Areas outside the gym's plan (S03) are neither listed nor offered as actions.
+  const licensed = viewer?.modules;
   const recentOwner = viewer ? `${viewer.tenantId}:${viewer.userId}` : '';
   const canByRole = (permission: Permission): boolean => Boolean(role && canRole(role, permission));
 
@@ -201,28 +204,31 @@ export function CommandPalette() {
 
     if (!term) {
       for (const r of readRecents(recentOwner)) {
+        if (!routeLicensed(licensed, splitPath(r.to).to)) continue;
         out.push({ key: `recent:${r.key}`, group: 'Recent', label: r.label, detail: r.detail, run: () => go(r.to), recent: r });
       }
     }
-    const actions: Array<{ key: string; label: string; detail: string; permission: Permission; run: () => void }> = [
+    const actions: Array<{ key: string; label: string; detail: string; permission: Permission; module?: ModuleKey; run: () => void }> = [
       { key: 'add-member', label: 'Add member', detail: 'A walk-in: name, phone, branch', permission: 'member.edit', run: () => { close(); setDialog('quick-add'); } },
-      { key: 'record-payment', label: 'Record payment', detail: 'Find the invoice, then take the payment', permission: 'billing.record_payment', run: () => { setMode('payment'); setQuery(''); setActive(0); } },
-      { key: 'check-in', label: 'Check in member', detail: 'Find the member at the desk', permission: 'attendance.checkin', run: () => { setMode('checkin'); setQuery(''); setActive(0); } },
-      { key: 'create-class', label: 'Create class', detail: 'A new recurring class', permission: 'schedule.manage', run: () => go('/schedule?tab=series&create=1') },
+      { key: 'record-payment', label: 'Record payment', detail: 'Find the invoice, then take the payment', permission: 'billing.record_payment', module: 'billing', run: () => { setMode('payment'); setQuery(''); setActive(0); } },
+      { key: 'check-in', label: 'Check in member', detail: 'Find the member at the desk', permission: 'attendance.checkin', module: 'access', run: () => { setMode('checkin'); setQuery(''); setActive(0); } },
+      { key: 'create-class', label: 'Create class', detail: 'A new recurring class', permission: 'schedule.manage', module: 'classes', run: () => go('/schedule?tab=series&create=1') },
       { key: 'new-task', label: 'New task', detail: 'Something for you or a colleague to do', permission: 'task.view', run: () => { close(); setDialog('task'); } },
     ];
     for (const a of actions) {
       if (!canByRole(a.permission)) continue;
+      if (a.module && licensed && !licensed.includes(a.module)) continue;
       if (lower && !a.label.toLowerCase().includes(lower)) continue;
       out.push({ key: `action:${a.key}`, group: 'Actions', label: a.label, detail: a.detail, run: a.run });
     }
     // A typed command outranks a search hit: "record" means Record payment.
     for (const r of results) {
+      if (!routeLicensed(licensed, splitPath(r.to).to)) continue;
       const recent = { key: `${r.type}:${r.id}`, label: r.title, detail: r.subtitle, to: r.to };
       out.push({ key: recent.key, group: TYPE_LABEL[r.type], label: r.title, detail: r.subtitle, run: () => go(r.to), recent });
     }
 
-    for (const m of modulesFor(role)) {
+    for (const m of licensedNav(modulesFor(role), licensed)) {
       if (lower && !m.label.toLowerCase().includes(lower)) continue;
       out.push({
         key: `module:${m.key}`,
@@ -235,7 +241,7 @@ export function CommandPalette() {
     return out;
     // `go`, `close` and the action closures read current state through setters only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [role, recentOwner, term, debounced, mode, search.data]);
+  }, [role, licensed, recentOwner, term, debounced, mode, search.data]);
 
   // Results arrive after the debounce and are inserted above the modules: keep
   // the highlight on the item the person chose, not on its old position, so

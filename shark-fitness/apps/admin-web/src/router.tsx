@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router';
 import { CommandPalette, Rail, StatusStrip, useTaskSummary } from './ui/shell';
 import { SupportBanner } from './ui/SupportBanner';
+import { LicenceGate } from './ui/NotLicensed';
 import { useAdmin } from './lib/store';
 
 // Sign-in ships in the entry chunk so the console's first paint needs no
@@ -70,7 +71,11 @@ function ConsoleLayout() {
         <Rail />
         <StatusStrip alertCount={tasks?.toActOn ?? 0} myTasks={tasks ? { open: tasks.mine, overdue: tasks.mineOverdue } : null} />
         <div className="bridge-main col-start-2 min-h-0 overflow-hidden">
-          <Outlet />
+          {/* An area outside the gym's plan (S03) shows "not included" here,
+              inside the shell, so the rail still leads somewhere. */}
+          <LicenceGate>
+            <Outlet />
+          </LicenceGate>
         </div>
         <CommandPalette />
       </div>
@@ -298,7 +303,7 @@ const supportRoute = createRoute({
     ...(typeof search.ticket === 'string' && search.ticket.length > 0 ? { ticket: search.ticket } : {}),
   }),
 });
-const SETTINGS_TABS = ['business', 'branches', 'privacy', 'security', 'integrations', 'setup'] as const;
+const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'setup'] as const;
 type SettingsSearch = { tab: (typeof SETTINGS_TABS)[number] };
 
 const settingsRoute = createRoute({

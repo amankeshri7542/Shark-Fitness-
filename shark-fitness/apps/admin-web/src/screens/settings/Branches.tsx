@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BranchDetail, BranchState } from '@shark/contracts';
 import { ApiError, api, idempotencyKey } from '../../lib/api';
+import { useApiErrorText } from '../../lib/api-errors';
 import {
   Button,
   Chip,
@@ -178,6 +179,7 @@ function CreateBranchDialog({
   const [opensAt, setOpensAt] = useState('06:00');
   const [closesAt, setClosesAt] = useState('22:00');
   const [zoneQuery, setZoneQuery] = useState('');
+  const errorText = useApiErrorText();
 
   const zones = useQuery({
     queryKey: ['settings', 'timezones', zoneQuery],
@@ -291,7 +293,7 @@ function CreateBranchDialog({
 
         {create.isError ? (
           <p role="alert" className="border border-chum bg-wash-chum px-3 py-2 text-[12px] text-foam-80">
-            {create.error instanceof ApiError ? create.error.message : 'That location could not be created.'}
+            {errorText(create.error, 'That location could not be created.')}
           </p>
         ) : null}
       </div>

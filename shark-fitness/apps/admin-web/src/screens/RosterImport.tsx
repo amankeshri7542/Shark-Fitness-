@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatTime } from '@shark/domain/format';
 import { RosterFields, type RosterField, type RosterPreview, type RosterRowResult } from '@shark/contracts';
-import { api, ApiError } from '../lib/api';
+import { api } from '../lib/api';
+import { useApiErrorText } from '../lib/api-errors';
 import { useAdmin, useBranchTimeZone, usePermission } from '../lib/store';
 import { Button, Panel, SelectField, Field } from '../ui/console';
 
@@ -30,6 +31,7 @@ export function RosterImport() {
   const [preview, setPreview] = useState<RosterPreview | null>(null); const [result, setResult] = useState<Result | null>(null);
   const [confirmed, setConfirmed] = useState(false); const [attempt, setAttempt] = useState(''); const [fileError, setFileError] = useState('');
   const client = useQueryClient();
+  const errorText = useApiErrorText();
   const invalidate = () => { setPreview(null); setResult(null); setConfirmed(false); setAttempt(''); };
   const previewCall = useMutation({ mutationFn: () => api<RosterPreview>('/admin/members/imports/preview', { method: 'POST', body: { branchId, csv, mapping } }), onSuccess: (value) => { setPreview(value); setConfirmed(false); setAttempt(crypto.randomUUID()); } });
   const commit = useMutation({ mutationFn: () => api<Result>('/admin/members/imports/commit', { method: 'POST', idempotencyKey: attempt, body: { branchId, csv, mapping, previewToken: preview!.previewToken, confirmed } }),
@@ -51,7 +53,7 @@ export function RosterImport() {
       {rows ? <><div className="max-h-80 overflow-auto"><table className="w-full text-left text-sm"><thead><tr><th>Row</th><th>Name</th><th>Result</th><th>Details</th></tr></thead><tbody>{rows.map((row) => <tr key={row.row}><td>{row.row}</td><td>{row.name}</td><td>{row.status}</td><td>{row.memberNo ? `${row.memberNo}: ` : ''}{row.messages.join(' ')}</td></tr>)}</tbody></table></div><Button variant="outline" onClick={() => download([['Row', 'Name', 'Status', 'Member number', 'Details'].map(csvReportCell).join(','), ...rows.map((row) => [row.row, row.name, row.status, row.memberNo ?? '', row.messages.join(' ')].map(csvReportCell).join(','))].join('\r\n'), 'shark-import-results.csv')}>Download row results</Button></> : null}
       {preview && !result ? <><label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />I reviewed the mapped contacts, skipped/rejected rows and branch. Create only the {preview.ready} ready contacts; no financial history is being migrated.</label><Button variant="cta" disabled={!confirmed || !attempt || !preview.ready || commit.isPending} onClick={() => commit.mutate()}>Confirm contact import</Button></> : null}
       {result ? <p role="status">Import {result.importId}: {result.imported} imported, {result.skipped} skipped, {result.rejected} rejected. Open a member profile to verify identity, issue private activation and assign an appropriate plan.</p> : null}
-      {error ? <p role="alert" className="text-flare">{error instanceof ApiError ? error.message : 'Connection failed. Retry the same confirmation; do not create a new preview until the result is known.'}</p> : null}
+      {error ? <p role="alert" className="text-flare">{errorText(error, 'Connection failed. Retry the same confirmation; do not create a new preview until the result is known.')}</p> : null}
     </div> : null}
   </Panel>;
 }

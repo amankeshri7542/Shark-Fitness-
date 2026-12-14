@@ -91,6 +91,23 @@ describe('Quick add', () => {
     expect(screen.getByRole('link', { name: 'Open Aman Mehra' })).toBeInTheDocument();
   });
 
+  it('tells reception the member limit is reached and who can raise it (S03)', async () => {
+    const user = userEvent.setup();
+    apiMock.mockImplementation((path: string) =>
+      path === '/admin/members/quick-add'
+        ? refuse(
+            new ApiError(409, {
+              error: { code: 'LIMIT_REACHED', message: 'Active member limit reached.', requestId: 'r', details: { limit: 'activeMembers', used: 300, max: 300 } },
+            }),
+          )
+        : Promise.resolve({ items: [] }),
+    );
+    renderDialog();
+    await fill(user);
+    await user.click(screen.getByRole('button', { name: 'Add member' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your plan allows 300 active members and you have 300. Ask the gym owner to have it raised.');
+  });
+
   it('hides the plan picker from a role that cannot sell plans', async () => {
     signInAs('trainer');
     apiMock.mockResolvedValue({ items: [] });

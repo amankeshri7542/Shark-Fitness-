@@ -58,6 +58,12 @@ const I18N_CONVERTED = [
   'apps/member-pwa/src/ui/OfflineBanner.tsx',
   'apps/member-pwa/src/ui/UpdateBar.tsx',
   'apps/admin-web/src/ui/shell.tsx',
+  'apps/admin-web/src/ui/NotLicensed.tsx',
+  'apps/admin-web/src/screens/settings/Regions.tsx',
+  'apps/admin-web/src/screens/staff/StaffRegions.tsx',
+  'apps/admin-web/src/screens/platform/TenantPlan.tsx',
+  'apps/admin-web/src/screens/platform/NewTenant.tsx',
+  'apps/admin-web/src/screens/platform/shared.tsx',
 ];
 
 export default tseslint.config(

@@ -24,6 +24,10 @@ import {
   type Tone,
 } from '../../ui/console';
 import { Modal } from '../../ui/overlay';
+import { useT } from '../../lib/i18n';
+import NewTenantDialog from './NewTenant';
+import { Section } from './shared';
+import { ModulesSection, UsageSection } from './TenantPlan';
 
 /* ============================================================================
    The customer list.
@@ -49,7 +53,9 @@ const METER_TONE: Record<TenantMeter['health'], Tone> = {
 };
 
 export default function Tenants({ canAdminister }: { canAdminister: boolean }) {
+  const t = useT();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
 
   const tenants = useQuery({
     queryKey: ['platform', 'tenants'],
@@ -76,6 +82,14 @@ export default function Tenants({ canAdminister }: { canAdminister: boolean }) {
         <Label>Customers</Label>
         <span className="font-utility text-[11px] uppercase tracking-[0.12em] text-foam-45">{items.length} gyms</span>
         {needingAttention > 0 ? <Chip tone="warn">{needingAttention} needing attention</Chip> : null}
+        {canAdminister ? (
+          <>
+            <span className="flex-1" />
+            <Button variant="cta" onClick={() => setOpening(true)}>
+              {t('platform.newGym.open')}
+            </Button>
+          </>
+        ) : null}
       </Toolbar>
 
       {items.length === 0 ? (
@@ -134,6 +148,7 @@ export default function Tenants({ canAdminister }: { canAdminister: boolean }) {
       )}
 
       {openId ? <TenantDialog tenantId={openId} canAdminister={canAdminister} onClose={() => setOpenId(null)} /> : null}
+      {opening ? <NewTenantDialog onClose={() => setOpening(false)} /> : null}
     </>
   );
 }
@@ -206,6 +221,9 @@ function TenantDialog({ tenantId, canAdminister, onClose }: { tenantId: string; 
               <Stat label="Check-ins 30d" value={tenant.counts.checkIns30d} />
             </dl>
           </div>
+
+          <ModulesSection tenant={tenant} canAdminister={canAdminister} />
+          <UsageSection tenant={tenant} canAdminister={canAdminister} />
 
           <Section title="Usage this month">
             {tenant.meters.length === 0 ? (
@@ -351,17 +369,6 @@ function Stat({ label, value }: { label: string; value: number }) {
       <dt className="font-utility text-[9px] uppercase tracking-[0.14em] text-foam-35">{label}</dt>
       <dd className="mt-0.5 font-display text-[16px] leading-none tabular-nums">{formatNumber(value)}</dd>
     </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="border-b border-line">
-      <h3 className="border-b border-line bg-hull px-4 py-2 font-utility text-[10px] font-semibold uppercase tracking-[0.18em] text-foam-45">
-        {title}
-      </h3>
-      <div className="flex flex-col gap-3 px-4 py-3">{children}</div>
-    </section>
   );
 }
 

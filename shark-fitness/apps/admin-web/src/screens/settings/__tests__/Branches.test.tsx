@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { BranchDetail } from '@shark/contracts';
 import { ApiError } from '../../../lib/api';
-import { refuse } from '../../../test/harness';
+import { refuse, signInAs } from '../../../test/harness';
 import { branch, renderPanel } from './harness';
 
 const api = vi.hoisted(() => vi.fn());
@@ -169,5 +169,26 @@ describe('Branches', () => {
     await userEvent.selectOptions(within(dialog).getByLabelText('Timezone'), 'Asia/Kolkata');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create as draft' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Another location already uses that short name.');
+  });
+  it('names the location limit when the plan is full (S03)', async () => {
+    signInAs('owner');
+    respond([branch()]);
+    const base = api.getMockImplementation()!;
+    api.mockImplementation((path: string, options?: { method?: string }) =>
+      path === '/admin/settings/branches' && options?.method === 'POST'
+        ? refuse(new ApiError(409, { error: { code: 'LIMIT_REACHED', message: 'Branch limit reached.', requestId: 'r', details: { limit: 'branches', used: 1, max: 1 } } }))
+        : base(path, options),
+    );
+    renderPanel(<Branches canManage />);
+    await screen.findByRole('navigation', { name: 'Locations' });
+    await userEvent.click(screen.getByRole('button', { name: 'Add a location' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a location' });
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'Koramangala');
+    await userEvent.type(within(dialog).getByLabelText('Address'), 'Somewhere');
+    await userEvent.type(within(dialog).getByLabelText('City'), 'Bengaluru');
+    await within(dialog).findByRole('option', { name: 'Asia/Kolkata' });
+    await userEvent.selectOptions(within(dialog).getByLabelText('Timezone'), 'Asia/Kolkata');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create as draft' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Your plan allows 1 branch and you have 1. Ask Shark support to raise the limit.');
   });
 });

@@ -26,6 +26,7 @@ import { ConfirmDialog as ConsoleConfirmDialog } from '../ui/overlay';
 import { useIdempotentAttempt } from '../lib/idempotent-attempt';
 import { AccountActivation } from '../ui/AccountActivation';
 import { AccountRecovery } from '../ui/AccountRecovery';
+import { StaffRegions } from './staff/StaffRegions';
 
 interface Certification {
   name: string;
@@ -44,6 +45,8 @@ interface StaffDetailPayload {
     accountState: 'active' | 'disabled' | 'invited' | string;
     employmentStatus: string;
     branchIds: string[];
+    /** S03: regions their branches follow; empty means picked one by one. */
+    regionIds?: string[];
     specialties: string[];
     certifications: Certification[];
     hourlyRateMinor: number | null;
@@ -140,6 +143,8 @@ export default function StaffDetailScreen() {
 
       <div className="grid grid-cols-1 gap-px bg-line xl:grid-cols-2">
         <ProfilePanel staff={staff} branches={branches} branchNames={branchNames} canManage={canManage && online} editing={editing} onEdit={() => setEditing(true)} onCancel={() => setEditing(false)} onSave={(body) => update.mutate(body)} isPending={update.isPending} />
+        {/* Owner only; renders nothing for anyone else. */}
+        <StaffRegions staffId={staffId} regionIds={staff.regionIds} online={online} onSaved={invalidate} />
         <CertificationPanel certifications={staff.certifications} canManage={canManage && online} onSave={(certifications) => update.mutate({ certifications })} isPending={update.isPending} />
         <ShiftPanel staffId={staffId} shifts={shifts} branchNames={branchNames} canManage={canManage && online} onChanged={invalidate} />
         <CoveragePanel

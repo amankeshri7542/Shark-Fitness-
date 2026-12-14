@@ -132,6 +132,26 @@ async function withSessionHandling<T>(path: string, options: { skipSessionHandle
   }
 }
 
+/**
+ * Called when the server refuses a request because the gym is not licensed
+ * for that module (S03): 403 MODULE_NOT_LICENSED with `details.module`.
+ * ui/NotLicensed turns it into the "not included in your plan" state.
+ */
+let notLicensedHandler: ((module: string) => void) | null = null;
+export function onModuleNotLicensed(handler: ((module: string) => void) | null): void {
+  notLicensedHandler = handler;
+}
+
+function isNotLicensed(status: number, envelope: ErrorEnvelope | null): boolean {
+  return status === 403 && envelope?.error?.code === 'MODULE_NOT_LICENSED';
+}
+
+function reportNotLicensed(status: number, envelope: ErrorEnvelope | null): void {
+  if (!isNotLicensed(status, envelope)) return;
+  const module = envelope?.error.details?.module;
+  notLicensedHandler?.(typeof module === 'string' ? module : 'core');
+}
+
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const CSRF_EXEMPT = new Set(['/auth/password', '/auth/otp/start', '/auth/otp/verify', '/auth/activation/redeem', '/auth/recovery/redeem']);
 
@@ -154,7 +174,9 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
     // Nothing clears it, so that tab's every write fails until it is closed.
     // Take a fresh token and run the write once more instead. Retrying is safe
     // because a CSRF refusal happens in middleware, before any handler runs.
-    if (guarded && error instanceof ApiError && error.status === 403 && csrf.get()) {
+    // A module the gym is not licensed for is also a 403, but no fresh token
+    // changes that answer.
+    if (guarded && error instanceof ApiError && error.status === 403 && error.code !== 'MODULE_NOT_LICENSED' && csrf.get()) {
       csrf.clear();
       await refreshCsrf();
       return await send<T>(path, options, method);
@@ -191,6 +213,7 @@ async function send<T>(path: string, options: RequestOptions, method: string): P
   if (!response.ok) {
     // A step-up or MFA answer leaves the session (and its token) in place.
     if (response.status === 401 && (payload as ErrorEnvelope | null)?.error?.code === 'UNAUTHENTICATED') csrf.clear();
+    reportNotLicensed(response.status, payload as ErrorEnvelope | null);
     throw new ApiError(response.status, payload as ErrorEnvelope);
   }
   if (payload && typeof payload === 'object' && 'csrfToken' in payload && typeof payload.csrfToken === 'string') {
@@ -258,20 +281,31 @@ async function download(
     }
   };
 
-  // Same reasoning as `api`: a CSRF refusal is indistinguishable from any
-  // other 403, and retrying once is safe because it happens before a handler.
+  const envelopeOf = async (refused: Response): Promise<ErrorEnvelope | null> => {
+    const text = await refused.text();
+    return (text ? JSON.parse(text) : null) as ErrorEnvelope | null;
+  };
+
+  // Same reasoning as `api`: a CSRF refusal looks like any other 403, and
+  // retrying once is safe because it happens before a handler. A module the
+  // gym is not licensed for is the one 403 a fresh token cannot change.
   let response = await attempt();
+  let envelope: ErrorEnvelope | null = null;
   if (response.status === 403) {
-    csrf.clear();
-    await refreshCsrf();
-    response = await attempt();
+    envelope = await envelopeOf(response);
+    if (!isNotLicensed(403, envelope)) {
+      csrf.clear();
+      await refreshCsrf();
+      response = await attempt();
+      envelope = null;
+    }
   }
 
   if (!response.ok) {
-    const text = await response.text();
-    const envelope = (text ? JSON.parse(text) : null) as ErrorEnvelope;
+    envelope ??= await envelopeOf(response);
     if (response.status === 401 && envelope?.error?.code === 'UNAUTHENTICATED') csrf.clear();
-    throw new ApiError(response.status, envelope);
+    reportNotLicensed(response.status, envelope);
+    throw new ApiError(response.status, envelope as ErrorEnvelope);
   }
 
   const disposition = response.headers.get('content-disposition') ?? '';

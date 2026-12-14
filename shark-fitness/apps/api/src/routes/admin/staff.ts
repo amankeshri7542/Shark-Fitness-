@@ -100,6 +100,8 @@ staffRoutes.get('/:staffId', (c) => {
       accountState: user?.accountState ?? 'disabled',
       employmentStatus: staff.employmentStatus,
       branchIds: staff.branchIds,
+      // S03: non-empty when this person's branches follow regions instead.
+      regionIds: staff.regionIds,
       specialties: staff.specialties,
       certifications: visibleCertifications(staff.certifications),
       hourlyRateMinor: canSeeCommission ? staff.hourlyRateMinor : null,

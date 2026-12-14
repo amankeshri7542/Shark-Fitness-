@@ -180,7 +180,11 @@ describe('S03 — a gym with only the core cannot reach a licensed area by direc
     const unlicensed = await app.request(`/v1/public/${coreOnly.slug}/site`);
     const unknown = await app.request('/v1/public/no-such-gym-anywhere/site');
     expect(unlicensed.status).toBe(404);
-    const strip = (body: { error: { code: string; message: string } }) => ({ code: body.error.code, message: body.error.message });
+    type ErrorBody = { error: { code: string; message: string } };
+    const strip = (body: unknown) => {
+      const { error } = body as ErrorBody;
+      return { code: error.code, message: error.message };
+    };
     expect(strip(await unlicensed.json())).toEqual(strip(await unknown.json()));
   });
 
@@ -313,6 +317,9 @@ describe('S03 — regions', () => {
     const assigned = await owner.json<{ branchIds: string[] }>(`/admin/settings/staff/${manager.staffId}/regions`, { method: 'PUT', body: { regionIds: [regionId] } });
     expect(assigned.status).toBe(200);
     expect(assigned.body.branchIds).toEqual([g.branchId]);
+    // The staff profile says so, for the console's regions panel.
+    const profile = await owner.json<{ staff: { regionIds: string[] } }>(`/admin/staff/${manager.staffId}`);
+    expect(profile.body.staff.regionIds).toEqual([regionId]);
 
     // A branch moved into the region is reached at once.
     expect((await owner.request(`/admin/settings/branches/${secondId}/region`, { method: 'PUT', body: { regionId } })).status).toBe(200);

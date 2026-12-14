@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api, idempotencyKey } from '../lib/api';
+import { useApiErrorText } from '../lib/api-errors';
 import { useAdmin, usePermission } from '../lib/store';
 import { AccountActivation } from './AccountActivation';
 import { Button, Field, SelectField } from './console';
@@ -39,6 +40,7 @@ export function QuickAddDialog({ open, onClose }: { open: boolean; onClose: () =
   const [branchId, setBranchId] = useState(activeBranchId ?? branches[0]?.id ?? '');
   const [productId, setProductId] = useState('');
   const [key, setKey] = useState(() => idempotencyKey('quick-add'));
+  const errorText = useApiErrorText();
 
   const plans = useQuery({
     queryKey: ['quick-add', 'plans'],
@@ -70,7 +72,7 @@ export function QuickAddDialog({ open, onClose }: { open: boolean; onClose: () =
     save.error instanceof OfflineError
       ? 'No connection. Nobody was added.'
       : save.error instanceof ApiError
-        ? save.error.message
+        ? errorText(save.error, 'They were not added. Try again.')
         : save.error
           ? 'They were not added. Try again.'
           : null;
