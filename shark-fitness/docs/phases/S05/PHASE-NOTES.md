@@ -3,7 +3,7 @@
 Branch `build/S05-front-desk` (from `main` 77fc1c2). 14 Dec 2026 (IST). Two builders worked in parallel: one on door
 devices, guest passes, the staff clock, the quick sale and walk-in panel, and every schema change (first half of this
 file); one on the offline check-in queue, kiosk mode and Floor/ScanPass fixes (section "Offline queue and kiosk",
-written by that work). Nothing is committed yet; the changes are in the working tree.
+written by that work). Both halves are on the branch (commit 2735721).
 
 Every business rule here is the gym owner's (PRD-v3 §13). Each is stored per plan or per gym, and its default allows
 nothing, requires nothing or is off. The seed sets only clearly labelled SAMPLE rows (one mock device, two clock
@@ -111,5 +111,41 @@ Every write is audited: `device.created`, `.updated`, `.key_rotated`, `.member_e
 
 ## Offline queue and kiosk
 
-*This section belongs to the parallel work (admin-web outbox, service worker, `/check-in` idempotency, kiosk mode,
-Floor and ScanPass fixes, `routes/admin/attendance.ts`, `services/attendance.ts`). It is left for that work to fill in.*
+| Piece | Where |
+|---|---|
+| Desk outbox in IndexedDB, scoped to gym, person and branch; each attempt's id is its `Idempotency-Key` | `apps/admin-web/src/lib/desk-outbox.ts`, `desk-mode.ts`, `offline-boot.ts` |
+| Idempotent `POST /v1/admin/attendance/check-in`; `POST /v1/admin/attendance/offline-sync` judges a capture as of `capturedAt` | `apps/api/src/services/desk-offline.ts`, `routes/admin/attendance.ts` |
+| Kiosk: `POST /v1/admin/attendance/kiosk/unlock` (permission `attendance.kiosk`, fresh password check) issues a kiosk credential accepted only under `/v1/kiosk` (`/session`, `/scan`, `/search`, `/check-in`, `/exit`) | `services/kiosk.ts`, `routes/kiosk.ts`, `apps/admin-web/src/screens/Kiosk.tsx`, `floor/KioskLaunch.tsx` |
+| Settings tab "Offline desk, kiosk" | `apps/admin-web/src/screens/settings/DeskModeSettings.tsx` |
+| Service worker: only `/admin/floor` and `/admin/kiosk` fall back to a cached shell offline; API responses never cached | `apps/admin-web/src/sw/sw.ts` |
+| Floor search checks members in at the desk's branch, not their home branch | `apps/admin-web/src/screens/Floor.tsx` |
+| e2e (never run locally; CI only) | `e2e/specs/desk-offline-checkin.spec.ts` |
+
+### Policy fields and their defaults (gym policy, owner only)
+
+| Setting | Default |
+|---|---|
+| Admit offline on the member's saved pass | off: attempt is "recorded, not yet checked" |
+| Oldest offline attempt accepted at sync | the branch's current day (1 to 72 hours allowed) |
+| Kiosk name search | off: scan only |
+| Kiosk shows the refusal reason | off: "Please see the front desk" |
+
+### Judgement calls
+
+- No device role: the kiosk borrows a narrow capability from the manager who unlocked it, through a revocable session.
+  It locks after the 12-hour staff limit, the idle timeout, or when that person loses the permission or the branch.
+  Leaving kiosk mode needs a manager or owner of that branch to sign in again.
+- At sync, pass signature, code age, opening hours, plan hours, occupancy, anti-passback and visits elsewhere are judged
+  as of capture time. Membership state, balance, branch state and code reuse are judged as of sync, and each sync
+  result lists which.
+- A refused sync is recorded and shown ("Synced: refused" with the reason); nothing is dropped silently.
+- The console keeps the signed-in person for 12 hours so a desk that reloads offline keeps recording; not during
+  support sessions, cleared at sign-out.
+
+### Not done or not tested
+
+- The offline e2e has not run in a real browser outside CI.
+- After a new release, the desk or kiosk needs one online visit before it works offline again.
+- A queued kiosk attempt is sent by the next kiosk unlocked at that branch.
+- The page cannot stop someone using the browser's own controls; use the tablet's kiosk or app-pinning mode.
+- Hindi copy (`hi-desk.ts`, `hi-front-desk.ts`) is a draft and needs a native speaker's review.
