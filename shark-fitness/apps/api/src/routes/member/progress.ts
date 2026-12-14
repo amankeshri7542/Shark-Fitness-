@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { Context } from 'hono';
-import { and, desc, eq, gte, isNull, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import type { MuscleGroup } from '@shark/contracts';
@@ -751,7 +751,8 @@ const MeasurementInput = z.object({
   hipsCm: optionalNumber(30, 250),
   armCm: optionalNumber(10, 100),
   thighCm: optionalNumber(20, 150),
-  source: z.enum(['self', 'trainer', 'device', 'assessment']).optional().default('self'),
+  // 'trainer' rows are written by the coach (S07, `/v1/admin/trainer/...`), never by the member.
+  source: z.enum(['self', 'device', 'assessment']).optional().default('self'),
 });
 
 type MeasurementRow = typeof schema.measurements.$inferSelect;
@@ -860,7 +861,11 @@ progressRoutes.post('/measurements', validate('json', MeasurementInput), (c) => 
     .select()
     .from(schema.measurements)
     .where(
-      and(eq(schema.measurements.memberId, scope.memberId), eq(schema.measurements.takenOn, body.takenOn)),
+      and(
+        eq(schema.measurements.memberId, scope.memberId),
+        eq(schema.measurements.takenOn, body.takenOn),
+        ne(schema.measurements.source, 'trainer'),
+      ),
     )
     .get();
 

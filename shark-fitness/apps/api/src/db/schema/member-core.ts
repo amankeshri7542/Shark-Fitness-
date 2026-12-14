@@ -26,6 +26,8 @@ export const creditPacks = sqliteTable(
     /** 'class' or 'pt'. */
     creditKind: text('credit_kind').notNull(),
     units: integer('units').notNull(),
+    /** S07: the trainer the product bound the pack to at sale; null is any trainer. */
+    trainerId: text('trainer_id'),
     /** Days of validity counted from allocation. */
     validDays: integer('valid_days').notNull(),
     /** The invoice total, frozen; the refund unit price derives from it. */

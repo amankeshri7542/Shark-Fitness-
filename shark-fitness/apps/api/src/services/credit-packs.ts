@@ -14,6 +14,7 @@ import { loadMemberInScope } from './members.js';
 import { requestProviderRefund } from './payments/refunds.js';
 import { resolvePaymentProvider } from '../lib/payment-provider.js';
 import { requireOwnRow } from '../lib/tenant-refs.js';
+import { lotFilterForTrainer, staffNames } from './pt.js';
 
 /**
  * Credit packs (decision 11; PF-CAT-001/004/005; PRD 02 §14.2).
@@ -81,6 +82,7 @@ function sellableProduct(tenantId: string, productId: string, member: MemberRow,
 }
 
 export function packOffers(member: MemberRow, buyer: PackBuyer) {
+  const names = staffNames(member.tenantId);
   return db
     .select()
     .from(schema.products)
@@ -104,6 +106,9 @@ export function packOffers(member: MemberRow, buyer: PackBuyer) {
         // Offer price tags: whole rupees drop the .00 (format.ts).
         totalLabel: formatMoney(totals.totalMinor, product.currency, { dropZeroDecimals: true }),
         perCreditLabel: formatMoney(Math.floor(totals.totalMinor / units), product.currency, { dropZeroDecimals: true }),
+        // S07: a PT pack may be for one trainer only; null is any trainer.
+        trainerId: product.trainerId,
+        trainerName: product.trainerId ? names.get(product.trainerId) ?? null : null,
       };
     });
 }
@@ -165,6 +170,7 @@ export function sellCreditPack(
         productName: product.name,
         creditKind: kindOf(product),
         units: product.credits!,
+        trainerId: kindOf(product) === 'pt' ? product.trainerId : null,
         validDays: product.creditsExpireDays ?? product.durationDays ?? 180,
         priceMinor: invoice.totalMinor,
         invoiceId: invoice.invoiceId,
@@ -215,6 +221,8 @@ function packView(pack: PackRow, today: string) {
     productName: pack.productName,
     kind: pack.creditKind as CreditKind,
     units: pack.units,
+    /** S07: the trainer a PT pack is for; null is any trainer. */
+    trainerId: pack.trainerId,
     state: pack.state,
     priceMinor: pack.priceMinor,
     priceLabel: formatMoney(pack.priceMinor, 'INR'),
@@ -488,8 +496,10 @@ export function recordPtSession(
   ctx: RequestContext,
   memberId: string,
   input: { idempotencyKey: string; note: string | null; trainerId: string | null },
+  /** `member.edit` on the billing route; `pt.manage` on the PT route (S07). */
+  permission: 'member.edit' | 'pt.manage' = 'member.edit',
 ) {
-  requirePermission(ctx, 'member.edit');
+  requirePermission(ctx, permission);
   const member = loadMemberInScope(ctx, memberId);
   requireOwnRow(ctx.tenantId, schema.staff, input.trainerId, 'That coach');
   const trainerId = input.trainerId ?? ctx.staffId ?? member.trainerId;
@@ -519,9 +529,15 @@ export function recordPtSession(
         creditsUsed: 1,
         notes: input.note,
         createdAt: atMs,
+        source: 'log',
+        creditState: 'spent',
+        completedAt: atMs,
+        completedByUserId: ctx.userId,
+        updatedAt: atMs,
       })
       .run();
-    spendCredits(ctx.tenantId, member.id, 'pt', 1, { reason: 'Personal training session', refType: 'appointment', refId: appointmentId }, today, atMs);
+    // A pack bound to another trainer cannot pay for this coach's session (S07).
+    spendCredits(ctx.tenantId, member.id, 'pt', 1, { reason: 'Personal training session', refType: 'appointment', refId: appointmentId }, today, atMs, lotFilterForTrainer(member.id, trainerId));
     audit(ctx, {
       action: 'pt_session.recorded',
       entityType: 'appointment',

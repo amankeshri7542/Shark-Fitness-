@@ -24,6 +24,7 @@ export const SEED_WIPE_TABLES = [
   'pos_payments', 'pos_order_lines', 'pos_orders',
   'stock_transfer_lines', 'stock_transfers',
   'stock_ledger', 'retail_products', 'retail_product_groups', 'suppliers',
+  'trainer_notes', 'diet_plans', 'trainer_availability_exceptions', 'trainer_availability',
   'appointments', 'waitlist_entries', 'bookings', 'class_sessions', 'class_series', 'rooms', 'class_types',
   'used_access_windows', 'check_ins', 'access_tokens',
   'payment_reconciliation_exceptions', 'payment_intents',

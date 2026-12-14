@@ -41,6 +41,10 @@ import { photoRoutes, uploadRoutes } from './routes/member/photos.js';
 import { fileRoutes } from './routes/files.js';
 import { memberPhotoRoutes } from './routes/admin/member-photos.js';
 import { memberReferralRoutes } from './routes/admin/member-referrals.js';
+import { memberPtRoutes } from './routes/member/pt.js';
+import { memberDietPlanRoutes } from './routes/member/diet-plan.js';
+import { ptRoutes } from './routes/admin/pt.js';
+import { trainerRoutes } from './routes/admin/trainer.js';
 
 import { dashboardRoutes } from './routes/admin/dashboard.js';
 import { memberOperationsRoutes } from './routes/admin/member-operations.js';
@@ -204,6 +208,8 @@ app.use('/v1/member/*', memberModuleGuard);
 app.route('/v1/member/home', homeRoutes);
 app.route('/v1/member/pass', passRoutes);
 app.route('/v1/member/schedule', memberScheduleRoutes);
+// S07: the coach's diet plan (training licence by prefix), before the training router.
+app.route('/v1/member/training/diet-plan', memberDietPlanRoutes);
 app.route('/v1/member/training', memberTrainingRoutes);
 app.route('/v1/member/progress/photos', photoRoutes);
 app.route('/v1/member/progress', progressRoutes);
@@ -215,6 +221,8 @@ app.route('/v1/member/billing', memberFamilyAutopayRoutes);
 app.route('/v1/member/billing', memberBillingRoutes);
 app.route('/v1/member/media/uploads', uploadRoutes);
 app.route('/v1/member/media', mediaRoutes);
+// S07: PT availability and bookings (pt licence).
+app.route('/v1/member/pt', memberPtRoutes);
 
 app.use('/v1/admin/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit, staffOnly);
 // Module licences (S03): each area's module, from ADMIN_MOUNT_MODULES.
@@ -259,6 +267,9 @@ app.route('/v1/admin/inbox', inboxRoutes);
 app.route('/v1/admin/community', communityRoutes);
 app.route('/v1/admin/tasks', taskRoutes);
 app.route('/v1/admin/coaching', coachingRoutes);
+// S07: PT bookings and availability (pt licence), and the trainer's console (training licence).
+app.route('/v1/admin/pt', ptRoutes);
+app.route('/v1/admin/trainer', trainerRoutes);
 app.route('/v1/admin/broadcasts', broadcastRoutes);
 // S06: campaigns to members or leads (messaging licence).
 app.route('/v1/admin/campaigns', campaignRoutes);

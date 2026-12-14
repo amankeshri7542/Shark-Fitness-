@@ -232,6 +232,13 @@
       "when": 1797282940126,
       "tag": "0032_s06_campaigns_dlt",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1797287674096,
+      "tag": "0034_s07_pt_trainer",
+      "breakpoints": true
     }
   ]
 }

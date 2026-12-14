@@ -43,10 +43,10 @@ import { loadStaffInScope } from './staff.js';
 
 export type CommissionLine = typeof schema.commissionLines.$inferSelect;
 
-/** The transaction kinds commission can be earned on. `session` exists in the
- *  rate table and in the seed's per-staff rules; it has no eligible
- *  transaction source in this release and is listed so a rate configured for
- *  it is visibly unused rather than silently ignored. */
+/** The transaction kinds commission can be earned on. `session` (S07) is a PT
+ *  session the member attended, valued at what one credit of the paid pack it
+ *  drew on cost (net of tax); it earns only where the owner set a `session`
+ *  rule, as every kind does. */
 export const COMMISSION_KINDS = ['sale', 'package', 'session'] as const;
 export type CommissionKind = (typeof COMMISSION_KINDS)[number];
 
@@ -236,6 +236,72 @@ function membershipEarnings(tenantId: string, from: number, to: number, branchId
   return events;
 }
 
+/**
+ * Attended PT sessions (S07), attributed to the trainer who ran them.
+ *
+ * The basis is money actually collected: each credit the session used is
+ * valued at its pack's paid invoice, net of tax and discount, divided by the
+ * pack's credits. A credit from no pack (a referral reward, a seeded grant)
+ * was never paid for, so it earns nothing. A no-show earns nothing: the owner
+ * has not set a rule that it should. The session's own date decides the rate
+ * and the period.
+ */
+function ptSessionEarnings(tenantId: string, from: number, to: number, branchIds: string[]): EarningEvent[] {
+  const sessions = db
+    .select()
+    .from(schema.appointments)
+    .where(
+      and(
+        eq(schema.appointments.tenantId, tenantId),
+        eq(schema.appointments.kind, 'pt'),
+        eq(schema.appointments.state, 'attended'),
+        inArray(schema.appointments.branchId, branchIds),
+        gte(schema.appointments.startsAt, from),
+        lte(schema.appointments.startsAt, to),
+      ),
+    )
+    .all();
+
+  const events: EarningEvent[] = [];
+  for (const session of sessions) {
+    const spends = db
+      .select()
+      .from(schema.credits)
+      .where(and(eq(schema.credits.tenantId, tenantId), eq(schema.credits.refType, 'appointment'), eq(schema.credits.refId, session.id)))
+      .all();
+    let basisMinor = 0;
+    const evidence = [`appointment:${session.id}`, `source:${session.source}`];
+    // Net units per lot (a restored credit cancels its spend).
+    const perLot = new Map<string, number>();
+    for (const row of spends) if (row.lotId) perLot.set(row.lotId, (perLot.get(row.lotId) ?? 0) - row.delta);
+    for (const [lotId, units] of perLot) {
+      if (units <= 0) continue;
+      const lot = db.select().from(schema.credits).where(and(eq(schema.credits.tenantId, tenantId), eq(schema.credits.id, lotId))).get();
+      if (!lot?.packId) continue;
+      const pack = db.select().from(schema.creditPacks).where(and(eq(schema.creditPacks.tenantId, tenantId), eq(schema.creditPacks.id, lot.packId))).get();
+      if (!pack || pack.units <= 0) continue;
+      const invoice = db.select().from(schema.invoices).where(and(eq(schema.invoices.tenantId, tenantId), eq(schema.invoices.id, pack.invoiceId))).get();
+      if (!invoice || invoice.voided || invoice.paidMinor < invoice.totalMinor) continue;
+      const netMinor = invoice.subtotalMinor - invoice.discountMinor;
+      if (netMinor <= 0) continue;
+      basisMinor += Math.floor(netMinor / pack.units) * units;
+      evidence.push(`credit_pack:${pack.id}`, `invoice:${invoice.id}`, `credits:${units}`);
+    }
+    if (basisMinor === 0) continue;
+    events.push({
+      staffId: session.trainerId,
+      kind: 'session',
+      branchId: session.branchId,
+      basisMinor,
+      refType: 'appointment',
+      refId: session.id,
+      onDate: isoDate(session.startsAt, branchTimeZone(tenantId, session.branchId)),
+      evidence,
+    });
+  }
+  return events;
+}
+
 /** `payments.recorded_by_id` is a *user*; commission is owed to a *staff*
  *  record. A user with no staff row earns nothing rather than erroring. */
 function staffIdForUser(tenantId: string, userId: string | null): string | null {
@@ -307,6 +373,7 @@ export function calculateCommission(
   const events = [
     ...posEarnings(ctx.tenantId, from, to, scope),
     ...membershipEarnings(ctx.tenantId, from, to, scope),
+    ...ptSessionEarnings(ctx.tenantId, from, to, scope),
   ];
 
   const result: CalculateResult = {
@@ -741,10 +808,10 @@ export function commissionRules(ctx: RequestContext) {
       version: rate.version,
       effectiveFrom: rate.effectiveFrom,
     })),
-    /** `session` has a rate but no eligible transaction source in this
-     *  release. Said out loud rather than leaving a configured rate that
-     *  quietly never pays. */
-    unsourcedKinds: COMMISSION_KINDS.filter((kind) => kind === 'session'),
+    /** Kinds with no eligible transaction source. Since S07 every kind has
+     *  one (`session` is attended PT sessions); kept so the console's notice
+     *  stays truthful if a kind is ever added before its source. */
+    unsourcedKinds: [] as CommissionKind[],
     canApprove: ctx.permissions.includes('staff.commission.approve'),
   };
 }
@@ -767,5 +834,54 @@ export function pendingCommission(ctx: RequestContext) {
     lines,
     totalMinor: lines.reduce((total, line) => total + line.amountMinor, 0),
     canApprove: ctx.permissions.includes('staff.commission.approve'),
+  };
+}
+
+
+/**
+ * One person's own commission (S07, `staff.commission.own`): read only, and
+ * always the caller's own lines. There is no staff id to pass, so there is
+ * none to change; the approval workflow and other people's figures stay
+ * behind `staff.commission`.
+ */
+export function myCommission(ctx: RequestContext, query: { periodStart: string; periodEnd: string }) {
+  requirePermission(ctx, 'staff.commission.own');
+  if (!ctx.staffId) throw precondition('Your account has no staff record, so it has no commission.');
+  if (query.periodEnd < query.periodStart) throw invalid('A commission period must end on or after it starts.');
+  const lines = db
+    .select()
+    .from(schema.commissionLines)
+    .where(
+      and(
+        eq(schema.commissionLines.tenantId, ctx.tenantId),
+        eq(schema.commissionLines.staffId, ctx.staffId),
+        gte(schema.commissionLines.periodStart, query.periodStart),
+        lte(schema.commissionLines.periodEnd, query.periodEnd),
+      ),
+    )
+    .orderBy(desc(schema.commissionLines.createdAt))
+    .all();
+  const sum = (state?: string) =>
+    lines.filter((line) => line.state !== 'reversed' && (!state || line.state === state)).reduce((total, line) => total + line.amountMinor, 0);
+  return {
+    periodStart: query.periodStart,
+    periodEnd: query.periodEnd,
+    currency: 'INR' as const,
+    staffId: ctx.staffId,
+    pendingMinor: sum('pending'),
+    approvedMinor: sum('approved'),
+    paidMinor: sum('paid'),
+    totalMinor: sum(),
+    lines: lines.map((line) => ({
+      id: line.id,
+      kind: line.kind,
+      basisMinor: line.basisMinor,
+      ratePct: line.ratePct,
+      amountMinor: line.amountMinor,
+      state: line.state,
+      refType: line.refType,
+      createdAt: new Date(line.createdAt).toISOString(),
+    })),
+    note: 'Your commission as calculated by the gym. Figures change only when a manager calculates, approves or corrects them.',
   };
 }

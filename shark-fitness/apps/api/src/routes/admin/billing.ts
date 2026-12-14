@@ -17,6 +17,7 @@ import { loadInvoiceInScope } from '../../services/billing.js';
 import { dunningForInvoice } from '../../services/dunning.js';
 import { resolvePaymentProvider } from '../../lib/payment-provider.js';
 import { invoicePaymentLinks } from '../../services/payments/payment-links.js';
+import { checkPackTrainer } from '../../services/pt.js';
 
 export const billingRoutes = new Hono();
 
@@ -87,6 +88,8 @@ const ProductBody = z.object({
   planChange: PlanChangeRules.optional(),
   /** S04 round 2: family/couple plan. Left out, the plan covers one person. */
   family: FamilyRules.optional(),
+  /** S07: a PT pack (`pt_credits`) for one trainer; null or left out is any trainer. */
+  trainerId: z.string().min(1).nullable().optional(),
 });
 
 type CatalogueAccess = z.infer<typeof AccessRulesBody>;
@@ -198,6 +201,7 @@ billingRoutes.get('/products', (c) => {
       transfer: p.transfer,
       planChange: p.planChange,
       family: p.family,
+      trainerId: p.trainerId,
       branchIds: p.branchIds,
       status: p.status,
       public: p.isPublic,
@@ -211,6 +215,7 @@ billingRoutes.post('/products', validate('json', ProductBody), (c) => {
   const body = c.req.valid('json');
   const productId = id('prd');
   const normalizedAccess = catalogueBranchAccess(ctx, body.access, body.branchIds);
+  checkPackTrainer(ctx.tenantId, body.kind, body.trainerId);
 
   db.insert(schema.products)
     .values({
@@ -234,6 +239,7 @@ billingRoutes.post('/products', validate('json', ProductBody), (c) => {
       ...(body.transfer ? { transfer: body.transfer } : {}),
       ...(body.planChange ? { planChange: body.planChange } : {}),
       ...(body.family ? { family: body.family } : {}),
+      trainerId: body.trainerId ?? null,
       branchIds: normalizedAccess.branchIds,
       status: 'draft',
       createdAt: now(),
@@ -255,6 +261,9 @@ billingRoutes.patch('/products/:productId', validate('json', ProductEditBody), (
 
   const product = db.select().from(schema.products).where(and(eq(schema.products.id, productId), eq(schema.products.tenantId, ctx.tenantId))).get();
   if (!product) throw notFound('That product');
+  if (body.trainerId !== undefined || (body.kind !== undefined && body.kind !== 'pt_credits')) {
+    checkPackTrainer(ctx.tenantId, body.kind ?? product.kind, body.trainerId === undefined ? product.trainerId : body.trainerId);
+  }
   const normalizedAccess =
     body.access !== undefined || body.branchIds !== undefined
       ? catalogueBranchAccess(ctx, body.access ?? product.access, body.branchIds)
@@ -280,8 +289,12 @@ billingRoutes.patch('/products/:productId', validate('json', ProductEditBody), (
     entityType: 'product',
     entityId: productId,
     entityLabel: product.name,
-    before: { status: product.status, network: product.access.network ?? null },
-    after: { status: body.status ?? product.status, network: (normalizedAccess?.access ?? product.access).network ?? null },
+    before: { status: product.status, network: product.access.network ?? null, trainerId: product.trainerId },
+    after: {
+      status: body.status ?? product.status,
+      network: (normalizedAccess?.access ?? product.access).network ?? null,
+      trainerId: body.trainerId === undefined ? product.trainerId : body.trainerId,
+    },
   });
   return c.json({ ok: true });
 });
@@ -337,6 +350,7 @@ billingRoutes.post('/products/:productId/duplicate', (c) => {
       transfer: product.transfer,
       planChange: product.planChange,
       family: product.family,
+      trainerId: product.trainerId,
       branchIds: product.branchIds,
       status: 'draft',
       createdAt: now(),
