@@ -131,6 +131,17 @@ The bounds (1–720 hours, 1–100 credits, 1–730 days) are input validation, 
 - Console: `screens/__tests__/Crm.test.tsx` (22: the move menu by keyboard, allowed moves only, a reason before lost,
   a refused move rolled back; pool, renewals and referrals in every state; link from lead detail; member panel).
 
+### Member app offline start (K-55, closed)
+
+`apps/member-pwa/src/lib/query-client.ts` sets TanStack Query's online state from `navigator.onLine` before the client
+is made, as the console has since S05. An app opened with no network now behaves as one that went offline mid-session
+already did: queries pause on the saved snapshot instead of failing after retries, writes made through a mutation wait
+for the connection (the outbox, the pass and Pause screens were already independent of this), and everything paused
+resumes on the browser's `online` event, which before was not seen as a change and refetched nothing. Checked against
+the offline e2e specs (`mobile/offline-and-updates`, `freestyle-offline`, `member-pass`), which go offline mid-session
+or reload offline on a snapshot and read the banner from the browser's own state; none depends on a query failing at
+an offline start. Test: `src/lib/__tests__/query-client.test.ts` (offline start pauses and resumes; online start).
+
 ### Not done or not tested
 
 - No Playwright e2e for the move menu, pool, renewals or referrals (browsers are not installed locally).
