@@ -46,9 +46,12 @@ export default defineConfig({
       },
       injectManifest: {
         // The shell only: entry, vendors, styles, fonts, the offline page.
-        // Screens load from the network like the data they show.
+        // Screens load from the network like the data they show (and are
+        // kept from the last online visit, for the offline desk: src/sw/sw.ts).
         globPatterns: [
-          // Not index.html: pages always come from the network (src/sw/sw.ts).
+          // index.html is precached for the offline desk and kiosk only; every
+          // other page still comes from the network or offline.html (src/sw/sw.ts).
+          'index.html',
           'offline.html',
           'assets/index-*.{js,css}',
           'assets/*-vendor-*.js',

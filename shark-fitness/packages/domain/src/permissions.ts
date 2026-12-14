@@ -27,11 +27,20 @@ export const PERMISSIONS = [
   'attendance.view',
   'attendance.checkin',
   'attendance.override',
+  /** Unlock a self-scan kiosk on a device for one branch (S05). The device
+   *  then holds a kiosk credential that can only record check-ins; it is not
+   *  a staff session. Managers and the owner; reception does not. */
+  'attendance.kiosk',
   'schedule.view',
   'schedule.manage',
   'booking.manage_others',
   'staff.view',
   'staff.manage',
+  /** Clock yourself in and out at your branch (S05). Every staff role. */
+  'staff.clock',
+  /** See who is clocked in against the rota, and correct a clock entry with a
+   *  reason (S05). Managers. */
+  'staff.attendance.manage',
   'staff.commission',
   /** Separated from viewing on purpose: whoever calculates and reads a
    *  commission run must not also be the person who signs it off. Owner and
@@ -84,9 +93,9 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'member.view', 'member.edit', 'member.merge', 'member.notes.private',
     'membership.manage', 'product.manage',
     'billing.view', 'billing.record_payment', 'billing.refund',
-    'attendance.view', 'attendance.checkin', 'attendance.override',
+    'attendance.view', 'attendance.checkin', 'attendance.override', 'attendance.kiosk',
     'schedule.view', 'schedule.manage', 'booking.manage_others',
-    'staff.view', 'staff.manage', 'staff.commission',
+    'staff.view', 'staff.manage', 'staff.commission', 'staff.clock', 'staff.attendance.manage',
     'training.view', 'training.assign', 'training.program.manage',
     'lead.view', 'lead.manage',
     'community.moderate', 'support.manage',
@@ -101,9 +110,9 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'member.view', 'member.edit', 'member.notes.private',
     'membership.manage',
     'billing.view', 'billing.record_payment',
-    'attendance.view', 'attendance.checkin', 'attendance.override',
+    'attendance.view', 'attendance.checkin', 'attendance.override', 'attendance.kiosk',
     'schedule.view', 'schedule.manage', 'booking.manage_others',
-    'staff.view',
+    'staff.view', 'staff.clock', 'staff.attendance.manage',
     'training.view', 'training.assign',
     'lead.view', 'lead.manage',
     'community.moderate', 'support.manage',
@@ -119,6 +128,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'billing.view', 'billing.record_payment',
     'attendance.view', 'attendance.checkin',
     'schedule.view', 'booking.manage_others',
+    'staff.clock',
     'lead.view', 'lead.manage',
     'inventory.view',
     'support.manage',
@@ -131,6 +141,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'member.view',
     'attendance.view',
     'schedule.view',
+    'staff.clock',
     'training.view', 'training.assign', 'training.program.manage', 'training.notes.private',
     'facility.view',
     'inbox.view', 'task.view',
@@ -143,6 +154,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'inventory.view',
     'audit.view',
     'task.view',
+    'staff.clock',
   ],
   member: [],
 };

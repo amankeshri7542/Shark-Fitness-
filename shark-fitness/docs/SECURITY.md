@@ -38,7 +38,8 @@ in a service is no longer a leak:
    joined, updated or deleted; inserts must belong to the scope. Raw SQL, relational queries, and sub-queries or
    prepared statements compiled in another scope are refused. Bypasses (`asSystem`, with a reason) are allowed only in
    the files listed in `eslint.config.js` `TENANT_SCOPE_BOUNDARY`: the session lookup by token hash, sign-in and link
-   resolution, the platform console (after `platformOnly`), scheduled jobs, the global outbox sequence, metrics, and
+   resolution, the platform console (after `platformOnly`), scheduled jobs, the global outbox sequence, metrics,
+   door and biometric device punch intake (a device names its gym by its own id and hashed key, ADR 0008), and
    scripts.
 3. **The database.** Triggers refuse a row that points at another gym's row (generated from
    `apps/api/src/db/tenant-references.ts`), and `tenant_id` can never change. A refused write answers 404, like a read

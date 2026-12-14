@@ -157,7 +157,8 @@ export const LeadStage = z.enum([
 ]);
 export type LeadStage = z.infer<typeof LeadStage>;
 
-export const CheckInMethod = z.enum(['qr', 'staff', 'kiosk', 'device', 'manual']);
+/** `guest` (S05): a guest admitted with a host member; the visit has no member of its own. */
+export const CheckInMethod = z.enum(['qr', 'staff', 'kiosk', 'device', 'manual', 'guest']);
 export type CheckInMethod = z.infer<typeof CheckInMethod>;
 
 /** Every denial reason is a stable code. Copy lives in the client so the API

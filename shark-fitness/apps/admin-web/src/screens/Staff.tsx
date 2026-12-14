@@ -8,6 +8,8 @@ import { useOnline } from '../lib/realtime';
 import { Page } from '../ui/shell';
 import { Button, Chip, EmptyState, ErrorState, Field, Label, Metric, Panel, PermissionState, Seam, SelectField as ConsoleSelectField, Skeleton, Tabs, Toolbar, type Tone } from '../ui/console';
 import CommissionSurface from './staff/Commission';
+import ClockBoard from './staff/ClockBoard';
+import { useT } from '../lib/i18n';
 import { Modal } from '../ui/overlay';
 import { useIdempotentAttempt } from '../lib/idempotent-attempt';
 
@@ -20,6 +22,8 @@ const STATUS_TONE: Record<string, Tone> = { active: 'good', on_leave: 'warn', no
 const STAFF_TABS = [
   { key: 'directory', label: 'Directory' },
   { key: 'commission', label: 'Commission' },
+  // S05: rostered shifts beside clock-ins; label from the catalogue (staff.tabs.clock).
+  { key: 'clock', label: null },
 ] as const;
 
 /** The shell and the choice of surface. `Directory` is the original screen
@@ -29,18 +33,27 @@ export default function StaffScreen() {
   const { tab } = useSearch({ from: '/console/staff' });
   const navigate = useNavigate({ from: '/staff' });
   const canCommission = usePermission('staff.commission');
+  const canClock = usePermission('staff.attendance.manage');
+  const t = useT();
 
   return (
     <>
       <Tabs
         label="Staff"
         active={tab}
-        items={STAFF_TABS.filter((t) => t.key !== 'commission' || canCommission).map((t) => ({ key: t.key, label: t.label }))}
-        onChange={(key) => void navigate({ search: () => ({ tab: key as 'directory' | 'commission' }), replace: true })}
+        items={STAFF_TABS.filter((item) => (item.key !== 'commission' || canCommission) && (item.key !== 'clock' || canClock)).map((item) => ({
+          key: item.key,
+          label: item.label ?? t('staff.tabs.clock'),
+        }))}
+        onChange={(key) => void navigate({ search: () => ({ tab: key as 'directory' | 'commission' | 'clock' }), replace: true })}
       />
       {tab === 'commission' && canCommission ? (
         <Page title="Staff" kicker="Commission">
           <CommissionSurface />
+        </Page>
+      ) : tab === 'clock' && canClock ? (
+        <Page title="Staff" kicker={t('staff.tabs.clock')}>
+          <ClockBoard />
         </Page>
       ) : (
         <Directory />

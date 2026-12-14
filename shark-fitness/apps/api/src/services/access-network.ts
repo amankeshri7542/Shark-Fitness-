@@ -37,6 +37,8 @@ export function networkFacts(
   grantedBranchIds: string[],
   access: AccessRules | null | undefined,
   atMs: number,
+  /** S05 offline sync: count only visits before this instant (the capture), not the whole period. */
+  opts: { until?: number } = {},
 ): NetworkFacts {
   const rules = networkRulesOf(access);
   const networkMember: NetworkMember = { homeBranchId: member.homeBranchId, grantedBranchIds };
@@ -52,7 +54,7 @@ export function networkFacts(
           eq(schema.checkIns.memberId, member.id),
           eq(schema.checkIns.decision, 'granted'),
           gte(schema.checkIns.enteredAt, fromMs),
-          lt(schema.checkIns.enteredAt, toMs),
+          lt(schema.checkIns.enteredAt, opts.until === undefined ? toMs : Math.min(toMs, opts.until)),
         ),
       )
       .all();

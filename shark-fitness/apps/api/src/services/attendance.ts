@@ -1,5 +1,5 @@
 import { reconcileMembershipDates } from './membership-dates.js';
-import { and, desc, eq, gt, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
 import type { AccessDecision, BranchState } from '@shark/contracts';
 import { DENIAL_COPY, branchTrades, decideAccess, occupancyLabel } from '@shark/domain';
@@ -15,6 +15,7 @@ import { DAY, HOUR, isoDate, localMinutes, now, localHour } from '../lib/time.js
 import { loadMemberInScope, memberBranchIds } from './members.js';
 import { emitIntegrationEvent } from './integration-events.js';
 import { networkFacts, networkVisitsSummary } from './access-network.js';
+import { offlineAudit, openAt, type OfflineContext } from './access.js';
 
 /**
  * Front desk attendance (PF-ATT).
@@ -221,8 +222,10 @@ function decideForDesk(
   member: typeof schema.members.$inferSelect,
   branch: typeof schema.branches.$inferSelect,
   atMs: number,
-  opts: { ignoreAntiPassback?: boolean } = {},
+  /** `offline`: judge as of `atMs`, a capture the desk made while offline (S05). */
+  opts: { ignoreAntiPassback?: boolean; offline?: boolean } = {},
 ): DeskDecision {
+  const offline = Boolean(opts.offline);
   reconcileMembershipDates(member.id);
   const membership = db
     .select()
@@ -257,8 +260,7 @@ function decideForDesk(
         eq(schema.checkIns.tenantId, tenantId),
         eq(schema.checkIns.branchId, branch.id),
         eq(schema.checkIns.decision, 'granted'),
-        isNull(schema.checkIns.exitedAt),
-        gt(schema.checkIns.enteredAt, atMs - OPEN_SESSION_WINDOW),
+        openAt(atMs, offline),
       ),
     )
     .get()?.n ?? 0;
@@ -271,6 +273,7 @@ function decideForDesk(
         eq(schema.checkIns.tenantId, tenantId),
         eq(schema.checkIns.memberId, member.id),
         eq(schema.checkIns.decision, 'granted'),
+        offline ? lt(schema.checkIns.enteredAt, atMs) : undefined,
       ),
     )
     .orderBy(desc(schema.checkIns.enteredAt))
@@ -284,7 +287,7 @@ function decideForDesk(
   const antiPassbackSeconds = policyValue(tenantId, branch.id, 'antiPassbackSeconds', 90);
   const permittedBranchIds = memberBranchIds(member);
   // Plan network rules and visit caps (S04), counted exactly as the door counts them.
-  const network = networkFacts(tenantId, member, permittedBranchIds, membership?.productSnapshot.access, atMs);
+  const network = networkFacts(tenantId, member, permittedBranchIds, membership?.productSnapshot.access, atMs, offline ? { until: atMs } : {});
 
   const outcome = decideAccess({
     membershipState: (membership?.state ?? 'expired') as 'active',
@@ -396,18 +399,23 @@ export interface DeskCheckInResult {
 export function manualCheckIn(
   ctx: RequestContext,
   input: { memberId: string; branchId: string; method?: 'staff' | 'kiosk' },
+  /** A check-in the desk captured while offline (S05): judged and dated as of the capture. */
+  opts: { offline?: OfflineContext } = {},
 ): DeskCheckInResult {
-  const atMs = now();
+  const offline = opts.offline ?? null;
+  const atMs = offline?.capturedAtMs ?? now();
   const member = loadMemberInScope(ctx, input.memberId);
   const branch = loadBranchInScope(ctx, input.branchId);
 
   // Someone already inside cannot enter again — that would double-count the
   // room. A repeat within the replay window is the same action retried and
   // returns the original visit; anything older is a genuine "already inside",
-  // and the desk is told where so they can tap them out instead.
-  const open = openVisitFor(ctx.tenantId, member.id, atMs);
+  // and the desk is told where so they can tap them out instead. An offline
+  // capture asks the same of the room as it stood at the capture, and a visit
+  // opened at this branch since then is the same arrival recorded twice.
+  const open = offline ? openVisitAtCapture(ctx.tenantId, member.id, branch.id, atMs) : openVisitFor(ctx.tenantId, member.id, atMs);
   if (open) {
-    if (atMs - open.enteredAt <= CHECK_IN_REPLAY_WINDOW && open.branchId === branch.id) {
+    if ((offline || atMs - open.enteredAt <= CHECK_IN_REPLAY_WINDOW) && open.branchId === branch.id) {
       return {
         granted: true,
         decision: 'granted',
@@ -419,7 +427,7 @@ export function manualCheckIn(
         replayed: true,
         member: { id: member.id, memberNo: member.memberNo, name: `${member.firstName} ${member.lastName}` },
         branch: { id: branch.id, name: branch.name },
-        occupancy: occupancyByBranch(ctx.tenantId, [branch.id], atMs)[0] ?? null,
+        occupancy: occupancyByBranch(ctx.tenantId, [branch.id], now())[0] ?? null,
         outstandingMinor: 0,
         graceEndsOn: null,
       };
@@ -429,7 +437,7 @@ export function manualCheckIn(
     );
   }
 
-  const verdict = decideForDesk(ctx.tenantId, member, branch, atMs);
+  const verdict = decideForDesk(ctx.tenantId, member, branch, atMs, { offline: Boolean(offline) });
   const checkInId = id('chk');
   const visitNumber = verdict.granted ? nextVisitNumber(ctx.tenantId, member.id) : null;
 
@@ -453,7 +461,11 @@ export function manualCheckIn(
       .run();
 
     if (verdict.granted) {
-      db.update(schema.members).set({ lastVisitAt: atMs }).where(eq(schema.members.id, member.id)).run();
+      // An offline visit synced later never moves "last visit" backwards.
+      db.update(schema.members)
+        .set({ lastVisitAt: atMs })
+        .where(and(eq(schema.members.id, member.id), offline ? or(isNull(schema.members.lastVisitAt), lt(schema.members.lastVisitAt, atMs)) : undefined))
+        .run();
       recordSettlementEntry({
         tenantId: ctx.tenantId,
         checkInId,
@@ -478,6 +490,7 @@ export function manualCheckIn(
         decision: verdict.decision,
         basis: verdict.basis,
         networkVisits: verdict.networkVisits,
+        ...offlineAudit(offline),
       },
     });
 
@@ -515,7 +528,9 @@ export function manualCheckIn(
     }
   });
 
-  const occupancy = verdict.granted ? announceOccupancy(ctx.tenantId, branch.id, atMs) : null;
+  // The room as it is now, which is what a live floor view shows, also when
+  // the visit itself is dated at an offline capture.
+  const occupancy = verdict.granted ? announceOccupancy(ctx.tenantId, branch.id, now()) : null;
 
   return {
     granted: verdict.granted,
@@ -528,12 +543,49 @@ export function manualCheckIn(
     replayed: false,
     member: { id: member.id, memberNo: member.memberNo, name: `${member.firstName} ${member.lastName}` },
     branch: { id: branch.id, name: branch.name },
-    occupancy: occupancy ?? occupancyByBranch(ctx.tenantId, [branch.id], atMs)[0] ?? null,
+    occupancy: occupancy ?? occupancyByBranch(ctx.tenantId, [branch.id], now())[0] ?? null,
     outstandingMinor: verdict.outstandingMinor,
     graceEndsOn: verdict.graceEndsOn,
     basis: verdict.basis,
     networkVisits: verdict.networkVisits,
   };
+}
+
+/**
+ * The member's visit that was open when an offline capture was made, or one
+ * opened at this branch since and still open (the same arrival, recorded by
+ * hand once the desk was back online).
+ */
+function openVisitAtCapture(tenantId: string, memberId: string, branchId: string, atMs: number) {
+  return (
+    db
+      .select()
+      .from(schema.checkIns)
+      .where(
+        and(
+          eq(schema.checkIns.tenantId, tenantId),
+          eq(schema.checkIns.memberId, memberId),
+          eq(schema.checkIns.decision, 'granted'),
+          openAt(atMs, true),
+        ),
+      )
+      .orderBy(desc(schema.checkIns.enteredAt))
+      .get() ??
+    db
+      .select()
+      .from(schema.checkIns)
+      .where(
+        and(
+          eq(schema.checkIns.tenantId, tenantId),
+          eq(schema.checkIns.memberId, memberId),
+          eq(schema.checkIns.branchId, branchId),
+          eq(schema.checkIns.decision, 'granted'),
+          gt(schema.checkIns.enteredAt, atMs),
+          isNull(schema.checkIns.exitedAt),
+        ),
+      )
+      .get()
+  );
 }
 
 function branchNameOf(tenantId: string, branchId: string): string {

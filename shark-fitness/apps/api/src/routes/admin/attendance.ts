@@ -20,6 +20,12 @@ import { loadMemberInScope, memberScopeCondition } from '../../services/members.
 import { branchTimeZone } from '../../lib/branch-time.js';
 import { runIdempotently } from '../../lib/idempotency.js';
 import { scanSignedPass } from '../../services/access.js';
+import { deleteCookie } from 'hono/cookie';
+import { DeskModeSettings, KioskUnlockBody, OfflineCapture } from '@shark/contracts';
+import { invalid } from '../../lib/errors.js';
+import { deskModeSettings, deskRoster, syncOfflineCapture, updateDeskModeSettings } from '../../services/desk-offline.js';
+import { unlockKiosk } from '../../services/kiosk.js';
+import { SESSION_COOKIE, clearCsrfCookie } from '../../lib/security.js';
 
 /**
  * Attendance and Live Occupancy — the front desk (UX-A08, PF-ATT).
@@ -361,11 +367,92 @@ const CheckInBody = z.object({
   method: z.enum(['staff', 'kiosk']).default('staff'),
 });
 
+/* Idempotent on `Idempotency-Key` (S05): the desk sends one key per attempt,
+   so a retried request (a flaky connection, a double tap) replays the first
+   answer rather than reaching the "already inside" check a second time. */
 attendanceRoutes.post('/check-in', validate('json', CheckInBody), (c) => {
   const ctx = ctxOf(c);
   requirePermission(ctx, 'attendance.checkin');
-  return c.json(manualCheckIn(ctx, c.req.valid('json')));
+  const body = c.req.valid('json');
+  return c.json(runIdempotently(ctx, '/admin/attendance/check-in', c.req.header('idempotency-key'), body, () => manualCheckIn(ctx, body)));
 });
+
+/* ============================================================================
+   Offline desk (S05, PRD-v3 §6): the saved roster, the owner's settings, and
+   the sync of attempts captured while the desk had no connection. A sync is
+   idempotent on the desk's own id for the attempt (`Idempotency-Key`), so a
+   replay never opens a second visit; services/desk-offline.ts judges it as of
+   the capture.
+   ========================================================================= */
+
+attendanceRoutes.post(
+  '/offline-sync',
+  rateLimit(240, 60_000, { identity: 'actor', bucket: 'attendance-offline-sync-actor' }),
+  validate('json', OfflineCapture),
+  (c) => {
+    const ctx = ctxOf(c);
+    requirePermission(ctx, 'attendance.checkin');
+    const body = c.req.valid('json');
+    const key = c.req.header('idempotency-key');
+    if (!key) throw invalid('An offline attempt needs its Idempotency-Key.');
+    return c.json(
+      runIdempotently(ctx, '/admin/attendance/offline-sync', key, body, () =>
+        syncOfflineCapture(ctx, body, {
+          requestId: c.get('requestId') ?? 'unknown',
+          name: ctx.name,
+          ip: ctx.ip,
+          userAgent: ctx.userAgent,
+        }),
+      ),
+    );
+  },
+);
+
+const RosterQuery = z.object({ branchId: z.string().min(1) });
+
+attendanceRoutes.get(
+  '/roster',
+  rateLimit(30, 60_000, { identity: 'actor', bucket: 'attendance-roster-actor' }),
+  validate('query', RosterQuery),
+  (c) => {
+    const ctx = ctxOf(c);
+    requirePermission(ctx, 'attendance.checkin');
+    return c.json(deskRoster(ctx, c.req.valid('query').branchId));
+  },
+);
+
+attendanceRoutes.get('/desk-settings', (c) => {
+  const ctx = ctxOf(c);
+  requirePermission(ctx, 'attendance.view');
+  return c.json(deskModeSettings(ctx));
+});
+
+attendanceRoutes.put('/desk-settings', validate('json', DeskModeSettings), (c) => {
+  const ctx = ctxOf(c);
+  requirePermission(ctx, 'settings.manage');
+  return c.json(updateDeskModeSettings(ctx, c.req.valid('json')));
+});
+
+/* ============================================================================
+   POST /kiosk/unlock — a manager or owner turns this device into a self-scan
+   kiosk for one branch (services/kiosk.ts). Their own console session on the
+   device ends here, and its cookies are dropped, so the tablet holds only the
+   narrow kiosk credential.
+   ========================================================================= */
+
+attendanceRoutes.post(
+  '/kiosk/unlock',
+  rateLimit(10, 60_000, { identity: 'actor', bucket: 'attendance-kiosk-unlock' }),
+  validate('json', KioskUnlockBody),
+  (c) => {
+    const ctx = ctxOf(c);
+    requirePermission(ctx, 'attendance.kiosk');
+    const result = unlockKiosk(ctx, c.req.valid('json').branchId);
+    deleteCookie(c, SESSION_COOKIE, { path: '/' });
+    clearCsrfCookie(c);
+    return c.json(result);
+  },
+);
 
 /* ============================================================================
    POST /scan — reception scans a member's rotating pass (PF-ATT-001/005,

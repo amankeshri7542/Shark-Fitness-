@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatTime } from '@shark/domain/format';
-import { ApiError, api } from '../lib/api';
-import { useBranchScope, useBranchTimeZone, usePermission } from '../lib/store';
+import { ApiError, api, idempotencyKey } from '../lib/api';
+import { useBranchScope, useBranchTimeZone, usePermission, useViewer } from '../lib/store';
 import { useOnline } from '../lib/realtime';
+import { useDeskOffline } from '../lib/desk-mode';
+import { useT } from '../lib/i18n';
 import { Page } from '../ui/shell';
 import { ScanPass } from './floor/ScanPass';
+import { KioskLaunch } from './floor/KioskLaunch';
+import { OfflineCheckIn } from './floor/OfflineCheckIn';
+import { OfflineQueue } from './floor/OfflineQueue';
+import { FrontDeskPanel, MyShiftCard } from './floor/FrontDesk';
 import {
   Bar,
   Button,
   Chip,
-  Display,
   EmptyState,
   ErrorState,
   Eyebrow,
@@ -137,6 +142,9 @@ export default function FloorScreen() {
   const timeZone = useBranchTimeZone();
   const online = useOnline();
   const queryClient = useQueryClient();
+  const t = useT();
+  const viewer = useViewer();
+  const canKiosk = usePermission('attendance.kiosk');
 
   // The Command Center links here as /floor?filter=denied when denials spike.
   const [filter, setFilter] = useState<Filter>(() => {
@@ -155,6 +163,17 @@ export default function FloorScreen() {
     queryFn: () => api<CurrentPayload>('/admin/attendance/current', { branchId }),
     enabled: canView,
     refetchInterval: 60_000,
+  });
+
+  // The branch this desk records at (S05): the selected one, or the only one.
+  // A visit is recorded where the desk is, never at the member's home branch.
+  const deskBranchId = branchId ?? (current.data?.branches.length === 1 ? (current.data.branches[0]?.branchId ?? null) : null);
+  const desk = useDeskOffline({
+    tenantId: viewer?.tenantId ?? null,
+    userId: viewer?.userId ?? null,
+    branchId: deskBranchId,
+    online,
+    canCheckIn,
   });
 
   const feed = useQuery({
@@ -187,7 +206,13 @@ export default function FloorScreen() {
         canOverride: boolean;
         member: { name: string };
         replayed: boolean;
-      }>('/admin/attendance/check-in', { method: 'POST', body: { ...input, method: 'staff' }, branchId }),
+      }>('/admin/attendance/check-in', {
+        method: 'POST',
+        body: { ...input, method: 'staff' },
+        branchId: input.branchId,
+        // One key per tap (S05): a retried request replays, never a second visit.
+        idempotencyKey: idempotencyKey('checkin', input.memberId),
+      }),
     onSuccess: (result) => {
       setActionError(null);
       // `message` on a refusal is written for the member ("your plan…"), so the
@@ -270,6 +295,33 @@ export default function FloorScreen() {
     );
   }
 
+  // Offline with nothing loaded (a reload without a connection): the desk can
+  // still record scans and check-ins for the queue, and says so (S05).
+  if (!online && !current.data) {
+    return (
+      <Page title="Floor" kicker={branchName}>
+        <Panel tone="bad" className="border-b border-line">
+          <p className="px-3.5 py-2.5 text-[12px] leading-relaxed">
+            {desk.branchId ? t('desk.offline.banner') : t('desk.offline.bannerNoBranch')}
+          </p>
+        </Panel>
+        <OfflineQueue online={online} timeZone={timeZone} />
+        {canCheckIn ? (
+          <>
+            <Panel title="Scan pass" className="border-b border-line">
+              <ScanPass branches={[]} defaultBranchId={deskBranchId} online={online} canOverride={false} onDone={refreshFloor} offlineDesk={desk} />
+            </Panel>
+            <Panel title={t('desk.offline.searchTitle')} className="border-b border-line">
+              <OfflineCheckIn desk={desk} timeZone={timeZone} />
+            </Panel>
+          </>
+        ) : (
+          <PermissionState what="Checking members in" />
+        )}
+      </Page>
+    );
+  }
+
   if (current.error || !current.data) {
     return (
       <Page title="Floor">
@@ -297,11 +349,12 @@ export default function FloorScreen() {
       {!online ? (
         <Panel tone="bad" className="border-b border-line">
           <p className="px-3.5 py-2.5 text-[12px] leading-relaxed">
-            This machine is offline. The numbers below are the last ones received, and check-ins cannot be recorded until
-            the connection returns.
+            {desk.branchId ? t('desk.offline.banner') : t('desk.offline.bannerNoBranch')}
           </p>
         </Panel>
       ) : null}
+
+      <OfflineQueue online={online} timeZone={timeZone} />
 
       {notice ? (
         <Panel tone="good" className="border-b border-line">
@@ -335,6 +388,7 @@ export default function FloorScreen() {
             online={online}
             canOverride={canOverride}
             onDone={refreshFloor}
+            offlineDesk={desk}
           />
         ) : (
           <PermissionState what="Scanning member passes" />
@@ -343,8 +397,10 @@ export default function FloorScreen() {
 
       {/* — 2. Check-in by name, for a member without their phone ———— */}
 
-      <Panel title="Check in by name or number" className="border-b border-line">
-        {canCheckIn ? (
+      <Panel title={online ? 'Check in by name or number' : t('desk.offline.searchTitle')} className="border-b border-line">
+        {canCheckIn && !online ? (
+          <OfflineCheckIn desk={desk} timeZone={timeZone} />
+        ) : canCheckIn ? (
           <div className="flex flex-col gap-3 p-3.5">
             <Field
               label="Find a member"
@@ -354,6 +410,8 @@ export default function FloorScreen() {
               hint="For a member without their phone. Their member number works too."
               className="max-w-[380px]"
             />
+
+            {!deskBranchId ? <p className="text-[12px] text-foam-45">{t('desk.checkIn.noBranch')}</p> : null}
 
             {search.trim().length >= 2 ? (
               lookup.isLoading ? (
@@ -379,8 +437,8 @@ export default function FloorScreen() {
                       ) : (
                         <Button
                           variant="cta"
-                          disabled={!online || checkIn.isPending}
-                          onClick={() => checkIn.mutate({ memberId: row.memberId, branchId: row.homeBranchId })}
+                          disabled={!online || checkIn.isPending || !deskBranchId}
+                          onClick={() => deskBranchId && checkIn.mutate({ memberId: row.memberId, branchId: deskBranchId })}
                         >
                           Check in
                         </Button>
@@ -399,6 +457,15 @@ export default function FloorScreen() {
           <PermissionState what="Checking members in" />
         )}
       </Panel>
+
+      {/* — S05: the person's own clock, guests, walk-ins, day passes, a quick sale.
+             Each part shows only to someone who already holds what it needs. */}
+      {online ? (
+        <>
+          <MyShiftCard defaultBranchId={branchId ?? (branches.length === 1 ? branches[0]!.branchId : null)} />
+          <FrontDeskPanel defaultBranchId={branchId ?? (branches.length === 1 ? branches[0]!.branchId : null)} />
+        </>
+      ) : null}
 
       {/* — 3. Occupancy ————————————————————————————————————————— */}
 
@@ -650,15 +717,13 @@ export default function FloorScreen() {
         ) : null}
       </Panel>
 
-      <div className="px-3.5 py-3">
-        <Display size="sm" as="h3" className="sr-only">
-          Scanning
-        </Display>
-        <p className="max-w-[70ch] text-[11px] leading-relaxed text-foam-35">
-          Camera scanning is not part of this screen. App passes are read by the door reader, which validates the signed
-          code and its replay window server-side; this desk covers the members that reader cannot help.
-        </p>
-      </div>
+      {canKiosk ? (
+        <KioskLaunch
+          branches={branches.map((b) => ({ branchId: b.branchId, branchName: b.branchName }))}
+          defaultBranchId={deskBranchId}
+          online={online}
+        />
+      ) : null}
     </Page>
   );
 }

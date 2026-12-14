@@ -8,9 +8,11 @@ vi.mock('../api', () => ({
   api: apiMock,
   auth: { get: () => 'cookie-session', set: () => undefined, clear: authClear },
   ApiError: class ApiError extends Error {},
+  OfflineError: class OfflineError extends Error {},
 }));
 
 import { useAdmin } from '../store';
+import { OfflineError } from '../api';
 
 const staff = (role: Viewer['role']): Viewer =>
   ({
@@ -119,6 +121,40 @@ describe('admin session bootstrap', () => {
     // A half-loaded console is worse than a clean sign-out.
     expect(useAdmin.getState().status).toBe('signed-out');
     expect(useAdmin.getState().viewer).toBeNull();
+  });
+
+  it('opens on the last boot when the server cannot be reached at all, so the desk can keep queueing (S05)', async () => {
+    apiMock
+      .mockResolvedValueOnce({ viewer: staff('reception') })
+      .mockResolvedValueOnce({ items: [branch('brn_1', 'Koramangala')], activeBranchId: null });
+    await useAdmin.getState().bootstrap();
+    useAdmin.setState({ viewer: null, branches: [], activeBranchId: null, status: 'loading' });
+
+    apiMock.mockRejectedValueOnce(new OfflineError());
+    await useAdmin.getState().bootstrap();
+
+    const state = useAdmin.getState();
+    expect(state.status).toBe('signed-in');
+    expect(state.viewer?.userId).toBe('usr_1');
+    expect(state.activeBranchId).toBe('brn_1');
+    expect(authClear).not.toHaveBeenCalled();
+  });
+
+  it('never opens on the last boot when the server refused the session, nor after sign-out', async () => {
+    apiMock
+      .mockResolvedValueOnce({ viewer: staff('reception') })
+      .mockResolvedValueOnce({ items: [branch('brn_1', 'Koramangala')], activeBranchId: null });
+    await useAdmin.getState().bootstrap();
+
+    apiMock.mockRejectedValueOnce(new Error('401'));
+    await useAdmin.getState().bootstrap();
+    expect(useAdmin.getState().status).toBe('signed-out');
+
+    apiMock.mockResolvedValueOnce({ ok: true });
+    await useAdmin.getState().signOut();
+    apiMock.mockRejectedValueOnce(new OfflineError());
+    await useAdmin.getState().bootstrap();
+    expect(useAdmin.getState().status).toBe('signed-out');
   });
 
   it('clears the session locally even when the sign-out call fails', async () => {

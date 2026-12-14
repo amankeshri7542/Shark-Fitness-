@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { ApiError, api, idempotencyKey } from '../../lib/api';
+import { ApiError, OfflineError, api, idempotencyKey } from '../../lib/api';
+import type { DeskOffline, OfflineVerdict } from '../../lib/desk-mode';
+import { useT } from '../../lib/i18n';
+import { OfflineVerdictNotice } from './OfflineCheckIn';
 import { Button, Chip, Field, Panel, SelectField, TextAreaField, cx } from '../../ui/console';
+import { qrDetector } from '../../lib/qr-detector';
 
 /**
  * Reception scans a member's rotating pass (UX-A08, PF-ATT-001/005).
@@ -11,6 +15,11 @@ import { Button, Chip, Field, Panel, SelectField, TextAreaField, cx } from '../.
  * opened), a USB keyboard-wedge scanner (it types the code and presses Enter
  * into the code box) and a pasted code. The camera is never required: when it
  * is blocked or missing, the code box is the fallback and says so.
+ *
+ * Offline (S05): with `offlineDesk` given, a code read while the desk has no
+ * connection (or whose request cannot reach the server) is recorded for the
+ * offline queue instead, and the desk is told what the owner allows it to say
+ * (by default "recorded, not yet checked"). The camera works offline too.
  */
 
 export interface ScanResult {
@@ -70,47 +79,13 @@ export const SCAN_DECISION_LABEL: Record<string, string> = {
 
 type CameraState = 'off' | 'starting' | 'scanning' | 'denied' | 'unavailable';
 
-interface Detector {
-  detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>;
-}
-
-/** BarcodeDetector where it exists and reads QR codes; null otherwise. */
-async function nativeDetector(): Promise<Detector | null> {
-  const Ctor = (globalThis as { BarcodeDetector?: { new (o: { formats: string[] }): Detector; getSupportedFormats?: () => Promise<string[]> } })
-    .BarcodeDetector;
-  if (!Ctor) return null;
-  try {
-    const formats = (await Ctor.getSupportedFormats?.()) ?? ['qr_code'];
-    return formats.includes('qr_code') ? new Ctor({ formats: ['qr_code'] }) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** The JS fallback decoder, fetched only when a camera scan starts. */
-async function jsDetector(): Promise<Detector> {
-  const { default: jsQR } = await import('jsqr');
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  return {
-    detect: async (video) => {
-      if (!context || video.videoWidth === 0) return [];
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const frame = context.getImageData(0, 0, canvas.width, canvas.height);
-      const found = jsQR(frame.data, frame.width, frame.height, { inversionAttempts: 'dontInvert' });
-      return found ? [{ rawValue: found.data }] : [];
-    },
-  };
-}
-
 export function ScanPass({
   branches,
   defaultBranchId,
   online,
   canOverride,
   onDone,
+  offlineDesk = null,
 }: {
   branches: Array<{ branchId: string; branchName: string }>;
   defaultBranchId: string | null;
@@ -118,7 +93,12 @@ export function ScanPass({
   canOverride: boolean;
   /** Something changed on the floor: refresh occupancy and the feed. */
   onDone: () => void;
+  /** Records codes for the offline queue while the desk has no connection (S05). */
+  offlineDesk?: DeskOffline | null;
 }) {
+  const t = useT();
+  const [offlineResult, setOfflineResult] = useState<{ verdict: OfflineVerdict; name: string | null } | null>(null);
+  const canCapture = Boolean(offlineDesk?.branchId);
   const [branchId, setBranchId] = useState<string>(defaultBranchId ?? branches[0]?.branchId ?? '');
   const [code, setCode] = useState('');
   const [result, setResult] = useState<ScanResult | null>(null);
@@ -140,6 +120,22 @@ export function ScanPass({
   // The branch list can arrive after first render; never scan "nowhere".
   const effectiveBranch = defaultBranchId ?? (branchId || branches[0]?.branchId || '');
 
+  const captureOffline = useCallback(
+    async (token: string): Promise<void> => {
+      if (!offlineDesk) return;
+      setResult(null);
+      try {
+        const { verdict, entry } = await offlineDesk.captureScan(token);
+        setError(null);
+        setOfflineResult({ verdict, name: entry.label });
+      } catch {
+        setOfflineResult(null);
+        setError(t('desk.offline.recordFailed'));
+      }
+    },
+    [offlineDesk, t],
+  );
+
   const scan = useMutation({
     mutationFn: (token: string) =>
       api<ScanResult>('/admin/attendance/scan', {
@@ -155,11 +151,17 @@ export function ScanPass({
       setResult(data);
       onDone();
     },
-    onError: (err) => {
+    onError: (err, token) => {
       setResult(null);
+      // The connection dropped under the request: record it for the queue.
+      if (err instanceof OfflineError && canCapture) {
+        void captureOffline(token);
+        return;
+      }
       setError(err instanceof ApiError ? err.message : 'That scan did not reach the server. Nobody was checked in. Try again.');
     },
   });
+
 
   const override = useMutation({
     mutationFn: (input: { checkInId: string; reason: string }) =>
@@ -174,11 +176,19 @@ export function ScanPass({
   const submit = useCallback(
     (raw: string) => {
       const token = raw.trim();
-      if (token.length < 20 || scan.isPending || !effectiveBranch) return;
+      if (token.length < 20 || scan.isPending) return;
+      setOfflineResult(null);
+      if (!online) {
+        if (!canCapture) return;
+        setCode('');
+        void captureOffline(token);
+        return;
+      }
+      if (!effectiveBranch) return;
       setCode('');
       scan.mutate(token);
     },
-    [effectiveBranch, scan],
+    [effectiveBranch, scan, online, canCapture, captureOffline],
   );
 
   // The detection loop outlives renders; it must submit with today's branch.
@@ -222,7 +232,7 @@ export function ScanPass({
       }
       video.srcObject = stream;
       await video.play().catch(() => undefined);
-      const detector = (await nativeDetector()) ?? (await jsDetector());
+      const detector = await qrDetector();
       if (cancelled()) return;
       setCamera('scanning');
       const tick = async () => {
@@ -283,7 +293,7 @@ export function ScanPass({
           hint="A USB scanner types the code and presses Enter here."
           className="min-w-[260px] flex-1"
         />
-        <Button type="submit" variant="cta" disabled={!online || code.trim().length < 20} pending={scan.isPending} pendingLabel="Checking…">
+        <Button type="submit" variant="cta" disabled={(!online && !canCapture) || code.trim().length < 20} pending={scan.isPending} pendingLabel="Checking…">
           Check pass
         </Button>
         {camera === 'scanning' || camera === 'starting' ? (
@@ -297,7 +307,7 @@ export function ScanPass({
             Stop camera
           </Button>
         ) : (
-          <Button variant="outline" disabled={!online} onClick={() => void startCamera()}>
+          <Button variant="outline" disabled={!online && !canCapture} onClick={() => void startCamera()}>
             Scan with camera
           </Button>
         )}
@@ -337,6 +347,12 @@ export function ScanPass({
           </p>
         </Panel>
       ) : null}
+
+      {!online && offlineDesk && !canCapture ? (
+        <p className="text-[12px] leading-relaxed text-foam-65">{t('desk.offline.noBranch')}</p>
+      ) : null}
+
+      {offlineResult ? <OfflineVerdictNotice verdict={offlineResult.verdict} name={offlineResult.name} /> : null}
 
       {result ? (
         <ScanOutcome

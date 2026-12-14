@@ -12,3 +12,4 @@ export * from './push.js';
 export * from './security.js';
 export * from './member-core.js';
 export * from './engagement-ops.js';
+export * from './front-desk.js';

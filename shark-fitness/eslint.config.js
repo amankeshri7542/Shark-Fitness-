@@ -38,6 +38,8 @@ export const TENANT_SCOPE_BOUNDARY = {
   'apps/api/src/services/public-site.ts': 'resolves a gym by its public slug',
   'apps/api/src/services/access.ts': 'a signed pass names its gym; a door reader names its gym by slug',
   'apps/api/src/routes/door.ts': 'a door reader binds the request to the gym it is installed in',
+  'apps/api/src/services/kiosk.ts': 'a self-scan kiosk credential is signed for one gym and branch, and binds the request to that gym (S05)',
+  'apps/api/src/routes/device-intake.ts': 'a door or biometric device names its gym by its own id (S05, ADR 0008)',
   'apps/api/src/services/payments/webhooks.ts': 'Razorpay events are matched to a gym by provider ids',
   'apps/api/src/services/platform.ts': 'platform console: support sessions and audit written into the gym',
   'apps/api/src/services/licences.ts': 'a gym\'s licences and usage are read by jobs that sweep every gym, the door and the platform console',
@@ -80,6 +82,17 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/members/FamilySection.tsx',
   'apps/admin-web/src/screens/members/AutopaySection.tsx',
   'apps/admin-web/src/screens/settings/BillingPolicies.tsx',
+  // S05 front desk: devices, guest and clock policy, the Floor's front desk, the staff clock.
+  'apps/admin-web/src/screens/settings/FrontDeskSettings.tsx',
+  'apps/admin-web/src/screens/settings/Devices.tsx',
+  'apps/admin-web/src/screens/floor/FrontDesk.tsx',
+  'apps/admin-web/src/screens/staff/ClockBoard.tsx',
+  // S05 offline desk and kiosk: the queue, offline search, kiosk launch, the kiosk, desk settings.
+  'apps/admin-web/src/screens/floor/OfflineQueue.tsx',
+  'apps/admin-web/src/screens/floor/OfflineCheckIn.tsx',
+  'apps/admin-web/src/screens/floor/KioskLaunch.tsx',
+  'apps/admin-web/src/screens/Kiosk.tsx',
+  'apps/admin-web/src/screens/settings/DeskModeSettings.tsx',
   'apps/member-pwa/src/screens/membership/Family.tsx',
   'apps/member-pwa/src/screens/membership/Autopay.tsx',
 ];

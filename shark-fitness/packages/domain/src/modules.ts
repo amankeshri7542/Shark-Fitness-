@@ -160,6 +160,8 @@ export const ADMIN_MOUNT_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/leads': 'crm',
   '/billing': 'billing',
   '/attendance': 'access',
+  // S05: devices, guests and staff clock-in/out (PRD-v3 §4: staff attendance is part of access).
+  '/access': 'access',
   '/schedule': 'classes',
   '/training': 'training',
   '/coaching': 'training',

@@ -550,6 +550,7 @@ function yIdFor(route: RouteInfo, param: string): string | null {
     interventionId: schema.interventions, shiftId: schema.shifts, orderId: schema.posOrders, transferId: schema.stockTransfers,
     roomId: schema.rooms, lineId: schema.commissionLines, conversationId: schema.conversations, packId: schema.creditPacks,
     intentId: schema.paymentIntents, exceptionId: schema.paymentReconciliationExceptions,
+    deviceId: schema.devices, entryId: schema.staffClockEntries,
   };
   if (param in byTable) return yRowOf(byTable[param]!) ?? null;
   if (param === 'memberId') return yMemberId;

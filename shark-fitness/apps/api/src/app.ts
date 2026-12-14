@@ -18,6 +18,8 @@ import { meRoutes } from './routes/me.js';
 import { pushSubscriptionRoutes } from './routes/push-subscriptions.js';
 import { assetLinksRoutes } from './routes/asset-links.js';
 import { doorRoutes } from './routes/door.js';
+import { kioskRoutes } from './routes/kiosk.js';
+import { deviceIntakeRoutes } from './routes/device-intake.js';
 import { publicRoutes } from './routes/public.js';
 
 import { homeRoutes } from './routes/member/home.js';
@@ -51,6 +53,7 @@ import { billingDuesRoutes } from './routes/admin/billing-dues.js';
 import { familySettlementAutopayRoutes } from './routes/admin/family-settlement-autopay.js';
 import { productWebsiteRoutes } from './routes/admin/product-website.js';
 import { attendanceRoutes } from './routes/admin/attendance.js';
+import { accessRoutes } from './routes/admin/access.js';
 import { scheduleRoutes as adminScheduleRoutes } from './routes/admin/schedule.js';
 import { trainingRoutes as adminTrainingRoutes } from './routes/admin/training.js';
 import { staffRoutes } from './routes/admin/staff.js';
@@ -121,6 +124,7 @@ app.use(
       'idempotency-key',
       'x-reader-id',
       'x-reader-key',
+      'x-kiosk-token',
     ],
     exposeHeaders: ['x-request-id'],
     maxAge: 600,
@@ -175,6 +179,10 @@ app.route('/v1/auth', authStabilizationRoutes);
 app.route('/v1/auth', accountRecoveryRoutes);
 app.route('/v1/auth', authRoutes);
 app.route('/v1/door', doorRoutes);
+// The self-scan kiosk (S05): its own credential, no session (routes/kiosk.ts).
+app.route('/v1/kiosk', kioskRoutes);
+// S05: punch intake for door and biometric devices (per-device key, ADR 0008).
+app.route('/v1/devices', deviceIntakeRoutes);
 // The public website (PF-CRM-001). No session; see routes/public.ts.
 app.route('/v1/public/:tenantSlug', publicRoutes);
 
@@ -221,6 +229,7 @@ app.route('/v1/admin/billing', familySettlementAutopayRoutes);
 app.route('/v1/admin/billing', paymentAdminRoutes);
 app.route('/v1/admin/billing', adminBillingRoutes);
 app.route('/v1/admin/attendance', attendanceRoutes);
+app.route('/v1/admin/access', accessRoutes);
 app.route('/v1/admin/schedule', adminScheduleRoutes);
 app.route('/v1/admin/training', adminTrainingRoutes);
 // Before `/v1/admin/staff`: the staff detail route is `GET /:staffId`, which

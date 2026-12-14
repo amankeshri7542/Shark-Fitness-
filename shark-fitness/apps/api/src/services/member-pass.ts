@@ -31,7 +31,7 @@ export type PassState = 'active' | 'grace' | 'frozen' | 'expired' | 'suspended' 
 
 const CODE_STATES: readonly PassState[] = ['active', 'grace'];
 
-function passStateFor(membershipState: string | null): PassState {
+export function passStateFor(membershipState: string | null): PassState {
   switch (membershipState) {
     case null:
       return 'none';

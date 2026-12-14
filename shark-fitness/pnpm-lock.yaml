@@ -59,6 +59,9 @@ importers:
       '@tanstack/react-router':
         specifier: 1.97.3
         version: 1.97.3(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      idb:
+        specifier: 8.0.1
+        version: 8.0.1
       jsqr:
         specifier: 1.4.0
         version: 1.4.0

@@ -17,6 +17,8 @@ import { expireChallengeInvitations } from '../services/engagement-admin.js';
 import { extendActiveSeries } from '../services/schedule-series.js';
 import { runDueDunning } from '../services/dunning.js';
 import { runAutopay } from '../services/autopay.js';
+import { syncDevice } from '../services/devices/service.js';
+import { systemContext } from '../services/membership-pauses.js';
 import { startDuePauses } from '../services/membership-pauses.js';
 import { reconcilePayments } from '../services/payments/reconciliation.js';
 import { deliverDuePushes } from '../services/notifications.js';
@@ -267,6 +269,26 @@ async function deliverNotifications(): Promise<JobSummary> {
   return safeSummary(result);
 }
 
+/** Every active device of every gym, each in its own gym's scope (ADR 0006).
+ *  One device failing does not stop the others. */
+async function syncAllDevices(): Promise<JobSummary> {
+  const active = db.select().from(schema.devices).where(eq(schema.devices.state, 'active')).all();
+  let devicesSynced = 0;
+  let devicesUnreachable = 0;
+  let devicesFailed = 0;
+  for (const device of active) {
+    try {
+      const summary = await withTenant(device.tenantId, () => syncDevice(systemContext(device.tenantId, 'Device sync'), device), 'device sync');
+      if (summary.error) devicesUnreachable += 1;
+      else devicesSynced += 1;
+    } catch (error) {
+      devicesFailed += 1;
+      reportException(error, { job: 'sync-devices', deviceId: device.id });
+    }
+  }
+  return { devicesSynced, devicesUnreachable, devicesFailed };
+}
+
 const JOBS: Job[] = [
   { name: 'deliver-automation-queue', everyMs: MINUTE, run: deliverQueuedAutomations },
   { name: 'deliver-push-queue', everyMs: MINUTE, run: sweepPushQueue },
@@ -283,6 +305,10 @@ const JOBS: Job[] = [
      a day ahead, then the renewal debit through the mock provider. A no-op
      unless a gym turned autopay on, and in production (no mandate provider). */
   { name: 'run-autopay', everyMs: 15 * MINUTE, run: renewByAutopay },
+  /* Door and biometric devices (S05, ADR 0008): each active device's user list
+     brought to the members its branch allows, and its logged punches
+     collected. Mock adapters only; a device that does not answer changes nothing. */
+  { name: 'sync-devices', everyMs: 15 * MINUTE, run: syncAllDevices },
   { name: 'extend-class-series', everyMs: 6 * HOUR, run: extendSeriesHorizon },
   { name: 'prune-operational-data', everyMs: DAY, run: pruneOperationalRows },
   { name: 'reconcile-payments', everyMs: 6 * HOUR, run: reconcileProviderPayments },
