@@ -448,6 +448,17 @@ export const messageTemplates = sqliteTable(
     body: text('body').notNull(),
     variables: text('variables', { mode: 'json' }).$type<string[]>().notNull(),
     updatedAt: integer('updated_at').notNull(),
+    /* — India DLT registration (TRAI TCCCPR 2018), S06. What the gym registered
+       on an operator's DLT portal for this text; recorded here, never invented.
+       Numeric strings, kept as text so leading digits are never lost. ——— */
+    /** Principal Entity ID of the gym (the sender business). */
+    dltEntityId: text('dlt_entity_id'),
+    /** Content Template ID the operator gave this exact text. */
+    dltTemplateId: text('dlt_template_id'),
+    /** The registered header (sender id), six characters. */
+    senderId: text('sender_id'),
+    /** draft | submitted | approved | rejected: where the registration stands. */
+    dltApprovalState: text('dlt_approval_state').notNull().default('draft'),
   },
   (t) => ({ versionUnique: uniqueIndex('message_templates_version_uq').on(t.tenantId, t.code, t.version) }),
 );

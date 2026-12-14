@@ -9,6 +9,7 @@ import {
   isRankable,
   levelFor,
   referralIsSuspicious,
+  referralRewardConfigured,
   scanForSafety,
 } from '@shark/domain';
 import { db, schema, transact } from '../../db/client.js';
@@ -23,6 +24,7 @@ import { requireBranch, type RequestContext } from '../../lib/context.js';
 import { engagementSettings } from '../../services/engagement-settings.js';
 import { memberIsMinor } from '../../services/messaging.js';
 import { activeCommunityBan } from '../../services/community.js';
+import { referralPolicy } from '../../services/crm-settings.js';
 
 export const engagementRoutes = new Hono();
 
@@ -52,8 +54,6 @@ const POST_LIMIT = 5;
 const POST_WINDOW_MS = HOUR;
 const COMMENT_LIMIT = 15;
 const COMMENT_WINDOW_MS = 10 * MINUTE;
-
-const REFERRAL_TARGET = 3;
 
 /* ============================================================================
    Shared helpers
@@ -435,8 +435,10 @@ function referralState(ctx: RequestContext, scope: Scope) {
     .orderBy(schema.referrals.createdAt)
     .all();
 
-  // One code per member. The oldest row carries it; later rows reuse it.
-  const code = rows[0]?.code ?? `${scope.member.firstName.replace(/[^a-z]/gi, '').slice(0, 5).toUpperCase()}-0000`;
+  // One code per member. Since S06 the member's own code (made by staff from
+  // the profile) wins; before that, the oldest row carried it.
+  const code =
+    scope.member.referralCode ?? rows[0]?.code ?? `${scope.member.firstName.replace(/[^a-z]/gi, '').slice(0, 5).toUpperCase()}-0000`;
 
   // Anti-fraud: same-device clusters and burst sign-ups (PF-GAME-006). The
   // decision itself is the domain rule's, not this route's.
@@ -475,13 +477,30 @@ function referralState(ctx: RequestContext, scope: Scope) {
     };
   });
 
-  const joined = invitees.filter((i) => i.state === 'joined');
+  // S06: a referred lead that became a member is `converted`, and `approved`
+  // once its reward was issued; both count as joined here.
+  const joined = invitees.filter((i) => i.state === 'joined' || i.state === 'converted' || i.state === 'approved');
   const pending = joined.filter((i) => !i.rewardPaid && !i.suspicious);
   const held = joined.filter((i) => i.suspicious && !i.rewardPaid);
 
+  // K-56: the card describes the gym's own referral rule (S06, owner only,
+  // off by default) and nothing else. Only the referrer is ever rewarded, in
+  // class or PT credits; no target is shown because no gym sets one.
+  const policy = referralPolicy(ctx.tenantId);
+  const reward = referralRewardConfigured(policy)
+    ? {
+        kind: policy.rewardKind!,
+        units: policy.rewardUnits!,
+        validDays: policy.rewardValidDays,
+        requiresApproval: policy.requiresApproval,
+      }
+    : null;
+  const gymName = gymNameOf(ctx.tenantId);
+
   return {
     code,
-    target: REFERRAL_TARGET,
+    /** No referral target exists in any gym's rule, so none is shown. */
+    target: null as number | null,
     invited: invitees.length,
     joined: joined.length,
     pendingRewardMinor: pending.reduce((total, i) => total + i.rewardMinor, 0),
@@ -489,11 +508,39 @@ function referralState(ctx: RequestContext, scope: Scope) {
     heldRewardMinor: held.reduce((total, i) => total + i.rewardMinor, 0),
     expiresOn: rows.find((r) => r.expiresOn)?.expiresOn ?? null,
     invitees,
-    shareMessage: `Train with me at Shark Fitness ${scope.branchName}. Use my code ${code} when you join and we both get credit.`,
-    /** Plain register: this is money, so it never uses the predator voice. */
-    rewardNote:
-      'Credit lands once your friend joins and their first payment clears. Sign-ups that look automated are held for a human to check.',
+    gymName,
+    branchName: scope.branchName,
+    /** The gym's reward for the referrer, or null when referrals earn nothing. */
+    reward,
+    // The friend is never promised anything: only the referrer can be rewarded.
+    shareMessage: `Train with me at ${gymName}${scope.branchName ? ` ${scope.branchName}` : ''}. Use my code ${code} when you join.`,
+    /** Plain register: this is a reward, so it never uses the predator voice. */
+    rewardNote: referralRewardNote(reward),
   };
+}
+
+type ReferralReward = { kind: 'class' | 'pt'; units: number; validDays: number | null; requiresApproval: boolean };
+
+function gymNameOf(tenantId: string): string {
+  return db.select({ name: schema.tenants.displayName }).from(schema.tenants).where(eq(schema.tenants.id, tenantId)).get()?.name ?? '';
+}
+
+/** English wording of the gym's referral rule. The member app words it from `reward` in the member's language. */
+function referralRewardNote(reward: ReferralReward | null): string {
+  if (!reward) {
+    return 'Your gym is not offering a referral reward right now. Your code tells the gym who sent your friend.';
+  }
+  const what =
+    reward.kind === 'class'
+      ? `${reward.units} class ${reward.units === 1 ? 'credit' : 'credits'}`
+      : `${reward.units} PT session ${reward.units === 1 ? 'credit' : 'credits'}`;
+  const when = reward.requiresApproval
+    ? 'after your friend becomes a member and the gym approves the reward'
+    : 'once your friend becomes a member';
+  const expiry = reward.validDays
+    ? `Credits can be used for ${reward.validDays} ${reward.validDays === 1 ? 'day' : 'days'}.`
+    : 'Credits do not expire.';
+  return `You get ${what} for each friend who joins with your code, ${when}. The reward is yours; your friend does not get one. ${expiry} Referrals that look unusual are held for staff to check.`;
 }
 
 function maskContact(contact: string | null): string | null {
@@ -1923,7 +1970,7 @@ engagementRoutes.get('/referrals', (c) => {
   return c.json({
     ...referral,
     branch: { id: scope.branchId, name: scope.branchName },
-    progressPct: Math.min(100, Math.round((referral.joined / Math.max(1, referral.target)) * 100)),
+    progressPct: referral.target ? Math.min(100, Math.round((referral.joined / referral.target) * 100)) : null,
     /** How long a code stays live, stated up front rather than discovered. */
     expiryNote: referral.expiresOn
       ? `Your code works until ${referral.expiresOn}.`

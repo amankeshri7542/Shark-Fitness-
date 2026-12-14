@@ -2,12 +2,13 @@ import type Database from 'better-sqlite3';
 
 /** All application tables, ordered child-first for a deterministic reseed. */
 export const SEED_WIPE_TABLES = [
-  'notification_deliveries', 'broadcasts', 'tasks', 'conversation_notes', 'message_attachments',
+  'notification_deliveries', 'campaigns', 'broadcasts', 'tasks', 'conversation_notes', 'message_attachments',
   'community_mutes', 'community_bans',
   'webhook_attempts', 'webhook_deliveries', 'webhook_endpoints', 'mfa_recovery_codes', 'user_mfa',
   'account_recoveries', 'payment_receipts', 'invoice_tax_documents',
   'membership_changes', 'membership_pauses', 'credit_notes',
   'settlement_entries', 'autopay_debits', 'autopay_mandates',
+  'renewal_contacts',
   'guest_visits', 'device_punches', 'device_enrollments', 'devices', 'staff_clock_entries',
   'media_progress', 'media_assets', 'live_sessions', 'usage_meters',
   'ticket_events', 'interventions', 'feedback',

@@ -1,6 +1,8 @@
 import type { MessageKey } from './en';
 import { hiDesk } from './hi-desk';
 import { hiFrontDesk } from './hi-front-desk';
+import { hiCrm } from './hi-crm';
+import { hiCampaigns } from './hi-campaigns';
 
 /**
  * Hindi for the staff console: a scaffold. Only the S03 strings (licences,
@@ -15,6 +17,10 @@ export const hi: Partial<Record<MessageKey, string>> = {
   ...hiDesk,
   // S05: devices, guest passes, staff clock (hi-front-desk.ts). Needs native review.
   ...hiFrontDesk,
+  // S06: lead board moves, follow-up pool, renewal desk and referrals (hi-crm.ts). Draft; needs native review.
+  ...hiCrm,
+  // S06: campaigns, DLT on SMS templates, the Sales report (hi-campaigns.ts). Draft; needs native review.
+  ...hiCampaigns,
   // S03: module licences, plan limits and regions. Needs native review.
   'licence.notIncluded.title': 'आपके प्लान में शामिल नहीं',
   'licence.notIncluded.body': '{module} इस जिम के प्लान का हिस्सा नहीं है, इसलिए यह हिस्सा बंद है। जिम के मालिक Shark सपोर्ट से इसे जुड़वा सकते हैं।',

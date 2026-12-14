@@ -40,11 +40,14 @@ import { mediaRoutes } from './routes/member/media.js';
 import { photoRoutes, uploadRoutes } from './routes/member/photos.js';
 import { fileRoutes } from './routes/files.js';
 import { memberPhotoRoutes } from './routes/admin/member-photos.js';
+import { memberReferralRoutes } from './routes/admin/member-referrals.js';
 
 import { dashboardRoutes } from './routes/admin/dashboard.js';
 import { memberOperationsRoutes } from './routes/admin/member-operations.js';
 import { membersRoutes } from './routes/admin/members.js';
 import { leadsRoutes } from './routes/admin/leads.js';
+import { renewalsRoutes } from './routes/admin/renewals.js';
+import { referralsRoutes } from './routes/admin/referrals.js';
 import { billingStabilizationRoutes } from './routes/admin/billing-stabilization.js';
 import { membershipChangeRoutes } from './routes/admin/membership-changes.js';
 import { paymentAdminRoutes } from './routes/admin/payments.js';
@@ -72,6 +75,7 @@ import { communityRoutes } from './routes/admin/community.js';
 import { taskRoutes } from './routes/admin/tasks.js';
 import { coachingRoutes } from './routes/admin/coaching.js';
 import { broadcastRoutes } from './routes/admin/broadcasts.js';
+import { campaignRoutes } from './routes/admin/campaigns.js';
 import { searchRoutes } from './routes/admin/search.js';
 import { quickAddRoutes } from './routes/admin/quick-add.js';
 import { adminModuleGuard, memberModuleGuard, requireModule } from './services/licences.js';
@@ -220,7 +224,11 @@ app.route('/v1/admin/members/quick-add', quickAddRoutes);
 app.route('/v1/admin/members', memberOperationsRoutes);
 app.route('/v1/admin/members', membersRoutes);
 app.route('/v1/admin/members', memberPhotoRoutes);
+app.route('/v1/admin/members', memberReferralRoutes);
 app.route('/v1/admin/leads', leadsRoutes);
+// S06: the renewal desk and referrals, licensed under `crm` by mount.
+app.route('/v1/admin/renewals', renewalsRoutes);
+app.route('/v1/admin/referrals', referralsRoutes);
 app.route('/v1/admin/billing/products', productWebsiteRoutes);
 app.route('/v1/admin/billing', billingDuesRoutes);
 app.route('/v1/admin/billing', billingStabilizationRoutes);
@@ -252,6 +260,8 @@ app.route('/v1/admin/community', communityRoutes);
 app.route('/v1/admin/tasks', taskRoutes);
 app.route('/v1/admin/coaching', coachingRoutes);
 app.route('/v1/admin/broadcasts', broadcastRoutes);
+// S06: campaigns to members or leads (messaging licence).
+app.route('/v1/admin/campaigns', campaignRoutes);
 app.route('/v1/admin/search', searchRoutes);
 
 /* Platform administration (PF-PLAT). `staffOnly` is not enough here and is not

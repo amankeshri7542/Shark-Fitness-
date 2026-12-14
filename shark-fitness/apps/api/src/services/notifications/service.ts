@@ -4,6 +4,7 @@ import {
   channelLabel,
   consentAllows,
   insideWindow,
+  leadConsentAllows,
   maskDestination,
   notificationRetryDelayMs,
   quietHoursApply,
@@ -42,8 +43,11 @@ export type DeliveryState = 'queued' | 'processing' | 'deferred' | 'logged' | 's
 
 export interface NotifyInput {
   tenantId: string;
+  /** The account; for a lead (no account), the lead's id, with `leadId` set. */
   userId: string;
   memberId?: string | null;
+  /** The recipient is a lead (S06 campaigns): consent, address and branch come from the lead. */
+  leadId?: string | null;
   branchId?: string | null;
   channel: NotificationChannel;
   purpose: NotificationPurpose;
@@ -177,7 +181,27 @@ type Check =
   | { kind: 'fail'; code: ExclusionCode; reason: string }
   | { kind: 'defer'; code: 'quiet_hours'; dueAt: number; reason: string };
 
-type CheckInput = Pick<DeliveryRow, 'tenantId' | 'userId' | 'memberId' | 'branchId' | 'channel' | 'purpose' | 'bodyTemplate' | 'variables'>;
+type CheckInput = Pick<DeliveryRow, 'tenantId' | 'userId' | 'memberId' | 'leadId' | 'branchId' | 'channel' | 'purpose' | 'bodyTemplate' | 'variables'>;
+
+/**
+ * A lead (S06): no account, so their own consent rows (`lead_consents`), their
+ * enquiry's phone or email, and their branch. A lead who has since become a
+ * member is not messaged as a lead: their member settings now apply.
+ */
+function leadRecipient(tenantId: string, leadId: string): (Recipient & { consents: Array<{ purpose: string; granted: boolean; capturedAt: number }> }) | null {
+  const lead = db
+    .select({ phone: schema.leads.phone, email: schema.leads.email, branchId: schema.leads.branchId, converted: schema.leads.convertedMemberId })
+    .from(schema.leads)
+    .where(and(eq(schema.leads.id, leadId), eq(schema.leads.tenantId, tenantId)))
+    .get();
+  if (!lead) return null;
+  const consents = db
+    .select({ purpose: schema.leadConsents.purpose, granted: schema.leadConsents.granted, capturedAt: schema.leadConsents.capturedAt })
+    .from(schema.leadConsents)
+    .where(and(eq(schema.leadConsents.tenantId, tenantId), eq(schema.leadConsents.leadId, leadId)))
+    .all();
+  return { active: lead.converted === null, email: lead.email, phone: lead.phone, branchId: lead.branchId, consents };
+}
 
 /**
  * Everything that decides whether this message may go now. Run at enqueue and
@@ -186,10 +210,24 @@ type CheckInput = Pick<DeliveryRow, 'tenantId' | 'userId' | 'memberId' | 'branch
 function check(row: CheckInput, atMs: number, stage: 'enqueue' | 'send'): Check {
   const channel = row.channel as NotificationChannel;
   const purpose = row.purpose as NotificationPurpose;
-  const recipient = recipientOf(row.tenantId, row.userId, row.memberId);
+  const lead = row.leadId ? leadRecipient(row.tenantId, row.leadId) : null;
+  if (row.leadId && (!lead || !lead.active)) {
+    return { kind: 'suppress', code: 'inactive', reason: lead ? 'This lead has become a member; their member settings apply now.' : 'This lead no longer exists.' };
+  }
+  const recipient = lead ?? recipientOf(row.tenantId, row.userId, row.memberId);
   if (!recipient.active) return { kind: 'suppress', code: 'inactive', reason: 'The member account is not active.' };
 
-  const consent = consentAllows(purpose, channel, consentsOf(row.tenantId, row.userId));
+  if (lead) {
+    const leadConsent = leadConsentAllows(channel, lead.consents);
+    if (!leadConsent.allowed) {
+      return {
+        kind: 'suppress',
+        code: leadConsent.code,
+        reason: stage === 'send' && leadConsent.code !== 'channel_unavailable' ? `${leadConsent.reason} (changed after this was queued; not sent).` : leadConsent.reason,
+      };
+    }
+  }
+  const consent = lead ? { allowed: true as const, code: 'ok' as const, reason: '' } : consentAllows(purpose, channel, consentsOf(row.tenantId, row.userId));
   if (!consent.allowed) {
     return {
       kind: 'suppress',
@@ -266,7 +304,7 @@ function deliverInApp(row: DeliveryRow, text: string, atMs: number): string {
  * send path uses, so the preview cannot promise what the send will refuse.
  */
 export function evaluateRecipient(
-  input: Pick<NotifyInput, 'tenantId' | 'userId' | 'memberId' | 'branchId' | 'channel' | 'purpose' | 'body' | 'variables'>,
+  input: Pick<NotifyInput, 'tenantId' | 'userId' | 'memberId' | 'leadId' | 'branchId' | 'channel' | 'purpose' | 'body' | 'variables'>,
   atMs = now(),
 ): { outcome: 'send' | 'defer' | 'exclude'; code: ExclusionCode | null; reason: string } {
   const verdict = check(
@@ -274,6 +312,7 @@ export function evaluateRecipient(
       tenantId: input.tenantId,
       userId: input.userId,
       memberId: input.memberId ?? null,
+      leadId: input.leadId ?? null,
       branchId: input.branchId ?? null,
       channel: input.channel,
       purpose: input.purpose,
@@ -328,6 +367,7 @@ export function queueNotification(input: NotifyInput, atMs = now()): QueueResult
       branchId: input.branchId ?? null,
       userId: input.userId,
       memberId: input.memberId ?? null,
+      leadId: input.leadId ?? null,
       channel: input.channel,
       purpose: input.purpose,
       source: input.source,

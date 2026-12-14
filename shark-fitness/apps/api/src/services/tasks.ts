@@ -7,7 +7,7 @@ import { forbidden, invalid, notFound } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
 import { DAY, HOUR, isoDate, now, relativeTime } from '../lib/time.js';
 import { branchTimeZone, branchTimeZones } from '../lib/branch-time.js';
-import { leadSlaBreached } from './leads.js';
+import { crmSlaHours, leadSlaBreached } from './leads.js';
 import { queueNotification } from './notifications/service.js';
 import type { LeadStage } from '@shark/contracts';
 
@@ -69,13 +69,14 @@ function memberName(m: { firstName: string; lastName: string }): string {
 function candidatesFor(tenantId: string, atMs: number): Candidate[] {
   const out: Candidate[] = [];
 
-  // Leads past their follow-up (PF-CRM-006).
+  // Leads past their follow-up (PF-CRM-006), under the gym's hours per stage (S06).
+  const slaHours = crmSlaHours(tenantId);
   for (const lead of db
     .select()
     .from(schema.leads)
     .where(and(eq(schema.leads.tenantId, tenantId), sql`${schema.leads.stage} not in ('won','lost','disqualified')`))
     .all()) {
-    if (!leadSlaBreached({ stage: lead.stage as LeadStage, nextActionAt: lead.nextActionAt, lastTouchedAt: lead.lastTouchedAt, createdAt: lead.createdAt }, atMs)) continue;
+    if (!leadSlaBreached({ stage: lead.stage as LeadStage, nextActionAt: lead.nextActionAt, lastTouchedAt: lead.lastTouchedAt, createdAt: lead.createdAt }, atMs, slaHours)) continue;
     out.push({
       tenantId,
       branchId: lead.branchId,
@@ -85,7 +86,11 @@ function candidatesFor(tenantId: string, atMs: number): Candidate[] {
       // One follow-up per missed action: a new next-action date is a new promise.
       generationKey: `lead_sla:${lead.id}:${lead.nextActionAt ?? 'stale'}`,
       title: `Follow up ${lead.name}`,
-      detail: lead.nextActionLabel ? `Missed: ${lead.nextActionLabel}.` : 'No contact for three days.',
+      detail: lead.nextActionLabel
+        ? `Missed: ${lead.nextActionLabel}.`
+        : slaHours?.[lead.stage as keyof typeof slaHours]
+          ? `No contact for ${slaHours[lead.stage as keyof typeof slaHours]} hours.`
+          : 'No contact for three days.',
       memberId: null,
       leadId: lead.id,
       link: `/leads/${lead.id}`,

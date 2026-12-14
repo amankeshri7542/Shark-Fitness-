@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatMoney } from '@shark/domain';
 import { ApiError, OfflineError, api, idempotencyKey } from '../lib/api';
@@ -18,10 +19,13 @@ import {
   SelectField,
   Skeleton,
   TextAreaField,
+  Tabs,
   type Tone,
 } from '../ui/console';
 import { Drawer, Modal } from '../ui/overlay';
 import { ChannelStrip, channelState, type ChannelAvailability } from '../ui/channels';
+import { useT } from '../lib/i18n';
+import Campaigns from './marketing/Campaigns';
 
 /* ============================================================================
    Marketing — one-off broadcasts (P07; PF-COMM-006).
@@ -114,17 +118,43 @@ export default function MarketingScreen() {
   const online = useOnline();
   const [composing, setComposing] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const t = useT();
+  // S06: Broadcasts and Campaigns share the screen; which one is open lives in the URL.
+  const search = useSearch({ strict: false }) as { tab?: string };
+  const navigate = useNavigate();
+  const tab = search.tab === 'campaigns' ? 'campaigns' : 'broadcasts';
 
   const list = useQuery({
     queryKey: ['broadcasts', branchId],
     queryFn: () => api<ListPayload>('/admin/broadcasts'),
-    enabled: canSend,
+    enabled: canSend && tab === 'broadcasts',
   });
 
   if (!canSend) {
     return (
       <Page title="Marketing">
         <PermissionState what="Broadcasts" />
+      </Page>
+    );
+  }
+
+  const tabs = (
+    <Tabs
+      label={t('marketing.tabs.label')}
+      active={tab}
+      items={[
+        { key: 'broadcasts', label: t('marketing.tabs.broadcasts') },
+        { key: 'campaigns', label: t('marketing.tabs.campaigns') },
+      ]}
+      onChange={(key) => void navigate({ to: '/marketing', search: key === 'campaigns' ? { tab: 'campaigns' } : {}, replace: true } as never)}
+    />
+  );
+
+  if (tab === 'campaigns') {
+    return (
+      <Page title="Marketing" kicker={branchName}>
+        {tabs}
+        <Campaigns />
       </Page>
     );
   }
@@ -142,6 +172,7 @@ export default function MarketingScreen() {
         </div>
       }
     >
+      {tabs}
       {list.data ? <ChannelStrip channels={list.data.channels} /> : null}
       {!online ? (
         <Panel tone="warn" className="p-3">

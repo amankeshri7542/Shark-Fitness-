@@ -209,8 +209,8 @@ describe('GET /v1/member/engagement/referrals', () => {
   it('derives a code for a member who has not referred anyone yet', async () => {
     const response = await call(bobSession, 'GET', '/v1/member/engagement/referrals');
     expect(response.status).toBe(200);
-    const body = await json<{ code: string; invited: number; joined: number; progressPct: number; expiresOn: string | null; expiryNote: string; invitees: unknown[]; branch: { id: string } }>(response);
-    expect(body).toMatchObject({ code: 'BOB-0000', invited: 0, joined: 0, progressPct: 0, expiresOn: null, expiryNote: 'Your code does not expire.', invitees: [], branch: { id: 'br_kor' } });
+    const body = await json<{ code: string; invited: number; joined: number; progressPct: number | null; expiresOn: string | null; expiryNote: string; invitees: unknown[]; branch: { id: string } }>(response);
+    expect(body).toMatchObject({ code: 'BOB-0000', invited: 0, joined: 0, progressPct: null, expiresOn: null, expiryNote: 'Your code does not expire.', invitees: [], branch: { id: 'br_kor' } });
   });
 
   it('totals paid, pending and expired referrals from the member’s own rows only', async () => {
@@ -226,20 +226,22 @@ describe('GET /v1/member/engagement/referrals', () => {
 
     const body = await json<{
       code: string;
-      target: number;
+      target: number | null;
       invited: number;
       joined: number;
       pendingRewardMinor: number;
       earnedRewardMinor: number;
       heldRewardMinor: number;
-      progressPct: number;
+      progressPct: number | null;
       expiresOn: string | null;
       expiryNote: string;
       invitees: Array<{ name: string; state: string; rewardPaid: boolean; contactHint: string | null }>;
       shareMessage: string;
     }>(await call(aliceSession, 'GET', '/v1/member/engagement/referrals'));
     expect(body).toMatchObject({ code: 'REFER-7Q2X', invited: 3, joined: 2, pendingRewardMinor: 40_000, earnedRewardMinor: 50_000, heldRewardMinor: 0 });
-    expect(body.progressPct).toBe(Math.min(100, Math.round((2 / body.target) * 100)));
+    // No gym sets a referral target, so none is shown (K-56).
+    expect(body.target).toBeNull();
+    expect(body.progressPct).toBeNull();
     expect(body.invitees.map((i) => [i.name, i.state, i.rewardPaid])).toEqual([
       ['Paid Pal', 'joined', true],
       ['Pending Pal', 'joined', false],
@@ -256,6 +258,74 @@ describe('GET /v1/member/engagement/referrals', () => {
   it('is a member-only area', async () => {
     const owner = await signIn('owner@sharkfitness.in');
     expect((await call(owner, 'GET', '/v1/member/engagement/referrals')).status).toBe(403);
+  });
+});
+
+/* K-56: the referral card says only what the gym's own rule gives. */
+describe('the referral card follows the gym referral rule', () => {
+  type Card = {
+    target: number | null;
+    reward: { kind: string; units: number; validDays: number | null; requiresApproval: boolean } | null;
+    shareMessage: string;
+    rewardNote: string;
+    gymName: string;
+  };
+  const policyBefore = db.select({ policy: schema.tenants.policy }).from(schema.tenants).where(eq(schema.tenants.id, TENANT)).get()!.policy;
+  const setReferrals = (referrals: unknown): void => {
+    const policy = { ...policyBefore } as Record<string, unknown>;
+    if (referrals === undefined) delete policy.referrals;
+    else policy.referrals = referrals;
+    db.update(schema.tenants).set({ policy: policy as never }).where(eq(schema.tenants.id, TENANT)).run();
+  };
+  afterAll(() => {
+    db.update(schema.tenants).set({ policy: policyBefore as never }).where(eq(schema.tenants.id, TENANT)).run();
+  });
+
+  async function cards(): Promise<Card[]> {
+    const card = await json<Card>(await call(bobSession, 'GET', '/v1/member/engagement/referrals'));
+    const pack = await json<{ referral: Card }>(await call(bobSession, 'GET', '/v1/member/engagement'));
+    return [card, pack.referral];
+  }
+
+  it('promises nothing and sets no target when the gym has no rule, or has it switched off', async () => {
+    for (const rule of [undefined, { enabled: false, rewardKind: 'class', rewardUnits: 2, rewardValidDays: null, requiresApproval: true }]) {
+      setReferrals(rule);
+      for (const card of await cards()) {
+        expect(card.target).toBeNull();
+        expect(card.reward).toBeNull();
+        expect(card.gymName).toBe('Shark Fitness');
+        expect(card.shareMessage).toBe('Train with me at Shark Fitness Koramangala Depot. Use my code BOB-0000 when you join.');
+        expect(card.shareMessage).not.toMatch(/credit|reward|both/i);
+        expect(card.rewardNote).toMatch(/not offering a referral reward/);
+        expect(card.rewardNote).not.toMatch(/credit lands|payment clears/i);
+      }
+    }
+  });
+
+  it('treats a rule switched on with no reward as off', async () => {
+    setReferrals({ enabled: true, rewardKind: null, rewardUnits: null, rewardValidDays: null, requiresApproval: true });
+    for (const card of await cards()) expect(card.reward).toBeNull();
+  });
+
+  it('describes the reward the rule gives, to the referrer only, with approval and expiry', async () => {
+    setReferrals({ enabled: true, rewardKind: 'class', rewardUnits: 2, rewardValidDays: 90, requiresApproval: true });
+    for (const card of await cards()) {
+      expect(card.target).toBeNull();
+      expect(card.reward).toEqual({ kind: 'class', units: 2, validDays: 90, requiresApproval: true });
+      expect(card.shareMessage).not.toMatch(/credit|reward|both/i);
+      expect(card.rewardNote).toContain('You get 2 class credits for each friend who joins with your code');
+      expect(card.rewardNote).toContain('the gym approves the reward');
+      expect(card.rewardNote).toContain('your friend does not get one');
+      expect(card.rewardNote).toContain('Credits can be used for 90 days.');
+    }
+
+    setReferrals({ enabled: true, rewardKind: 'pt', rewardUnits: 1, rewardValidDays: null, requiresApproval: false });
+    for (const card of await cards()) {
+      expect(card.reward).toEqual({ kind: 'pt', units: 1, validDays: null, requiresApproval: false });
+      expect(card.rewardNote).toContain('You get 1 PT session credit for each friend who joins with your code, once your friend becomes a member.');
+      expect(card.rewardNote).not.toContain('approves');
+      expect(card.rewardNote).toContain('Credits do not expire.');
+    }
   });
 });
 

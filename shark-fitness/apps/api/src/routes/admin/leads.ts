@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
 import { and, desc, eq, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { can } from '@shark/domain';
 import { validate, queryFlag } from '../../middleware/validate.js';
-import { channels, LeadStage } from '@shark/contracts';
+import { AssignLeadBody, channels, LeadSlaHoursBody, LeadSource, LeadStage, LinkLeadMemberBody, StaffLeadSource } from '@shark/contracts';
 import { db, schema, transact } from '../../db/client.js';
 import { ctxOf } from '../../middleware/index.js';
 import { branchScope, requireBranch, requirePermission } from '../../lib/context.js';
@@ -18,12 +19,23 @@ import {
   LEAD_STAGE_TRANSITIONS,
   assertValidOwner,
   canTransitionLead,
+  crmSlaHours,
   findDuplicateLead,
   findExistingMember,
   leadSlaBreached,
   loadLeadInScope,
 } from '../../services/leads.js';
 import { emitIntegrationEvent } from '../../services/integration-events.js';
+import { slaPolicyView, updateSlaPolicy } from '../../services/crm-settings.js';
+import {
+  assignLead,
+  claimLead,
+  convertWinBackLead,
+  leadPool,
+  linkLeadToMember,
+  recordMemberOrigin,
+} from '../../services/lead-pipeline.js';
+import { markReferralConverted, recordReferralForLead } from '../../services/referrals.js';
 
 export const leadsRoutes = new Hono();
 
@@ -32,8 +44,8 @@ const ListQuery = z.object({
   stage: LeadStage.optional(),
   ownerId: z.string().optional(),
   slaBreached: queryFlag.optional(),
-  /** `website` narrows to leads from the public website (forms and QR campaign links). */
-  source: z.enum(['walk_in', 'web_form', 'website', 'referral', 'campaign', 'import', 'trial', 'api', 'call']).optional(),
+  /** `website` narrows to leads from the public website (forms and QR campaign links), `win_back` to the renewal desk's. */
+  source: LeadSource.optional(),
   limit: z.coerce.number().int().min(1).max(500).default(200),
   offset: z.coerce.number().int().min(0).default(0),
 });
@@ -93,6 +105,7 @@ leadsRoutes.get('/', validate('query', ListQuery), (c) => {
 
   const sessionLabels = trialSessionLabels(rows);
   const nowMs = now();
+  const slaHours = crmSlaHours(ctx.tenantId);
   const allItems = rows.map((r) => ({
     id: r.id,
     name: r.name,
@@ -112,7 +125,7 @@ leadsRoutes.get('/', validate('query', ListQuery), (c) => {
     createdAt: new Date(r.createdAt).toISOString(),
     lossReason: r.lossReason,
     convertedMemberId: r.convertedMemberId,
-    slaBreached: leadSlaBreached(r as { stage: LeadStage; nextActionAt: number | null; lastTouchedAt: number | null; createdAt: number }, nowMs),
+    slaBreached: leadSlaBreached(r as { stage: LeadStage; nextActionAt: number | null; lastTouchedAt: number | null; createdAt: number }, nowMs, slaHours),
     duplicateOfId: r.duplicateOfId,
     tags: r.tags,
     ...attributionOf(r),
@@ -157,6 +170,18 @@ leadsRoutes.get('/owners', (c) => {
     .map((row) => ({ id: row.id, name: row.name }));
   return c.json({ items });
 });
+
+/* — S06: the follow-up pool and the gym's follow-up hours. Registered before
+   `/:leadId` so "pool" and "sla-policy" are not read as lead ids. ——————— */
+
+leadsRoutes.get('/pool', (c) => {
+  const ctx = ctxOf(c);
+  return c.json(leadPool(ctx, { branchId: c.req.query('branchId') ?? null }));
+});
+
+leadsRoutes.get('/sla-policy', (c) => c.json(slaPolicyView(ctxOf(c))));
+
+leadsRoutes.put('/sla-policy', validate('json', LeadSlaHoursBody), (c) => c.json(updateSlaPolicy(ctxOf(c), c.req.valid('json'))));
 
 /** Detail (UX-A03): lead + timeline + duplicate candidate + existing-member check. */
 leadsRoutes.get('/:leadId', (c) => {
@@ -215,7 +240,7 @@ leadsRoutes.get('/:leadId', (c) => {
       createdAt: new Date(lead.createdAt).toISOString(),
       lossReason: lead.lossReason,
       convertedMemberId: lead.convertedMemberId,
-      slaBreached: leadSlaBreached(lead as { stage: LeadStage; nextActionAt: number | null; lastTouchedAt: number | null; createdAt: number }, now()),
+      slaBreached: leadSlaBreached(lead as { stage: LeadStage; nextActionAt: number | null; lastTouchedAt: number | null; createdAt: number }, now(), crmSlaHours(ctx.tenantId)),
       duplicateOfId: lead.duplicateOfId,
       tags: lead.tags,
       ...attributionOf(lead),
@@ -226,6 +251,8 @@ leadsRoutes.get('/:leadId', (c) => {
         ? (db.select({ id: schema.products.id, name: schema.products.name }).from(schema.products).where(and(eq(schema.products.id, lead.interestedProductId), eq(schema.products.tenantId, ctx.tenantId))).get() ?? null)
         : null,
       referralCode: lead.referralCode,
+      /** S06: the member a win-back lead was opened for; converting it closes it against them. */
+      winBackMemberId: lead.memberId,
       consents: latestConsents(lead.id),
     },
     activities: activities.map((a) => ({
@@ -424,8 +451,10 @@ const CreateBody = z.object({
   name: z.string().min(1),
   phone: z.string().optional(),
   email: z.string().email().optional(),
-  source: z.enum(['walk_in', 'web_form', 'referral', 'campaign', 'import', 'trial', 'api', 'call']),
+  source: StaffLeadSource,
   campaign: z.string().optional(),
+  /** A member's referral code, as the person gave it. Recorded on the lead; a match makes a pending referral. */
+  referralCode: z.string().trim().max(40).optional(),
   branchId: z.string(),
   ownerId: z.string().optional(),
   expectedValueMinor: z.number().int().min(0).default(0),
@@ -449,6 +478,7 @@ leadsRoutes.post('/', validate('json', CreateBody), (c) => {
   const duplicate = findDuplicateLead(ctx.tenantId, phoneNormalized, emailNormalized);
 
   const leadId = id('lead');
+  let referralId: string | null = null;
   transact(() => {
     db.insert(schema.leads)
       .values({
@@ -472,10 +502,18 @@ leadsRoutes.post('/', validate('json', CreateBody), (c) => {
         convertedMemberId: null,
         duplicateOfId: duplicate?.id ?? null,
         tags: body.tags,
+        referralCode: body.referralCode ? body.referralCode : null,
         createdAt: now(),
         updatedAt: now(),
       })
       .run();
+
+    referralId = recordReferralForLead(ctx, {
+      lead: { id: leadId, name: body.name, phone: body.phone ?? null, email: body.email ?? null, phoneNormalized, emailNormalized },
+      code: body.referralCode,
+      fingerprint: null,
+      atMs: now(),
+    });
 
     db.insert(schema.leadActivities)
       .values({
@@ -501,7 +539,7 @@ leadsRoutes.post('/', validate('json', CreateBody), (c) => {
     });
   });
 
-  return c.json({ id: leadId, duplicateOfId: duplicate?.id ?? null }, 201);
+  return c.json({ id: leadId, duplicateOfId: duplicate?.id ?? null, referralId }, 201);
 });
 
 const EditBody = z.object({
@@ -519,6 +557,17 @@ leadsRoutes.patch('/:leadId', validate('json', EditBody), (c) => {
   const body = c.req.valid('json');
 
   const lead = loadLeadInScope(ctx, leadId);
+
+  // K-58: handing a lead to someone else, or leaving it with nobody, is
+  // assigning, which needs `lead.assign` as on POST /:leadId/assign. Taking it
+  // yourself, or leaving the owner as it is, needs only `lead.manage`.
+  if (body.ownerId !== undefined && body.ownerId !== lead.ownerId && (body.ownerId === null || body.ownerId !== ctx.staffId)) {
+    if (!can(ctx.role, 'lead.assign')) {
+      throw new AppError('FORBIDDEN', 'Your role can take a lead yourself but cannot give it to someone else or leave it unowned.', {
+        details: { code: 'LEAD_ASSIGN_REQUIRED' },
+      });
+    }
+  }
 
   if (body.ownerId) assertValidOwner(ctx.tenantId, body.ownerId, lead.branchId);
 
@@ -669,7 +718,7 @@ leadsRoutes.post('/:leadId/convert', (c) => {
   const leadId = c.req.param('leadId');
 
   const lead = loadLeadInScope(ctx, leadId);
-  if (lead.convertedMemberId) throw conflict('This lead has already been converted.');
+  if (lead.convertedMemberId) throw new AppError('CONFLICT', 'This lead has already been converted.', { details: { code: 'LEAD_ALREADY_CONVERTED' } });
   // `won` is only reachable as a side effect of this endpoint — see
   // LEAD_STAGE_TRANSITIONS. Any open stage may convert: a walk-in who pays on
   // the spot should not be clicked through four pipeline stages first.
@@ -681,6 +730,26 @@ leadsRoutes.post('/:leadId/convert', (c) => {
     );
   }
 
+  // S06: a win-back lead is a member coming back. It closes as won against
+  // that member; nobody new is enrolled.
+  const wonBack = convertWinBackLead(ctx, lead);
+  if (wonBack) {
+    emit({
+      tenantId: ctx.tenantId,
+      branchId: lead.branchId,
+      channel: channels.branch(lead.branchId),
+      topic: 'lead.stage_changed',
+      payload: { leadId, from: lead.stage, to: 'won' },
+    });
+    return c.json({
+      ok: true,
+      memberId: wonBack.memberId,
+      memberNo: wonBack.memberNo,
+      winBack: true,
+      message: `${lead.name} is coming back as member ${wonBack.memberNo}. No new member was created; renew their plan from the profile.`,
+    });
+  }
+
   // Block a duplicate person rather than let a unique-index collision surface
   // as a raw 500, and rather than silently create a second record for
   // someone who already exists.
@@ -689,7 +758,7 @@ leadsRoutes.post('/:leadId/convert', (c) => {
     throw new AppError(
       'CONFLICT',
       `${lead.name} matches an existing member, ${existingMember.name}. Link this lead to that member instead of converting it separately.`,
-      { details: { existingMemberId: existingMember.id } },
+      { details: { code: 'LEAD_MATCHES_MEMBER', existingMemberId: existingMember.id, existingMemberName: existingMember.name } },
     );
   }
   if (lead.emailNormalized) {
@@ -708,6 +777,8 @@ leadsRoutes.post('/:leadId/convert', (c) => {
       .set({ stage: 'won', convertedMemberId: memberId, lastTouchedAt: now(), updatedAt: now() })
       .where(eq(schema.leads.id, leadId))
       .run();
+    recordMemberOrigin(memberId, leadId);
+    markReferralConverted(ctx, leadId, memberId, now());
 
     db.insert(schema.leadActivities)
       .values({
@@ -750,4 +821,29 @@ leadsRoutes.post('/:leadId/convert', (c) => {
     memberNo,
     message: `${lead.name} is now member ${memberNo}. Plan and payment are still pending — assign a plan from the member's profile once Billing is available.`,
   });
+});
+
+/* — S06: the follow-up pool's claim and assign, and linking a lead to a
+   member who already exists. ——————————————————————————————————————————— */
+
+leadsRoutes.post('/:leadId/claim', (c) => c.json(claimLead(ctxOf(c), c.req.param('leadId'))));
+
+leadsRoutes.post('/:leadId/assign', validate('json', AssignLeadBody), (c) =>
+  c.json(assignLead(ctxOf(c), c.req.param('leadId'), c.req.valid('json').ownerId)),
+);
+
+leadsRoutes.post('/:leadId/link-member', validate('json', LinkLeadMemberBody), (c) => {
+  const ctx = ctxOf(c);
+  requirePermission(ctx, 'lead.manage');
+  const leadId = c.req.param('leadId');
+  const before = loadLeadInScope(ctx, leadId);
+  const result = linkLeadToMember(ctx, leadId, c.req.valid('json').memberId);
+  emit({
+    tenantId: ctx.tenantId,
+    branchId: before.branchId,
+    channel: channels.branch(before.branchId),
+    topic: 'lead.stage_changed',
+    payload: { leadId, from: before.stage, to: 'won' },
+  });
+  return c.json({ ok: true, ...result });
 });

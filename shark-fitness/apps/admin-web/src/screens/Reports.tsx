@@ -33,6 +33,8 @@ import Membership from './reports/Membership';
 import Attendance from './reports/Attendance';
 import Trainer from './reports/Trainer';
 import Retention from './reports/Retention';
+import SalesReport from './reports/Sales';
+import { useT } from '../lib/i18n';
 
 /* ============================================================================
    Reports (PF-RPT-001…006).
@@ -51,6 +53,9 @@ import Retention from './reports/Retention';
    Which report, which range and which branch all live in the URL, because a
    report is something people send each other.
    ========================================================================= */
+
+/** S06: 'sales' (lead funnel and sources) is read by its own component and endpoints. */
+type Tab = ReportKind | 'sales';
 
 const TABS: Array<{ key: ReportKind; label: string }> = [
   { key: 'revenue', label: 'Revenue' },
@@ -93,7 +98,7 @@ export function reportRangeEndingAt(atMs: number, timeZone: string, days = 30): 
 
 export default function ReportsScreen() {
   const search = useSearch({ strict: false }) as {
-    tab?: ReportKind;
+    tab?: Tab;
     from?: string;
     to?: string;
     branchId?: string;
@@ -107,14 +112,15 @@ export default function ReportsScreen() {
   const [exported, setExported] = useState<ReportExport | null>(null);
   const [rangeClock] = useState(Date.now);
 
-  const tab: ReportKind = search.tab ?? 'revenue';
+  const t = useT();
+  const tab: Tab = search.tab ?? 'revenue';
   const branchId = search.branchId ?? '';
   const rangeTimeZone = branches.find((branch) => branch.id === branchId)?.timezone ?? timeZone;
   const fallback = reportRangeEndingAt(rangeClock, rangeTimeZone);
   const from = search.from ?? fallback.from;
   const to = search.to ?? fallback.to;
 
-  const setSearch = (next: Partial<{ tab: ReportKind; from: string; to: string; branchId: string }>): void => {
+  const setSearch = (next: Partial<{ tab: Tab; from: string; to: string; branchId: string }>): void => {
     void navigate({
       search: (current: Record<string, unknown>) => {
         const merged = { ...current, tab, from, to, ...(branchId ? { branchId } : {}), ...next };
@@ -132,7 +138,7 @@ export default function ReportsScreen() {
   const report = useQuery({
     queryKey: ['reports', tab, from, to, branchId],
     queryFn: () => api<unknown>(`/admin/reports/${tab}?${query}`),
-    enabled: canView,
+    enabled: canView && tab !== 'sales',
     // A report is a settled figure, not a ticker. Refetching it under the
     // reader while they are reading it is how two people end up quoting two
     // numbers from the same screen.
@@ -140,7 +146,7 @@ export default function ReportsScreen() {
   });
 
   // Checked once, before anything dereferences it.
-  const shapeError = report.data === undefined ? null : reportShapeError(tab, report.data);
+  const shapeError = report.data === undefined || tab === 'sales' ? null : reportShapeError(tab, report.data);
 
   const runExport = useMutation({
     mutationFn: () =>
@@ -166,9 +172,9 @@ export default function ReportsScreen() {
   return (
     <Page
       title="Reports"
-      kicker={TABS.find((t) => t.key === tab)?.label}
+      kicker={tab === 'sales' ? t('reports.tabs.sales') : TABS.find((t) => t.key === tab)?.label}
       actions={
-        <Button
+        tab === 'sales' ? undefined : <Button
           variant="outline"
           disabled={!canExport || !online || !report.data}
           pending={runExport.isPending}
@@ -180,10 +186,10 @@ export default function ReportsScreen() {
       }
     >
       <Tabs
-        items={TABS.map((t) => ({ key: t.key, label: t.label }))}
+        items={[...TABS.map((t) => ({ key: t.key, label: t.label })), { key: 'sales', label: t('reports.tabs.sales') }]}
         active={tab}
         label="Reports"
-        onChange={(key) => setSearch({ tab: key as ReportKind })}
+        onChange={(key) => setSearch({ tab: key as Tab })}
       />
 
       <Toolbar>
@@ -225,7 +231,9 @@ export default function ReportsScreen() {
         />
       </Toolbar>
 
-      {!online && !report.data ? (
+      {tab === 'sales' ? (
+        <SalesReport from={from} to={to} branchId={branchId} online={online} />
+      ) : !online && !report.data ? (
         <ErrorState
           title="No connection"
           body="Reports are read from the server and nothing is cached on this machine."

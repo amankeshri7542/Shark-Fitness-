@@ -169,6 +169,8 @@ function idFor(path: string, param: string): string {
       return pick('members');
     case 'leadId':
       return pick('leads');
+    case 'referralId':
+      return pick('referrals');
     case 'invoiceId':
       return pick('invoices');
     case 'paymentId':
@@ -187,6 +189,10 @@ function idFor(path: string, param: string): string {
       return pick('payment_reconciliation_exceptions');
     case 'broadcastId':
       return pick('broadcasts');
+    case 'campaignId':
+      return pick('campaigns');
+    case 'templateId':
+      return pick('message_templates', "channel = 'sms'");
     case 'checkInId':
       return pick('weekly_check_ins');
     case 'postId':

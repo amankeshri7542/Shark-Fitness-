@@ -274,6 +274,17 @@ const messages = {
   'autopay.approved': 'Done. Autopay is on.',
   'autopay.cancelled': 'Autopay is cancelled. Nothing more will be taken automatically.',
   'autopay.changed': 'Your autopay changed in the meantime. This is how it stands now.',
+
+  // Pack → referral card (K-56). Plain register: it is about a reward. It says only
+  // what the gym's own referral rule gives: the referrer alone, in class or PT credits.
+  'pack.referral.title': 'Refer a friend',
+  'pack.referral.joined': '{count, plural, one {# friend joined} other {# friends joined}}',
+  'pack.referral.progress': '{joined} of {target} friends joined',
+  'pack.referral.code': 'Your referral code',
+  'pack.referral.copy': 'Copy',
+  'pack.referral.share': '{place, select, none {Train with me.} other {Train with me at {place}.}} Use my code {code} when you join.',
+  'pack.referral.note.off': 'Your gym is not offering a referral reward right now. Your code tells the gym who sent your friend.',
+  'pack.referral.note.reward': 'You get {count} {kind, select, pt {PT session} other {class}} {count, plural, one {credit} other {credits}} for each friend who joins with your code, {approval, select, yes {after they become a member and your gym approves it} other {once they become a member}}. Your friend gets no reward. {days, plural, =0 {Credits do not expire.} one {Credits last # day.} other {Credits last # days.}} Unusual referrals are held for staff to check.',
 } as const;
 
 export const en = { ...tone, ...messages };

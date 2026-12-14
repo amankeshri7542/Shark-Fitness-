@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatDateTime, formatMoney } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
 import { useApiErrorText } from '../lib/api-errors';
+import { useT } from '../lib/i18n';
 import { useBranchTimeZone, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
 import { Button, Chip, ErrorState, Field, Label, Panel, PermissionState, Seam, SelectField, Skeleton, type Tone } from '../ui/console';
@@ -36,6 +37,8 @@ interface Detail {
     nextActionLabel: string | null;
     lossReason: string | null;
     convertedMemberId: string | null;
+    /** S06: set on a win-back lead, the member it was opened for. */
+    winBackMemberId?: string | null;
     slaBreached: boolean;
     tags: string[];
     campaign?: string | null;
@@ -78,6 +81,9 @@ export default function LeadDetailScreen() {
   const [error, setError] = useState<string | null>(null);
   const errorText = useApiErrorText();
   const [lossSheet, setLossSheet] = useState<LossKind | null>(null);
+  const t = useT();
+  /** S06: the convert refused because this person is already a member; offer to link instead. */
+  const [match, setMatch] = useState<{ id: string; name: string } | null>(null);
 
   const {
     data,
@@ -119,10 +125,27 @@ export default function LeadDetailScreen() {
     mutationFn: () => api<{ memberId: string; message: string }>(`/admin/leads/${leadId}/convert`, { method: 'POST' }),
     onSuccess: () => {
       setError(null);
+      setMatch(null);
       invalidate();
     },
     // Converting enrols a member, so a full plan (LIMIT_REACHED) can refuse it.
-    onError: (e) => setError(errorText(e, 'That did not work.')),
+    onError: (e) => {
+      const details = e instanceof ApiError ? e.details : undefined;
+      if (details?.code === 'LEAD_MATCHES_MEMBER' && typeof details.existingMemberId === 'string') {
+        setError(null);
+        setMatch({ id: details.existingMemberId, name: typeof details.existingMemberName === 'string' ? details.existingMemberName : '' });
+        return;
+      }
+      setError(errorText(e, 'That did not work.'));
+    },
+  });
+
+  const link = useMutation({
+    mutationFn: (memberId: string) => api<{ ok: true; memberId: string }>(`/admin/leads/${leadId}/link-member`, { method: 'POST', body: { memberId } }),
+    onSuccess: () => {
+      setError(null);
+      invalidate();
+    },
   });
 
   // Every hook above this line has to run on each render. Returning early for
@@ -195,6 +218,14 @@ export default function LeadDetailScreen() {
           {data.ownerUnavailable ? <Chip tone="warn">owner unavailable</Chip> : null}
         </div>
 
+        {link.isSuccess && match ? (
+          <Panel tone="good">
+            <p role="status" className="px-3.5 py-2.5 text-[12px] leading-relaxed">
+              {t('crm.link.done', { name: match.name || t('crm.link.thisMember') })}
+            </p>
+          </Panel>
+        ) : null}
+
         {data.existingMember ? (
           <Panel tone="good">
             <p className="px-3.5 py-2.5 text-[12px] leading-relaxed">
@@ -263,6 +294,24 @@ export default function LeadDetailScreen() {
               <p className="border-t border-line px-3.5 py-2.5 text-[12px] text-foam-45">
                 Reopen this lead to convert it to a member.
               </p>
+            ) : null}
+            {lead.winBackMemberId ? (
+              <p className="border-t border-line px-3.5 py-2.5 text-[12px] text-foam-65">{t('crm.winBack.note')}</p>
+            ) : null}
+            {match ? (
+              <Panel tone="warn" title={t('crm.link.title')}>
+                <div className="flex flex-col items-start gap-2 px-3.5 py-2.5">
+                  <p className="text-[12px] leading-relaxed">{t('crm.link.body')}</p>
+                  <Button variant="cta" pending={link.isPending} onClick={() => link.mutate(match.id)}>
+                    {t('crm.link.button', { name: match.name || t('crm.link.thisMember') })}
+                  </Button>
+                  {link.isError ? (
+                    <p role="alert" className="text-[12px] text-flare">
+                      {link.error instanceof ApiError ? link.error.message : t('crm.link.failed')}
+                    </p>
+                  ) : null}
+                </div>
+              </Panel>
             ) : null}
             {convert.isSuccess ? (
               <Panel tone="good">

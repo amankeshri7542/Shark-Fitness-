@@ -263,4 +263,14 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'autopay.approved': 'हो गया। ऑटोपे चालू है।',
   'autopay.cancelled': 'ऑटोपे रद्द हो गया। अब कुछ भी अपने-आप नहीं लिया जाएगा।',
   'autopay.changed': 'इस बीच आपका ऑटोपे बदल गया। अभी की स्थिति यह है।',
+
+  // Pack → रेफ़रल कार्ड (K-56). ड्राफ़्ट: किसी हिंदी भाषी से जाँच करानी है।
+  'pack.referral.title': 'दोस्त को बुलाएँ',
+  'pack.referral.joined': '{count, plural, one {# दोस्त जुड़ा} other {# दोस्त जुड़े}}',
+  'pack.referral.progress': '{target} में से {joined} दोस्त जुड़े',
+  'pack.referral.code': 'आपका रेफ़रल कोड',
+  'pack.referral.copy': 'कॉपी करें',
+  'pack.referral.share': '{place, select, none {मेरे साथ ट्रेनिंग करो।} other {{place} में मेरे साथ ट्रेनिंग करो।}} जुड़ते समय मेरा कोड {code} इस्तेमाल करना।',
+  'pack.referral.note.off': 'अभी रेफ़रल पर कोई इनाम नहीं है। आपका कोड जिम को बताता है कि दोस्त को किसने भेजा।',
+  'pack.referral.note.reward': 'आपके कोड से जुड़ने वाले हर दोस्त पर आपको {count} {kind, select, pt {पीटी सेशन} other {क्लास}} क्रेडिट {count, plural, one {मिलता है} other {मिलते हैं}}, {approval, select, yes {दोस्त के मेंबर बनने और जिम की मंज़ूरी के बाद} other {दोस्त के मेंबर बनते ही}}। दोस्त को इनाम नहीं मिलता। {days, plural, =0 {क्रेडिट की कोई समय-सीमा नहीं।} other {क्रेडिट # दिन चलते हैं।}} असामान्य रेफ़रल स्टाफ़ जाँच के लिए रोकता है।',
 };

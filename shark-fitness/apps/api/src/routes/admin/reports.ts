@@ -14,6 +14,7 @@ import {
   revenueReport,
   trainerReport,
 } from '../../services/reports.js';
+import { exportSalesReport, leadFunnelReport, leadSourcesReport } from '../../services/sales-reports.js';
 
 /**
  * Reports and analytics (PF-RPT). A thin adapter: validate, delegate,
@@ -80,3 +81,23 @@ reportsRoutes.post('/export', rateLimit(20, 60_000, { identity: 'actor', bucket:
   requireFreshAuth(ctx, 'report.export');
   return c.json(exportReport(ctx, c.req.valid('json')));
 });
+
+/* — Sales (S06): the lead funnel and where leads come from ———————————— */
+
+reportsRoutes.get('/leads/funnel', validate('query', RangeQuery), (c) => c.json(leadFunnelReport(ctxOf(c), c.req.valid('query'))));
+
+reportsRoutes.get('/leads/sources', validate('query', RangeQuery), (c) => c.json(leadSourcesReport(ctxOf(c), c.req.valid('query'))));
+
+/** The same act as `/export` (audited, fresh sign-in), for the two sales reports. */
+reportsRoutes.post(
+  '/leads/export',
+  rateLimit(20, 60_000, { identity: 'actor', bucket: 'report-export' }),
+  validate('json', RangeQuery.extend({ kind: z.enum(['funnel', 'sources']) }).strict()),
+  (c) => {
+    const ctx = ctxOf(c);
+    requirePermission(ctx, 'report.view');
+    requirePermission(ctx, 'report.export');
+    requireFreshAuth(ctx, 'report.export');
+    return c.json(exportSalesReport(ctx, c.req.valid('json')));
+  },
+);

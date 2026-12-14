@@ -26,8 +26,15 @@ export const notificationDeliveries = sqliteTable(
     id: text('id').primaryKey(),
     tenantId: text('tenant_id').notNull(),
     branchId: text('branch_id'),
+    /**
+     * The person's account. For a lead (S06 campaigns: someone with no account
+     * yet) this holds the lead's id and `lead_id` says so: the column is NOT
+     * NULL and the table is tenant-guarded, so it is not rebuilt to relax it.
+     */
     userId: text('user_id').notNull(),
     memberId: text('member_id'),
+    /** Set when the recipient is a lead, not a member (S06 campaigns). */
+    leadId: text('lead_id'),
     /** in_app | push | email | sms | whatsapp */
     channel: text('channel').notNull(),
     /** transactional | operational | coaching | promotional */
@@ -65,6 +72,7 @@ export const notificationDeliveries = sqliteTable(
     due: index('notification_deliveries_due_idx').on(t.state, t.dueAt),
     bySource: index('notification_deliveries_source_idx').on(t.tenantId, t.source, t.sourceId),
     byUser: index('notification_deliveries_user_idx').on(t.userId, t.createdAt),
+    byLead: index('notification_deliveries_lead_idx').on(t.tenantId, t.leadId),
     dedupe: uniqueIndex('notification_deliveries_dedupe_uq')
       .on(t.tenantId, t.channel, t.dedupeKey)
       .where(sql`dedupe_key is not null`),
@@ -224,4 +232,59 @@ export const broadcasts = sqliteTable(
     updatedAt: integer('updated_at').notNull(),
   },
   (t) => ({ byTenant: index('broadcasts_tenant_idx').on(t.tenantId, t.createdAt) }),
+);
+
+/**
+ * A campaign (S06): one message, from one of the gym's templates, to members
+ * (a broadcast segment) or to leads (by stage, source, campaign and branch).
+ * `code` is the campaign's name in attribution: it matches `leads.campaign`
+ * and a lead's first-touch `utm.campaign`, which is how the sources report
+ * joins enquiries back to the campaign that drew them.
+ *
+ * Sending goes through the NotificationService like a broadcast, so consent,
+ * opt-outs and quiet hours are checked at queue time and again at send time.
+ * A scheduled campaign is queued at once with a future due time; cancelling it
+ * before then suppresses what is still waiting.
+ */
+export const campaigns = sqliteTable(
+  'campaigns',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    name: text('name').notNull(),
+    /** Lowercase slug, unique per gym; the utm_campaign value. */
+    code: text('code').notNull(),
+    channel: text('channel').notNull(),
+    /** promotional | operational (lead campaigns are always promotional). */
+    purpose: text('purpose').notNull(),
+    /** The pinned template version the message is sent from. */
+    templateId: text('template_id').notNull(),
+    title: text('title').notNull(),
+    /** members | leads */
+    audienceKind: text('audience_kind').notNull(),
+    audience: text('audience', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** The creator's branch scope, frozen so a later send cannot widen it. */
+    branchIds: text('branch_ids', { mode: 'json' }).$type<string[]>().notNull(),
+    /** draft | scheduled | sent | cancelled */
+    state: text('state').notNull().default('draft'),
+    scheduledAt: integer('scheduled_at'),
+    recipientCount: integer('recipient_count').notNull().default(0),
+    excludedCount: integer('excluded_count').notNull().default(0),
+    estimatedCostMinor: integer('estimated_cost_minor').notNull().default(0),
+    approvalRequired: integer('approval_required', { mode: 'boolean' }).notNull().default(false),
+    /** How many recipients the owner approved; a send that grew past it needs approving again. */
+    approvedRecipients: integer('approved_recipients'),
+    approvedByUserId: text('approved_by_user_id'),
+    approvedAt: integer('approved_at'),
+    lastDryRunAt: integer('last_dry_run_at'),
+    sentAt: integer('sent_at'),
+    cancelledAt: integer('cancelled_at'),
+    createdByUserId: text('created_by_user_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => ({
+    byCode: uniqueIndex('campaigns_code_uq').on(t.tenantId, t.code),
+    byTenant: index('campaigns_tenant_idx').on(t.tenantId, t.createdAt),
+  }),
 );

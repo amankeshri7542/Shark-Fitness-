@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { FeedPostCard, type FeedPost } from './pack/FeedPostCard';
-import { formatDate, formatMoney, formatNumber } from '@shark/domain/format';
+import { formatDate, formatNumber } from '@shark/domain/format';
 import { useCopy, useMemberTimeZone } from '../lib/store';
+import { useT } from '../lib/i18n';
+import { referralRewardNote, referralShareMessage, type ReferralReward } from './pack/referral';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
   Bar,
@@ -59,13 +61,14 @@ interface Challenge {
 
 interface Referral {
   code: string;
-  target: number;
+  /** Null: no gym sets a referral target, so no progress bar is shown (K-56). */
+  target: number | null;
   invited: number;
   joined: number;
-  pendingRewardMinor: number;
-  earnedRewardMinor: number;
-  shareMessage: string;
-  rewardNote: string;
+  gymName?: string;
+  branchName?: string;
+  /** Absent from an older server: treated as "no reward", the safe reading. */
+  reward?: ReferralReward | null;
   invitees: Array<{ name: string; state: string; at: string }>;
 }
 
@@ -80,11 +83,9 @@ interface EngagementPayload {
   referral: Referral;
 }
 
-/** A reward shown like a price tag: whole rupees drop the `.00`. */
-const rupees = (minor: number): string => formatMoney(minor, 'INR', { dropZeroDecimals: true });
-
 export default function PackScreen() {
   const copy = useCopy('community');
+  const t = useT();
   const queryClient = useQueryClient();
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState('');
@@ -299,30 +300,37 @@ export default function PackScreen() {
             />
           )}
 
-          {/* Referral */}
-          <div>
-            <SectionRule>Referral bounty</SectionRule>
+          {/* Referral: plain register, it is about a reward (K-56). */}
+          <section aria-label={t('pack.referral.title')}>
+            <SectionRule>{t('pack.referral.title')}</SectionRule>
             <Panel className="p-3.5">
               <p className="font-utility text-[15px] font-semibold">
-                {d.referral.joined} of {d.referral.target} friends joined
-                {d.referral.pendingRewardMinor > 0 ? ` · ${rupees(d.referral.pendingRewardMinor)} pending` : ''}
+                {d.referral.target
+                  ? t('pack.referral.progress', { joined: d.referral.joined, target: d.referral.target })
+                  : t('pack.referral.joined', { count: d.referral.joined })}
               </p>
+              {d.referral.target ? (
+                <Bar className="mt-2" value={d.referral.joined} max={d.referral.target} height="h-[3px]" />
+              ) : null}
               <div className="mt-3 flex gap-2">
-                <div className="flex-1 border border-dashed border-line-strong px-3 py-2.5 text-center font-display text-[16px] tracking-[0.14em] text-sonar">
+                <div
+                  aria-label={t('pack.referral.code')}
+                  className="flex-1 border border-dashed border-line-strong px-3 py-2.5 text-center font-display text-[16px] tracking-[0.14em] text-sonar"
+                >
                   {d.referral.code}
                 </div>
                 <Button
                   variant="outline"
                   onClick={() => {
-                    void navigator.clipboard?.writeText(d.referral.shareMessage);
+                    void navigator.clipboard?.writeText(referralShareMessage(t, d.referral));
                   }}
                 >
-                  Copy
+                  {t('pack.referral.copy')}
                 </Button>
               </div>
-              <p className="mt-2.5 text-[11px] leading-relaxed text-foam-45">{d.referral.rewardNote}</p>
+              <p className="mt-2.5 text-[11px] leading-relaxed text-foam-45">{referralRewardNote(t, d.referral.reward)}</p>
             </Panel>
-          </div>
+          </section>
 
           {/* Achievements */}
           <div>

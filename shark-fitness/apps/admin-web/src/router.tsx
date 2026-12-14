@@ -20,6 +20,9 @@ import { RecoveryScreen } from './ui/ErrorBoundary';
 
 const CommandCenterScreen = lazyRouteComponent(() => import('./screens/CommandCenter'));
 const LeadsScreen = lazyRouteComponent(() => import('./screens/Leads'));
+// S06: the renewal desk and referrals.
+const RenewalsScreen = lazyRouteComponent(() => import('./screens/Renewals'));
+const ReferralsScreen = lazyRouteComponent(() => import('./screens/Referrals'));
 const LeadDetailScreen = lazyRouteComponent(() => import('./screens/LeadDetail'));
 const MembersScreen = lazyRouteComponent(() => import('./screens/Members'));
 const MemberDetailScreen = lazyRouteComponent(() => import('./screens/MemberDetail'));
@@ -119,6 +122,8 @@ const consoleRoute = createRoute({
 const homeRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/', component: CommandCenterScreen });
 const leadsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/leads', component: LeadsScreen });
 const leadDetailRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/leads/$leadId', component: LeadDetailScreen });
+const renewalsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/renewals', component: RenewalsScreen });
+const referralsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/referrals', component: ReferralsScreen });
 const MEMBER_LIFECYCLES = ['all', 'engaged', 'active', 'trial', 'frozen', 'grace', 'expired', 'former'] as const;
 const MEMBER_RISKS = ['any', 'high', 'watch'] as const;
 type MembersSearch = {
@@ -256,7 +261,8 @@ const automationsRoute = createRoute({
     tab: AUTOMATIONS_TABS.includes(search.tab as never) ? (search.tab as AutomationsSearch['tab']) : 'rules',
   }),
 });
-const REPORT_TABS = ['revenue', 'membership', 'attendance', 'trainer', 'retention'] as const;
+// S06: 'sales' is the lead funnel and lead sources (screens/reports/Sales.tsx).
+const REPORT_TABS = ['revenue', 'membership', 'attendance', 'trainer', 'retention', 'sales'] as const;
 
 export interface ReportsSearch {
   tab: (typeof REPORT_TABS)[number];
@@ -365,7 +371,13 @@ const coachingRoute = createRoute({
   validateSearch: (search: Record<string, unknown>): { member?: string } =>
     typeof search.member === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(search.member) ? { member: search.member } : {},
 });
-const marketingRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/marketing', component: MarketingScreen });
+/** S06: Broadcasts (the default, no parameter) or Campaigns (`?tab=campaigns`). */
+const marketingRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: '/marketing',
+  component: MarketingScreen,
+  validateSearch: (search: Record<string, unknown>): { tab?: 'campaigns' } => (search.tab === 'campaigns' ? { tab: 'campaigns' } : {}),
+});
 const communityRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/community', component: CommunityScreen });
 
 /** Your own sign-in: two-step and devices. Every role can open it. */
@@ -378,6 +390,8 @@ const routeTree = rootRoute.addChildren([
     homeRoute,
     leadsRoute,
     leadDetailRoute,
+    renewalsRoute,
+    referralsRoute,
     membersRoute,
     memberDetailRoute,
     plansRoute,
