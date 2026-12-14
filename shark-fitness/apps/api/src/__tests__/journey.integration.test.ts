@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { app } from '../app.js';
 import { db, schema } from '../db/client.js';
 import { isoDate, now } from '../lib/time.js';
@@ -396,12 +396,25 @@ describe('journey · 7 · a coach puts them on a programme', () => {
 
 describe('journey · 8 · they buy a shaker at the till', () => {
   it('reception rings up a sale against their branch', async () => {
+    // A product with stock on the shelf at this branch. The seed's opening
+    // stock follows its random stream, which shifts with the date it runs on,
+    // so "the first product" was sometimes sold out (412) and the journey
+    // failed on some days for a reason that has nothing to do with the till.
+    const stocked = db
+      .select({ productId: schema.stockLedger.productId, onHand: sql<number>`sum(${schema.stockLedger.delta})` })
+      .from(schema.stockLedger)
+      .where(and(eq(schema.stockLedger.tenantId, tenantId()), eq(schema.stockLedger.branchId, 'br_kor')))
+      .groupBy(schema.stockLedger.productId)
+      .having(sql`sum(${schema.stockLedger.delta}) > 0`)
+      .all()
+      .map((row) => row.productId);
     const product = db
       .select()
       .from(schema.retailProducts)
-      .where(eq(schema.retailProducts.tenantId, tenantId()))
+      .where(and(eq(schema.retailProducts.tenantId, tenantId()), eq(schema.retailProducts.active, true), inArray(schema.retailProducts.id, stocked)))
       .limit(1)
       .get();
+    expect(product, 'the seed stocks at least one active product at br_kor').toBeDefined();
     if (!product) return;
 
     const res = await post(
