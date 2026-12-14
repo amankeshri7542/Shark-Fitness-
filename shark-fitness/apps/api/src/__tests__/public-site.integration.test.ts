@@ -104,7 +104,8 @@ describe('GET /v1/public/:tenant/site', () => {
     const kor = site.branches.find((b) => b.id === 'br_kor')!;
     // Other suites edit branch hours; compare with what the database holds now.
     const row = db.select().from(schema.branches).where(eq(schema.branches.id, 'br_kor')).get()!;
-    const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    // As the site gives a clock time: a branch open until midnight (24 * 60) closes at "00:00".
+    const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     for (const day of ['mon', 'sun'] as const) {
       const hours = row.hours?.[day] ?? { closed: false, open: row.opensMinutes, close: row.closesMinutes };
       expect(kor.hours[day]).toEqual(hours.closed ? { closed: true, opens: null, closes: null } : { closed: false, opens: clock(hours.open), closes: clock(hours.close) });
