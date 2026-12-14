@@ -246,14 +246,14 @@ export interface ReferralAssessmentInput {
   joinedWithinMinutes: number;
 }
 
+/** The reason recorded on a self-referral; a self-referral can never be rewarded. */
+export const SELF_REFERRAL_REASON = 'The referred person has the same phone or email as the member';
+
 /**
  * Whether a referral should be held for a person to check. Self-referral is
  * checked first (a member cannot earn a reward for themselves); the rest is
  * the existing anti-fraud rule (`referralIsSuspicious`, PF-GAME-006).
  */
-/** The reason recorded on a self-referral; a self-referral can never be rewarded. */
-export const SELF_REFERRAL_REASON = 'The referred person has the same phone or email as the member';
-
 export function assessReferral(input: ReferralAssessmentInput): { suspicious: boolean; reason: string | null } {
   if (input.selfReferral) return { suspicious: true, reason: SELF_REFERRAL_REASON };
   return referralIsSuspicious({

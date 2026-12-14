@@ -2331,9 +2331,10 @@ for (const [memberId, score] of boardScores) {
     .run();
 }
 
-// One code per member (S06): the demo member's code is on their record and on every row it was used for.
+// The demo member's sample referrals share one code. It is not written to
+// members.referral_code (unique per gym since S06): test fixtures copy seeded
+// member rows, and staff make a member's code from the profile when needed.
 const demoReferralCode = referralCode(demoMember.firstName);
-db.update(schema.members).set({ referralCode: demoReferralCode }).where(eq(schema.members.id, demoMember.memberId)).run();
 db.insert(schema.referrals)
   .values([
     {

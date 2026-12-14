@@ -160,7 +160,9 @@ describe('link a lead to a member', () => {
     const elsewhere = member({ branchId: IND, firstName: 'Indira' });
     expect((await post(manager, `/v1/admin/leads/${lead.id}/link-member`, { memberId: elsewhere.memberId })).status).toBe(404);
 
-    const reefMember = member({ tenantId: 'ten_reef', branchId: 'brn_reef_main', state: null, firstName: 'Reef' });
+    // One of the other gym's own seeded members: making one there would change
+    // the member count the platform suite checks after it suspends that gym.
+    const reefMember = { memberId: db.select({ id: schema.members.id }).from(schema.members).where(eq(schema.members.tenantId, 'ten_reef')).get()!.id };
     expect((await post(owner, `/v1/admin/leads/${lead.id}/link-member`, { memberId: reefMember.memberId })).status).toBe(404);
     expect((await post(reefOwner, `/v1/admin/leads/${lead.id}/link-member`, { memberId: reefMember.memberId })).status).toBe(404);
 
@@ -258,6 +260,7 @@ describe('follow-up pool', () => {
     expect((await send(manager, 'PUT', '/v1/admin/leads/sla-policy', { slaHoursByStage: { new: 2 } })).status).toBe(403);
     expect((await send(owner, 'PUT', '/v1/admin/leads/sla-policy', { slaHoursByStage: { new: 0 } })).status).toBe(422);
     expect((await send(owner, 'PUT', '/v1/admin/leads/sla-policy', { slaHoursByStage: { new: 100_000 } })).status).toBe(422);
+    expect((await send(owner, 'PUT', '/v1/admin/leads/sla-policy', { slaHoursByStage: { won: 4 } })).status).toBe(422);
 
     const leadId = await unownedLead();
     db.update(schema.leads).set({ lastTouchedAt: now() - 3 * HOUR, nextActionAt: null }).where(eq(schema.leads.id, leadId)).run();
@@ -324,6 +327,9 @@ describe('renewal desk', () => {
     expect(audits(m.memberId, 'renewal.contact_logged')).toHaveLength(1);
     const row = (await json<RenewalsView>(await get(reception, '/v1/admin/renewals?within=7'))).items.find((i) => i.memberId === m.memberId);
     expect(row?.lastContact).toMatchObject({ outcome: 'will_renew', note: 'Paying Friday' });
+    const history = await json<{ items: Array<{ outcome: string }> }>(await get(reception, `/v1/admin/renewals/${m.memberId}/contacts`));
+    expect(history.items.map((c) => c.outcome)).toEqual(['will_renew']);
+    expect((await get(reefOwner, `/v1/admin/renewals/${m.memberId}/contacts`)).status).toBe(404);
 
     expect((await post(reception, `/v1/admin/renewals/${m.memberId}/contacts`, { outcome: 'maybe' })).status).toBe(422);
     expect((await post(reception, `/v1/admin/renewals/${m.memberId}/contacts`, { outcome: 'reached', followUpAt: new Date(now() - DAY).toISOString() })).status).toBe(422);
@@ -422,6 +428,21 @@ describe('referrals', () => {
     expect((await json<{ code: string }>(mine)).code).toBe(code);
     const detail = await json<{ member: { referralCode: string | null } }>(await get(owner, `/v1/admin/members/${m.memberId}`));
     expect(detail.member.referralCode).toBe(code);
+  });
+
+  it('keeps the code a member already shared before S06', async () => {
+    const m = member({ firstName: 'Legacy' });
+    const template = db.select().from(schema.referrals).where(eq(schema.referrals.tenantId, TENANT)).get()!;
+    const legacyCode = `LEGACY-${Date.now().toString(36).toUpperCase()}`;
+    const rowId = id('ref');
+    db.insert(schema.referrals)
+      .values({ ...template, id: rowId, memberId: m.memberId, code: legacyCode, inviteeContact: `${rowId}@example.com`, leadId: null, referredMemberId: null, createdAt: now() })
+      .run();
+    try {
+      expect(await referralCode(m.memberId)).toBe(legacyCode);
+    } finally {
+      db.delete(schema.referrals).where(eq(schema.referrals.id, rowId)).run();
+    }
   });
 
   it('records a pending referral from the desk and the website, flags self-referral and converts with the lead', async () => {

@@ -80,10 +80,23 @@ export const LeadPoolView = z.object({
 });
 export type LeadPoolView = z.infer<typeof LeadPoolView>;
 
-/** Hours per open stage; null for a stage keeps the shipped rule. */
+/** Hours per open stage; null (or a stage left out) keeps the shipped rule. A closed list of stages, not a free-form map. */
+const SlaHours = z.number().int().nullable();
 export const LeadSlaHoursBody = z
   .object({
-    slaHoursByStage: z.record(z.string(), z.number().int().nullable()).nullable(),
+    slaHoursByStage: z
+      .object({
+        new: SlaHours,
+        contacted: SlaHours,
+        qualified: SlaHours,
+        trial_booked: SlaHours,
+        trial_completed: SlaHours,
+        nurture: SlaHours,
+        reopened: SlaHours,
+      })
+      .partial()
+      .strict()
+      .nullable(),
   })
   .strict();
 export type LeadSlaHoursBody = z.infer<typeof LeadSlaHoursBody>;

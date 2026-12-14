@@ -479,7 +479,7 @@ function attackName(attack: Attack): string {
 /** Every GET route without a path parameter, by area. A new list lands in a bucket or fails the guard test. */
 const AREAS: Array<[string, RegExp]> = [
   ['members', /^\/v1\/admin\/members/],
-  ['leads', /^\/v1\/admin\/leads/],
+  ['leads', /^\/v1\/admin\/(leads|renewals|referrals)/],
   ['billing', /^\/v1\/(admin|member)\/billing/],
   ['attendance', /^\/v1\/admin\/(attendance|access)|^\/v1\/member\/pass/],
   ['schedule', /^\/v1\/(admin|member)\/schedule/],
@@ -754,6 +754,13 @@ describe('leads / CRM', () => {
     { name: 'move a Shark lead to a new stage', method: 'POST', route: '/v1/admin/leads/:leadId/stage', params: () => [S.lead], body: () => ({ to: 'lost', reason: 'SAMPLE hijack' }), sharkRow: () => ['leads', S.lead] },
     { name: 'log an activity on a Shark lead', method: 'POST', route: '/v1/admin/leads/:leadId/activities', params: () => [S.lead], body: () => ({ kind: 'note', body: 'SAMPLE hijack' }), sharkRow: () => ['leads', S.lead] },
     { name: 'convert a Shark lead', method: 'POST', route: '/v1/admin/leads/:leadId/convert', params: () => [S.lead], sharkRow: () => ['leads', S.lead] },
+    // S06: linking, the follow-up pool, the renewal desk and referral codes.
+    { name: 'link a Reef lead to a Shark member', method: 'POST', route: '/v1/admin/leads/:leadId/link-member', params: () => [R.lead], body: () => ({ memberId: S.member }) },
+    { name: 'claim a Shark lead', method: 'POST', route: '/v1/admin/leads/:leadId/claim', params: () => [S.lead], sharkRow: () => ['leads', S.lead] },
+    { name: 'give a Reef lead to Shark staff', method: 'POST', route: '/v1/admin/leads/:leadId/assign', params: () => [R.lead], body: () => ({ ownerId: S.ownerUser }) },
+    { name: 'log a renewal call with a Shark member', method: 'POST', route: '/v1/admin/renewals/:memberId/contacts', params: () => [S.member], body: () => ({ outcome: 'reached' }), sharkRow: () => ['members', S.member] },
+    { name: 'open a win-back lead for a Shark member', method: 'POST', route: '/v1/admin/renewals/:memberId/win-back', params: () => [S.member], sharkRow: () => ['members', S.member] },
+    { name: 'make a referral code for a Shark member', method: 'POST', route: '/v1/admin/members/:memberId/referral-code', params: () => [S.member], sharkRow: () => ['members', S.member] },
   ]);
 });
 

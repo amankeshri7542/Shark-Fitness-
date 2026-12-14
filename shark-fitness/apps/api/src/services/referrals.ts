@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne } from 'drizzle-orm';
 import type { MemberReferralCode, ReferralRow, ReferralsView } from '@shark/contracts';
 import { SELF_REFERRAL_REASON, assessReferral, normalizeReferralCode, referralRewardConfigured } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
@@ -35,8 +35,18 @@ export function ensureMemberReferralCode(ctx: RequestContext, memberId: string):
   if (member.mergedIntoId) throw notFound('That member');
   if (member.referralCode) return { memberId, code: member.referralCode, created: false };
 
+  // A code the member already shared before S06 (on their oldest referral
+  // row, which the member app shows) is tried first, so it keeps working.
+  const shared = db
+    .select({ code: schema.referrals.code })
+    .from(schema.referrals)
+    .where(and(eq(schema.referrals.tenantId, ctx.tenantId), eq(schema.referrals.memberId, memberId)))
+    .orderBy(asc(schema.referrals.createdAt))
+    .get();
+  const sharedCode = normalizeReferralCode(shared?.code);
+
   for (let attempt = 0; attempt < CODE_ATTEMPTS; attempt += 1) {
-    const candidate = makeReferralCode(member.firstName);
+    const candidate = attempt === 0 && sharedCode ? sharedCode : makeReferralCode(member.firstName);
     const taken = db
       .select({ id: schema.members.id })
       .from(schema.members)
