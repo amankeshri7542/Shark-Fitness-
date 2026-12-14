@@ -28,6 +28,7 @@ import {
   clearFinished,
   countByStatus,
   deskOwnerKey,
+  DESK_QUEUE_RETRY_MS,
   deskQueueEntries,
   enqueueCapture,
   flushDeskQueue,
@@ -172,6 +173,54 @@ describe('the desk’s offline queue', () => {
     setOnline(true);
     window.dispatchEvent(new Event('online'));
     await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+  });
+
+  it('tries a waiting attempt again on its own when the first send after reconnect still found no connection', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      let calls = 0;
+      const send = vi.fn(async () => {
+        calls += 1;
+        if (calls === 1) throw new OfflineError();
+        return admitted;
+      });
+      startDeskQueue(ALICE, send);
+      await enqueueCapture(capture());
+      setOnline(true);
+      window.dispatchEvent(new Event('online'));
+      await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+      await vi.waitFor(async () => expect((await deskQueueEntries())[0]?.status).toBe('queued'));
+
+      vi.advanceTimersByTime(DESK_QUEUE_RETRY_MS);
+      await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+      await vi.waitFor(async () => expect((await deskQueueEntries())[0]?.status).toBe('synced'));
+      // The same attempt, with the same key: a replay can never open a second visit.
+      const keys = send.mock.calls.map((call) => (call as unknown as [DeskQueueEntry])[0].clientId);
+      expect(new Set(keys).size).toBe(1);
+
+      // Nothing left waiting: the timer sends nothing more.
+      vi.advanceTimersByTime(DESK_QUEUE_RETRY_MS * 3);
+      await Promise.resolve();
+      expect(send).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops trying once the desk queue is stopped', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const send = vi.fn(async () => admitted);
+      startDeskQueue(ALICE, send);
+      stopDeskQueue();
+      await enqueueCapture(capture()).catch(() => undefined);
+      setOnline(true);
+      vi.advanceTimersByTime(DESK_QUEUE_RETRY_MS * 2);
+      await Promise.resolve();
+      expect(send).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('clears finished results but keeps waiting attempts, and sign-out keeps only unsent ones', async () => {

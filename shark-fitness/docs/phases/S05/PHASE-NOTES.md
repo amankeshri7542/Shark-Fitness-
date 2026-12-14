@@ -139,6 +139,15 @@ Every write is audited: `device.created`, `.updated`, `.key_rotated`, `.member_e
   as of capture time. Membership state, balance, branch state and code reuse are judged as of sync, and each sync
   result lists which.
 - A refused sync is recorded and shown ("Synced: refused" with the reason); nothing is dropped silently.
+- Waiting attempts are sent on reconnect, when the desk tab is shown again, and every 15 seconds while any wait,
+  as the member app's outbox does. A sync only on the browser's `online` event left an attempt stuck when that one
+  send went out a moment before the network was really back (seen as a flaky end-to-end run on PR #40).
+- The console starts TanStack Query's online state from `navigator.onLine`, and the Floor shows the offline queue
+  even when the floor itself cannot be read. Before this, a desk opened offline kept a failed floor read after the
+  network returned and hid the queue, so a synced attempt showed no result for up to a minute (PR #41). The member
+  app has the same default and is left for S06 (K-55).
+- A staff clock-in during a night shift that began before midnight now ties to that shift (it was recorded with no
+  shift after midnight).
 - The console keeps the signed-in person for 12 hours so a desk that reloads offline keeps recording; not during
   support sessions, cleared at sign-out.
 

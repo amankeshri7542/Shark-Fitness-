@@ -125,8 +125,15 @@ let manager: TestSession;
 let accountant: TestSession;
 let reefOwner: TestSession;
 let originalPolicy: Record<string, unknown>;
+let originalBranches: Array<typeof schema.branches.$inferSelect> = [];
 
 beforeAll(async () => {
+  // Opening hours must not decide these tests: a run late in the evening found
+  // the seeded branches closed and every check-in refused. Put back after.
+  originalBranches = db.select().from(schema.branches).all();
+  db.update(schema.branches)
+    .set({ state: 'active', opensMinutes: 0, closesMinutes: 24 * 60, hours: null, holidays: [] })
+    .run();
   owner = await signIn('owner@sharkfitness.in');
   reception = await signIn('reception@sharkfitness.in');
   trainer = await signIn('rehan@sharkfitness.in');
@@ -140,6 +147,12 @@ beforeAll(async () => {
 beforeEach(() => resetRateLimitsForTest());
 
 afterAll(() => {
+  for (const branch of originalBranches) {
+    db.update(schema.branches)
+      .set({ state: branch.state, opensMinutes: branch.opensMinutes, closesMinutes: branch.closesMinutes, hours: branch.hours, holidays: branch.holidays })
+      .where(eq(schema.branches.id, branch.id))
+      .run();
+  }
   db.update(schema.tenants).set({ policy: originalPolicy as never }).where(eq(schema.tenants.id, TENANT)).run();
   setMockMandateOutcomeForTests('succeed');
 });

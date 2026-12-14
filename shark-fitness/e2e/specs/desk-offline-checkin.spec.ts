@@ -21,6 +21,10 @@ interface PassPayload {
 }
 
 test('a pass scanned offline is queued, survives a reload, and syncs once when the connection returns @admin @single', async ({ page, context, baseURL }, testInfo) => {
+  // A cold run installs the console's worker, reloads three times and waits for
+  // a sync: in CI the first try ran past the default two minutes while every
+  // step was still passing (the retry, warm, took one).
+  test.slow();
   // A new SAMPLE member on an active plan, made for this run: a seeded member's
   // state moves with the date (one is frozen, another in grace) and then has no code.
   const owner = await apiSession(baseURL!, DEMO.owner.email);
@@ -92,8 +96,16 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
       await context.setOffline(false);
     }
 
-    // Back online: one sync, judged as of the scan.
-    await expect(page.getByText('Synced: admitted')).toBeVisible({ timeout: 30_000 });
+    // Back online: one sync, judged as of the scan. Any sync result first, so a
+    // refusal fails with its reason in the message rather than "not found".
+    const synced = page.getByText(/^Synced: /).first();
+    try {
+      await expect(synced).toBeVisible({ timeout: 30_000 });
+    } catch (error) {
+      // Say what the desk's queue holds, so a failure in CI explains itself.
+      throw new Error(`No sync result shown. Desk state: ${await deskQueueState(page)}`, { cause: error });
+    }
+    await expect(synced).toHaveText('Synced: admitted');
     const after = await member.get<PassPayload>(`/v1/member/pass?branchId=${branch.id}`);
     expect(after.openSession, 'the member is inside after the sync').not.toBeNull();
 
@@ -107,3 +119,34 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
     await owner.dispose();
   }
 });
+
+/** The desk's saved queue as the browser holds it: status, tries and last error of each entry. */
+async function deskQueueState(page: import('@playwright/test').Page): Promise<string> {
+  return page
+    .evaluate(
+      () =>
+        new Promise<string>((resolve) => {
+          const open = indexedDB.open('shark-desk-v1');
+          open.onerror = () => resolve(`online=${navigator.onLine}; queue unreadable`);
+          open.onsuccess = () => {
+            const db = open.result;
+            if (!db.objectStoreNames.contains('queue')) return resolve(`online=${navigator.onLine}; no queue store`);
+            const all = db.transaction('queue').objectStore('queue').getAll();
+            all.onsuccess = () =>
+              resolve(
+                `online=${navigator.onLine}; ` +
+                  JSON.stringify(
+                    (all.result as Array<{ status: string; attempts: number; lastError: string | null; reason: string | null }>).map((e) => ({
+                      status: e.status,
+                      attempts: e.attempts,
+                      lastError: e.lastError,
+                      reason: e.reason,
+                    })),
+                  ),
+              );
+            all.onerror = () => resolve(`online=${navigator.onLine}; queue unreadable`);
+          };
+        }),
+    )
+    .catch((error: unknown) => `page not readable (${String(error).slice(0, 200)})`);
+}
