@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { formatMoney, formatNumber } from '@shark/domain/format';
 import { useCopy } from '../lib/store';
 import { useUnits } from '../lib/preferences';
+import { useRouteLicensed } from '../lib/modules';
 import { InstallBanner } from '../ui/Install';
 import { Hero, ScreenBody, Stack, Surface } from '../ui/shell';
 import {
@@ -85,11 +86,28 @@ interface HomePayload {
   challenge: { id: string; name: string; daysLeft: number; rank: number; score: number; metricLabel: string } | null;
 }
 
+/** Cards that belong to one area of the app: not shown when the gym has not bought it (S03). */
+const QUICK_ACTIONS = [
+  { to: '/pass', label: 'Entry code' },
+  { to: '/book', label: 'Book a class' },
+  { to: '/habits', label: 'Daily habits' },
+  { to: '/messages', label: 'Message coach' },
+] as const;
+
+const CARD_ROUTE: Record<string, string> = {
+  training: '/train',
+  adaptive: '/train',
+  next_booking: '/book',
+  coach: '/messages',
+  challenge: '/pack',
+};
+
 
 export default function HomeScreen() {
   const copy = useCopy('home');
   const units = useUnits();
   const navigate = useNavigate();
+  const licensed = useRouteLicensed();
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['home'],
@@ -116,6 +134,7 @@ export default function HomeScreen() {
   }
 
   const { training, streak, level } = data;
+  const quickActions = QUICK_ACTIONS.filter((action) => licensed(action.to));
 
   const cards: Record<string, ReactElement | null> = {
     membership_issue: data.membershipIssue ? (
@@ -140,11 +159,13 @@ export default function HomeScreen() {
         {data.outstanding.totalMinor > 0 ? (
           <p className="font-display text-[22px] leading-none">{formatMoney(data.outstanding.totalMinor)}</p>
         ) : null}
-        <Link to={data.membershipIssue.action.to}>
-          <Button variant="cta" size="sm">
-            {data.membershipIssue.action.label}
-          </Button>
-        </Link>
+        {licensed(data.membershipIssue.action.to) ? (
+          <Link to={data.membershipIssue.action.to}>
+            <Button variant="cta" size="sm">
+              {data.membershipIssue.action.label}
+            </Button>
+          </Link>
+        ) : null}
       </Panel>
     ) : null,
 
@@ -385,26 +406,26 @@ export default function HomeScreen() {
 
         <Stack>
           <InstallBanner />
-          {data.order.map((key) => cards[key]).filter(Boolean)}
+          {data.order
+            .filter((key) => !CARD_ROUTE[key] || licensed(CARD_ROUTE[key]))
+            .map((key) => cards[key])
+            .filter(Boolean)}
 
-          <SectionRule>Quick actions</SectionRule>
-          {/* Each is one link styled as a button, not a button inside a
-              link: nested controls are two Tab stops for one action and
-              are announced twice. */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <Link to="/pass" className="sf-btn w-full">
-              Entry code
-            </Link>
-            <Link to="/book" className="sf-btn w-full">
-              Book a class
-            </Link>
-            <Link to="/habits" className="sf-btn w-full">
-              Daily habits
-            </Link>
-            <Link to="/messages" className="sf-btn w-full">
-              Message coach
-            </Link>
-          </div>
+          {quickActions.length > 0 ? (
+            <>
+              <SectionRule>Quick actions</SectionRule>
+              {/* Each is one link styled as a button, not a button inside a
+                  link: nested controls are two Tab stops for one action and
+                  are announced twice. */}
+              <div className="grid grid-cols-2 gap-2.5">
+                {quickActions.map((action) => (
+                  <Link key={action.to} to={action.to} className="sf-btn w-full">
+                    {action.label}
+                  </Link>
+                ))}
+              </div>
+            </>
+          ) : null}
         </Stack>
       </Surface>
     </ScreenBody>

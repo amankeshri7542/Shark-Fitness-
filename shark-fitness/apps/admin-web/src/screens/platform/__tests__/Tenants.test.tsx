@@ -60,6 +60,15 @@ const detail: TenantDetail = {
   suspensionNotice: 'Suspending stops sign-in for staff and members. Data is kept.',
   owners: [{ id: 'usr_owner', name: 'Priya Nair', email: 'owner@example.test', role: 'owner', accountState: 'active' }],
   recentActions: [],
+  licences: [
+    { module: 'core', label: 'Core', status: 'active', state: 'active', trialEndsAt: null, expiresAt: null, dependsOn: [] },
+    { module: 'billing', label: 'Billing', status: 'active', state: 'active', trialEndsAt: null, expiresAt: null, dependsOn: [] },
+  ],
+  usage: [
+    { key: 'branches', label: 'Branches', used: 3, max: null },
+    { key: 'staffSeats', label: 'Staff seats', used: 18, max: 25 },
+    { key: 'activeMembers', label: 'Active members', used: 1240, max: null },
+  ],
 };
 
 function answer(list: unknown = { items: [summary, quiet] }) {

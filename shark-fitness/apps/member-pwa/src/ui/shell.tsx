@@ -9,6 +9,7 @@ import { useConnection } from '../lib/realtime';
 import { useOutboxCount } from '../lib/outbox';
 import { appPath } from '../lib/paths';
 import { useT, type MessageKey } from '../lib/i18n';
+import { useRouteLicensed } from '../lib/modules';
 
 /* The five nav marks from the prototype, kept as clip-paths so they stay
    crisp at any density and tint with a single colour. */
@@ -30,6 +31,8 @@ export function BottomNav() {
   const copy = useCopy('shell');
   const t = useT();
   const pathname = appPath(useRouterState({ select: (s) => s.location.pathname }));
+  // Tabs for areas the gym has not bought are not offered (S03).
+  const licensed = useRouteLicensed();
 
   return (
     <nav
@@ -37,7 +40,7 @@ export function BottomNav() {
       className="sf-safe-bottom sf-inset-x relative flex-none border-t border-line bg-hull"
     >
       <div className="sf-column flex">
-      {NAV.map((item) => {
+      {NAV.filter((item) => licensed(item.to)).map((item) => {
         const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);
         const colour = active ? 'var(--sf-sonar)' : 'var(--sf-foam-45)';
         const label = 'key' in item && item.key ? copy(item.key) : t((item as { label: MessageKey }).label);

@@ -1,13 +1,12 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { PasswordSignInInput, StartOtpInput, StepUpInput, type MfaState, type Viewer } from '@shark/contracts';
 import { validate } from '../middleware/validate.js';
 import { authenticate, authenticatePartial, clientIp, ctxOf, rateLimit, requireHeldSession, sessionIfAny } from '../middleware/index.js';
 import {
   MEMBER_SESSION_TTL,
-  OPERATIONAL_TENANT_STATUSES,
   PARTIAL_SESSION_TTL,
   STAFF_SESSION_TTL,
   markActivity,

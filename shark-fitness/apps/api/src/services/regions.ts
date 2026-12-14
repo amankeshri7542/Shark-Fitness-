@@ -253,4 +253,3 @@ export function assertNotRegionScoped(staff: { regionIds: string[] }): void {
     throw invalid('This person’s branches follow their regions. Change their regions, or clear them to pick branches one by one.');
   }
 }
-

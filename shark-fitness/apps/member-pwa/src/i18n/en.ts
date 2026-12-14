@@ -59,6 +59,11 @@ const messages = {
   'more.install.hint': 'Open Shark from your home screen, full screen.',
   'more.help.title': 'Help',
   'more.help.hint': 'Contact the gym, opening hours, how the app works',
+
+  // An area the gym has not added to its plan (S03 module licences).
+  'licence.notIncluded.title': "Not included in your gym's plan",
+  'licence.notIncluded.body': "Your gym hasn't added this part of the app. Reception can tell you more.",
+  'licence.notIncluded.home': 'Back to Home',
 } as const;
 
 export const en = { ...tone, ...messages };

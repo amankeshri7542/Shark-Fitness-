@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
 import { useCopy } from '../lib/store';
 import { useUnits } from '../lib/preferences';
+import { useRouteLicensed } from '../lib/modules';
 import { QK } from '../lib/query-keys';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
@@ -101,6 +102,8 @@ export default function TrainScreen() {
   const copy = useCopy('train');
   const units = useUnits();
   const navigate = useNavigate();
+  // Asking the coach needs Messaging; the gym may not have it (S03).
+  const canMessage = useRouteLicensed()('/messages');
   const queryClient = useQueryClient();
 
   const { data, isLoading, refetch } = useQuery({
@@ -148,11 +151,13 @@ export default function TrainScreen() {
             body="A coach builds your programme around your goals, your schedule and the kit you actually have. Ask for one, or log a session yourself from the exercise library."
             action={
               <div className="flex gap-2.5">
-                <Link to="/messages">
-                  <Button variant="cta" size="sm">
-                    Ask for a plan
-                  </Button>
-                </Link>
+                {canMessage ? (
+                  <Link to="/messages">
+                    <Button variant="cta" size="sm">
+                      Ask for a plan
+                    </Button>
+                  </Link>
+                ) : null}
                 <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
                   Log a workout
                 </Button>
@@ -238,11 +243,13 @@ export default function TrainScreen() {
                     </Button>
                   </>
                 ) : null}
-                <Link to="/messages" className="ml-auto">
-                  <Button variant="ghost" size="sm">
-                    Ask coach
-                  </Button>
-                </Link>
+                {canMessage ? (
+                  <Link to="/messages" className="ml-auto">
+                    <Button variant="ghost" size="sm">
+                      Ask coach
+                    </Button>
+                  </Link>
+                ) : null}
               </div>
               {decide.error ? (
                 <p role="alert" className="mt-2 text-[12px] leading-relaxed text-chum">

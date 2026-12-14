@@ -51,4 +51,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'more.install.hint': 'Shark को होम स्क्रीन से, पूरी स्क्रीन पर खोलें।',
   'more.help.title': 'सहायता',
   'more.help.hint': 'जिम से संपर्क, खुलने का समय, ऐप कैसे काम करता है',
+
+  'licence.notIncluded.title': 'आपके जिम के प्लान में शामिल नहीं',
+  'licence.notIncluded.body': 'आपके जिम ने ऐप का यह हिस्सा नहीं जोड़ा है। रिसेप्शन पर और जानकारी मिल सकती है।',
+  'licence.notIncluded.home': 'होम पर वापस जाएँ',
 };

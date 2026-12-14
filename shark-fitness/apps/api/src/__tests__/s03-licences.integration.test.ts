@@ -290,6 +290,15 @@ describe('S03 — regions', () => {
     const regionId = created.body.id;
     expect((await owner.json('/admin/settings/regions', { body: { name: 'north' } })).status).toBe(409);
 
+    // Rename: the name is trimmed, a clash with another region is refused.
+    const south = await owner.json<{ id: string }>('/admin/settings/regions', { body: { name: 'South' } });
+    expect(south.status).toBe(201);
+    expect((await owner.request(`/admin/settings/regions/${south.body.id}`, { method: 'PATCH', body: { name: 'NORTH' } })).status).toBe(409);
+    const renamed = await owner.json<{ name: string }>(`/admin/settings/regions/${south.body.id}`, { method: 'PATCH', body: { name: '  Southside ' } });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.name).toBe('Southside');
+    expect((await owner.request(`/admin/settings/regions/${south.body.id}`, { method: 'DELETE' })).status).toBe(200);
+
     const second = await owner.json<{ id: string }>('/admin/settings/branches', {
       body: { name: 'Second', slug: 'second', addressLine: '2 Test Road', city: 'Test', timezone: 'Asia/Kolkata', capacity: 50, opensAt: '06:00', closesAt: '22:00' },
     });
