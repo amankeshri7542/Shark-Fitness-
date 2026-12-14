@@ -55,6 +55,11 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
       return match!.token;
     };
 
+    // Kept for the failure message: what the console logged during the run.
+    const consoleLines: string[] = [];
+    page.on('console', (message) => consoleLines.push(`${message.type()}: ${message.text().slice(0, 300)}`));
+    page.on('pageerror', (error) => consoleLines.push(`pageerror: ${error.message.slice(0, 300)}`));
+
     // One online visit with the worker in control: the shell and the Floor's code are kept.
     await signInToConsole(page);
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration('/admin/'))?.active?.state === 'activated');
@@ -92,8 +97,17 @@ test('a pass scanned offline is queued, survives a reload, and syncs once when t
       await context.setOffline(false);
     }
 
-    // Back online: one sync, judged as of the scan.
-    await expect(page.getByText('Synced: admitted')).toBeVisible({ timeout: 30_000 });
+    // Back online: one sync, judged as of the scan. Any sync result first, so a
+    // refusal fails with its reason in the message rather than "not found".
+    const synced = page.getByText(/^Synced: /).first();
+    try {
+      await expect(synced).toBeVisible({ timeout: 30_000 });
+      await expect(synced).toHaveText('Synced: admitted');
+    } catch (error) {
+      const queue = await page.locator('main').innerText().catch(() => '(page not readable)');
+      console.log(`[desk-offline] the desk after reconnect:\n${queue.slice(0, 1500)}\n[desk-offline] browser console:\n${consoleLines.slice(-20).join('\n')}`);
+      throw error;
+    }
     const after = await member.get<PassPayload>(`/v1/member/pass?branchId=${branch.id}`);
     expect(after.openSession, 'the member is inside after the sync').not.toBeNull();
 
