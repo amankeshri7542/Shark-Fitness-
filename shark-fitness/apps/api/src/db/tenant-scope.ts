@@ -292,23 +292,26 @@ function guardEmbeddedTables(nodes: unknown[], statement: string): void {
   if (effectiveScope().mode === 'system') return;
   const found = new Set<string>();
   const seen = new Set<unknown>();
-  const visit = (node: unknown): void => {
+  // `inRaw`: inside an SQL chunk. A table there is compiled as a bare name.
+  // Outside one, a table is a selection (`select({ member: schema.members })`),
+  // which Drizzle expands into that table's columns: scoped like any other.
+  const visit = (node: unknown, inRaw: boolean): void => {
     if (node === null || typeof node !== 'object' || seen.has(node)) return;
     seen.add(node);
     if (is(node, SQLiteTable)) {
       const tenancy = tenancyOf(node);
-      if (tenancy.kind !== 'global') found.add(tenancy.name);
+      if (inRaw && tenancy.kind !== 'global') found.add(tenancy.name);
       return;
     }
     if (is(node, Column) || is(node, Subquery)) return;
-    if (is(node, SQL)) return node.queryChunks.forEach(visit);
-    if (is(node, SQL.Aliased)) return visit(node.sql);
-    if (Array.isArray(node)) return node.forEach(visit);
+    if (is(node, SQL)) return node.queryChunks.forEach((chunk) => visit(chunk, true));
+    if (is(node, SQL.Aliased)) return visit(node.sql, inRaw);
+    if (Array.isArray(node)) return node.forEach((item) => visit(item, inRaw));
     // Selection maps (`{ id: col, n: sql… }`) are plain objects; builders are
     // compiled through this dialect on their own and are not walked.
-    if (Object.getPrototypeOf(node) === Object.prototype) Object.values(node).forEach(visit);
+    if (Object.getPrototypeOf(node) === Object.prototype) Object.values(node).forEach((value) => visit(value, inRaw));
   };
-  nodes.forEach(visit);
+  nodes.forEach((node) => visit(node, false));
   if (found.size > 0) {
     throw new TenantScopeError(
       `${statement} with raw SQL naming ${[...found].join(', ')} is not tenant-scoped; write the sub-query with the query builder.`,

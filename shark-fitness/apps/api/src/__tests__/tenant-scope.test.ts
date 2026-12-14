@@ -1111,6 +1111,24 @@ describe('the scope is taken when a query runs, not when it is built', () => {
 });
 
 describe('explicit tenant predicates', () => {
+  it('a whole table selected as a field (select({ member: members, branch: branches })) works in a scope and stays scoped', () => {
+    // Regression (S02 gate): the raw-SQL table guard first mistook a table used
+    // as a selection for a table named inside raw SQL, and refused the inbox,
+    // search and moderation queries that select this way.
+    const { name, memberA, memberB } = plantPair('whole-table-field');
+    const rows = withTenant(B, () =>
+      db
+        .select({ member: schema.members, branch: schema.branches })
+        .from(schema.members)
+        .innerJoin(schema.branches, eq(schema.branches.id, schema.members.homeBranchId))
+        .where(eq(schema.members.lastName, name))
+        .all(),
+    );
+    expect(rows.map((row) => row.member.id)).toEqual([memberB]);
+    expect(rows.map((row) => row.member.id)).not.toContain(memberA);
+    expect(rows.every((row) => row.branch.tenantId === B)).toBe(true);
+  });
+
   it('a predicate naming gym A inside gym B’s scope matches nothing', () => {
     const { name, memberA, memberB } = plantPair('explicit');
     const naming = (tenantId: string) => (): Array<{ id: string }> =>
