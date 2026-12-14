@@ -156,6 +156,7 @@ owed for unchanged screens; the walkthrough step is recorded as not applicable w
 | F15 | Minor | Workout substitutions (JSON, no DB guard) could name another gym's exercise | 595eb6f |
 | F16 | Minor (test) | Authorization-matrix lenient body missing for commission correction; job timeout on full data | eeefeaf |
 | F17 | Minor | Re-attack of the F12 guard: `sql.raw`/`sql.identifier` text is invisible to it (none in app code) | 5e44d8a (source ratchet) |
+| F18 | Major (introduced by the F12 fix, caught by the gate) | The raw-SQL table guard refused whole-table selections (`select({ member: schema.members })`): 77 API tests and 6 e2e specs failed (inbox, palette search, moderation, commission calculation…). Lesson recorded: a compiler change gets a full-suite run before commit | 47b2ac9 (+ regression test) |
 
 Branch attack (16 tests, four branch-limited staff, 78 lists, every id route, 54 writes, aggregates): no break. The
 staff-assignee branch rule it did not probe was verified by reading facility.assertAssignee, tasks.assertAssignable,
