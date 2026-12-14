@@ -34,6 +34,9 @@ export const PERMISSIONS = [
   'schedule.view',
   'schedule.manage',
   'booking.manage_others',
+  /** Lift a member's booking pause and waive a late cancellation fee, each
+   *  with a reason (S07 class rules). Managers and the owner. */
+  'booking.rules_override',
   'staff.view',
   'staff.manage',
   /** Clock yourself in and out at your branch (S05). Every staff role. */
@@ -100,7 +103,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'membership.manage', 'product.manage',
     'billing.view', 'billing.record_payment', 'billing.refund',
     'attendance.view', 'attendance.checkin', 'attendance.override', 'attendance.kiosk',
-    'schedule.view', 'schedule.manage', 'booking.manage_others',
+    'schedule.view', 'schedule.manage', 'booking.manage_others', 'booking.rules_override',
     'staff.view', 'staff.manage', 'staff.commission', 'staff.clock', 'staff.attendance.manage',
     'training.view', 'training.assign', 'training.program.manage',
     'lead.view', 'lead.manage', 'lead.assign', 'referral.approve',
@@ -117,7 +120,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'membership.manage',
     'billing.view', 'billing.record_payment',
     'attendance.view', 'attendance.checkin', 'attendance.override', 'attendance.kiosk',
-    'schedule.view', 'schedule.manage', 'booking.manage_others',
+    'schedule.view', 'schedule.manage', 'booking.manage_others', 'booking.rules_override',
     'staff.view', 'staff.clock', 'staff.attendance.manage',
     'training.view', 'training.assign',
     'lead.view', 'lead.manage', 'lead.assign', 'referral.approve',

@@ -27,3 +27,4 @@ export * from './schemas/autopay.js';
 export * from './schemas/front-desk.js';
 export * from './schemas/desk-offline.js';
 export * from './schemas/crm.js';
+export * from './schemas/class-rules.js';
