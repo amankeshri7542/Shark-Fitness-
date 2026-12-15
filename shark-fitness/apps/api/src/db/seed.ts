@@ -1827,7 +1827,10 @@ for (let dayOffset = 90; dayOffset >= 0; dayOffset--) {
         method: rng.pick(['qr', 'qr', 'qr', 'staff', 'kiosk']),
         decision: 'granted',
         enteredAt,
-        exitedAt: dayOffset === 0 && rng.chance(0.35) ? null : enteredAt + durationMin * MINUTE,
+        // A visit that would end after the seed's NOW is still in progress: a
+        // stored exit in the future made the S09 export round-trip refuse it
+        // on an evening run (S11). The random draw stays where it was.
+        exitedAt: (dayOffset === 0 && rng.chance(0.35)) || enteredAt + durationMin * MINUTE > NOW ? null : enteredAt + durationMin * MINUTE,
         autoClosed: false,
         overrideById: null,
         overrideByName: null,
