@@ -250,7 +250,7 @@ describe('members bulk actions', () => {
     const user = userEvent.setup();
     renderScreen();
 
-    await user.click(await screen.findByRole('button', { name: 'vip' }));
+    await user.click(await screen.findByRole('button', { name: 'Show members tagged vip' }));
     await waitFor(() => expect(apiMock).toHaveBeenCalledWith(expect.stringContaining('tag=vip'), expect.anything()));
     await user.click(screen.getByLabelText('Clear tag filter vip'));
     expect(screen.queryByLabelText('Clear tag filter vip')).not.toBeInTheDocument();

@@ -26,6 +26,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   // translated screen's states are not English. Draft; needs native review.
   'shell.skip': 'सामग्री पर जाएँ',
   'state.error.retry': 'फिर से कोशिश करें',
+  'state.scroll.region': 'स्क्रॉल होने वाली तालिका',
   'state.error.ref': 'संदर्भ {ref}',
   'state.error.offline': 'कनेक्शन नहीं है। कुछ नहीं बदला। नेटवर्क जाँचें और फिर से कोशिश करें।',
   'state.permission.title': 'आपकी भूमिका के लिए उपलब्ध नहीं',

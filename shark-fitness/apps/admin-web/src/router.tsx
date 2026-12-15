@@ -88,7 +88,7 @@ function ConsoleLayout() {
         <Rail />
         <StatusStrip alertCount={tasks?.toActOn ?? 0} myTasks={tasks ? { open: tasks.mine, overdue: tasks.mineOverdue } : null} />
         {/* The content pane is the page's one `main` landmark (S12). */}
-        <main id={CONSOLE_MAIN_ID} tabIndex={-1} className="bridge-main col-start-2 min-h-0 overflow-hidden">
+        <main id={CONSOLE_MAIN_ID} tabIndex={-1} className="bridge-main relative col-start-2 min-h-0 overflow-hidden">
           {/* An area outside the gym's plan (S03) shows "not included" here,
               inside the shell, so the rail still leads somewhere. */}
           <LicenceGate>

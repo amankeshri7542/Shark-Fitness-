@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { formatTime } from '@shark/domain/format';
 import { ApiError, OfflineError } from '../lib/api';
 import { useT } from '../lib/i18n';
@@ -663,9 +663,43 @@ export function Freshness({
    into a horizontal scrollbar.
    ========================================================================= */
 
-/** The horizontal-scroll boundary. Wide content stops here, never at the page. */
-export function TableScroll({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('min-w-0 overflow-x-auto overflow-y-auto', className)}>{children}</div>;
+/**
+ * The horizontal-scroll boundary. Wide content stops here, never at the page.
+ *
+ * A box that scrolls must be reachable by keyboard, or a table of figures with
+ * no links in it can only be scrolled with a mouse (WCAG 2.1.1; axe
+ * scrollable-region-focusable, UX-ADM-003). While its content overflows it is
+ * a named, focusable region (named by `label`, else by its table's own name);
+ * while everything fits it adds no Tab stop.
+ */
+export function TableScroll({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
+  const t = useT();
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState<string | null>(null);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const overflows = box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+      setScrollable(overflows ? (label ?? box.querySelector('table')?.getAttribute('aria-label') ?? t('state.scroll.region')) : null);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, [label, t]);
+  return (
+    <div
+      ref={ref}
+      // `relative`: absolutely positioned (screen-reader-only) text in a cell
+      // scrolled out of view stays inside this box (see Page in ui/shell.tsx).
+      className={cx('relative min-w-0 overflow-x-auto overflow-y-auto', className)}
+      {...(scrollable ? { tabIndex: 0, role: 'region', 'aria-label': scrollable } : {})}
+    >
+      {children}
+    </div>
+  );
 }
 
 /** `label` names the table for assistive technology. Pass it wherever a screen

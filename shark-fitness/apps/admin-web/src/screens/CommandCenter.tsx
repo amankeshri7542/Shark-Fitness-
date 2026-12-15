@@ -126,7 +126,9 @@ export default function CommandCenterScreen() {
             <div
               key={alert.id}
               className={cx(
-                'flex items-center gap-3 px-4 py-2.5',
+                // Wraps on a narrow pane or with wider text spacing rather than
+                // cutting the detail off (WCAG 1.4.12, UX-ADM-014).
+                'flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5',
                 alert.severity === 'critical' ? 'bg-wash-chum' : 'bg-wash-flare',
               )}
             >
@@ -140,7 +142,7 @@ export default function CommandCenterScreen() {
                 {alert.severity === 'critical' ? '×' : '!'}
               </span>
               <span className="font-utility text-[12px] font-semibold uppercase tracking-[0.1em]">{alert.title}</span>
-              <span className="min-w-0 flex-1 truncate text-[12px] text-foam-65">{alert.detail}</span>
+              <span className="min-w-[12rem] flex-1 text-[12px] text-foam-65">{alert.detail}</span>
               {canTask ? (
                 <Button
                   variant="ghost"

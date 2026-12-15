@@ -252,7 +252,15 @@ export default function LeadsScreen() {
           }
         />
       ) : (
-        <div className="grid min-w-0 grid-flow-col auto-cols-[260px] gap-px overflow-x-auto bg-line">
+        // A named, focusable region: the board scrolls sideways inside its own
+        // box (never the page), and `relative` keeps the cards' screen-reader
+        // text inside it (UX-ADM-007/008).
+        <div
+          role="region"
+          aria-label="Pipeline board"
+          tabIndex={0}
+          className="relative grid min-w-0 grid-flow-col auto-cols-[260px] gap-px overflow-x-auto bg-line"
+        >
           {STAGES.map((stage) => {
             const items = data.items.filter((l) => l.stage === stage);
             return (

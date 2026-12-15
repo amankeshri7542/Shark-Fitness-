@@ -421,7 +421,8 @@ export default function MemberDetailScreen() {
             <dl className="px-3.5 py-3 text-[13px]">
               <div className="flex gap-2 py-1">
                 <dt className="w-24 flex-none text-foam-45">Email</dt>
-                <dd className="min-w-0 truncate">{m.email ?? '—'}</dd>
+                {/* Wraps rather than cutting the address off (WCAG 1.4.12, UX-ADM-014). */}
+                <dd className="min-w-0 break-all">{m.email ?? '—'}</dd>
               </div>
               <div className="flex gap-2 py-1">
                 <dt className="w-24 flex-none text-foam-45">Phone</dt>

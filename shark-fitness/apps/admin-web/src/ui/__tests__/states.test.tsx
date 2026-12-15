@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ErrorCode } from '@shark/contracts';
 import { ApiError, OfflineError } from '../../lib/api';
-import { EmptyState, ErrorState, PermissionState, Panel, TabPanel, Tabs } from '../console';
+import { EmptyState, ErrorState, PermissionState, Panel, TableScroll, TabPanel, Tabs } from '../console';
 
 /* S12: the shared states say what kind of failure it was (UX-ADM-009, UX-ADM-010,
    K-26), headings descend from the page's h1 (Lighthouse heading-order) and a tab
@@ -101,5 +101,38 @@ describe('Tabs and TabPanel', () => {
     expect(screen.getByRole('tab', { name: 'Day' })).not.toHaveAttribute('aria-controls');
     expect(document.getElementById('panel-series')).not.toBeNull();
     expect(screen.getByRole('tabpanel', { name: 'Series' })).toHaveTextContent('Series list');
+  });
+});
+
+describe('TableScroll', () => {
+  it('adds no Tab stop while its table fits', () => {
+    render(
+      <TableScroll>
+        <table aria-label="Visits">
+          <tbody><tr><td>1</td></tr></tbody>
+        </table>
+      </TableScroll>,
+    );
+    expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  it('becomes a named, focusable region when its table overflows (UX-ADM-003)', async () => {
+    const observers: Array<() => void> = [];
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { observers.push(cb); } observe() {} disconnect() {} });
+    const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(900);
+    try {
+      render(
+        <TableScroll className="max-h-64">
+          <table aria-label="Visits by hour">
+            <tbody><tr><td>1</td></tr></tbody>
+          </table>
+        </TableScroll>,
+      );
+      const region = await screen.findByRole('region', { name: 'Visits by hour' });
+      expect(region).toHaveAttribute('tabindex', '0');
+    } finally {
+      height.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

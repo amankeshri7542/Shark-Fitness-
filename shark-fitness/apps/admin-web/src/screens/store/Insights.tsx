@@ -92,7 +92,7 @@ export default function Insights({
       </Toolbar>
 
       {/* — Headline. Operating figures first; commercial ones only if allowed. — */}
-      <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-3 xl:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-px bg-line md:grid-cols-3 xl:grid-cols-6">
         <Cell label="Sales" value={String(report.sales.orders)} unit={`${report.sales.unitsSold} units`} />
         <Cell label="Takings" value={formatMoney(report.sales.revenueMinor)} unit={`${formatMoney(report.sales.taxMinor)} tax`} />
         <Cell label="Refunds" value={String(report.sales.returns)} unit={`${report.sales.voided} voided`} />
@@ -113,7 +113,7 @@ export default function Insights({
           unit={`${report.shrinkage.units} units`}
           tone={report.shrinkage.units > 0 ? 'warn' : 'default'}
         />
-      </div>
+      </dl>
 
       <div className="grid gap-px bg-line lg:grid-cols-2">
         <Panel title={`Needs reordering · ${report.lowStock.length}`}>
@@ -215,9 +215,12 @@ function Cell({
   tone?: 'default' | 'accent' | 'warn';
 }) {
   return (
+    // A term and its figure, grouped (S12, UX-ADM-005): every Cell sits in a <dl>.
     <div className="bg-panel p-3">
-      <Label>{label}</Label>
-      <div className="mt-1">
+      <dt>
+        <Label>{label}</Label>
+      </dt>
+      <dd className="mt-1">
         {value === null ? (
           // The money is withheld; the count beside it is operating data and
           // stays. A manager still has to reorder against four lost units even
@@ -229,7 +232,7 @@ function Cell({
         ) : (
           <Metric value={value} unit={unit} tone={tone} />
         )}
-      </div>
+      </dd>
     </div>
   );
 }

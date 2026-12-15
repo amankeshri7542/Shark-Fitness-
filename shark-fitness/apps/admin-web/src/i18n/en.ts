@@ -81,6 +81,7 @@ const messages = {
   'shell.skip': 'Skip to content',
   // The shared states every screen uses (ui/console.tsx).
   'state.error.retry': 'Try again',
+  'state.scroll.region': 'Scrollable table',
   'state.error.ref': 'Ref {ref}',
   'state.error.offline': 'No connection. Nothing has changed. Check the network and try again.',
   'state.permission.title': 'Not available to your role',
