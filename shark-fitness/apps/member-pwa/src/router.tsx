@@ -47,6 +47,12 @@ const LibraryScreen = lazyRouteComponent(() => import('./screens/Library'));
 const ProfileScreen = lazyRouteComponent(() => import('./screens/Profile'));
 const NotificationsScreen = lazyRouteComponent(() => import('./screens/Notifications'));
 const HelpScreen = lazyRouteComponent(() => import('./screens/Help'));
+// S08 community and data: each its own lazy, online-only chunk (vite.config.ts).
+const BoardScreen = lazyRouteComponent(() => import('./screens/Board'));
+const LeaderboardsScreen = lazyRouteComponent(() => import('./screens/Leaderboards'));
+const WearablesScreen = lazyRouteComponent(() => import('./screens/Wearables'));
+const PrivacyScreen = lazyRouteComponent(() => import('./screens/Privacy'));
+const NotificationPreferencesScreen = lazyRouteComponent(() => import('./screens/NotificationPreferences'));
 
 /** Shown while a route chunk is in flight. Mirrors the boot splash so a slow
  *  network looks like the app loading, not the app breaking. */
@@ -174,6 +180,18 @@ const notificationsRoute = createRoute({
 });
 
 const helpRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/help', component: HelpScreen });
+// S08: the gym board and leaderboards sit under /pack (engagement licence),
+// steps and sleep under /progress (training); the privacy centre and
+// notification settings are core (moduleForMemberRoute).
+const boardRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/pack/board', component: BoardScreen });
+const leaderboardsRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/pack/leaderboards', component: LeaderboardsScreen });
+const wearablesRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/progress/wearables', component: WearablesScreen });
+const privacyRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/privacy', component: PrivacyScreen });
+const notificationPreferencesRoute = createRoute({
+  getParentRoute: () => tabsRoute,
+  path: '/notifications/preferences',
+  component: NotificationPreferencesScreen,
+});
 
 const passRoute = createRoute({ getParentRoute: () => bareRoute, path: '/pass', component: PassScreen });
 const workoutRoute = createRoute({
@@ -214,6 +232,11 @@ const routeTree = rootRoute.addChildren([
     profileRoute,
     notificationsRoute,
     helpRoute,
+    boardRoute,
+    leaderboardsRoute,
+    wearablesRoute,
+    privacyRoute,
+    notificationPreferencesRoute,
   ]),
   bareRoute.addChildren([passRoute, workoutRoute, summaryRoute]),
 ]);

@@ -5,6 +5,8 @@ import type { Viewer } from '@shark/contracts';
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock('../../lib/api', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../lib/api')>()), api, API_ORIGIN: '' }));
+// The link to steps and sleep (S08) needs a router; it has its own test (CommunityLinks.test.tsx).
+vi.mock('../community/Links', () => ({ WearablesLink: () => null }));
 
 import { ApiError } from '../../lib/api';
 import ProgressScreen from '../Progress';

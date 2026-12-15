@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { FeedPostCard, type FeedPost } from './pack/FeedPostCard';
+import { BoardLinks } from './community/Links';
 import { formatDate, formatNumber } from '@shark/domain/format';
 import { useCopy, useMemberTimeZone } from '../lib/store';
 import { useT } from '../lib/i18n';
@@ -207,6 +208,7 @@ export default function PackScreen() {
               decision waiting on the member, and a decision waiting is worth
               more room than a leaderboard they are already on. */}
           <Invitations />
+          <BoardLinks />
 
           {/* Challenge */}
           {challenges.length > 0 ? (

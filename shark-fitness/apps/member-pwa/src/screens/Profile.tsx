@@ -7,6 +7,7 @@ import { ScreenBody, Stack } from '../ui/shell';
 import { MoreMenu } from '../ui/MoreMenu';
 import { PushSettings } from '../ui/PushSettings';
 import { SignOutPanel } from '../ui/SignOut';
+import { PrivacyLinks } from './community/Links';
 import { requestDeletionAndSignOut } from '../lib/session';
 import { useNavigate } from '@tanstack/react-router';
 import {
@@ -318,6 +319,7 @@ export default function ProfileScreen() {
           )}
         </div>
 
+        <PrivacyLinks />
         <SignOutPanel />
 
         {/* — Rights ————————————————————————————————————————————— */}
