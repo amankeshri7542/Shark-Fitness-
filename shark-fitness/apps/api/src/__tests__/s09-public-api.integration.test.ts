@@ -132,19 +132,26 @@ describe('S09 public API: what a key opens', () => {
 
 describe('S09 public API: cursor pagination (K-08)', () => {
   it('walks every member exactly once, two at a time', async () => {
-    const seen: string[] = [];
-    let cursor: string | null = null;
-    for (let pages = 0; pages < 100; pages += 1) {
-      const query: string = cursor ? `?limit=2&cursor=${encodeURIComponent(cursor)}` : '?limit=2';
-      const page = ApiMemberPage.parse(await body(await get(`/members${query}`, fullKey)));
-      expect(page.items.length).toBeLessThanOrEqual(2);
-      seen.push(...page.items.map((member) => member.id));
-      cursor = page.nextCursor;
-      if (!cursor) break;
-    }
-    const all = ApiMemberPage.parse(await body(await get('/members?limit=100', fullKey)));
+    // Other suites add members to the shared test database, so the count is
+    // not fixed: walk both ways to the end and compare.
+    const walk = async (limit: number): Promise<string[]> => {
+      const ids: string[] = [];
+      let cursor: string | null = null;
+      for (let pages = 0; pages < 5_000; pages += 1) {
+        const query: string = cursor ? `?limit=${limit}&cursor=${encodeURIComponent(cursor)}` : `?limit=${limit}`;
+        const page = ApiMemberPage.parse(await body(await get(`/members${query}`, fullKey)));
+        expect(page.items.length).toBeLessThanOrEqual(limit);
+        ids.push(...page.items.map((member) => member.id));
+        cursor = page.nextCursor;
+        if (!cursor) return ids;
+      }
+      throw new Error('The cursor never ended.');
+    };
+    const seen = await walk(2);
+    const all = await walk(100);
+    expect(seen.length).toBeGreaterThan(2);
     expect(new Set(seen).size).toBe(seen.length);
-    expect(seen.sort()).toEqual(all.items.map((member) => member.id).sort());
+    expect(seen).toEqual(all);
   });
 
   it('refuses a cursor it did not make, a limit over 100 and a parameter it does not take', async () => {
