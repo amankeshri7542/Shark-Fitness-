@@ -686,7 +686,10 @@ describe('branch isolation — every :id route refuses a branch-Y id and changes
         if (found.length) breaks.push(`${label} returned ${found.length} branch-Y rows`);
       }
       expect(breaks).toEqual([]);
-    });
+      // Every branch-owned :id route, each followed by a snapshot of every table. The route
+      // list grows each phase (S09 added data and sync ids): about 2 s alone, over 5 s on a
+      // loaded CI runner.
+    }, 20_000);
   }
 });
 
