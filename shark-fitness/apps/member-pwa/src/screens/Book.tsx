@@ -366,7 +366,7 @@ export default function BookScreen() {
                   onClick={() => setCategory(cat.value)}
                   aria-pressed={cat.value === data.category}
                   className={cx(
-                    'min-h-9 border px-3 font-utility text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors',
+                    'min-h-11 border px-3 font-utility text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors',
                     cat.value === data.category
                       ? 'border-sonar text-sonar'
                       : 'border-line text-foam-50 hover:text-foam',

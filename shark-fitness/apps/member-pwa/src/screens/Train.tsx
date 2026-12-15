@@ -26,6 +26,7 @@ import {
   SectionRule,
   Skeleton,
   cx,
+  buttonClass,
 } from '../ui/primitives';
 
 interface PlanDay {
@@ -159,10 +160,8 @@ export default function TrainScreen() {
             action={
               <div className="flex gap-2.5">
                 {canMessage ? (
-                  <Link to="/messages">
-                    <Button variant="cta" size="sm">
-                      {t('train.noPlan.ask')}
-                    </Button>
+                  <Link to="/messages" className={buttonClass({ variant: 'cta', size: 'sm' })}>
+                    {t('train.noPlan.ask')}
                   </Link>
                 ) : null}
                 <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
@@ -261,10 +260,8 @@ export default function TrainScreen() {
                   </>
                 ) : null}
                 {canMessage ? (
-                  <Link to="/messages" className="ml-auto">
-                    <Button variant="ghost" size="sm">
-                      {t('train.why.ask')}
-                    </Button>
+                  <Link to="/messages" className={buttonClass({ variant: 'ghost', size: 'sm', className: 'ml-auto' })}>
+                    {t('train.why.ask')}
                   </Link>
                 ) : null}
               </div>
@@ -362,10 +359,8 @@ export default function TrainScreen() {
                 body={t('train.restDay.body')}
                 action={
                   <div className="flex flex-wrap gap-2">
-                    <Link to="/habits">
-                      <Button variant="outline" size="sm">
-                        {t('train.restDay.habits')}
-                      </Button>
+                    <Link to="/habits" className={buttonClass({ variant: 'outline', size: 'sm' })}>
+                      {t('train.restDay.habits')}
                     </Link>
                     <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
                       {t('train.logWorkout')}

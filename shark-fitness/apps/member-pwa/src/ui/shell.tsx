@@ -104,20 +104,29 @@ export function AppHeader({ branchName }: { branchName: string }) {
   return (
     <header className="sf-safe-top sf-safe-x relative flex-none border-b border-line">
       <div className="sf-column flex items-center gap-2.5 pb-2 pt-2.5">
-      <span className="font-display text-[22px] uppercase leading-none tracking-[0.06em]">{t('shell.brand')}</span>
-      <span
-        aria-hidden="true"
-        className="h-1.5 w-[22px]"
-        style={{
-          background: 'repeating-linear-gradient(90deg, var(--sf-sonar) 0 2px, transparent 2px 6px)',
-        }}
-      />
-      <span className="flex-1 truncate font-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-foam-45">
-        {branchName}
-      </span>
-      <span className="flex items-center gap-1.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50">
+      {/* The branch sits under the wordmark and may wrap, so a long name is
+          never cut at 360 px or under a text-spacing override (S12,
+          UX-MEM-011 and UX-MEM-017): it is the branch the member checks in to. */}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-center gap-2.5">
+          <span className="font-display text-[22px] uppercase leading-none tracking-[0.06em]">{t('shell.brand')}</span>
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-[22px] flex-none"
+            style={{
+              background: 'repeating-linear-gradient(90deg, var(--sf-sonar) 0 2px, transparent 2px 6px)',
+            }}
+          />
+        </div>
+        <span className="break-words font-utility text-[11px] font-semibold uppercase leading-tight tracking-[0.08em] text-foam-45">
+          {branchName}
+        </span>
+      </div>
+      {/* Under 390 px a calm state (live, syncing) is the dot alone, its words
+          kept for a screen reader; offline and queued keep their words. */}
+      <span className="flex flex-none items-center gap-1.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50">
         <LiveDot tone={status.tone} />
-        {status.label}
+        <span className={status.tone === 'warn' ? undefined : 'max-[389px]:sr-only'}>{status.label}</span>
       </span>
       <NotificationBell />
       <Link

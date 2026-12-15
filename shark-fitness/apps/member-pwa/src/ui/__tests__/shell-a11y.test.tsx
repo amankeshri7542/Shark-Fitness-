@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ScreenBody, SkipLink } from '../shell';
-import { Bar, ErrorState } from '../primitives';
+import { Bar, Button, ErrorState, buttonClass } from '../primitives';
 import { ApiError } from '../../lib/api';
 
 /** S12 member findings UX-MEM-002, -004, -007, -013, -015. */
@@ -84,5 +84,21 @@ describe('a refused request reads as a refusal (S12, UX-MEM-012)', () => {
   it('a module the gym has not bought is left to the licence gate', () => {
     render(<ErrorState title="Could not load billing" body="Try again." error={refused('MODULE_NOT_LICENSED')} />);
     expect(screen.getByText('Could not load billing')).toBeInTheDocument();
+  });
+});
+
+describe('touch targets (S12, UX-MEM-010)', () => {
+  it('a small button is still at least 44 by 44 px', () => {
+    render(<Button size="sm">+1</Button>);
+    const button = screen.getByRole('button', { name: '+1' });
+    expect(button.className).toContain('min-h-11');
+    expect(button.className).toContain('min-w-11');
+  });
+
+  it('a link styled as a button carries the same size and is one tab stop', () => {
+    render(<a href="/messages" className={buttonClass({ variant: 'ghost', size: 'sm' })}>Ask coach</a>);
+    const link = screen.getByRole('link', { name: 'Ask coach' });
+    expect(link.className).toContain('min-h-11');
+    expect(link.querySelector('button')).toBeNull();
   });
 });

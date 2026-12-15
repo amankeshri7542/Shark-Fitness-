@@ -360,7 +360,7 @@ export default function ConversationScreen() {
                 ref={fileRef}
                 type="file"
                 accept={data.attachments.accept.join(',')}
-                className="sr-only"
+                className="peer sr-only"
                 id="attach-file"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -371,7 +371,7 @@ export default function ConversationScreen() {
                 htmlFor="attach-file"
                 aria-label={t('messages.thread.attach')}
                 className={cx(
-                  'grid min-h-11 min-w-11 cursor-pointer place-items-center border border-line-strong text-[18px] text-foam-65 hover:border-sonar hover:text-sonar',
+                  'grid min-h-11 min-w-11 cursor-pointer place-items-center peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sonar border border-line-strong text-[18px] text-foam-65 hover:border-sonar hover:text-sonar',
                   (uploading || pendingFiles.length >= 5) && 'pointer-events-none opacity-40',
                 )}
               >
@@ -424,7 +424,7 @@ function AttachmentView({ attachment }: { attachment: Attachment }) {
   return (
     <a
       href={mediaUrl(attachment.url)}
-      className="mt-1.5 inline-flex min-h-9 items-center gap-1.5 border border-line-strong px-2 text-[12px] text-foam hover:border-sonar hover:text-sonar"
+      className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 border border-line-strong px-2 text-[12px] text-foam hover:border-sonar hover:text-sonar"
     >
       <span aria-hidden="true">↓</span> {attachment.name}
     </a>

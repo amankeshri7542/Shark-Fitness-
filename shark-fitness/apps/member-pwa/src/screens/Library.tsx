@@ -158,8 +158,8 @@ export default function LibraryScreen() {
               aria-pressed={category === c.value}
               className={
                 category === c.value
-                  ? 'min-h-9 border border-sonar bg-wash-sonar px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-sonar'
-                  : 'min-h-9 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
+                  ? 'min-h-11 border border-sonar bg-wash-sonar px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-sonar'
+                  : 'min-h-11 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
               }
             >
               {c.label} <span className="text-foam-35">{c.count}</span>
@@ -171,8 +171,8 @@ export default function LibraryScreen() {
             aria-pressed={favouritesOnly}
             className={
               favouritesOnly
-                ? 'min-h-9 border border-sonar bg-wash-sonar px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-sonar'
-                : 'min-h-9 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
+                ? 'min-h-11 border border-sonar bg-wash-sonar px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-sonar'
+                : 'min-h-11 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
             }
           >
             {t('library.saved')}

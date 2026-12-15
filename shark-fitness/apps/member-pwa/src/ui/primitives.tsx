@@ -255,12 +255,17 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   full?: boolean;
 };
 
-export function Button({ children, variant = 'outline', size = 'md', full, className, ...rest }: ButtonProps) {
+/**
+ * The classes of a Button, for a link that looks like one (S12): a button
+ * inside a link is two tab stops and invalid nesting, so a link to another
+ * screen carries the button's look itself.
+ */
+export function buttonClass({ variant = 'outline', size = 'md', full, className }: Pick<ButtonProps, 'variant' | 'size' | 'full' | 'className'> = {}): string {
   const base =
     'inline-flex items-center justify-center gap-2 cursor-pointer select-none transition-[filter,border-color,color,background] duration-150 disabled:opacity-40 disabled:cursor-not-allowed';
 
   const sizes = {
-    sm: 'min-h-9 px-3 text-[11px]',
+    sm: 'min-h-11 min-w-11 px-3 text-[11px]',
     md: 'min-h-11 px-4 text-[12px]',
     lg: 'min-h-14 px-5 text-[16px]',
   }[size];
@@ -278,10 +283,14 @@ export function Button({ children, variant = 'outline', size = 'md', full, class
 
   const ctaSize = variant === 'cta' ? { sm: 'text-[13px]', md: 'text-[15px]', lg: 'text-[18px]' }[size] : '';
 
+  return cx(base, sizes, variants, ctaSize, full && 'w-full', className);
+}
+
+export function Button({ children, variant = 'outline', size = 'md', full, className, ...rest }: ButtonProps) {
   return (
     <button
       type="button"
-      className={cx(base, sizes, variants, ctaSize, full && 'w-full', className)}
+      className={buttonClass({ variant, size, full, className })}
       {...rest}
     >
       {children}

@@ -135,7 +135,7 @@ describe('Train', () => {
     expect(screen.getByText(/Rule set r2026\.11\. Confidence medium\. Reviewed by Rehan Khan\./)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Use it' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Keep the old load' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ask coach' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ask coach' })).toBeInTheDocument();
   });
 
   it('a pending plan change can be accepted, with its receipt shown', async () => {
@@ -171,7 +171,7 @@ describe('Train', () => {
     api.mockResolvedValue(payload({ today: { ...payload().today, label: 'Rest', isRest: true, items: [] } }));
     renderTrain();
     expect(await screen.findByRole('heading', { name: 'Rest day' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: "Log today's habits" }).closest('a')).toHaveAttribute('href', '/habits');
+    expect(screen.getByRole('link', { name: "Log today's habits" })).toHaveAttribute('href', '/habits');
     fireEvent.click(screen.getByRole('button', { name: 'Log a workout' }));
     expect(navigate).toHaveBeenCalledWith({ to: '/workout', search: { mode: 'freestyle' } });
   });
@@ -180,7 +180,7 @@ describe('Train', () => {
     api.mockResolvedValue({ ...payload(), assignment: null, program: null, today: null, explanation: null });
     renderTrain();
     expect(await screen.findByRole('heading', { name: 'No plan assigned yet' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ask for a plan' }).closest('a')).toHaveAttribute('href', '/messages');
+    expect(screen.getByRole('link', { name: 'Ask for a plan' })).toHaveAttribute('href', '/messages');
     fireEvent.click(screen.getByRole('button', { name: 'Log a workout' }));
     expect(navigate).toHaveBeenCalledWith({ to: '/workout', search: { mode: 'freestyle' } });
   });

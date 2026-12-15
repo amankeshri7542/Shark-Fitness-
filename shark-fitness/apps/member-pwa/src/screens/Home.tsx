@@ -27,6 +27,7 @@ import {
   SectionRule,
   Skeleton,
   ErrorState,
+  buttonClass,
 } from '../ui/primitives';
 
 const useHomeT = screenCatalogue(homeEn, { hi: homeHi });
@@ -196,10 +197,8 @@ export default function HomeScreen() {
           <p className="font-display text-[22px] leading-none">{formatMoney(data.outstanding.totalMinor)}</p>
         ) : null}
         {licensed(data.membershipIssue.action.to) ? (
-          <Link to={data.membershipIssue.action.to}>
-            <Button variant="cta" size="sm">
-              {data.membershipIssue.action.label}
-            </Button>
+          <Link to={data.membershipIssue.action.to} className={buttonClass({ variant: 'cta', size: 'sm' })}>
+            {data.membershipIssue.action.label}
           </Link>
         ) : null}
       </Panel>
