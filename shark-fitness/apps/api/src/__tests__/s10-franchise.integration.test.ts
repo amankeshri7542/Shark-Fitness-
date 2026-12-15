@@ -445,6 +445,17 @@ describe('royalty rules', () => {
     expect((await call(reefOwner, 'POST', `${API}/royalty-rules/${r1.id}/end`, { effectiveTo: '2099-01-01' })).status).toBe(404);
     expect((await call(reefOwner, 'POST', `${API}/branches/${FR}/royalty-rules`, ruleBody())).status).toBe(404);
   });
+
+  it('ends an open-ended rule on the day given, once, audited', async () => {
+    // A far end date, so the statements below (November and December 2026) are unchanged.
+    const ended = await call(owner, 'POST', `${API}/royalty-rules/${r2.id}/end`, { effectiveTo: '2098-12-31' });
+    expect(ended.status).toBe(200);
+    expect(await json<RoyaltyRuleView>(ended)).toMatchObject({ id: r2.id, effectiveFrom: '2026-12-16', effectiveTo: '2098-12-31', minimumMinor: 3_100_000 });
+    const again = await call(owner, 'POST', `${API}/royalty-rules/${r2.id}/end`, { effectiveTo: '2098-06-30' });
+    expect(again.status).toBe(409);
+    expect((await json<{ error: { details: { reason: string } } }>(again)).error.details.reason).toBe('ROYALTY_RULE_ENDED');
+    expect(auditActions(SHARK, r2.id).filter((action) => action === 'royalty_rule.end')).toHaveLength(1);
+  });
 });
 
 describe('the royalty statement', () => {
