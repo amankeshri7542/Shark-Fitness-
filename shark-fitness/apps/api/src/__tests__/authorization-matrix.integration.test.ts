@@ -126,6 +126,8 @@ function bodyFor(key: string, caller: { branchId: string }): Record<string, unkn
       return { subjectUserId: memberUserId, kind: 'export', reason: null };
     case 'POST /v1/admin/privacy/requests/:id/review':
       return { decision: 'refuse', note: 'matrix check' };
+    case 'POST /v1/admin/privacy/requests/:id/correction':
+      return { decision: 'refused', note: 'matrix check' };
     case 'POST /v1/admin/billing/credit-packs/:packId/refund':
       return { reason: 'matrix check' };
     // The service re-reads `reason` (S02: reached once a commission line exists in the run).
