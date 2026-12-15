@@ -56,6 +56,7 @@ export type SettingsTab = (typeof TABS)[number]['key'];
 
 export default function SettingsScreen() {
   const canManage = usePermission('settings.manage');
+  const canManageKeys = usePermission('integrations.manage');
   const t = useT();
   const labelOf = (item: (typeof TABS)[number]): string =>
     item.label ??
@@ -112,7 +113,7 @@ export default function SettingsScreen() {
       {tab === 'regions' ? <Regions canManage={canManage} /> : null}
       {tab === 'privacy' ? <Privacy canManage={canManage} /> : null}
       {tab === 'security' ? <Security canManage={canManage} /> : null}
-      {tab === 'integrations' ? <Integrations canManage={canManage} /> : null}
+      {tab === 'integrations' ? <Integrations canManage={canManage} canManageKeys={canManageKeys} /> : null}
       {tab === 'billing' ? (
         <>
           <BillingSettings canManage={canManage} />

@@ -108,6 +108,8 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/Pt.tsx',
   'apps/admin-web/src/screens/pt/BookForMember.tsx',
   'apps/admin-web/src/screens/pt/Availability.tsx',
+  // S09: Settings → Integrations (API keys and webhooks).
+  'apps/admin-web/src/screens/settings/Integrations.tsx',
   // S08 member app v2 (EN/HI): every member screen.
   'apps/member-pwa/src/screens/Home.tsx',
   'apps/member-pwa/src/screens/Profile.tsx',

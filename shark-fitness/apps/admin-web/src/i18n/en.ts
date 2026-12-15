@@ -7,6 +7,7 @@ import { classesMessages } from './en-classes';
 import { trainerMessages } from './en-trainer';
 import { ptDeskMessages } from './en-pt';
 import { communityBoardMessages } from './en-community';
+import { integrationsMessages } from './en-integrations';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -58,6 +59,8 @@ const messages = {
   ...ptDeskMessages,
   // S08: gym announcements and polls, members' correction requests (en-community.ts).
   ...communityBoardMessages,
+  // S09: Settings → Integrations, its webhooks and the public API's keys (en-integrations.ts).
+  ...integrationsMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',
