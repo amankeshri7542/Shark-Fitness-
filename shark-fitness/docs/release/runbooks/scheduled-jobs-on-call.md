@@ -80,7 +80,7 @@ scraper; until one exists, check Platform → Health by hand.
 | One gym fails, others pass | Read the error report for that gym. The other gyms are fine; the job retries on its next tick |
 | Every run of a job fails | Check the error category. If it started with a deploy, roll back ([deploy-and-rollback.md](deploy-and-rollback.md)) |
 | A job is `stale` | The process may be stuck. Check `/ready` and the container logs; restart the app container |
-| Every job is `stale` or `never` | Check `SHARK_DISABLE_JOBS` in `/opt/shark/shark.env` |
+| Every job is `stale` or `never` | Check `SHARK_DISABLE_JOBS` in `/srv/shark-fitness/shark.env` |
 | Messages not going out | See [provider-outage.md](provider-outage.md). Notifications retry twice (after 1 and 5 minutes) and then stop |
 | A webhook endpoint turned off (A10) | Tell the gym; they fix the receiver and turn it on again ([provider-outage.md](provider-outage.md)) |
 
