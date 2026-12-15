@@ -162,8 +162,9 @@ export interface WearableImportResult {
 
 /* ——— Privacy centre ———————————————————————————————————————— */
 
-export const CORRECTION_FIELDS = ['name', 'email', 'phone', 'dob', 'gender', 'address', 'emergency_contact', 'other'] as const;
-export type CorrectionField = (typeof CORRECTION_FIELDS)[number];
+// Zod-free in client/privacy-fields.ts, so the member app's privacy screen does not pull in Zod (S12).
+import { CORRECTION_FIELDS } from '../client/privacy-fields.js';
+export { CORRECTION_FIELDS, type CorrectionField } from '../client/privacy-fields.js';
 
 export const CorrectionInput = z
   .object({

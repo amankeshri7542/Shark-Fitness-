@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { QueryClient } from '@tanstack/react-query';
-import { channels, type EventTopic, type Viewer } from '@shark/contracts';
+import type { EventTopic, Viewer } from '@shark/contracts';
+import { channels } from '@shark/contracts/browser';
 import { API_ORIGIN, api } from './api';
 import { useSession } from './store';
 import { startOutbox, stopOutbox } from './outbox';
