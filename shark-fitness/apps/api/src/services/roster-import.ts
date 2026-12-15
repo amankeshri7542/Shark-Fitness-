@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { CsvError, parseCsv, type CsvErrorCode, type CsvLimits } from '@shark/domain';
 import { CommitRoster, ContactPhone, MemberProfileFields, RosterFields, RosterInput, type RosterPreview, type RosterRowResult } from '@shark/contracts';
 import { db, schema } from '../db/client.js';
 import type { RequestContext } from '../lib/context.js';
@@ -15,26 +16,31 @@ import { contactConflict, enrollmentBranch, enrollMember } from './member-enroll
 import { profileChanged } from './member-operations.js';
 import { assertWithinLimit } from './licences.js';
 
-/** Bounded RFC4180-style CSV: quoted commas/newlines/escaped quotes, CRLF and BOM. */
+const ROSTER_LIMITS: CsvLimits = { maxBytes: 256_000, maxRows: 201, maxColumns: 30, maxFieldLength: 2_000 };
+const ROSTER_REFUSALS: Record<CsvErrorCode, string> = {
+  too_large: 'CSV is limited to 256 KB.',
+  too_many_rows: 'Import at most 200 people at a time.',
+  too_many_columns: 'Use at most 30 CSV columns.',
+  field_too_long: 'A CSV field exceeds 2,000 characters.',
+  bad_quoting: 'Malformed CSV quoting. Use the template or save the file as CSV again.',
+  unterminated_quote: 'CSV contains an unfinished quoted field.',
+  binary: 'This file is not a text CSV. Save it as CSV (UTF-8) and try again.',
+  empty: 'Include a header and at least one person.',
+};
+
+/**
+ * The roster's CSV: the shared reader (`@shark/domain` csv, S09) with the
+ * roster's own limits and wording. Quoted commas/newlines/escaped quotes,
+ * CRLF and BOM.
+ */
 export function parseRosterCsv(csv: string): string[][] {
-  if (Buffer.byteLength(csv, 'utf8') > 256_000) throw invalid('CSV is limited to 256 KB.');
-  const rows: string[][] = []; let row: string[] = []; let cell = ''; let quoted = false; let closed = false;
-  const finishCell = () => { row.push(cell); cell = ''; closed = false; if (row.length > 30) throw invalid('Use at most 30 CSV columns.'); };
-  const finishRow = () => { finishCell(); rows.push(row); row = []; if (rows.length > 201) throw invalid('Import at most 200 people at a time.'); };
-  const source = csv.replace(/^\uFEFF/, '');
-  for (let i = 0; i < source.length; i += 1) {
-    const char = source[i]!;
-    if (quoted) {
-      if (char === '"') { if (source[i + 1] === '"') { cell += '"'; i += 1; } else { quoted = false; closed = true; } }
-      else cell += char;
-    } else if (char === ',') finishCell();
-    else if (char === '\r' || char === '\n') { if (char === '\r' && source[i + 1] === '\n') i += 1; finishRow(); }
-    else if (char === '"' && !cell && !closed) quoted = true;
-    else { if (closed || char === '"') throw invalid('Malformed CSV quoting. Use the template or save the file as CSV again.'); cell += char; }
-    if (cell.length > 2_000) throw invalid('A CSV field exceeds 2,000 characters.');
+  let rows: string[][];
+  try {
+    rows = parseCsv(csv, ROSTER_LIMITS);
+  } catch (error) {
+    if (error instanceof CsvError) throw invalid(ROSTER_REFUSALS[error.code]);
+    throw error;
   }
-  if (quoted) throw invalid('CSV contains an unfinished quoted field.');
-  if (cell || row.length || closed) finishRow();
   if (rows.length < 2) throw invalid('Include a header and at least one person.');
   return rows;
 }

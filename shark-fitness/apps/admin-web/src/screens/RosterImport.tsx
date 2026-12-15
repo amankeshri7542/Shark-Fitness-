@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { csvField } from '@shark/domain';
 import { formatTime } from '@shark/domain/format';
 import { RosterFields, type RosterField, type RosterPreview, type RosterRowResult } from '@shark/contracts';
 import { api } from '../lib/api';
@@ -7,12 +8,9 @@ import { useApiErrorText } from '../lib/api-errors';
 import { useAdmin, useBranchTimeZone, usePermission } from '../lib/store';
 import { Button, Panel, SelectField, Field } from '../ui/console';
 
-/** Quote every CSV cell and neutralize spreadsheet formulas, including whitespace prefixes. */
+/** Quote every CSV cell and neutralize spreadsheet formulas: the one CSV writer (S09, `@shark/domain` csv). */
 export function csvReportCell(value: string | number): string {
-  const text = String(value);
-  const first = [...text].find((char) => char.charCodeAt(0) >= 32 && !/\s/.test(char));
-  const safe = (first && '=+@-'.includes(first)) || /^[\t\r\n]/.test(text) ? `'${text}` : text;
-  return `"${safe.replaceAll('"', '""')}"`;
+  return csvField(String(value), { quote: 'always' });
 }
 function download(text: string, name: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
