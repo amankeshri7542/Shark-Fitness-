@@ -20,16 +20,40 @@ import { useActiveBranch, useSession } from './lib/store';
 import SignInScreen from './screens/SignIn';
 import { RecoveryScreen } from './ui/ErrorBoundary';
 import { LicenceGate } from './ui/NotLicensed';
-import { APP_BASE } from './lib/paths';
+import { APP_BASE, openingScreen } from './lib/paths';
 import { useT } from './lib/i18n';
 
-const HomeScreen = lazyRouteComponent(() => import('./screens/Home'));
-const PassScreen = lazyRouteComponent(() => import('./screens/Pass'));
+const loadHome = () => import('./screens/Home');
+const loadPass = () => import('./screens/Pass');
+const loadWorkout = () => import('./screens/Workout');
+const loadBook = () => import('./screens/Book');
+
+/**
+ * The screens a member most often opens straight from a link or the home
+ * screen icon. Their chunk is otherwise requested only once the router has
+ * matched the URL, after the main chunk has run: starting it at boot puts the
+ * two downloads side by side (S08; Lighthouse had Book and Workout at 83).
+ */
+const OPENING_SCREENS: Array<[RegExp, () => Promise<unknown>]> = [
+  [/^\/$/, loadHome],
+  [/^\/pass\/?$/, loadPass],
+  [/^\/book\/?$/, loadBook],
+  [/^\/workout\/?$/, loadWorkout],
+];
+
+/** Starts the chunk of the screen this URL opens, if it is one of the above. Never throws. */
+export function preloadOpeningScreen(pathname: string): void {
+  const load = openingScreen(pathname, OPENING_SCREENS);
+  if (load) void load().catch(() => undefined);
+}
+
+const HomeScreen = lazyRouteComponent(loadHome);
+const PassScreen = lazyRouteComponent(loadPass);
 const TrainScreen = lazyRouteComponent(() => import('./screens/Train'));
-const WorkoutScreen = lazyRouteComponent(() => import('./screens/Workout'));
+const WorkoutScreen = lazyRouteComponent(loadWorkout);
 const SummaryScreen = lazyRouteComponent(() => import('./screens/Summary'));
 const ExerciseScreen = lazyRouteComponent(() => import('./screens/Exercise'));
-const BookScreen = lazyRouteComponent(() => import('./screens/Book'));
+const BookScreen = lazyRouteComponent(loadBook);
 const PtScreen = lazyRouteComponent(() => import('./screens/Pt'));
 const ProgressScreen = lazyRouteComponent(() => import('./screens/Progress'));
 const HabitsScreen = lazyRouteComponent(() => import('./screens/Habits'));

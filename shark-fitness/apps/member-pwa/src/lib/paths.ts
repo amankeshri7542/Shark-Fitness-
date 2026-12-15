@@ -17,3 +17,9 @@ export function absoluteAppPath(path: string): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
   return clean === '/' ? `${APP_BASE}/` : `${APP_BASE}${clean}`;
 }
+
+/** The entry of `table` whose pattern matches this URL's in-app path, or null (router.tsx preloadOpeningScreen). */
+export function openingScreen<T>(pathname: string, table: ReadonlyArray<readonly [RegExp, T]>): T | null {
+  const path = appPath(pathname);
+  return table.find(([pattern]) => pattern.test(path))?.[1] ?? null;
+}
