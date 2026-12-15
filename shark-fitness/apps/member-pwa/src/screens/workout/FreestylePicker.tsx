@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { MuscleGroup } from '@shark/contracts';
 import { MUSCLE_LABEL } from '@shark/domain';
 import { api } from '../../lib/api';
+import { useT } from '../../lib/i18n';
+import { useWorkoutT } from './copy';
 import { Button, Chip, Display, EmptyState, ErrorState, Label, Skeleton, cx } from '../../ui/primitives';
 
 /**
@@ -38,6 +40,8 @@ function cachedLibrary(): LibraryExercise[] | null {
 }
 
 export function FreestylePicker({ onStart, onCancel }: { onStart: (picked: LibraryExercise[]) => void; onCancel: () => void }) {
+  const t = useWorkoutT();
+  const common = useT();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const library = useQuery({
@@ -82,45 +86,45 @@ export function FreestylePicker({ onStart, onCancel }: { onStart: (picked: Libra
   return (
     <div className="flex flex-col gap-3.5 p-4">
       <div>
-        <Label>Log a workout</Label>
+        <Label>{t('freestyle.eyebrow')}</Label>
         <Display size="md" as="h1" className="mt-1">
-          Build your session
+          {t('freestyle.title')}
         </Display>
         <p className="mt-1.5 text-[13px] leading-relaxed text-foam-65">
-          Pick the exercises, in the order you will do them. Each starts with three sets you can change, add to or skip. Sets save on
-          this phone as you go and sync when there is signal.
+          {t('freestyle.body')}
         </p>
       </div>
 
       {library.isLoading && !items ? (
-        <div className="flex flex-col gap-2" aria-label="Loading the exercise library">
+        <div className="flex flex-col gap-2" aria-label={t('freestyle.loading')}>
           {Array.from({ length: 5 }, (_, i) => (
             <Skeleton key={i} className="h-14 w-full" />
           ))}
         </div>
       ) : !items ? (
         <ErrorState
-          title="The exercise library needs a connection the first time"
-          body="Once it has loaded on this phone it works offline. Anything you have already logged is safe."
+          title={t('freestyle.error.title')}
+          body={t('freestyle.error.body')}
+          retryLabel={common('common.retry')}
           onRetry={() => void library.refetch()}
         />
       ) : (
         <>
-          {library.isError ? <p className="text-[12px] text-foam-65">Offline: showing the library saved on this phone.</p> : null}
+          {library.isError ? <p className="text-[12px] text-foam-65">{t('freestyle.offline')}</p> : null}
           <label className="flex flex-col gap-1.5 text-[12px] text-foam-65">
-            Search
+            {t('freestyle.search')}
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Squat, row, chest…"
+              placeholder={t('freestyle.placeholder')}
               className="min-h-11 border border-line bg-transparent px-3 text-[14px] text-foam"
             />
           </label>
           {visible.length === 0 ? (
-            <EmptyState title="Nothing matches" body="Try another name, or a muscle such as glutes or lats." />
+            <EmptyState title={t('freestyle.empty.title')} body={t('freestyle.empty.body')} />
           ) : (
-            <ul className="flex flex-col border border-line" aria-label="Exercise library">
+            <ul className="flex flex-col border border-line" aria-label={t('freestyle.list')}>
               {visible.map((exercise) => {
                 const position = picked.indexOf(exercise.id);
                 const selected = position >= 0;
@@ -129,7 +133,7 @@ export function FreestylePicker({ onStart, onCancel }: { onStart: (picked: Libra
                     <button
                       type="button"
                       aria-pressed={selected}
-                      aria-label={selected ? `${exercise.name}, number ${position + 1}` : exercise.name}
+                      aria-label={selected ? t('freestyle.picked', { name: exercise.name, position: position + 1 }) : exercise.name}
                       aria-describedby={`ex-detail-${exercise.id}`}
                       onClick={() => toggle(exercise.id)}
                       disabled={!selected && picked.length >= MAX_FREESTYLE_EXERCISES}
@@ -145,7 +149,7 @@ export function FreestylePicker({ onStart, onCancel }: { onStart: (picked: Libra
                         <span className="block truncate text-[14px]">{exercise.name}</span>
                         <span id={`ex-detail-${exercise.id}`} className="block truncate text-[11px] text-foam-50">
                           {exercise.primaryMuscles.map((m) => MUSCLE_LABEL[m] ?? m).join(', ')} · {exercise.equipment}
-                          {exercise.lastPerformance ? ` · last ${exercise.lastPerformance.label}` : ''}
+                          {exercise.lastPerformance ? ` ${t('freestyle.last', { label: exercise.lastPerformance.label })}` : ''}
                         </span>
                       </span>
                     </button>
@@ -159,15 +163,15 @@ export function FreestylePicker({ onStart, onCancel }: { onStart: (picked: Libra
 
       <div className="sticky bottom-0 flex gap-2.5 bg-overlay/90 py-2">
         <Button variant="cta" size="lg" className="flex-1" disabled={picked.length === 0} onClick={start}>
-          {picked.length === 0 ? 'Pick at least one' : `Start · ${picked.length} ${picked.length === 1 ? 'exercise' : 'exercises'}`}
+          {picked.length === 0 ? t('freestyle.pickOne') : t('freestyle.start', { count: picked.length })}
         </Button>
         <Button variant="outline" size="lg" onClick={onCancel}>
-          Cancel
+          {t('freestyle.cancel')}
         </Button>
       </div>
       {picked.length >= MAX_FREESTYLE_EXERCISES ? (
         <Chip tone="warn" glyph={false}>
-          {MAX_FREESTYLE_EXERCISES} is the most in one session
+          {t('freestyle.max', { count: MAX_FREESTYLE_EXERCISES })}
         </Chip>
       ) : null}
     </div>

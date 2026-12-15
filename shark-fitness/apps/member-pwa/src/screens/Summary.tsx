@@ -7,6 +7,8 @@ import { useCopy, useMemberTimeZone } from '../lib/store';
 import { haptic, useUnits, type Units } from '../lib/preferences';
 import { readDoneSnapshot, type DoneSnapshot } from './Workout';
 import { ScreenBody, Stack } from '../ui/shell';
+import { useT } from '../lib/i18n';
+import { useWorkoutT, type WorkoutT } from './workout/copy';
 import {
   Bar,
   Chip,
@@ -69,15 +71,17 @@ function isLoadRecord(kind: string): boolean {
   return kind === 'weight' || kind === 'estimated_1rm';
 }
 
-function minutes(sec: number): string {
+function minutes(t: WorkoutT, sec: number): string {
   const m = Math.floor(sec / 60);
-  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  return m >= 60 ? t('summary.hours', { hours: Math.floor(m / 60), minutes: m % 60 }) : t('summary.minutes', { minutes: m });
 }
 
 export default function SummaryScreen() {
   const timeZone = useMemberTimeZone();
   const { workoutId } = useParams({ from: '/bare/workout/summary/$workoutId' });
   const copy = useCopy('workout');
+  const t = useWorkoutT();
+  const common = useT();
   const units = useUnits();
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -119,12 +123,12 @@ export default function SummaryScreen() {
   // numbers and say plainly that they are still on their way.
   if ((error || !data) && snapshot) {
     return (
-      <Frame share={shareText(snapshot.title, snapshot.volumeKg, snapshot.durationSec, units)}>
+      <Frame share={shareText(t, snapshot.title, snapshot.volumeKg, snapshot.durationSec, units)}>
         <Stack>
           <Panel tone="warn" className="flex flex-col gap-1.5 p-4">
-            <Label>Not synced yet</Label>
+            <Label>{t('summary.notSynced')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">
-              These are the numbers from this device. The session is queued and uploads on its own — nothing is lost.
+              {t('summary.notSyncedBody')}
             </p>
           </Panel>
 
@@ -137,19 +141,19 @@ export default function SummaryScreen() {
 
           <Seam>
             <SeamCell>
-              <Label>Time</Label>
+              <Label>{t('summary.time')}</Label>
               <div className="mt-1">
-                <Metric value={minutes(snapshot.durationSec)} size="md" />
+                <Metric value={minutes(t, snapshot.durationSec)} size="md" />
               </div>
             </SeamCell>
             <SeamCell>
-              <Label>Volume</Label>
+              <Label>{t('summary.volume')}</Label>
               <div className="mt-1">
                 <Metric value={units.value(snapshot.volumeKg, 0)} unit={units.unit} size="md" tone="accent" />
               </div>
             </SeamCell>
             <SeamCell>
-              <Label>Sets</Label>
+              <Label>{t('summary.sets')}</Label>
               <div className="mt-1">
                 <Metric value={snapshot.completedSets} size="md" />
               </div>
@@ -158,7 +162,7 @@ export default function SummaryScreen() {
 
           {snapshot.muscleVolume.length > 0 ? (
             <>
-              <SectionRule>Where it landed</SectionRule>
+              <SectionRule>{t('summary.landed')}</SectionRule>
               <Panel className="flex flex-col gap-2 p-4">
                 {snapshot.muscleVolume.map((m) => (
                   <div key={m.muscle} className="flex items-center gap-2">
@@ -182,8 +186,9 @@ export default function SummaryScreen() {
       <Frame share={null}>
         <Stack>
           <ErrorState
-            title="Could not load this session"
-            body="If you just finished it, it may still be uploading. Open it again in a moment."
+            title={t('summary.error.title')}
+            body={t('summary.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
             requestId={error instanceof ApiError ? error.requestId : undefined}
           />
@@ -197,10 +202,10 @@ export default function SummaryScreen() {
     typeof s.volumeWarning === 'string' ? { level: 'warn', message: s.volumeWarning } : s.volumeWarning;
 
   return (
-    <Frame share={shareText(s.title, s.volumeKg, s.durationSec, units)}>
+    <Frame share={shareText(t, s.title, s.volumeKg, s.durationSec, units)}>
       <Stack>
         <div>
-          <Label>{s.finishedAt ? formatDate(s.finishedAt, timeZone) : 'In progress'}</Label>
+          <Label>{s.finishedAt ? formatDate(s.finishedAt, timeZone) : t('summary.inProgress')}</Label>
           <Display size="md" as="h1" className="mt-1">
             {s.title}
           </Display>
@@ -208,26 +213,26 @@ export default function SummaryScreen() {
 
         <Seam>
           <SeamCell>
-            <Label>Time</Label>
+            <Label>{t('summary.time')}</Label>
             <div className="mt-1">
-              <Metric value={minutes(s.durationSec)} size="md" />
+              <Metric value={minutes(t, s.durationSec)} size="md" />
             </div>
           </SeamCell>
           <SeamCell>
-            <Label>Volume</Label>
+            <Label>{t('summary.volume')}</Label>
             <div className="mt-1">
               <Metric value={units.value(s.volumeKg, 0)} unit={units.unit} size="md" tone="accent" />
             </div>
           </SeamCell>
           <SeamCell>
-            <Label>Sets</Label>
+            <Label>{t('summary.sets')}</Label>
             <div className="mt-1">
               <Metric value={s.completedSets} size="md" />
             </div>
           </SeamCell>
         </Seam>
 
-        {s.xpAwarded > 0 ? <Chip tone="accent">+{s.xpAwarded} XP</Chip> : null}
+        {s.xpAwarded > 0 ? <Chip tone="accent">{t('summary.xp', { xp: s.xpAwarded })}</Chip> : null}
 
         {/* — Records ————————————————————————————————————————— */}
 
@@ -258,21 +263,21 @@ export default function SummaryScreen() {
         {/* Safety signal — plain register, always. */}
         {volumeWarning ? (
           <Panel tone={volumeWarning.level === 'high' ? 'bad' : 'warn'} className="flex flex-col gap-1.5 p-4">
-            <Label>Load check</Label>
+            <Label>{t('summary.loadCheck')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">{volumeWarning.message}</p>
           </Panel>
         ) : null}
 
         {/* — Breakdown ——————————————————————————————————————— */}
 
-        <SectionRule>Lift by lift</SectionRule>
+        <SectionRule>{t('summary.byLift')}</SectionRule>
         <Panel className="flex flex-col">
           {s.byExercise.map((row) => (
             <div key={row.exerciseId} className="flex items-center gap-3 border-b border-line px-3.5 py-2.5 last:border-b-0">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px]">{row.exerciseName}</p>
                 <p className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">
-                  {row.sets} sets · top {units.format(row.topSetKg)} × {row.topSetReps}
+                  {t('summary.liftLine', { sets: row.sets, top: units.format(row.topSetKg), reps: row.topSetReps })}
                 </p>
               </div>
               <div className="text-right">
@@ -285,7 +290,7 @@ export default function SummaryScreen() {
 
         {s.muscleVolume.length > 0 ? (
           <>
-            <SectionRule>Where it landed</SectionRule>
+            <SectionRule>{t('summary.landed')}</SectionRule>
             <Panel className="flex flex-col gap-2 p-4">
               {s.muscleVolume.map((m) => (
                 <div key={m.muscle} className="flex items-center gap-2">
@@ -302,14 +307,14 @@ export default function SummaryScreen() {
 
         {s.coachNote ? (
           <Panel tone="accent" className="flex flex-col gap-1.5 p-4">
-            <Label>From your coach</Label>
+            <Label>{t('summary.fromCoach')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">{s.coachNote}</p>
           </Panel>
         ) : null}
 
         {s.notes ? (
           <Panel className="flex flex-col gap-1.5 p-4">
-            <Label>Your notes</Label>
+            <Label>{t('summary.yourNotes')}</Label>
             <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foam-65">{s.notes}</p>
           </Panel>
         ) : null}
@@ -319,8 +324,8 @@ export default function SummaryScreen() {
 }
 
 /** What a member shares: the session, never anything about their account. */
-function shareText(title: string, volumeKg: number, durationSec: number, units: Units): string {
-  return `${title}: ${units.format(volumeKg, 0)} moved in ${minutes(durationSec)}. Logged with Shark Fitness.`;
+function shareText(t: WorkoutT, title: string, volumeKg: number, durationSec: number, units: Units): string {
+  return t('summary.shareText', { title, volume: units.format(volumeKg, 0), time: minutes(t, durationSec) });
 }
 
 /**
@@ -329,6 +334,7 @@ function shareText(title: string, volumeKg: number, durationSec: number, units: 
  * the system share sheet where the browser has one.
  */
 function Frame({ children, share }: { children: ReactNode; share: string | null }) {
+  const t = useWorkoutT();
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   return (
     <>
@@ -340,11 +346,11 @@ function Frame({ children, share }: { children: ReactNode; share: string | null 
             onClick={() => void navigator.share({ title: 'Shark Fitness', text: share }).catch(() => undefined)}
             className="sf-btn mb-3 min-h-12 flex-1"
           >
-            Share
+            {t('summary.share')}
           </button>
         ) : null}
         <Link to="/" className={cx('sf-cta mb-3 min-h-12', share && canShare ? 'flex-1' : 'w-full')}>
-          Done
+          {t('summary.done')}
         </Link>
       </footer>
     </>
