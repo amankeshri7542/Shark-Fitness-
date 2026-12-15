@@ -630,6 +630,8 @@ describe('S09 accounting export', () => {
     const [header, ...body] = rows;
     const at = (name: string) => header!.indexOf(name);
     const paise = (value: string) => Math.round(Number(value) * 100);
+    // CSV injection: a cell may open with a formula character only when it is a plain number (a negative amount).
+    for (const cell of rows.flat()) if (/^[\s\u00a0\u200b\ufeff]*[=+\-@\uff1d\uff0b\uff0d\uff20\u2212\t\r]/.test(cell)) expect(cell, cell).toMatch(/^-\d+(\.\d+)?$/);
     for (const row of body.filter((cells) => cells[at('Document')] === 'Tax invoice' || cells[at('Document')] === 'Credit note')) {
       expect(paise(row[at('Taxable')]!) + paise(row[at('CGST')]!) + paise(row[at('SGST')]!) + paise(row[at('IGST')]!)).toBe(paise(row[at('Total')]!));
     }

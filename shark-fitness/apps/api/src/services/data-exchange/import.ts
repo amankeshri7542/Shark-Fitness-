@@ -369,6 +369,7 @@ function fingerprint(ctx: RequestContext, input: Input, rows: DataRowResult[], e
 }
 
 export function previewImport(ctx: RequestContext, raw: unknown): DataImportPreview {
+  requirePermission(ctx, 'data.import');
   const input = DataImportInput.parse(raw);
   const judged = judge(ctx, input);
   const expiry = now() + PREVIEW_TTL_MS;
