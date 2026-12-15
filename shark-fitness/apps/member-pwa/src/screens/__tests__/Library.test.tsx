@@ -119,7 +119,7 @@ describe('Library', () => {
     expect(screen.getByLabelText('Search')).toHaveValue('kettle');
     expect(screen.getByLabelText('Search')).toHaveFocus();
     await waitFor(() => expect(api).toHaveBeenLastCalledWith('/member/media?category=all&level=all&q=kettle'));
-    expect(await screen.findByText('1 sessions')).toBeInTheDocument();
+    expect(await screen.findByText('1 session')).toBeInTheDocument();
   });
 
   it('filters by level and category', async () => {

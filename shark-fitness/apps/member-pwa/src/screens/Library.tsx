@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
 import { ScreenBody, Stack } from '../ui/shell';
+import { useT } from '../lib/i18n';
+import { useTrainT } from './train-copy';
 import {
   Bar,
   Button,
@@ -62,6 +64,8 @@ type Level = 'all' | 'beginner' | 'intermediate' | 'advanced';
 
 export default function LibraryScreen() {
   const queryClient = useQueryClient();
+  const t = useTrainT();
+  const common = useT();
   const [category, setCategory] = useState('all');
   const [level, setLevel] = useState<Level>('all');
   const [favouritesOnly, setFavouritesOnly] = useState(false);
@@ -105,8 +109,9 @@ export default function LibraryScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load the library"
-            body="The catalogue did not answer. Your saved sessions are safe."
+            title={t('library.error.title')}
+            body={t('library.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
             requestId={error instanceof ApiError ? error.requestId : undefined}
           />
@@ -121,14 +126,14 @@ export default function LibraryScreen() {
         {/* Said once, plainly, rather than on every card. */}
         {!data.streaming.enabled && data.streaming.message ? (
           <Panel tone="warn" className="flex flex-col gap-2 p-4">
-            <Label>Streaming is off</Label>
+            <Label>{t('library.off')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">{data.streaming.message}</p>
           </Panel>
         ) : null}
 
         <Field
-          label="Search"
-          placeholder="Session or coach"
+          label={t('library.search')}
+          placeholder={t('library.searchHint')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -137,10 +142,10 @@ export default function LibraryScreen() {
           value={level}
           onChange={setLevel}
           options={[
-            { value: 'all', label: 'All' },
-            { value: 'beginner', label: 'Easy' },
-            { value: 'intermediate', label: 'Mid' },
-            { value: 'advanced', label: 'Hard' },
+            { value: 'all', label: t('library.level.all') },
+            { value: 'beginner', label: t('library.level.easy') },
+            { value: 'intermediate', label: t('library.level.mid') },
+            { value: 'advanced', label: t('library.level.hard') },
           ]}
         />
 
@@ -170,19 +175,19 @@ export default function LibraryScreen() {
                 : 'min-h-9 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
             }
           >
-            Saved
+            {t('library.saved')}
           </button>
         </div>
 
-        <SectionRule>{data.total === 0 ? 'Nothing found' : `${data.total} sessions`}</SectionRule>
+        <SectionRule>{data.total === 0 ? t('library.nothing') : t('library.count', { count: data.total })}</SectionRule>
 
         {data.items.length === 0 ? (
           <EmptyState
-            title={favouritesOnly ? 'Nothing saved yet' : 'Nothing matches that'}
+            title={favouritesOnly ? t('library.emptySaved.title') : t('library.empty.title')}
             body={
               favouritesOnly
-                ? 'Save a session with the bookmark and it will be waiting here.'
-                : 'Try a different level or clear the search.'
+                ? t('library.emptySaved.body')
+                : t('library.empty.body')
             }
           />
         ) : (
@@ -207,10 +212,12 @@ export default function LibraryScreen() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-label={asset.favourite ? `Remove ${asset.title} from saved` : `Save ${asset.title}`}
+                  aria-label={
+                    asset.favourite ? t('library.unsave', { title: asset.title }) : t('library.saveLabel', { title: asset.title })
+                  }
                   onClick={() => favourite.mutate({ assetId: asset.id, favourite: !asset.favourite })}
                 >
-                  {asset.favourite ? 'Saved' : 'Save'}
+                  {asset.favourite ? t('library.saved') : t('library.save')}
                 </Button>
               </div>
 
@@ -218,25 +225,25 @@ export default function LibraryScreen() {
                 <div>
                   <Bar value={asset.progressPct} max={100} tone="accent" />
                   <p className="mt-1 font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">
-                    {asset.completedAt ? 'Finished' : `${asset.progressPct}% through`}
+                    {asset.completedAt ? t('library.finished') : t('library.through', { percent: asset.progressPct })}
                   </p>
                 </div>
               ) : null}
 
               <div className="flex flex-wrap items-center gap-2">
-                {asset.hasCaptions ? <Chip tone="neutral">Captions</Chip> : null}
+                {asset.hasCaptions ? <Chip tone="neutral">{t('library.captions')}</Chip> : null}
                 {asset.equipment.length > 0 ? (
                   <Chip tone="neutral">{asset.equipment.join(', ')}</Chip>
                 ) : (
-                  <Chip tone="good">No kit</Chip>
+                  <Chip tone="good">{t('library.noKit')}</Chip>
                 )}
-                {asset.completedAt ? <Chip tone="good">Done</Chip> : null}
+                {asset.completedAt ? <Chip tone="good">{t('library.done')}</Chip> : null}
               </div>
 
               {/* A control that cannot work is never shown as if it could. */}
               {asset.playable && asset.playbackUrl ? (
                 <Button variant="cta" full onClick={() => window.open(asset.playbackUrl!, '_blank', 'noopener')}>
-                  Play
+                  {t('library.play')}
                 </Button>
               ) : asset.blockedReason === 'not_in_plan' ? (
                 <Panel tone="warn" className="p-3">

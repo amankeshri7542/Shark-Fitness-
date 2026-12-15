@@ -21,6 +21,8 @@ import {
   cx,
 } from '../ui/primitives';
 import { WeeklyCheckIn } from './habits/WeeklyCheckIn';
+import { useT } from '../lib/i18n';
+import { useTrainT } from './train-copy';
 
 /**
  * Habits and daily metrics.
@@ -79,6 +81,8 @@ const GLASS_ML = 250;
 
 export default function HabitsScreen() {
   const copy = useCopy('habits');
+  const t = useTrainT();
+  const common = useT();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<Record<string, number>>({});
 
@@ -140,8 +144,9 @@ export default function HabitsScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load your habits"
-            body="Anything you ticked offline is still queued and will sync. Try again in a moment."
+            title={t('habits.error.title')}
+            body={t('habits.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
             requestId={error instanceof ApiError ? error.requestId : undefined}
           />
@@ -155,8 +160,8 @@ export default function HabitsScreen() {
       <ScreenBody>
         <Stack>
           <EmptyState
-            title="Habits are switched off"
-            body="You opted out of habit tracking. Reception or your coach can turn it back on whenever you want it."
+            title={t('habits.off.title')}
+            body={t('habits.off.body')}
           />
         </Stack>
       </ScreenBody>
@@ -172,27 +177,27 @@ export default function HabitsScreen() {
         <div>
           <Label>{data.today.label}</Label>
           <Display size="md" as="h1" className="mt-1">
-            {data.summary.doneToday} of {data.summary.total} done
+            {t('habits.done', { done: data.summary.doneToday, total: data.summary.total })}
           </Display>
         </div>
 
         <Seam>
           <SeamCell>
-            <Label>Done today</Label>
+            <Label>{t('habits.doneToday')}</Label>
             <div className="mt-1">
               <Metric value={data.summary.doneToday} size="md" tone="accent" />
             </div>
           </SeamCell>
           <SeamCell>
-            <Label>Best streak</Label>
+            <Label>{t('habits.bestStreak')}</Label>
             <div className="mt-1">
-              <Metric value={data.summary.bestStreak} unit="d" size="md" />
+              <Metric value={data.summary.bestStreak} unit={t('habits.days')} size="md" />
             </div>
           </SeamCell>
           <SeamCell>
-            <Label>Water</Label>
+            <Label>{t('habits.water')}</Label>
             <div className="mt-1">
-              <Metric value={Math.round(water / 100) / 10} unit="L" size="md" tone={water >= waterTarget ? 'good' : 'default'} />
+              <Metric value={Math.round(water / 100) / 10} unit={t('habits.litres')} size="md" tone={water >= waterTarget ? 'good' : 'default'} />
             </div>
           </SeamCell>
         </Seam>
@@ -203,8 +208,8 @@ export default function HabitsScreen() {
 
         {data.habits.length === 0 ? (
           <EmptyState
-            title="No habits yet"
-            body="Your coach sets these up with you. Ask them for one to start — a single daily habit is enough."
+            title={t('habits.none.title')}
+            body={t('habits.none.body')}
           />
         ) : (
           data.habits.map((habit) => {
@@ -221,10 +226,10 @@ export default function HabitsScreen() {
                       {habit.name}
                     </Display>
                     <p className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.12em] text-foam-45">
-                      {habit.target} {habit.unit} · {habit.cadence}
+                      {t('habits.target', { target: habit.target, unit: habit.unit, cadence: habit.cadence })}
                     </p>
                   </div>
-                  {habit.streakDays > 0 ? <Chip tone="accent">{habit.streakDays}d</Chip> : null}
+                  {habit.streakDays > 0 ? <Chip tone="accent">{t('habits.streak', { count: habit.streakDays })}</Chip> : null}
                 </div>
 
                 {/* The last seven days, so a missed day is visible without a chart. */}
@@ -247,14 +252,14 @@ export default function HabitsScreen() {
                     onClick={() => logHabit(habit, done ? 0 : 1)}
                     aria-pressed={done}
                   >
-                    {done ? 'Done — undo' : 'Mark done'}
+                    {done ? t('habits.undo') : t('habits.mark')}
                   </Button>
                 ) : (
                   <div className="flex flex-col gap-2">
                     <Bar value={value} max={habit.target} tone={done ? 'good' : 'accent'} />
                     <div className="flex items-center gap-2">
                       <span className="flex-1 font-utility text-[11px] uppercase tracking-[0.12em] text-foam-45">
-                        {value} / {habit.target} {habit.unit}
+                        {t('habits.progress', { value, target: habit.target, unit: habit.unit })}
                       </span>
                       <Button variant="outline" size="sm" onClick={() => logHabit(habit, Math.max(0, value - 1))}>
                         −1
@@ -272,18 +277,18 @@ export default function HabitsScreen() {
 
         {/* — Water ——————————————————————————————————————————— */}
 
-        <SectionRule>Water</SectionRule>
+        <SectionRule>{t('habits.water')}</SectionRule>
         <Panel className="flex flex-col gap-3 p-4">
           <Bar value={water} max={waterTarget} tone={water >= waterTarget ? 'good' : 'accent'} />
           <div className="flex items-center gap-2">
             <span className="flex-1 font-utility text-[11px] uppercase tracking-[0.12em] text-foam-45">
-              {(water / 1000).toFixed(1)} of {(waterTarget / 1000).toFixed(1)} L
+              {t('habits.waterProgress', { value: (water / 1000).toFixed(1), target: (waterTarget / 1000).toFixed(1) })}
             </span>
             <Button variant="outline" size="sm" onClick={() => logWater(Math.max(0, water - GLASS_ML))}>
-              − glass
+              {t('habits.glassLess')}
             </Button>
             <Button variant="cta" size="sm" onClick={() => logWater(water + GLASS_ML)}>
-              + glass
+              {t('habits.glassMore')}
             </Button>
           </div>
         </Panel>
@@ -292,25 +297,25 @@ export default function HabitsScreen() {
 
         {data.nutrition.enabled ? (
           <>
-            <SectionRule>Nutrition</SectionRule>
+            <SectionRule>{t('habits.nutrition')}</SectionRule>
             <Panel className="flex flex-col gap-3 p-4">
               <Seam>
                 <SeamCell>
-                  <Label>Calories</Label>
+                  <Label>{t('habits.calories')}</Label>
                   <div className="mt-1">
                     <Metric value={data.nutrition.kcal ?? '—'} size="sm" />
                   </div>
                 </SeamCell>
                 <SeamCell>
-                  <Label>Protein</Label>
+                  <Label>{t('habits.protein')}</Label>
                   <div className="mt-1">
-                    <Metric value={data.nutrition.proteinG ?? '—'} unit="g" size="sm" />
+                    <Metric value={data.nutrition.proteinG ?? '—'} unit={t('habits.grams')} size="sm" />
                   </div>
                 </SeamCell>
               </Seam>
               {data.nutrition.setByName ? (
                 <p className="font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">
-                  Set by {data.nutrition.setByName}
+                  {t('habits.setBy', { name: data.nutrition.setByName })}
                 </p>
               ) : null}
               {/* Rendered as sent. Health guidance is not ours to paraphrase. */}

@@ -7,6 +7,8 @@ import { useRouteLicensed } from '../lib/modules';
 import { QK } from '../lib/query-keys';
 import { DietPlanCard } from './pt/DietPlanCard';
 import { PtLink } from './pt/PtLink';
+import { useT } from '../lib/i18n';
+import { useTrainT } from './train-copy';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
   Bar,
@@ -102,6 +104,8 @@ interface PlanPayload {
 
 export default function TrainScreen() {
   const copy = useCopy('train');
+  const t = useTrainT();
+  const common = useT();
   const units = useUnits();
   const navigate = useNavigate();
   // Asking the coach needs Messaging; the gym may not have it (S03).
@@ -134,8 +138,9 @@ export default function TrainScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load your plan"
-            body="Your logged sessions are safe. Try again in a moment."
+            title={t('train.error.title')}
+            body={t('train.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
           />
         </Stack>
@@ -147,21 +152,21 @@ export default function TrainScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <Display size="lg">Train</Display>
+          <Display size="lg">{t('train.title')}</Display>
           <EmptyState
-            title="No plan assigned yet"
-            body="A coach builds your programme around your goals, your schedule and the kit you actually have. Ask for one, or log a session yourself from the exercise library."
+            title={t('train.noPlan.title')}
+            body={t('train.noPlan.body')}
             action={
               <div className="flex gap-2.5">
                 {canMessage ? (
                   <Link to="/messages">
                     <Button variant="cta" size="sm">
-                      Ask for a plan
+                      {t('train.noPlan.ask')}
                     </Button>
                   </Link>
                 ) : null}
                 <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
-                  Log a workout
+                  {t('train.logWorkout')}
                 </Button>
               </div>
             }
@@ -183,14 +188,18 @@ export default function TrainScreen() {
         <Stack>
           <div>
             <Eyebrow>
-              Assigned programme · v{data.program?.version}
+              {t('train.assigned', { version: data.program?.version ?? 1 })}
             </Eyebrow>
             <Display size="lg" className="mt-1.5">
               {data.program?.name}
             </Display>
             <p className="mt-1.5 text-[12px] text-foam-50">
-              {data.assignment.trainerName ?? 'Self-directed'} · {data.program?.daysPerWeek} days a week · week{' '}
-              {week.number} of {week.of}
+              {t('train.summary', {
+                coach: data.assignment.trainerName ?? t('train.selfDirected'),
+                days: data.program?.daysPerWeek ?? 0,
+                week: week.number,
+                weeks: week.of,
+              })}
             </p>
           </div>
 
@@ -198,7 +207,7 @@ export default function TrainScreen() {
               An adaptive change that cannot explain itself does not ship. */}
           {explanation ? (
             <Panel tone="accent" className="p-3.5">
-              <Eyebrow>Why this week changed</Eyebrow>
+              <Eyebrow>{t('train.why.title')}</Eyebrow>
               <p className="mt-2 font-utility text-[15px] font-semibold leading-snug">{units.text(explanation.headline)}</p>
               <p className="mt-1.5 text-[13px] leading-relaxed text-pretty text-foam-80">{units.text(explanation.body)}</p>
 
@@ -219,9 +228,12 @@ export default function TrainScreen() {
               ) : null}
 
               <p className="mt-2.5 border-t border-line pt-2.5 text-[11px] leading-relaxed text-foam-45">
-                Inputs: {explanation.inputs.join(', ')}. Rule set {explanation.rulesVersion}. Confidence{' '}
-                {explanation.confidence}.
-                {explanation.reviewedByName ? ` Reviewed by ${explanation.reviewedByName}.` : ''}
+                {t('train.why.inputs', {
+                  inputs: explanation.inputs.join(', '),
+                  rules: explanation.rulesVersion,
+                  confidence: explanation.confidence,
+                })}
+                {explanation.reviewedByName ? ` ${t('train.why.reviewed', { name: explanation.reviewedByName })}` : ''}
               </p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-foam-45">{explanation.limitations}</p>
 
@@ -236,7 +248,7 @@ export default function TrainScreen() {
                       disabled={decide.isPending}
                       onClick={() => decide.mutate({ id: decisionId, decision: 'accepted' })}
                     >
-                      Use it
+                      {t('train.why.use')}
                     </Button>
                     <Button
                       variant="outline"
@@ -244,21 +256,21 @@ export default function TrainScreen() {
                       disabled={decide.isPending}
                       onClick={() => decide.mutate({ id: decisionId, decision: 'declined' })}
                     >
-                      Keep the old load
+                      {t('train.why.keep')}
                     </Button>
                   </>
                 ) : null}
                 {canMessage ? (
                   <Link to="/messages" className="ml-auto">
                     <Button variant="ghost" size="sm">
-                      Ask coach
+                      {t('train.why.ask')}
                     </Button>
                   </Link>
                 ) : null}
               </div>
               {decide.error ? (
                 <p role="alert" className="mt-2 text-[12px] leading-relaxed text-chum">
-                  {decide.error instanceof ApiError ? decide.error.message : 'That did not go through. Your plan is unchanged.'}
+                  {decide.error instanceof ApiError ? decide.error.message : t('train.why.failed')}
                 </p>
               ) : null}
             </Panel>
@@ -266,35 +278,35 @@ export default function TrainScreen() {
 
           {week.volumeWarning ? (
             <Panel tone="warn" className="p-3.5">
-              <Label className="text-flare">Worth knowing</Label>
+              <Label className="text-flare">{t('train.warning')}</Label>
               <p className="mt-1.5 text-[13px] leading-relaxed text-foam-80">{week.volumeWarning}</p>
             </Panel>
           ) : null}
 
           <Seam>
             <SeamCell>
-              <Label>Week</Label>
+              <Label>{t('train.week')}</Label>
               <div className="mt-1.5">
                 <Metric value={`${week.number}/${week.of}`} size="md" />
               </div>
             </SeamCell>
             <SeamCell>
-              <Label>Block</Label>
+              <Label>{t('train.block')}</Label>
               <div className="mt-1.5">
                 <Metric value={week.block} size="md" tone="accent" />
               </div>
             </SeamCell>
             <SeamCell>
-              <Label>Sets this week</Label>
+              <Label>{t('train.sets')}</Label>
               <div className="mt-1.5">
                 <Metric value={week.setsThisWeek} size="md" />
               </div>
-              <p className="mt-1 text-[11px] text-foam-45">was {week.setsLastWeek}</p>
+              <p className="mt-1 text-[11px] text-foam-45">{t('train.was', { count: week.setsLastWeek })}</p>
             </SeamCell>
           </Seam>
 
           <div>
-            <SectionRule>This week</SectionRule>
+            <SectionRule>{t('train.thisWeek')}</SectionRule>
             <Panel>
               {week.days.map((day) => (
                 <div
@@ -317,7 +329,7 @@ export default function TrainScreen() {
                     <div className={cx('truncate text-[14px]', day.isRest && 'text-foam-50')}>{day.label}</div>
                     {!day.isRest ? (
                       <div className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
-                        {day.exerciseCount} exercises · {day.setCount} sets · ~{day.estimatedMin} min
+                        {t('train.day', { exercises: day.exerciseCount, sets: day.setCount, minutes: day.estimatedMin })}
                       </div>
                     ) : null}
                   </div>
@@ -326,14 +338,14 @@ export default function TrainScreen() {
                       {copy('startSession')}
                     </Button>
                   ) : day.state === 'done' || day.completed ? (
-                    <Chip tone="good">Done</Chip>
+                    <Chip tone="good">{t('train.done')}</Chip>
                   ) : day.isRest ? (
                     <Chip tone="neutral" glyph={false}>
-                      Rest
+                      {t('train.rest')}
                     </Chip>
                   ) : (
                     <Chip tone="neutral" glyph={false}>
-                      Planned
+                      {t('train.planned')}
                     </Chip>
                   )}
                 </div>
@@ -342,21 +354,21 @@ export default function TrainScreen() {
           </div>
 
           <div>
-            <SectionRule>{today.isRest ? "Today's rest day" : "Today's exercises"}</SectionRule>
+            <SectionRule>{today.isRest ? t('train.todayRest') : t('train.todayExercises')}</SectionRule>
 
             {today.isRest ? (
               <EmptyState
-                title="Rest day"
-                body="Nothing scheduled. Recovery is when the work you already did turns into progress — come in for mobility if you want to move."
+                title={t('train.restDay.title')}
+                body={t('train.restDay.body')}
                 action={
                   <div className="flex flex-wrap gap-2">
                     <Link to="/habits">
                       <Button variant="outline" size="sm">
-                        Log today's habits
+                        {t('train.restDay.habits')}
                       </Button>
                     </Link>
                     <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
-                      Log a workout
+                      {t('train.logWorkout')}
                     </Button>
                   </div>
                 }
@@ -378,12 +390,12 @@ export default function TrainScreen() {
                             <span className="truncate font-utility text-[15px] font-semibold">{item.exerciseName}</span>
                             {item.trainerLocked ? (
                               <Chip tone="warn" glyph={false}>
-                                Locked
+                                {t('train.locked')}
                               </Chip>
                             ) : null}
                             {item.supersetGroup ? (
                               <Chip tone="accent" glyph={false}>
-                                Superset {item.supersetGroup}
+                                {t('train.superset', { group: item.supersetGroup })}
                               </Chip>
                             ) : null}
                           </div>
@@ -407,7 +419,7 @@ export default function TrainScreen() {
                             </>
                           ) : (
                             <span className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
-                              First time
+                              {t('train.firstTime')}
                             </span>
                           )}
                         </div>
@@ -434,10 +446,10 @@ export default function TrainScreen() {
                 ))}
 
                 <Button variant="cta" size="lg" full className="mt-1.5" onClick={() => void navigate({ to: '/workout' })}>
-                  {today.done ? 'Log another session' : copy('startSession')}
+                  {today.done ? t('train.another') : copy('startSession')}
                 </Button>
                 <Button variant="ghost" size="md" full onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
-                  Log a workout of your own
+                  {t('train.own')}
                 </Button>
               </div>
             )}

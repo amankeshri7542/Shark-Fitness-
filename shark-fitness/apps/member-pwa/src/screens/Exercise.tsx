@@ -4,6 +4,8 @@ import { useUnits } from '../lib/preferences';
 import { QK } from '../lib/query-keys';
 import { ApiError, api } from '../lib/api';
 import { ScreenBody, Stack } from '../ui/shell';
+import { useT } from '../lib/i18n';
+import { useTrainT } from './train-copy';
 import {
   Bar,
   Button,
@@ -63,6 +65,8 @@ interface Payload {
 
 export default function ExerciseScreen() {
   const units = useUnits();
+  const t = useTrainT();
+  const common = useT();
   const { exerciseId } = useParams({ from: '/tabs/train/exercise/$exerciseId' });
   const queryClient = useQueryClient();
 
@@ -97,8 +101,9 @@ export default function ExerciseScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load this exercise"
-            body="Your plan is unchanged. Try again in a moment."
+            title={t('exercise.error.title')}
+            body={t('exercise.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
             requestId={error instanceof ApiError ? error.requestId : undefined}
           />
@@ -113,14 +118,14 @@ export default function ExerciseScreen() {
     <ScreenBody>
       <Stack>
         <div>
-          <Label>{exercise.primaryLabels.join(' · ') || 'Full body'}</Label>
+          <Label>{exercise.primaryLabels.join(' · ') || t('exercise.fullBody')}</Label>
           <Display size="md" as="h1" className="mt-1">
             {exercise.name}
           </Display>
           <div className="mt-2 flex flex-wrap gap-2">
             <Chip tone="neutral">{exercise.difficulty}</Chip>
             <Chip tone="neutral">{exercise.equipment.replace(/_/g, ' ')}</Chip>
-            {exercise.isUnilateral ? <Chip tone="accent">One side at a time</Chip> : null}
+            {exercise.isUnilateral ? <Chip tone="accent">{t('exercise.oneSide')}</Chip> : null}
           </div>
         </div>
 
@@ -128,13 +133,14 @@ export default function ExerciseScreen() {
 
         {prescription ? (
           <Panel tone="accent" className="flex flex-col gap-2 p-4">
-            <Label>Today</Label>
+            <Label>{t('exercise.today')}</Label>
             <p className="font-display text-[24px] leading-none">
               {prescription.targetLabel}
               {prescription.targetKg !== null ? ` · ${units.format(prescription.targetKg)}` : ''}
             </p>
             <p className="font-utility text-[10px] uppercase tracking-[0.12em] text-foam-45">
-              Rest {prescription.restSec}s{prescription.tempo ? ` · tempo ${prescription.tempo}` : ''}
+              {t('exercise.rest', { seconds: prescription.restSec })}
+              {prescription.tempo ? ` · ${t('exercise.tempo', { tempo: prescription.tempo })}` : ''}
             </p>
           </Panel>
         ) : null}
@@ -149,7 +155,7 @@ export default function ExerciseScreen() {
         {/* The coach's own words, never generated. */}
         {data.rationale ? (
           <Panel className="flex flex-col gap-1.5 p-4">
-            <Label>Why this is in your plan</Label>
+            <Label>{t('exercise.why')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">{data.rationale}</p>
           </Panel>
         ) : null}
@@ -162,7 +168,7 @@ export default function ExerciseScreen() {
             controls
             playsInline
             className="w-full border border-line"
-            aria-label={`${exercise.name} demonstration`}
+            aria-label={t('exercise.demo', { name: exercise.name })}
           />
         ) : (
           <Panel className="p-4">
@@ -172,7 +178,7 @@ export default function ExerciseScreen() {
 
         {/* — Technique ————————————————————————————————————————— */}
 
-        <SectionRule>How to do it</SectionRule>
+        <SectionRule>{t('exercise.how')}</SectionRule>
         <Panel className="flex flex-col gap-2 p-4">
           <ol className="flex flex-col gap-2">
             {exercise.instructions.map((step, index) => (
@@ -186,7 +192,7 @@ export default function ExerciseScreen() {
 
         {exercise.cues.length > 0 ? (
           <>
-            <SectionRule>Cues</SectionRule>
+            <SectionRule>{t('exercise.cues')}</SectionRule>
             <Panel className="flex flex-col gap-1.5 p-4">
               {exercise.cues.map((cue) => (
                 <p key={cue} className="text-[13px] leading-relaxed text-foam-65">
@@ -200,14 +206,14 @@ export default function ExerciseScreen() {
         {/* Safety copy is plain register and rendered as sent. */}
         {exercise.contraindications.length > 0 ? (
           <Panel tone="bad" className="flex flex-col gap-2 p-4">
-            <Label>Skip this if</Label>
+            <Label>{t('exercise.skip')}</Label>
             {exercise.contraindications.map((item) => (
               <p key={item} className="text-[13px] leading-relaxed text-foam-65">
                 — {item}
               </p>
             ))}
             <p className="mt-1 text-[12px] leading-relaxed text-foam-50">
-              Tell your coach before you train around an injury. They can swap this for something that works.
+              {t('exercise.injury')}
             </p>
           </Panel>
         ) : null}
@@ -224,7 +230,7 @@ export default function ExerciseScreen() {
                 tone={recovery.recoveredPct > 80 ? 'good' : recovery.recoveredPct > 50 ? 'warn' : 'bad'}
               />
               <p className="font-utility text-[10px] uppercase tracking-[0.12em] text-foam-45">
-                {recovery.recoveredPct}% recovered · {recovery.setsLast7d} sets in 7 days
+                {t('exercise.recovered', { percent: recovery.recoveredPct, sets: recovery.setsLast7d })}
               </p>
               <p className="text-[13px] leading-relaxed text-foam-65">{recovery.note}</p>
             </Panel>
@@ -235,12 +241,12 @@ export default function ExerciseScreen() {
 
         {data.trainerLocked && data.lockNote ? (
           <Panel tone="warn" className="p-4">
-            <Label>Locked by your coach</Label>
+            <Label>{t('exercise.locked')}</Label>
             <p className="mt-1 text-[13px] leading-relaxed text-foam-65">{data.lockNote}</p>
           </Panel>
         ) : data.canSubstitute && data.alternatives.length > 0 ? (
           <>
-            <SectionRule>Swap it</SectionRule>
+            <SectionRule>{t('exercise.swap')}</SectionRule>
             <Panel className="flex flex-col gap-2 p-4">
               {data.alternatives.map((alt) => (
                 <div key={alt.id} className="flex items-center gap-3 border-b border-line py-2 last:border-b-0">
@@ -249,7 +255,7 @@ export default function ExerciseScreen() {
                     {alt.reason ? <p className="mt-0.5 text-[12px] text-foam-50">{alt.reason}</p> : null}
                   </div>
                   <Button variant="outline" size="sm" disabled={substitute.isPending} onClick={() => substitute.mutate(alt.id)}>
-                    Use this
+                    {t('exercise.use')}
                   </Button>
                 </div>
               ))}
@@ -257,7 +263,7 @@ export default function ExerciseScreen() {
                 <p role="alert" className="text-[12px] leading-relaxed text-chum">
                   {substitute.error instanceof ApiError
                     ? substitute.error.message
-                    : 'The swap did not go through. Your plan is unchanged.'}
+                    : t('exercise.swapFailed')}
                 </p>
               ) : null}
             </Panel>
