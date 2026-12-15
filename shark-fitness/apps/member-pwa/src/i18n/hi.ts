@@ -37,6 +37,16 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'shell.update.ready': 'अपडेट तैयार है',
   'shell.update.reload': 'रीलोड करें',
 
+  'common.retry': 'फिर से कोशिश करें',
+  'common.dismiss': 'हटाएँ',
+  'common.back': 'वापस',
+  'common.close': 'बंद करें',
+  'common.cancel': 'रद्द करें',
+  'common.save': 'सेव करें',
+  'common.saving': 'सेव हो रहा है…',
+  'common.failed': 'यह नहीं हो पाया। कुछ नहीं बदला।',
+  'common.offline': 'आप ऑफ़लाइन हैं। इंटरनेट वापस आने पर फिर से कोशिश करें।',
+
   'more.title': 'और',
   'more.billing.title': 'बिलिंग',
   'more.billing.hint': 'सदस्यता, इनवॉइस और रसीदें',

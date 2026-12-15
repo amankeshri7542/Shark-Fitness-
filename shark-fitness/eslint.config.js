@@ -107,6 +107,11 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/Pt.tsx',
   'apps/admin-web/src/screens/pt/BookForMember.tsx',
   'apps/admin-web/src/screens/pt/Availability.tsx',
+  // S08 member app v2 (EN/HI): every member screen.
+  'apps/member-pwa/src/screens/Home.tsx',
+  'apps/member-pwa/src/screens/Profile.tsx',
+  'apps/member-pwa/src/ui/PushSettings.tsx',
+  'apps/member-pwa/src/ui/LanguageSwitch.tsx',
 ];
 
 export default tseslint.config(
@@ -197,6 +202,23 @@ export default tseslint.config(
         {
           selector: ':matches(NewExpression, CallExpression)[callee.object.name="Intl"][callee.property.name=/Format$/]',
           message: 'Format money, numbers and dates with @shark/domain/format, not a new Intl formatter.',
+        },
+      ],
+    },
+  },
+
+  // S08: the member app formats in the member's language. Its screens import
+  // the formatters from src/lib/format.ts, which passes the current locale
+  // (en-IN or hi-IN) to @shark/domain/format; a direct import would leave a
+  // date or an amount in English on a Hindi screen.
+  {
+    files: ['apps/member-pwa/src/**/*.{ts,tsx}'],
+    ignores: ['apps/member-pwa/src/lib/format.ts', '**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [{ name: '@shark/domain/format', message: 'Import formatters from src/lib/format.ts, which formats in the member’s language (S08).' }],
         },
       ],
     },

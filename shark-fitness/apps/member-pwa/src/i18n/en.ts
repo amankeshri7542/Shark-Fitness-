@@ -44,6 +44,17 @@ const messages = {
   'shell.update.ready': 'Update ready',
   'shell.update.reload': 'Reload',
 
+  // S08: words every screen uses, kept here once rather than in each screen's catalogue.
+  'common.retry': 'Try again',
+  'common.dismiss': 'Dismiss',
+  'common.back': 'Back',
+  'common.close': 'Close',
+  'common.cancel': 'Cancel',
+  'common.save': 'Save',
+  'common.saving': 'Saving…',
+  'common.failed': 'That did not go through. Nothing has changed.',
+  'common.offline': 'You are offline. Try again when you are back online.',
+
   // Profile → More: everything that is not a tab.
   'more.title': 'More',
   'more.billing.title': 'Billing',

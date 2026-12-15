@@ -14,6 +14,7 @@ import { installGlobalErrorListeners } from './lib/error-reporting';
 import { AppErrorBoundary } from './ui/ErrorBoundary';
 import { registerServiceWorker } from './lib/sw-update';
 import { useAppearance } from './lib/preferences';
+import { useLocalePreference } from './lib/locale-preference';
 import { captureInstallPrompt, countVisit } from './lib/install';
 import { applyDocumentLanguage, localeReady, useT } from './lib/i18n';
 import './styles.css';
@@ -71,6 +72,7 @@ function Boot() {
 
   useMemberConnection(viewer, queryClient);
   useAppearance();
+  useLocalePreference();
   const t = useT();
 
   // Keep a per-person snapshot of the screens that must work offline.

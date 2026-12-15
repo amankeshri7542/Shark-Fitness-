@@ -7,6 +7,11 @@ import { ScreenBody, Stack } from '../ui/shell';
 import { MoreMenu } from '../ui/MoreMenu';
 import { PushSettings } from '../ui/PushSettings';
 import { SignOutPanel } from '../ui/SignOut';
+import { LanguageSwitch } from '../ui/LanguageSwitch';
+import { useT } from '../lib/i18n';
+import { screenCatalogue } from '../lib/i18n-screen';
+import { profileEn } from '../i18n/en-profile';
+import { profileHi } from '../i18n/hi-profile';
 import { requestDeletionAndSignOut } from '../lib/session';
 import { useNavigate } from '@tanstack/react-router';
 import {
@@ -20,6 +25,8 @@ import {
   Segmented,
   Skeleton,
 } from '../ui/primitives';
+
+const useProfileT = screenCatalogue(profileEn, { hi: profileHi });
 
 /**
  * Profile, preferences, privacy and devices.
@@ -53,6 +60,8 @@ export default function ProfileScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const t = useProfileT();
+  const common = useT();
 
   const consents = useQuery({
     queryKey: ['consents'],
@@ -65,7 +74,7 @@ export default function ProfileScreen() {
   });
 
   const fail = (err: unknown): void =>
-    setError(err instanceof ApiError ? err.message : 'That did not go through. Nothing has changed.');
+    setError(err instanceof ApiError ? err.message : t('profile.failed'));
 
   // Applied at once (theme, motion, units and tone change on screen before
   // the server answers) and rolled back if the save fails. The viewer lives in
@@ -104,7 +113,7 @@ export default function ProfileScreen() {
     mutationFn: (sessionId: string) => api(`/me/sessions/${sessionId}`, { method: 'DELETE' }),
     onSuccess: () => {
       setError(null);
-      setMessage('That device has been signed out.');
+      setMessage(t('profile.deviceSignedOut'));
       void queryClient.invalidateQueries({ queryKey: ['sessions'] });
     },
     onError: fail,
@@ -153,7 +162,7 @@ export default function ProfileScreen() {
           <Panel tone="good" className="p-4">
             <p className="text-[13px] leading-relaxed">{message}</p>
             <Button variant="ghost" size="sm" className="mt-2" onClick={() => setMessage(null)}>
-              Dismiss
+              {common('common.dismiss')}
             </Button>
           </Panel>
         ) : null}
@@ -162,7 +171,7 @@ export default function ProfileScreen() {
           <Panel tone="bad" className="p-4">
             <p className="text-[13px] leading-relaxed">{error}</p>
             <Button variant="ghost" size="sm" className="mt-2" onClick={() => setError(null)}>
-              Dismiss
+              {common('common.dismiss')}
             </Button>
           </Panel>
         ) : null}
@@ -174,12 +183,12 @@ export default function ProfileScreen() {
             {viewer.initials}
           </span>
           <div className="min-w-0 flex-1">
-            <Display size="sm" as="h2">
+            <Display size="sm" as="h2" className="break-words">
               {viewer.name}
             </Display>
-            <p className="mt-1 truncate text-[12px] text-foam-50">{viewer.email ?? 'No email on file'}</p>
+            <p className="mt-1 truncate text-[12px] text-foam-50">{viewer.email ?? t('profile.noEmail')}</p>
           </div>
-          <Chip tone={viewer.accountState === 'active' ? 'good' : 'warn'}>{viewer.accountState.replace(/_/g, ' ')}</Chip>
+          <Chip tone={viewer.accountState === 'active' ? 'good' : 'warn'}>{t('profile.accountState', { state: viewer.accountState })}</Chip>
         </Panel>
 
         <MoreMenu />
@@ -187,50 +196,49 @@ export default function ProfileScreen() {
         {/* — Preferences ——————————————————————————————————————— */}
 
         <div>
-          <SectionRule>How the app speaks</SectionRule>
+          <SectionRule>{t('profile.speaks.title')}</SectionRule>
           <Panel className="flex flex-col gap-4 p-4">
+            <LanguageSwitch />
+
             <div>
-              <Label>Tone</Label>
+              <Label>{t('profile.tone.label')}</Label>
               <div className="mt-2">
                 <Segmented
                   value={prefs.register}
                   onChange={(register) => savePreferences.mutate({ register })}
                   options={[
-                    { value: 'predator', label: 'Predator' },
-                    { value: 'plain', label: 'Plain' },
+                    { value: 'predator', label: t('profile.tone.predator') },
+                    { value: 'plain', label: t('profile.tone.plain') },
                   ]}
                 />
               </div>
-              <p className="mt-2 text-[12px] leading-relaxed text-foam-50">
-                Predator is the training-floor voice. Anything about money, access or your health always stays plain,
-                whichever you pick.
-              </p>
+              <p className="mt-2 text-[12px] leading-relaxed text-foam-50">{t('profile.tone.hint')}</p>
             </div>
 
             <div>
-              <Label>Units</Label>
+              <Label>{t('profile.units.label')}</Label>
               <div className="mt-2">
                 <Segmented
                   value={prefs.unitSystem}
                   onChange={(unitSystem) => savePreferences.mutate({ unitSystem })}
                   options={[
-                    { value: 'metric', label: 'kg' },
-                    { value: 'imperial', label: 'lb' },
+                    { value: 'metric', label: t('profile.units.kg') },
+                    { value: 'imperial', label: t('profile.units.lb') },
                   ]}
                 />
               </div>
             </div>
 
             <div>
-              <Label>Theme</Label>
+              <Label>{t('profile.theme.label')}</Label>
               <div className="mt-2">
                 <Segmented
                   value={prefs.theme}
                   onChange={(theme) => savePreferences.mutate({ theme })}
                   options={[
-                    { value: 'dark', label: 'Dark' },
-                    { value: 'light', label: 'Light' },
-                    { value: 'system', label: 'Auto' },
+                    { value: 'dark', label: t('profile.theme.dark') },
+                    { value: 'light', label: t('profile.theme.light') },
+                    { value: 'system', label: t('profile.theme.system') },
                   ]}
                 />
               </div>
@@ -238,14 +246,14 @@ export default function ProfileScreen() {
 
             <div className="flex flex-col gap-2">
               <ToggleRow
-                label="Haptics"
-                hint="A short buzz when you log a set, a rest ends, reception checks you in or you set a record. Phones that cannot vibrate ignore it."
+                label={t('profile.haptics.label')}
+                hint={t('profile.haptics.hint')}
                 checked={prefs.haptics}
                 onChange={(haptics) => savePreferences.mutate({ haptics })}
               />
               <ToggleRow
-                label="Reduce motion"
-                hint="Turns off sweeps and transitions. Nothing essential is animation-only."
+                label={t('profile.motion.label')}
+                hint={t('profile.motion.hint')}
                 checked={prefs.reducedMotion}
                 onChange={(reducedMotion) => savePreferences.mutate({ reducedMotion })}
               />
@@ -258,16 +266,17 @@ export default function ProfileScreen() {
         {/* — Consent ——————————————————————————————————————————— */}
 
         <div>
-          <SectionRule>Your data</SectionRule>
+          <SectionRule>{t('profile.data.title')}</SectionRule>
           {consents.isLoading ? (
             <Skeleton className="h-40" />
           ) : !consents.data ? (
             // Saved permissions (kept for offline use) stay on screen when a
             // refresh fails; only with none is the failure shown.
             <ErrorState
-              title="Could not load your permissions"
-              body="Your settings are unchanged. Try again in a moment."
+              title={t('profile.data.error.title')}
+              body={t('profile.data.error.body')}
               onRetry={() => void consents.refetch()}
+              retryLabel={common('common.retry')}
             />
           ) : (
             <Panel className="flex flex-col gap-3 p-4">
@@ -275,7 +284,7 @@ export default function ProfileScreen() {
                 <ToggleRow
                   key={consent.purpose}
                   label={consent.description}
-                  hint={consent.required ? 'Required to hold a membership.' : undefined}
+                  hint={consent.required ? t('profile.data.required') : undefined}
                   checked={consent.granted}
                   disabled={consent.required || setConsent.isPending}
                   onChange={(granted) => setConsent.mutate({ purpose: consent.purpose, granted })}
@@ -288,28 +297,29 @@ export default function ProfileScreen() {
         {/* — Devices ——————————————————————————————————————————— */}
 
         <div>
-          <SectionRule>Signed-in devices</SectionRule>
+          <SectionRule>{t('profile.devices.title')}</SectionRule>
           {sessions.isLoading ? (
             <Skeleton className="h-24" />
           ) : sessions.error || !sessions.data ? (
             <ErrorState
-              title="Could not load your devices"
-              body="You are still signed in here. Try again in a moment."
+              title={t('profile.devices.error.title')}
+              body={t('profile.devices.error.body')}
               onRetry={() => void sessions.refetch()}
+              retryLabel={common('common.retry')}
             />
           ) : (
             <Panel className="flex flex-col gap-2 p-4">
               {sessions.data.items.map((row) => (
                 <div key={row.id} className="flex items-center gap-3 border-b border-line py-2 last:border-b-0">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px]">{row.userAgent || 'Unknown device'}</p>
+                    <p className="truncate text-[13px]">{row.userAgent || t('profile.devices.unknown')}</p>
                     <p className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">{row.ip}</p>
                   </div>
                   {row.current ? (
-                    <Chip tone="accent">This device</Chip>
+                    <Chip tone="accent">{t('profile.devices.current')}</Chip>
                   ) : (
                     <Button variant="outline" size="sm" disabled={revoke.isPending} onClick={() => revoke.mutate(row.id)}>
-                      Sign out
+                      {t('profile.devices.signOut')}
                     </Button>
                   )}
                 </div>
@@ -323,40 +333,33 @@ export default function ProfileScreen() {
         {/* — Rights ————————————————————————————————————————————— */}
 
         <div>
-          <SectionRule>Export and deletion</SectionRule>
+          <SectionRule>{t('profile.rights.title')}</SectionRule>
           <Panel className="flex flex-col gap-3 p-4">
             <div>
               <Button variant="outline" disabled={exportData.isPending} onClick={() => exportData.mutate()}>
-                Request a copy of my data
+                {t('profile.rights.export')}
               </Button>
-              <p className="mt-2 text-[12px] leading-relaxed text-foam-50">
-                This records a request for the gym’s privacy contact. The current release does not generate or email
-                the file automatically.
-              </p>
+              <p className="mt-2 text-[12px] leading-relaxed text-foam-50">{t('profile.rights.exportHint')}</p>
             </div>
 
             {confirmDelete ? (
               <Panel tone="bad" className="flex flex-col gap-3 p-4">
                 <Display size="sm" as="h3">
-                  Delete your account
+                  {t('profile.rights.deleteTitle')}
                 </Display>
-                <p className="text-[13px] leading-relaxed text-foam-65">
-                  This signs you out and records a request for manual privacy review. It does not automatically erase
-                  your profile, workouts, messages, payment records or safety records. The gym’s privacy contact must
-                  apply its retention policy and tell you what can be removed.
-                </p>
-                <div className="flex items-center gap-2">
+                <p className="text-[13px] leading-relaxed text-foam-65">{t('profile.rights.deleteBody')}</p>
+                <div className="flex flex-wrap items-center gap-2">
                   <Button variant="danger" disabled={requestDeletion.isPending} onClick={() => requestDeletion.mutate()}>
-                    Request deletion
+                    {t('profile.rights.deleteConfirm')}
                   </Button>
                   <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
-                    Keep my account
+                    {t('profile.rights.keep')}
                   </Button>
                 </div>
               </Panel>
             ) : (
               <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-                Request account deletion
+                {t('profile.rights.delete')}
               </Button>
             )}
           </Panel>
