@@ -102,7 +102,12 @@ Details and limits: `docs/PERFORMANCE-BASELINE.md`.
 
 ## Verification
 
-See the end of this file for the verify-ci result of the final commit.
+`SHARK_TEST_DIR=/tmp/s11a bash scripts/verify-ci.sh` on 7bf4d23, 15 Dec, with the API's Vitest results cache moved
+aside so the files ran in CI's order (K-138): **all 18 steps passed**: install, whitespace, secrets, commit-subjects,
+fresh-db, migration-drift, backup-restore, deployment, lint, typecheck, test (API 3,501, console 1,134, member app 604,
+domain 693, i18n 164, contracts 28, website 25 + 1 skipped), route-coverage (632 of 633), screens, i18n, build,
+website-budgets, bundle-budgets, api-p95. The commit after it changes only this file and `KNOWN-ISSUES.md`.
+`git diff --check main...HEAD` is clean.
 
 ## Not done
 
