@@ -101,6 +101,7 @@ and every route checks the same permission and the `integrations` licence on the
 - E2E: `e2e/specs/data-import.spec.ts` (@admin): dry run, commit, the same file again changes nothing.
   **Typechecked and linted only; not run in a browser here** (K-105).
 - `scripts/verify-ci.sh` result: see the end of this file.
+- Route coverage: 592 of 594 routes reached with a success; every S09 route is among them.
 
 ## Not done or not tested
 
@@ -109,3 +110,10 @@ and every route checks the same permission and the `integrations` licence on the
 - The Hindi strings are a draft (K-104).
 - Tab and CR formula prefixes are tested at the CSV writer (`csv.test.ts`); the API-level export test feeds `=`, `+`,
   `-`, `@` and full-width look-alikes, because the import trims leading whitespace from names.
+
+## verify-ci (15 Dec 2026, at 8e6abf7)
+
+`SHARK_TEST_DIR=/tmp/s09b bash scripts/verify-ci.sh`: all 16 steps passed (install, whitespace, secrets,
+commit-subjects, fresh-db, migration-drift, backup-restore, deployment, lint, typecheck, test, route-coverage,
+screens, i18n, build, website-budgets). The browser smoke test and Playwright were not run (no browsers on this
+machine); CI runs them.
