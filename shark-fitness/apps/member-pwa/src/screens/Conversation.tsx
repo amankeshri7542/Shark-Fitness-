@@ -228,7 +228,7 @@ export default function ConversationScreen() {
     return (
       <ScreenBody>
         <div className="p-4">
-          <ErrorState
+          <ErrorState error={error}
             title={t('messages.thread.error.title')}
             body={t('messages.error.body')}
             retryLabel={common('common.retry')}

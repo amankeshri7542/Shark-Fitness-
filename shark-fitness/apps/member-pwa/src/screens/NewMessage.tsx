@@ -87,7 +87,7 @@ export default function NewMessageScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('messages.start.error.title')}
             body={error instanceof OfflineError ? t('messages.start.error.offline') : t('messages.start.error.body')}
             retryLabel={common('common.retry')}

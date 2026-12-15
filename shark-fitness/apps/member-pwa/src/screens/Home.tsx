@@ -153,7 +153,7 @@ export default function HomeScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('home.error.title')}
             body={t('home.error.body')}
             onRetry={() => void refetch()}

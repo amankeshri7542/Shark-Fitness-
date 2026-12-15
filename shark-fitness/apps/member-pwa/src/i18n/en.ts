@@ -58,6 +58,7 @@ const messages = {
   'common.ref': 'Ref {id}',
   'permission.title': 'Not available to you',
   'permission.body': '{what} is not part of your membership. Reception can tell you what it would take.',
+  'permission.denied': 'You do not have access to this right now. The front desk can tell you why.',
   'recovery.offline.title': "You're offline",
   'recovery.offline.body': 'This screen needs a connection the first time it opens on this phone. Home, your plan, the class list and your workout still work offline.',
   'recovery.home': 'Go to Home',

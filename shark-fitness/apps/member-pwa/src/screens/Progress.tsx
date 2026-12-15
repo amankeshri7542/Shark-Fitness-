@@ -108,7 +108,7 @@ export default function ProgressScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={progress.error}
             title={t('progress.error.title')}
             body={t('progress.error.body')}
             retryLabel={common('common.retry')}
@@ -253,7 +253,7 @@ export default function ProgressScreen() {
                   <Skeleton className="h-24 w-full" />
                 ) : records.error ? (
                   // A failed load is not "no records yet".
-                  <ErrorState
+                  <ErrorState error={records.error}
                     title={t('progress.records.error.title')}
                     body={t('progress.records.error.body')}
                     retryLabel={common('common.retry')}

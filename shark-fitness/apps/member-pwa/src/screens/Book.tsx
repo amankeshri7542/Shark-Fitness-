@@ -260,7 +260,7 @@ export default function BookScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('book.error.title')}
             body={t('book.error.body')}
             retryLabel={common('common.retry')}

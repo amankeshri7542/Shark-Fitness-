@@ -145,7 +145,7 @@ export default function PackScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={engagement.error}
             title={p('pack.error.title')}
             body={p('pack.error.body')}
             retryLabel={t('common.retry')}

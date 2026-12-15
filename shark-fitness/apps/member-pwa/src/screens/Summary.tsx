@@ -185,7 +185,7 @@ export default function SummaryScreen() {
     return (
       <Frame share={null}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('summary.error.title')}
             body={t('summary.error.body')}
             retryLabel={common('common.retry')}

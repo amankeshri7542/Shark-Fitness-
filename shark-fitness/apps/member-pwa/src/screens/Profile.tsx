@@ -273,7 +273,7 @@ export default function ProfileScreen() {
           ) : !consents.data ? (
             // Saved permissions (kept for offline use) stay on screen when a
             // refresh fails; only with none is the failure shown.
-            <ErrorState
+            <ErrorState error={consents.error}
               title={t('profile.data.error.title')}
               body={t('profile.data.error.body')}
               onRetry={() => void consents.refetch()}
@@ -302,7 +302,7 @@ export default function ProfileScreen() {
           {sessions.isLoading ? (
             <Skeleton className="h-24" />
           ) : sessions.error || !sessions.data ? (
-            <ErrorState
+            <ErrorState error={sessions.error}
               title={t('profile.devices.error.title')}
               body={t('profile.devices.error.body')}
               onRetry={() => void sessions.refetch()}

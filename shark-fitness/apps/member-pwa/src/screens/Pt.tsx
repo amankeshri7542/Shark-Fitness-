@@ -182,7 +182,7 @@ export default function PtScreen() {
       <ScreenBody>
         <Stack>
           <Display size="lg">{t('pt.title')}</Display>
-          <ErrorState
+          <ErrorState error={loadError}
             title={offline ? t('pt.offline.title') : t('pt.error.title')}
             body={offline ? t('pt.offline.body') : t('pt.error.body')}
             retryLabel={t('pt.retry')}
@@ -310,7 +310,7 @@ export default function PtScreen() {
                     <Skeleton className="h-24 w-full" />
                   </div>
                 ) : slots.error || !slots.data ? (
-                  <ErrorState title={t('pt.slots.error')} body={t('pt.error.body')} retryLabel={t('pt.retry')} onRetry={() => void slots.refetch()} />
+                  <ErrorState error={slots.error} title={t('pt.slots.error')} body={t('pt.error.body')} retryLabel={t('pt.retry')} onRetry={() => void slots.refetch()} />
                 ) : (
                   <>
                     <div role="group" aria-label={t('pt.days.label')} className="-mx-4 overflow-x-auto px-4 sf-hide-scroll">

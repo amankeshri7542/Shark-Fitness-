@@ -136,7 +136,7 @@ export default function BillingScreen() {
     return (
       <ScreenBody title={common('more.billing.title')}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('billing.error.title')}
             body={t('billing.error.body')}
             retryLabel={common('common.retry')}

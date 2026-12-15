@@ -221,7 +221,7 @@ function PrBoard({
           <Skeleton className="h-20 w-full" />
         </div>
       ) : query.error || !query.data ? (
-        <ErrorState title={t('prs.error')} body={t('leaders.error.body')} retryLabel={t('community.retry')} onRetry={() => void query.refetch()} />
+        <ErrorState error={query.error} title={t('prs.error')} body={t('leaders.error.body')} retryLabel={t('community.retry')} onRetry={() => void query.refetch()} />
       ) : (
         <>
           {query.data.exercises.length > 0 ? (

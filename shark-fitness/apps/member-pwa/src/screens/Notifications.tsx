@@ -96,7 +96,7 @@ export default function NotificationsScreen() {
     return (
       <ScreenBody title={common('shell.notifications.link')}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('notifications.error.title')}
             body={t('notifications.error.body')}
             retryLabel={common('common.retry')}

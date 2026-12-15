@@ -108,7 +108,7 @@ export default function LibraryScreen() {
     return (
       <ScreenBody title={common('more.library.title')}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('library.error.title')}
             body={t('library.error.body')}
             retryLabel={common('common.retry')}

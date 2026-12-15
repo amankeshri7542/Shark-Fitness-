@@ -112,7 +112,7 @@ export default function TrainScreen() {
   const canMessage = useRouteLicensed()('/messages');
   const queryClient = useQueryClient();
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error } = useQuery({
     queryKey: QK.plan,
     queryFn: () => api<PlanPayload>('/member/training/plan'),
   });
@@ -137,7 +137,7 @@ export default function TrainScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('train.error.title')}
             body={t('train.error.body')}
             retryLabel={common('common.retry')}

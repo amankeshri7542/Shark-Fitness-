@@ -70,7 +70,7 @@ export function PlanSheet({
         </div>
       ) : error || !data ? (
         <div className="mt-3">
-          <ErrorState
+          <ErrorState error={error}
             title={t('billing.plans.error.title')}
             body={t('billing.plans.error.body')}
             retryLabel={common('common.retry')}

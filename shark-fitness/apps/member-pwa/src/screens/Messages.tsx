@@ -83,7 +83,7 @@ export default function MessagesScreen() {
     return (
       <ScreenBody title={common('more.messages.title')}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('messages.error.title')}
             body={t('messages.error.body')}
             retryLabel={common('common.retry')}

@@ -772,7 +772,7 @@ export default function WorkoutScreen() {
       <Shell>
         <ScreenBody>
           <div className="flex flex-col gap-3.5 p-4">
-            <ErrorState
+            <ErrorState error={error}
               title={offline ? t('workout.error.offlineTitle') : t('workout.error.title')}
               body={
                 offline

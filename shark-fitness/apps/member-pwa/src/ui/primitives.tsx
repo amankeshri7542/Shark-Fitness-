@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useT } from '../lib/i18n';
+import { ApiError } from '../lib/api';
 
 /* ============================================================================
    Sonar primitives.
@@ -399,16 +400,40 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
   );
 }
 
-/** Errors explain what happened and how to fix it. They do not apologise. */
-export function ErrorState({ title, body, onRetry, requestId, retryLabel }: {
+/** A 403 that is about this person's access, not a module the gym has not bought (that is the licence gate's). */
+export function isAccessDenied(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 403 && error.code !== 'MODULE_NOT_LICENSED';
+}
+
+/**
+ * Errors explain what happened and how to fix it. They do not apologise.
+ * Given the failed request's `error`, a refusal (403) is said as one: access
+ * is not available and the front desk can say why, with no retry that would
+ * only be refused again (UX-MEM-012).
+ */
+export function ErrorState({ title, body, onRetry, requestId, retryLabel, error }: {
   title: string;
   body: string;
   onRetry?: () => void;
   requestId?: string;
   /** The retry button's words, for a screen whose copy is translated. */
   retryLabel?: string;
+  /** The error that caused this state, so a refusal reads as one. */
+  error?: unknown;
 }) {
   const t = useT();
+  if (isAccessDenied(error)) {
+    const ref = requestId ?? (error as ApiError).requestId;
+    return (
+      <Panel className="flex flex-col items-start gap-3 p-5">
+        <Display size="sm" as="h3">
+          {t('permission.title')}
+        </Display>
+        <p className="max-w-[38ch] text-[13px] leading-relaxed text-foam-65">{t('permission.denied')}</p>
+        {ref ? <p className="font-utility text-[10px] tracking-[0.1em] text-foam-35">{t('common.ref', { id: ref })}</p> : null}
+      </Panel>
+    );
+  }
   return (
     <Panel tone="bad" className="flex flex-col items-start gap-3 p-5">
       <div className="flex items-center gap-2 text-chum">
