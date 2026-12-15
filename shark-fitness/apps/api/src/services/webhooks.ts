@@ -52,10 +52,10 @@ import { licenceCheckerFor } from './licences.js';
    rotation a second, space-separated `v1,` carries the old secret's
    signature, so a receiver can switch secrets without a gap.
 
-   Deprecated: the S01-era `Shark-Signature: t=<sec>,v1=<hex HMAC-SHA256 of
-   "<t>.<body>">` (keyed with the whole secret string) and the other
-   `Shark-*` headers are still sent alongside, until S11 (K-91). Test
-   vectors: docs/api/webhook-signature-vectors.json.
+   The S01-era `Shark-Signature`, `Shark-Event-Id`, `Shark-Event-Type` and
+   `Shark-Delivery-Id` headers were removed in S11 (K-91): the event type is
+   in the signed body (`type`), the event id is `webhook-id`. Test vectors:
+   docs/api/webhook-signature-vectors.json.
    ========================================================================= */
 
 export const RETRY_DELAYS_MS = [MINUTE, 5 * MINUTE, 30 * MINUTE, 2 * HOUR, 6 * HOUR, 12 * HOUR] as const;
@@ -92,11 +92,6 @@ function newSecret(): string {
   return `whsec_${randomBytes(32).toString('base64')}`;
 }
 
-/** Deprecated `Shark-Signature` (K-91): hex HMAC of "<t>.<body>", keyed with the whole secret string. */
-export function sign(secret: string, timestamp: number, body: string): string {
-  return createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
-}
-
 /**
  * The Standard Webhooks key: the bytes the part after `whsec_` encodes.
  * Secrets made before S09 are base64url; Node's base64 decoder reads both
@@ -124,10 +119,6 @@ function secretsFor(endpoint: EndpointRow, at: number): string[] {
       ? decryptField('webhook-secret', endpoint.id, endpoint.previousSecretCiphertext)
       : null;
   return previous ? [current, previous] : [current];
-}
-
-export function signatureHeader(secrets: string[], timestamp: number, body: string): string {
-  return [`t=${timestamp}`, ...secrets.map((secret) => `v1=${sign(secret, timestamp, body)}`)].join(',');
 }
 
 /* — Reads ———————————————————————————————————————————————————————— */
@@ -499,11 +490,6 @@ async function attempt(delivery: DeliveryRow, endpoint: EndpointRow, clock: () =
       'webhook-id': delivery.eventId,
       'webhook-timestamp': String(timestamp),
       'webhook-signature': standardSignatureHeader(secrets, delivery.eventId, timestamp, delivery.body),
-      // Deprecated (K-91): kept beside the Standard Webhooks headers until S11.
-      'shark-signature': signatureHeader(secrets, timestamp, delivery.body),
-      'shark-event-id': delivery.eventId,
-      'shark-event-type': delivery.eventType,
-      'shark-delivery-id': delivery.id,
     },
     policy(),
     resolver,
