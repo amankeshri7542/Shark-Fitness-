@@ -32,3 +32,5 @@ export * from './schemas/class-rules.js';
 // imported from '@shark/contracts/pt' (API only), so the member app's main
 // chunk, which keeps every schema in this index, does not grow (K-61).
 export type * from './schemas/pt.js';
+// S08 member community: types only, for the same reason ('@shark/contracts/community' has the schemas).
+export type * from './schemas/community.js';

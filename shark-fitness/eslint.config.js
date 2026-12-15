@@ -146,6 +146,16 @@ const I18N_CONVERTED = [
   'apps/member-pwa/src/screens/book/CalendarFeed.tsx',
   'apps/member-pwa/src/screens/book/SpotPicker.tsx',
   'apps/member-pwa/src/screens/habits/WeeklyCheckIn.tsx',
+  // S08 community and data (builder B): gym board, leaderboards, steps and sleep, privacy centre, notification settings.
+  'apps/member-pwa/src/screens/Board.tsx',
+  'apps/member-pwa/src/screens/Leaderboards.tsx',
+  'apps/member-pwa/src/screens/Wearables.tsx',
+  'apps/member-pwa/src/screens/Privacy.tsx',
+  'apps/member-pwa/src/screens/NotificationPreferences.tsx',
+  'apps/member-pwa/src/screens/community/Links.tsx',
+  'apps/member-pwa/src/ui/CommunityStates.tsx',
+  'apps/admin-web/src/screens/community/GymBoard.tsx',
+  'apps/admin-web/src/screens/settings/CorrectionDecision.tsx',
 ];
 
 export default tseslint.config(

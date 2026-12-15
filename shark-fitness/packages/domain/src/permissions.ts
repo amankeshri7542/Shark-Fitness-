@@ -69,6 +69,9 @@ export const PERMISSIONS = [
    *  credits on the referrer's ledger (S06). Owner and managers. */
   'referral.approve',
   'community.moderate',
+  /** Post gym announcements and polls, and read their read counts and results
+   *  (S08). Managers and the owner. */
+  'community.announce',
   'support.manage',
   /** Read and reply to member conversations: the coach's own threads, the
    *  branch desk's threads for front-of-house and managers (P07). */
@@ -114,7 +117,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'training.view', 'training.assign', 'training.program.manage', 'training.notes.private',
     'pt.manage',
     'lead.view', 'lead.manage', 'lead.assign', 'referral.approve',
-    'community.moderate', 'support.manage',
+    'community.moderate', 'community.announce', 'support.manage',
     'inbox.view', 'task.view', 'task.manage', 'broadcast.send',
     'inventory.view', 'inventory.manage',
     'facility.view', 'facility.manage',
@@ -132,7 +135,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'training.view', 'training.assign', 'training.notes.private',
     'pt.manage',
     'lead.view', 'lead.manage', 'lead.assign', 'referral.approve',
-    'community.moderate', 'support.manage',
+    'community.moderate', 'community.announce', 'support.manage',
     'inbox.view', 'task.view', 'task.manage', 'broadcast.send',
     'inventory.view', 'inventory.manage',
     'facility.view', 'facility.manage',

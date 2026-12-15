@@ -247,8 +247,15 @@ export function listLegalHolds(ctx: RequestContext) {
  */
 export function submitPrivacyRequest(
   ctx: { tenantId: string; userId: string; requestId?: string },
-  input: { subjectUserId: string; kind: 'export' | 'deletion'; reason: string | null },
+  input: {
+    subjectUserId: string;
+    kind: 'export' | 'deletion' | 'correction';
+    reason: string | null;
+    /** S08: for a correction, which detail is wrong and what it should say. */
+    correction?: { field: string; value: string };
+  },
 ): { requestId: string; created: boolean; state: string } {
+  if (input.kind === 'correction' && !input.correction) throw invalid('Say which detail is wrong and what it should be.');
   const atMs = now();
   const subject = db
     .select()
@@ -265,6 +272,9 @@ export function submitPrivacyRequest(
         eq(schema.privacyRequests.tenantId, ctx.tenantId),
         eq(schema.privacyRequests.subjectUserId, input.subjectUserId),
         eq(schema.privacyRequests.kind, input.kind),
+        // Two corrections to different details are two requests; the same
+        // detail asked twice while open is one.
+        input.correction ? eq(schema.privacyRequests.correctionField, input.correction.field) : undefined,
         ne(schema.privacyRequests.state, 'completed'),
         ne(schema.privacyRequests.state, 'refused'),
       ),
@@ -294,6 +304,8 @@ export function submitPrivacyRequest(
       state,
       requestedByUserId: ctx.userId,
       reason: input.reason,
+      correctionField: input.correction?.field ?? null,
+      correctionValue: input.correction?.value ?? null,
       submittedAt: atMs,
       reviewedAt: null,
       reviewedByUserId: null,
@@ -633,7 +645,24 @@ export function generateExportPackage(ctx: RequestContext, requestId: string) {
       .all();
     // What photos are held (and which were deleted), never the images.
     payload.progressPhotos = photosForExport(member.id);
+    // S08: daily figures (including anything imported from a phone), what
+    // was imported and when, and the member's own community activity.
+    payload.dailyMetrics = db.select().from(schema.dailyMetrics).where(eq(schema.dailyMetrics.memberId, member.id)).all();
+    payload.wearableImports = db.select().from(schema.wearableImports).where(eq(schema.wearableImports.memberId, member.id)).all();
+    payload.pollVotes = db.select().from(schema.pollVotes).where(eq(schema.pollVotes.memberId, member.id)).all();
+    payload.announcementReads = db.select().from(schema.announcementReads).where(eq(schema.announcementReads.memberId, member.id)).all();
+    payload.highFivesGiven = db.select().from(schema.prHighFives).where(eq(schema.prHighFives.memberId, member.id)).all();
   }
+  payload.notificationPreferences = db
+    .select()
+    .from(schema.notificationPreferences)
+    .where(and(eq(schema.notificationPreferences.tenantId, ctx.tenantId), eq(schema.notificationPreferences.userId, user.id)))
+    .all();
+  payload.privacyRequests = db
+    .select()
+    .from(schema.privacyRequests)
+    .where(and(eq(schema.privacyRequests.tenantId, ctx.tenantId), eq(schema.privacyRequests.subjectUserId, user.id)))
+    .all();
 
   // Stated inside the package, so the document itself is honest about what it
   // is and how it reached whoever is reading it.
@@ -841,6 +870,19 @@ export function applyErasure(ctx: RequestContext, requestId: string): ErasureRes
     db.delete(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.userId, request.subjectUserId)).run();
     db.delete(schema.pushDeliveries).where(eq(schema.pushDeliveries.userId, request.subjectUserId)).run();
 
+    // A correction request holds the very detail being corrected (a new phone
+    // number, say). The request stays; what it said does not.
+    db.update(schema.privacyRequests)
+      .set({ correctionValue: null })
+      .where(
+        and(
+          eq(schema.privacyRequests.tenantId, ctx.tenantId),
+          eq(schema.privacyRequests.subjectUserId, request.subjectUserId),
+          eq(schema.privacyRequests.kind, 'correction'),
+        ),
+      )
+      .run();
+
     db.update(schema.privacyRequests)
       .set({
         state: 'completed',
@@ -898,4 +940,52 @@ export function privacyRequestDetail(ctx: RequestContext, requestId: string) {
           .get()
       : null,
   };
+}
+
+/* ============================================================================
+   Corrections (S08)
+   ========================================================================= */
+
+/**
+ * Close a correction request. The fix itself is made by a person in the
+ * member's record (this does not rewrite a field from the member's text,
+ * which could be anything); this records that it was made, or why not.
+ */
+export function decideCorrection(
+  ctx: RequestContext,
+  requestId: string,
+  input: { decision: 'corrected' | 'refused'; note: string },
+) {
+  requirePermission(ctx, 'settings.manage');
+  const atMs = now();
+  const note = input.note.trim();
+  if (note.length < 4) throw invalid('A decision needs a note of at least 4 characters.');
+  const request = loadRequest(ctx, requestId);
+  if (request.kind !== 'correction') throw invalid('That request is not a correction request.');
+  if (request.state === 'completed' || request.state === 'refused') throw precondition('That request is already closed.');
+
+  const nextState = input.decision === 'corrected' ? 'completed' : 'refused';
+  transact(() => {
+    db.update(schema.privacyRequests)
+      .set({
+        state: nextState,
+        reviewedAt: request.reviewedAt ?? atMs,
+        reviewedByUserId: request.reviewedByUserId ?? ctx.userId,
+        completedAt: atMs,
+        completedByUserId: ctx.userId,
+        outcomeNote: note,
+        updatedAt: atMs,
+      })
+      .where(and(eq(schema.privacyRequests.id, requestId), eq(schema.privacyRequests.tenantId, ctx.tenantId)))
+      .run();
+    audit(ctx, {
+      action: input.decision === 'corrected' ? 'privacy.correction_made' : 'privacy.correction_refused',
+      entityType: 'privacy_request',
+      entityId: requestId,
+      reason: note,
+      before: { state: request.state },
+      after: { state: nextState, field: request.correctionField },
+    });
+  });
+  return { state: nextState };
 }

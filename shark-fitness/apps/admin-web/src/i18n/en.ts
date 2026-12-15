@@ -6,6 +6,7 @@ import { campaignsMessages } from './en-campaigns';
 import { classesMessages } from './en-classes';
 import { trainerMessages } from './en-trainer';
 import { ptDeskMessages } from './en-pt';
+import { communityBoardMessages } from './en-community';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -55,6 +56,8 @@ const messages = {
   ...trainerMessages,
   // S07: PT at the desk: booking for a member and trainer availability (en-pt.ts).
   ...ptDeskMessages,
+  // S08: gym announcements and polls, members' correction requests (en-community.ts).
+  ...communityBoardMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',

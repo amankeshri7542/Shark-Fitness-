@@ -6,7 +6,8 @@
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./pt": "./src/schemas/pt.ts"
+    "./pt": "./src/schemas/pt.ts",
+    "./community": "./src/schemas/community.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

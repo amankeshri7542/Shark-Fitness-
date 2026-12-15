@@ -12,6 +12,7 @@ import { useT } from '../lib/i18n';
 import { screenCatalogue } from '../lib/i18n-screen';
 import { profileEn } from '../i18n/en-profile';
 import { profileHi } from '../i18n/hi-profile';
+import { PrivacyLinks } from './community/Links';
 import { requestDeletionAndSignOut } from '../lib/session';
 import { useNavigate } from '@tanstack/react-router';
 import {
@@ -328,6 +329,7 @@ export default function ProfileScreen() {
           )}
         </div>
 
+        <PrivacyLinks />
         <SignOutPanel />
 
         {/* — Rights ————————————————————————————————————————————— */}

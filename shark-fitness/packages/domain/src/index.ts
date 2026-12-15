@@ -31,3 +31,5 @@ export * from './campaigns.js';
 export * from './class-rules.js';
 export * from './ics.js';
 export * from './pt.js';
+export * from './member-community.js';
+export * from './wearables.js';

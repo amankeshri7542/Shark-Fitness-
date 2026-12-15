@@ -174,6 +174,7 @@ const RAW_BODY_READERS: Record<string, string> = {
   'routes/client-errors.ts': 'browser error reports: streamed with a byte cap, then validated with Zod',
   'routes/member/messages.ts': 'attachment upload: multipart under bodyLimit, bytes sniffed and re-encoded',
   'routes/member/photos.ts': 'progress photo upload: multipart under bodyLimit, bytes sniffed and re-encoded',
+  'routes/member/wearables.ts': 'wearable export upload (S08): multipart under its own 20 MB bodyLimit; zip read with a capped inflate, XML without entities, SQLite read-only',
 };
 
 function sourceFiles(dir: string): string[] {

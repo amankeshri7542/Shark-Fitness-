@@ -1,4 +1,5 @@
 import { PhotosSection } from './progress/PhotosSection';
+import { WearablesLink } from './community/Links';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
@@ -135,6 +136,7 @@ export default function ProgressScreen() {
             </Display>
           </div>
 
+          <WearablesLink className="md:col-span-2" />
           {d.insufficientData ? (
             <EmptyState
               title={t('progress.notEnough')}
