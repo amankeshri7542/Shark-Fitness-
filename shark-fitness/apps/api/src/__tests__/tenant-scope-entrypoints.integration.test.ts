@@ -184,7 +184,7 @@ describe('scheduled jobs under the server policy (deny)', () => {
     await jobsForTest.execute(name);
     const last = fixture(() =>
       db
-        .select({ status: schema.jobRuns.status, error: schema.jobRuns.error })
+        .select({ status: schema.jobRuns.status, error: schema.jobRuns.error, summary: schema.jobRuns.summary })
         .from(schema.jobRuns)
         .where(eq(schema.jobRuns.job, name))
         .orderBy(schema.jobRuns.startedAt)
@@ -193,6 +193,9 @@ describe('scheduled jobs under the server policy (deny)', () => {
     );
     expect(last?.error ?? '').not.toContain('TENANT_SCOPE');
     expect(last?.status).toBe('succeeded');
+    // S11 (K-12): a per-gym job reports a gym that failed instead of failing
+    // the run, so a scope error in one gym would hide behind `succeeded`.
+    expect(Number((last?.summary as Record<string, unknown> | undefined)?.gymsFailed ?? 0)).toBe(0);
     // A job sweeps every gym's due rows; on the full suite's database a few
     // take longer than vitest's 5 s default on a loaded box.
   }, 60_000);
