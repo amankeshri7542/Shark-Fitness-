@@ -21,6 +21,7 @@ import SignInScreen from './screens/SignIn';
 import { RecoveryScreen } from './ui/ErrorBoundary';
 import { LicenceGate } from './ui/NotLicensed';
 import { APP_BASE } from './lib/paths';
+import { useT } from './lib/i18n';
 
 const HomeScreen = lazyRouteComponent(() => import('./screens/Home'));
 const PassScreen = lazyRouteComponent(() => import('./screens/Pass'));
@@ -51,6 +52,7 @@ const HelpScreen = lazyRouteComponent(() => import('./screens/Help'));
 /** Shown while a route chunk is in flight. Mirrors the boot splash so a slow
  *  network looks like the app loading, not the app breaking. */
 function RoutePending() {
+  const t = useT();
   return (
     <div className="grid min-h-[40vh] place-items-center">
       <span
@@ -58,7 +60,7 @@ function RoutePending() {
         className="h-1.5 w-16"
         style={{ background: 'repeating-linear-gradient(90deg, var(--sf-sonar) 0 2px, transparent 2px 6px)' }}
       />
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t('shell.loading')}</span>
     </div>
   );
 }

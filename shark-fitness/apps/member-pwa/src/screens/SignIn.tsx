@@ -6,6 +6,8 @@ import { takeReturnRoute, useSession } from '../lib/store';
 import { ownerOf } from '../lib/persisted-cache';
 import { setMemberSessionHint } from '../lib/session-hint';
 import { Button, Display, Eyebrow, Field, Panel, Scanlines, SonarSweep } from '../ui/primitives';
+import { useT } from '../lib/i18n';
+import { DemoAccounts } from './sign-in/DemoAccounts';
 
 interface SignInResult {
   viewer: Viewer;
@@ -16,6 +18,7 @@ interface SignInResult {
 
 export default function SignInScreen() {
   const navigate = useNavigate();
+  const t = useT();
   const [activation, setActivation] = useState(() => new URLSearchParams(window.location.hash.slice(1)));
   const activationId = activation.get('activationId');
   const activationToken = activation.get('activationToken');
@@ -60,11 +63,11 @@ export default function SignInScreen() {
       await fn();
     } catch (err) {
       if (err instanceof OfflineError) {
-        setError('No connection. Signing in needs one — everything else works offline.');
+        setError(t('signIn.offline'));
       } else if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError('That did not work. Try again.');
+        setError(t('signIn.failed'));
       }
     } finally {
       setBusy(false);
@@ -86,7 +89,7 @@ export default function SignInScreen() {
     if (activating) window.history.replaceState(null, '', window.location.pathname);
     if (result.viewer.role !== 'member') {
       await api('/auth/sign-out', { method: 'POST' });
-      setError('That is a staff account. Use the gym dashboard to sign in.');
+      setError(t('signIn.staff'));
       return;
     }
     // This is only a non-sensitive browser hint. Authentication itself remains
@@ -144,7 +147,7 @@ export default function SignInScreen() {
         {/* One narrow column on tablets too: a sign-in form 1000px wide reads as broken. */}
         <div className="relative mx-auto w-full max-w-[480px]">
           <div className="flex items-center gap-2.5">
-            <span className="font-display text-[26px] uppercase leading-none tracking-[0.06em]">Shark</span>
+            <span className="font-display text-[26px] uppercase leading-none tracking-[0.06em]">{t('signIn.brand')}</span>
             <span
               aria-hidden="true"
               className="h-1.5 w-6"
@@ -152,12 +155,12 @@ export default function SignInScreen() {
             />
           </div>
           <Display size="xl" className="mt-6">
-            Down
+            {t('signIn.headline')}
             <br />
-            <span className="text-sonar">where it counts</span>
+            <span className="text-sonar">{t('signIn.headlineAccent')}</span>
           </Display>
           <p className="mt-3 max-w-[32ch] text-[13px] leading-relaxed text-foam-65">
-            Your membership, your plan and your gym.
+            {t('signIn.lede')}
           </p>
         </div>
       </div>
@@ -170,30 +173,29 @@ export default function SignInScreen() {
         ) : null}
         {sessionEnded && !choosingPassword ? (
           <Panel tone="warn" className="p-3.5" role="status">
-            <p className="font-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-flare">Your session ended</p>
+            <p className="font-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-flare">{t('signIn.ended.title')}</p>
             <p className="mt-1.5 text-[13px] leading-relaxed text-foam-80">
-              Sign in again to carry on where you were. Anything you logged on this phone is kept and syncs once you're
-              back in.
+              {t('signIn.ended.body')}
             </p>
           </Panel>
         ) : null}
         {step === 'identify' ? (
           <>
-            {recovered ? <p role="status">Your password has been changed and previous sessions signed out. Sign in with your new password.</p> : null}
-            {recovering ? <p>Privately choose a new password (at least 12 characters). This recovery link works once and signs out all previous sessions.</p> : activating ? <p>Create your password (at least 12 characters). This activation link works once.</p> : <Field label="Gym code" value={tenantSlug} onChange={(event) => setTenantSlug(event.target.value)} />}
+            {recovered ? <p role="status">{t('signIn.recovered')}</p> : null}
+            {recovering ? <p>{t('signIn.recovering')}</p> : activating ? <p>{t('signIn.activating')}</p> : <Field label={t('signIn.gym')} value={tenantSlug} onChange={(event) => setTenantSlug(event.target.value)} />}
             {!choosingPassword ? <Field
-              label={mode === 'otp' ? 'Email or phone' : 'Email'}
+              label={mode === 'otp' ? t('signIn.emailOrPhone') : t('signIn.email')}
               type={mode === 'otp' ? 'text' : 'email'}
               inputMode={mode === 'otp' ? 'email' : undefined}
               autoComplete="username"
               value={identifier}
               onChange={(event) => setIdentifier(event.target.value)}
-              hint={mode === 'otp' ? 'Request a six-digit sign-in code.' : undefined}
+              hint={mode === 'otp' ? t('signIn.codeHint') : undefined}
             /> : null}
 
             {mode === 'password' ? (
               <Field
-                label="Password"
+                label={t('signIn.password')}
                 type="password"
                 autoComplete={choosingPassword ? "new-password" : "current-password"}
                 value={password}
@@ -214,7 +216,7 @@ export default function SignInScreen() {
               disabled={busy || (choosingPassword ? password.length < 12 : identifier.length < 3 || !tenantSlug.trim())}
               onClick={() => void (mode === 'otp' ? startOtp() : signInWithPassword())}
             >
-              {busy ? 'Working…' : recovering ? 'Set new password' : activating ? 'Activate account' : mode === 'otp' ? 'Request a code' : 'Sign in'}
+              {busy ? t('signIn.working') : recovering ? t('signIn.setPassword') : activating ? t('signIn.activate') : mode === 'otp' ? t('signIn.requestCode') : t('signIn.submit')}
             </Button>
 
             {!choosingPassword ? <Button
@@ -224,22 +226,22 @@ export default function SignInScreen() {
                 setError(null);
               }}
             >
-              {mode === 'otp' ? 'Use a password instead' : 'Use a one-time code instead'}
+              {mode === 'otp' ? t('signIn.usePassword') : t('signIn.useCode')}
             </Button> : null}
           </>
         ) : (
           <>
             <div>
-              <Eyebrow>Enter your code</Eyebrow>
+              <Eyebrow>{t('signIn.enterCode')}</Eyebrow>
               <p className="mt-2 text-[13px] leading-relaxed text-foam-65">
                 {challenge?.delivery === 'development_echo'
-                  ? `Local development mode exposed a code for ${challenge.destination}; no message was sent.`
-                  : `A sign-in code was submitted to ${challenge?.destination}. It is good for ten minutes.`}
+                  ? t('signIn.devSent', { destination: challenge.destination })
+                  : t('signIn.sent', { destination: challenge?.destination ?? '' })}
               </p>
             </div>
 
             <Field
-              label="Six-digit code"
+              label={t('signIn.code')}
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
@@ -251,7 +253,7 @@ export default function SignInScreen() {
             {challenge?.delivery === 'development_echo' ? (
               <Panel className="p-3">
                 <p className="text-[12px] leading-relaxed text-foam-50">
-                  The development code is shown in the field above. Production never returns it.
+                  {t('signIn.devCode')}
                 </p>
               </Panel>
             ) : null}
@@ -263,7 +265,7 @@ export default function SignInScreen() {
             ) : null}
 
             <Button variant="cta" size="lg" full disabled={busy || code.length !== 6} onClick={() => void verifyOtp()}>
-              {busy ? 'Checking…' : 'Sign in'}
+              {busy ? t('signIn.checking') : t('signIn.submit')}
             </Button>
 
             <Button
@@ -273,43 +275,20 @@ export default function SignInScreen() {
                 setError(null);
               }}
             >
-              Use a different address
+              {t('signIn.differentAddress')}
             </Button>
           </>
         )}
 
-        {import.meta.env.DEV && !activating ? <Panel className="mt-auto p-3.5">
-          <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-45">
-            Demo accounts
-          </span>
-          <div className="mt-2 flex flex-col gap-1.5 text-[12px] leading-relaxed text-foam-65">
-            <button
-              type="button"
-              className="text-left hover:text-sonar"
-              onClick={() => {
-                setIdentifier('aman@sharkfitness.in');
-                setMode('otp');
-                setStep('identify');
-              }}
-            >
-              <span className="text-foam">aman@sharkfitness.in</span> — member, active, mid-block
-            </button>
-            <button
-              type="button"
-              className="text-left hover:text-sonar"
-              onClick={() => {
-                setIdentifier('rohit@sharkfitness.in');
-                setMode('otp');
-                setStep('identify');
-              }}
-            >
-              <span className="text-foam">rohit@sharkfitness.in</span> — grace period, failed payment
-            </button>
-          </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-foam-35">
-            Password sign-in for both is <span className="text-foam-50">shark1234</span>. Staff use the dashboard.
-          </p>
-        </Panel> : null}
+        {import.meta.env.DEV && !activating ? (
+          <DemoAccounts
+            onPick={(next) => {
+              setIdentifier(next);
+              setMode('otp');
+              setStep('identify');
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

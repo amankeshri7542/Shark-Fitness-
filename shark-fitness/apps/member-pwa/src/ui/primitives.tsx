@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '../lib/i18n';
 
 /* ============================================================================
    Sonar primitives.
@@ -393,7 +394,7 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
 }
 
 /** Errors explain what happened and how to fix it. They do not apologise. */
-export function ErrorState({ title, body, onRetry, requestId, retryLabel = 'Try again' }: {
+export function ErrorState({ title, body, onRetry, requestId, retryLabel }: {
   title: string;
   body: string;
   onRetry?: () => void;
@@ -401,6 +402,7 @@ export function ErrorState({ title, body, onRetry, requestId, retryLabel = 'Try 
   /** The retry button's words, for a screen whose copy is translated. */
   retryLabel?: string;
 }) {
+  const t = useT();
   return (
     <Panel tone="bad" className="flex flex-col items-start gap-3 p-5">
       <div className="flex items-center gap-2 text-chum">
@@ -414,21 +416,22 @@ export function ErrorState({ title, body, onRetry, requestId, retryLabel = 'Try 
       <p className="max-w-[38ch] text-[13px] leading-relaxed text-foam-65">{body}</p>
       {onRetry ? (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          {retryLabel}
+          {retryLabel ?? t('common.retry')}
         </Button>
       ) : null}
-      {requestId ? <p className="font-utility text-[10px] tracking-[0.1em] text-foam-35">Ref {requestId}</p> : null}
+      {requestId ? <p className="font-utility text-[10px] tracking-[0.1em] text-foam-35">{t('common.ref', { id: requestId })}</p> : null}
     </Panel>
   );
 }
 
 /** Permission denial never masquerades as missing data (UX acceptance rule). */
 export function PermissionState({ what }: { what: string }) {
+  const t = useT();
   return (
     <Panel className="flex flex-col gap-2 p-5">
-      <Label>Not available to you</Label>
+      <Label>{t('permission.title')}</Label>
       <p className="max-w-[38ch] text-[13px] leading-relaxed text-foam-65">
-        {what} is not part of your membership. Reception can tell you what it would take.
+        {t('permission.body', { what })}
       </p>
     </Panel>
   );
