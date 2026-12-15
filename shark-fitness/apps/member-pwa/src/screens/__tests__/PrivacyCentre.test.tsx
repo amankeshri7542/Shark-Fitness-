@@ -52,6 +52,8 @@ function serve(input: { centre?: unknown; handlers?: Record<string, Handler> } =
     if (path === '/me/consents') return consents;
     if (path === '/me/privacy') return input.centre ?? centre();
     if (path === '/me/sessions') return { items: [] };
+    // S11: the member's own health notes (PrivacyRights.test.tsx covers them).
+    if (path === '/me/privacy/health-notes') return { notes: [] };
     throw new Error(`unexpected ${path}`);
   });
 }

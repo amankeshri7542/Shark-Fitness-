@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PrivacyCentreView, PrivacyRequestView } from '@shark/contracts';
-import type { DownloadLinkView } from '@shark/contracts/privacy';
+import type { DownloadLinkView, HealthNoteView } from '@shark/contracts/privacy';
 import { formatDate, formatTime } from '../lib/format';
 import { API_ORIGIN, ApiError, api } from '../lib/api';
 import type { CommunityT } from '../lib/i18n-community';
@@ -327,6 +327,143 @@ export function DevicesSection({ t, online, onDone }: { t: CommunityT; online: b
           ))}
         </Panel>
       )}
+    </section>
+  );
+}
+
+/* ——— The member's own health notes (S11) ————————————————————————————————— */
+
+const NOTE_KINDS = ['injury', 'condition', 'medication', 'other'] as const;
+type NoteKind = (typeof NOTE_KINDS)[number];
+
+const kindKey = {
+  injury: 'privacyCentre.health.kind.injury',
+  condition: 'privacyCentre.health.kind.condition',
+  medication: 'privacyCentre.health.kind.medication',
+  other: 'privacyCentre.health.kind.other',
+} as const;
+
+/**
+ * Injuries, conditions and medication the member wants their coach to know.
+ * Stored encrypted; read by the member, their own trainer and the owner only,
+ * and every staff read is logged on the server.
+ */
+export function HealthNotesSection({ t, online, timeZone, onDone }: { t: CommunityT; online: boolean; timeZone: string; onDone: (result: Result) => void }) {
+  const queryClient = useQueryClient();
+  const notes = useQuery({ queryKey: ['privacy', 'health-notes'], queryFn: () => api<{ notes: HealthNoteView[] }>('/me/privacy/health-notes') });
+  const [kind, setKind] = useState<NoteKind>('injury');
+  const [text, setText] = useState('');
+  const [tooShort, setTooShort] = useState(false);
+  const refresh = (): void => void queryClient.invalidateQueries({ queryKey: ['privacy', 'health-notes'] });
+  const add = useMutation({
+    mutationFn: () => api<HealthNoteView>('/me/privacy/health-notes', { method: 'POST', body: { kind, body: text.trim() } }),
+    onSuccess: () => {
+      setText('');
+      onDone({ tone: 'good', title: t('privacyCentre.health.added') });
+      refresh();
+    },
+    onError: (error) => onDone({ tone: 'bad', title: t('privacyCentre.health.addFailed'), body: errorBody(error) }),
+  });
+  const remove = useMutation({
+    mutationFn: (noteId: string) => api(`/me/privacy/health-notes/${encodeURIComponent(noteId)}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      onDone({ tone: 'good', title: t('privacyCentre.health.deleted') });
+      refresh();
+    },
+    onError: (error) => onDone({ tone: 'bad', title: t('privacyCentre.health.deleteFailed'), body: errorBody(error) }),
+  });
+
+  return (
+    <section aria-labelledby="privacy-health" className="flex flex-col gap-2">
+      <SectionRule>
+        <span id="privacy-health">{t('privacyCentre.health.title')}</span>
+      </SectionRule>
+      <p className="text-[13px] leading-relaxed text-foam-65">{t('privacyCentre.health.body')}</p>
+      {notes.isLoading ? (
+        <p aria-busy="true" className="text-[13px] text-foam-50">
+          {t('privacyCentre.health.loading')}
+        </p>
+      ) : notes.error || !notes.data ? (
+        <div className="flex flex-col items-start gap-2">
+          <p role="alert" className="text-[13px] text-foam-65">
+            {t('privacyCentre.health.failed')}
+          </p>
+          <Button variant="outline" size="sm" onClick={() => void notes.refetch()}>
+            {t('privacyCentre.health.retry')}
+          </Button>
+        </div>
+      ) : notes.data.notes.length === 0 ? (
+        <p className="text-[13px] text-foam-65">{t('privacyCentre.health.empty')}</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {notes.data.notes.map((note) => (
+            <li key={note.id}>
+              <Panel className="flex flex-col gap-1.5 p-3.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Chip tone="neutral">{t(kindKey[note.kind])}</Chip>
+                  <span className="text-[12px] text-foam-50">
+                    {note.author === 'member'
+                      ? t('privacyCentre.health.byYou', { date: formatDate(note.createdAt, timeZone, 'medium') })
+                      : t('privacyCentre.health.byStaff', { date: formatDate(note.createdAt, timeZone, 'medium') })}
+                  </span>
+                </div>
+                <p className="whitespace-pre-line break-words text-[13px] leading-relaxed">{note.body}</p>
+                {note.author === 'member' ? (
+                  <div>
+                    <Button variant="outline" size="sm" disabled={!online || remove.isPending} onClick={() => remove.mutate(note.id)}>
+                      {t('privacyCentre.health.delete')}
+                    </Button>
+                  </div>
+                ) : null}
+              </Panel>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Panel className="flex flex-col gap-2 p-3.5">
+        <label className="flex flex-col gap-1.5">
+          <span className={labelClass}>{t('privacyCentre.health.kind')}</span>
+          <select className="sf-field min-h-11" value={kind} onChange={(event) => setKind(event.target.value as NoteKind)}>
+            {NOTE_KINDS.map((value) => (
+              <option key={value} value={value}>
+                {t(kindKey[value])}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label htmlFor="privacy-health-note" className={labelClass}>
+          {t('privacyCentre.health.note')}
+        </label>
+        <textarea
+          id="privacy-health-note"
+          className="sf-field min-h-20 w-full"
+          maxLength={2000}
+          value={text}
+          aria-invalid={tooShort || undefined}
+          aria-describedby={tooShort ? 'privacy-health-error' : undefined}
+          onChange={(event) => {
+            setText(event.target.value);
+            setTooShort(false);
+          }}
+        />
+        {tooShort ? (
+          <span id="privacy-health-error" className="text-[12px] text-chum">
+            {t('privacyCentre.health.tooShort')}
+          </span>
+        ) : null}
+        <div>
+          <Button
+            variant="outline"
+            disabled={!online || add.isPending}
+            onClick={() => {
+              if (text.trim().length < 2) setTooShort(true);
+              else add.mutate();
+            }}
+          >
+            {t('privacyCentre.health.add')}
+          </Button>
+        </div>
+      </Panel>
     </section>
   );
 }

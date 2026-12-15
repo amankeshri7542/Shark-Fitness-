@@ -46,13 +46,14 @@ const centre = (over: Partial<PrivacyCentreView> = {}): PrivacyCentreView => ({
 
 type Handler = (options?: { method?: string; body?: unknown }) => unknown;
 
-function serve(input: { centre?: PrivacyCentreView; sessions?: unknown; handlers?: Record<string, Handler> } = {}) {
+function serve(input: { centre?: PrivacyCentreView; sessions?: unknown; healthNotes?: unknown; handlers?: Record<string, Handler> } = {}) {
   api.mockImplementation(async (path: string, options?: { method?: string; body?: unknown }) => {
     const handler = input.handlers?.[`${options?.method ?? 'GET'} ${path}`];
     if (handler) return handler(options);
     if (path === '/me/consents') return consents;
     if (path === '/me/privacy') return input.centre ?? centre();
     if (path === '/me/sessions') return input.sessions ?? { items: [] };
+    if (path === '/me/privacy/health-notes') return input.healthNotes ?? { notes: [] };
     throw new Error(`unexpected ${options?.method ?? 'GET'} ${path}`);
   });
 }
@@ -247,5 +248,54 @@ describe('devices', () => {
     serve({ handlers: { 'GET /me/sessions': () => Promise.reject(refusal(500, 'INTERNAL', 'Broken')) } });
     renderScreen(<PrivacyScreen />);
     expect(await screen.findByText('Could not load your devices.')).toBeInTheDocument();
+  });
+});
+
+describe('health notes', () => {
+  const note = { id: 'hnt_1', kind: 'injury' as const, body: 'SAMPLE: left knee, no deep squats.', createdAt: '2026-12-10T05:00:00.000Z', author: 'member' as const };
+  const staffNote = { id: 'hnt_2', kind: 'medication' as const, body: 'SAMPLE: inhaler before cardio.', createdAt: '2026-12-11T05:00:00.000Z', author: 'staff' as const };
+
+  it('says who can read them, and when there are none', async () => {
+    serve();
+    renderScreen(<PrivacyScreen />);
+    expect(await screen.findByText('You have not added any health notes.')).toBeInTheDocument();
+    expect(screen.getByText(/Only you, your own trainer and the gym owner can read them/)).toBeInTheDocument();
+  });
+
+  it('adds a note, refusing an empty one on the phone', async () => {
+    const add = vi.fn(() => ({ ...note, id: 'hnt_9' }));
+    serve({ handlers: { 'POST /me/privacy/health-notes': add } });
+    renderScreen(<PrivacyScreen />);
+    const section = within(await screen.findByRole('region', { name: 'Health notes' }));
+    fireEvent.click(section.getByRole('button', { name: 'Add note' }));
+    expect(section.getByText('Write at least two characters.')).toBeInTheDocument();
+    expect(add).not.toHaveBeenCalled();
+    fireEvent.change(section.getByLabelText('Kind'), { target: { value: 'condition' } });
+    fireEvent.change(section.getByLabelText('Note'), { target: { value: '  SAMPLE: asthma  ' } });
+    fireEvent.click(section.getByRole('button', { name: 'Add note' }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith({ method: 'POST', body: { kind: 'condition', body: 'SAMPLE: asthma' } }));
+    expect(await screen.findByText('Your note is saved.')).toBeInTheDocument();
+  });
+
+  it('lists notes, lets the member delete their own but not one staff wrote', async () => {
+    const remove = vi.fn(() => ({ ok: true }));
+    serve({ healthNotes: { notes: [note, staffNote] }, handlers: { 'DELETE /me/privacy/health-notes/hnt_1': remove } });
+    renderScreen(<PrivacyScreen />);
+    const section = within(await screen.findByRole('region', { name: 'Health notes' }));
+    expect(await section.findByText('SAMPLE: left knee, no deep squats.')).toBeInTheDocument();
+    expect(section.getByText('SAMPLE: inhaler before cardio.')).toBeInTheDocument();
+    expect(section.getByText(/^Added by staff on/)).toBeInTheDocument();
+    const deletes = section.getAllByRole('button', { name: 'Delete' });
+    expect(deletes).toHaveLength(1);
+    fireEvent.click(deletes[0]!);
+    await waitFor(() => expect(remove).toHaveBeenCalled());
+    expect(await screen.findByText('The note is deleted.')).toBeInTheDocument();
+  });
+
+  it('says so when the notes cannot load, with a retry', async () => {
+    serve({ handlers: { 'GET /me/privacy/health-notes': () => { throw refusal(500, 'INTERNAL', 'Down.'); } } });
+    renderScreen(<PrivacyScreen />);
+    expect(await screen.findByText('Could not load your health notes.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });

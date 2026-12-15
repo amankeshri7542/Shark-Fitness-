@@ -12,7 +12,7 @@ import { useMemberTimeZone } from '../lib/store';
 import { CommunityLoadFailure, CommunityLoading, Notice, camel } from '../ui/CommunityStates';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import { Button, Chip, Display, Panel, SectionRule, type Tone } from '../ui/primitives';
-import { AskTheGym, DevicesSection, DownloadPackage, GuardianSection, NoticeSection, type Result } from './PrivacyRights';
+import { AskTheGym, DevicesSection, DownloadPackage, GuardianSection, HealthNotesSection, NoticeSection, type Result } from './PrivacyRights';
 
 /* ============================================================================
    The member's privacy centre (S08): what they agree to and when that
@@ -225,6 +225,8 @@ export default function PrivacyScreen() {
               refresh();
             }}
           />
+
+          <HealthNotesSection t={t} online={online} timeZone={zone} onDone={(next) => setResult(next)} />
 
           <DevicesSection t={t} online={online} onDone={(next) => setResult(next)} />
 
