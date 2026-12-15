@@ -300,6 +300,9 @@ describe('S09 CSV import of members', () => {
     const saved = await call(owner, 'POST', `${API}/mappings`, { entity: 'members', name: `Legacy ${RUN}`, externalSource: SOURCE, mapping: MEMBER_MAPPING });
     expect(saved.status).toBe(200);
     const mapping = await json<{ id: string }>(saved);
+    const listed = await json<{ items: Array<{ id: string; mapping: Record<string, string> }> }>(await call(owner, 'GET', `${API}/mappings`));
+    expect(listed.items.find((item) => item.id === mapping.id)?.mapping).toEqual(MEMBER_MAPPING);
+    expect((await json<{ items: Array<{ id: string }> }>(await call(reefOwner, 'GET', `${API}/mappings`))).items.some((item) => item.id === mapping.id)).toBe(false);
     expect((await call(owner, 'POST', `${API}/mappings`, { entity: 'members', name: `Bad ${RUN}`, externalSource: SOURCE, mapping: { role: 'Email' } })).status).toBe(422);
     expect((await call(reefOwner, 'DELETE', `${API}/mappings/${mapping.id}`)).status).toBe(404);
     expect((await call(reception, 'DELETE', `${API}/mappings/${mapping.id}`)).status).toBe(403);
@@ -485,6 +488,11 @@ describe('S09 sync with other gym software', () => {
     expect(memberByExternal('S-2', SYNC_SOURCE)!).toMatchObject({ firstName: 'OurName', lastName: 'S-2' });
     // Held while open.
     expect((await run()).counts.held).toBe(1);
+    // Every run is listed, newest first, for this gym only.
+    const runs = await json<{ items: Array<{ trigger: string; state: string }> }>(await call(owner, 'GET', `${API}/sync/connections/${connectionId}/runs`));
+    expect(runs.items.length).toBeGreaterThanOrEqual(6);
+    expect(runs.items.every((item) => item.trigger === 'manual')).toBe(true);
+    expect((await call(reefOwner, 'GET', `${API}/sync/connections/${connectionId}/runs`)).status).toBe(404);
   });
 
   it('resolves a conflict field by field, with data.sync only', async () => {

@@ -229,6 +229,11 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'feeId', schema.classFees],
   [/./, 'blockId', schema.bookingBlocks],
   [/\/access\/clock\/entries\/:entryId/, 'entryId', schema.staffClockEntries],
+  // S09 data exchange.
+  [/\/data\/imports\/:importId/, 'importId', schema.dataImportRuns],
+  [/\/data\/mappings\/:mappingId/, 'mappingId', schema.dataImportMappings],
+  [/\/data\/sync\/connections\/:connectionId/, 'connectionId', schema.syncConnections],
+  [/\/data\/sync\/conflicts\/:conflictId/, 'conflictId', schema.syncConflicts],
 ];
 
 /** Parameters that are not record ids of this gym, with the reason. */
