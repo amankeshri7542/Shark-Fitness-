@@ -15,3 +15,4 @@ export * from './engagement-ops.js';
 export * from './front-desk.js';
 export * from './crm.js';
 export * from './pt.js';
+export * from './community.js';

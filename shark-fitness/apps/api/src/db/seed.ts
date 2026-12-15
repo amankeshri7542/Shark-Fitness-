@@ -2495,6 +2495,55 @@ db.insert(schema.posts)
   })
   .run();
 
+/* S08: one SAMPLE gym-wide announcement and one open SAMPLE poll at
+   Koramangala, so the member board and the console have something to show.
+   Nobody has read or voted on them yet. */
+db.insert(schema.posts)
+  .values({
+    id: 'pst_sample_s08_announcement',
+    tenantId,
+    branchId: null,
+    memberId: null,
+    staffId: owner.staffId,
+    authorKind: 'gym',
+    kind: 'announcement',
+    body: 'SAMPLE announcement: new lockers are being fitted at every branch this month. Bring your own lock until then.',
+    badge: null,
+    refType: null,
+    refId: null,
+    visibility: 'gym',
+    state: 'visible',
+    kudosCount: 0,
+    commentCount: 0,
+    createdAt: NOW - 6 * HOUR,
+    deletedAt: null,
+  })
+  .run();
+db.insert(schema.polls)
+  .values({
+    id: 'pol_sample_s08',
+    tenantId,
+    branchId: 'br_kor',
+    question: 'SAMPLE poll: which extra class time would you use?',
+    closesAt: NOW + 7 * DAY,
+    createdByUserId: owner.userId,
+    createdAt: NOW - 4 * HOUR,
+    withdrawnAt: null,
+    withdrawnByUserId: null,
+  })
+  .run();
+db.insert(schema.pollOptions)
+  .values(
+    ['6:00 am weekdays', '1:00 pm weekdays', '9:00 pm weekdays'].map((label, position) => ({
+      id: `pop_sample_s08_${position}`,
+      tenantId,
+      pollId: 'pol_sample_s08',
+      position,
+      label,
+    })),
+  )
+  .run();
+
 const coachConversationId = id('cnv');
 db.insert(schema.conversations)
   .values({
