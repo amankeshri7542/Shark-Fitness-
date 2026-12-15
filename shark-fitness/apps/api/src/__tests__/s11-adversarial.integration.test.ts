@@ -372,7 +372,9 @@ describe('[S11-API4] unrestricted resource consumption', () => {
 
   it('a __proto__ or constructor key in a body pollutes nothing', async () => {
     const before = Object.keys(Object.prototype).length;
-    for (const { route } of jsonRoutes().slice(0, 80)) {
+    // MASS_SKIP routes would end or close the owner's own session or account
+    // (a deletion request is accepted once an earlier file has added a second owner).
+    for (const { route } of jsonRoutes().filter(({ route: entry }) => !(key(entry) in MASS_SKIP)).slice(0, 80)) {
       await app.request(concretePath(route.path, pathIdFor), {
         method: route.method,
         headers: { cookie: owner.cookie, origin: ORIGIN, 'x-csrf-token': owner.csrfToken, 'content-type': 'application/json' },
