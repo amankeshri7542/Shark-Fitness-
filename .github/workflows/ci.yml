@@ -227,7 +227,10 @@ jobs:
           # Production refuses to boot without an MFA key (P06). A throwaway key
           # is enough here: the smoke signs in as the manager, who has no TOTP.
           SHARK_MFA_ENCRYPTION_KEY="$(openssl rand -base64 32)"
-          export SHARK_MFA_ENCRYPTION_KEY
+          # The job's pass secret says "not-for-production", which production
+          # refuses as a placeholder since S11; generate one for this boot.
+          SHARK_PASS_SECRET="$(openssl rand -base64 48)"
+          export SHARK_MFA_ENCRYPTION_KEY SHARK_PASS_SECRET
 
           pnpm -F @shark/api start >/tmp/shark-static-smoke.log 2>&1 &
           api_pid=$!
