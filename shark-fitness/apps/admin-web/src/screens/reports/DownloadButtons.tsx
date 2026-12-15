@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { DownloadFormat, ReportDownloadInput } from '@shark/contracts';
 import { ApiError, apiDownload, saveBlob } from '../../lib/api';
-import { useT } from '../../lib/i18n';
+import { moduleLabel, useT } from '../../lib/i18n';
+import { isNotLicensed } from '../../lib/membership-changes';
 import { Button } from '../../ui/console';
 
 /* ============================================================================
@@ -71,7 +72,11 @@ export default function DownloadButtons({
       </span>
       {download.isError ? (
         <p role="alert" className="text-[11px] text-chum">
-          {download.error instanceof ApiError ? download.error.message : t('reportDownload.failed')}
+          {isNotLicensed(download.error)
+            ? t('licence.notIncluded.body', { module: moduleLabel(t, 'reports') })
+            : download.error instanceof ApiError
+              ? download.error.message
+              : t('reportDownload.failed')}
         </p>
       ) : saved ? (
         <p role="status" className="text-[11px] text-foam-45">

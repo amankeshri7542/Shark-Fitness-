@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CategoryRatesBp, RoyaltyBasis, RoyaltyRuleInput, RoyaltyRuleView } from '@shark/contracts';
 import { formatBasisPoints, formatMoney } from '@shark/domain/format';
 import { ApiError, api } from '../../lib/api';
-import { useT, type T } from '../../lib/i18n';
+import { moduleLabel, useT, type T } from '../../lib/i18n';
+import { isNotLicensed } from '../../lib/membership-changes';
 import { usePermission } from '../../lib/store';
 import {
   Button,
@@ -155,6 +156,11 @@ export default function RoyaltyRules({ branchId, branchName, onChanged }: { bran
       {rules.isLoading ? (
         <div aria-busy="true" aria-label={t('royaltyRules.loading')}>
           <Skeleton className="h-32" />
+        </div>
+      ) : isNotLicensed(rules.error) ? (
+        <div role="status" className="flex flex-col items-start gap-1.5 px-3.5 py-4">
+          <Label>{t('licence.notIncluded.title')}</Label>
+          <p className="text-[12px] text-foam-65">{t('licence.notIncluded.body', { module: moduleLabel(t, 'reports') })}</p>
         </div>
       ) : rules.error || !rules.data ? (
         <ErrorState

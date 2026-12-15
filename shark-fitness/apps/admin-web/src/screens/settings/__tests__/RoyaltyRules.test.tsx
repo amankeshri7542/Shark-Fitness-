@@ -101,6 +101,16 @@ describe('Royalty rules: states', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
+  it('says reports are not in the plan rather than showing an error', async () => {
+    api.mockImplementation(() =>
+      refuse(new ApiError(403, { error: { code: 'MODULE_NOT_LICENSED', message: 'Not licensed.', requestId: 'req_l', details: { module: 'reports' } } })),
+    );
+    renderPanel(panel());
+    expect(await screen.findByText('Not included in your plan')).toBeInTheDocument();
+    expect(screen.queryByText('The royalty rules could not be read.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
   it('says no royalty rule is set rather than showing a zero', async () => {
     serve([]);
     renderPanel(panel());

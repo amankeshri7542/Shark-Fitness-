@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { OfflineError } from '../../../lib/api';
+import { ApiError, OfflineError } from '../../../lib/api';
 import { renderPanel } from './harness';
 
 const apiDownload = vi.hoisted(() => vi.fn());
@@ -55,6 +55,17 @@ describe('report downloads', () => {
     renderPanel(<DownloadButtons request={request} canExport />);
     await userEvent.setup().click(screen.getByRole('button', { name: 'CSV' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('That download did not run.');
+    expect(saveBlob).not.toHaveBeenCalled();
+  });
+
+  it('says reports are not in the plan when the licence has lapsed', async () => {
+    apiDownload.mockRejectedValue(
+      new ApiError(403, { error: { code: 'MODULE_NOT_LICENSED', message: 'Not licensed.', requestId: 'req_l', details: { module: 'reports' } } }),
+    );
+    renderPanel(<DownloadButtons request={request} canExport />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Excel' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Reports');
+    expect(screen.queryByText('Not licensed.')).not.toBeInTheDocument();
     expect(saveBlob).not.toHaveBeenCalled();
   });
 });
