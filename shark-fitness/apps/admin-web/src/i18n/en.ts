@@ -5,6 +5,7 @@ import { crmMessages } from './en-crm';
 import { campaignsMessages } from './en-campaigns';
 import { classesMessages } from './en-classes';
 import { trainerMessages } from './en-trainer';
+import { ptDeskMessages } from './en-pt';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -52,6 +53,8 @@ const messages = {
   ...classesMessages,
   // S07: the trainer console: Today, My clients, a client's page, My commission (en-trainer.ts).
   ...trainerMessages,
+  // S07: PT at the desk: booking for a member and trainer availability (en-pt.ts).
+  ...ptDeskMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',

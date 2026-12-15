@@ -213,6 +213,8 @@ export const ADMIN_NAV: NavModule[] = [
   { key: 'attendance', label: 'Floor', to: '/floor', permission: 'attendance.view' },
   { key: 'schedule', label: 'Schedule', to: '/schedule', permission: 'schedule.view' },
   { key: 'training', label: 'Training', to: '/training', permission: 'training.view' },
+  // S07 (K-67): PT at the desk: book for a member, trainer availability.
+  { key: 'pt', label: 'PT', to: '/pt', permission: 'pt.manage' },
   { key: 'coaching', label: 'Nutrition & Habits', to: '/coaching', permission: 'training.assign' },
   { key: 'community', label: 'Community', to: '/community', permission: 'community.moderate' },
   { key: 'staff', label: 'Staff', to: '/staff', permission: 'staff.view' },

@@ -104,6 +104,9 @@ const I18N_CONVERTED = [
   'apps/member-pwa/src/screens/Pt.tsx',
   'apps/member-pwa/src/screens/pt/PtLink.tsx',
   'apps/member-pwa/src/screens/pt/DietPlanCard.tsx',
+  'apps/admin-web/src/screens/Pt.tsx',
+  'apps/admin-web/src/screens/pt/BookForMember.tsx',
+  'apps/admin-web/src/screens/pt/Availability.tsx',
 ];
 
 export default tseslint.config(

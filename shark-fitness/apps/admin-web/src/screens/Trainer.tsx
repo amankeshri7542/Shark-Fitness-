@@ -10,7 +10,7 @@ import { moduleLabel, useT, type T } from '../lib/i18n';
 import { useOnline } from '../lib/realtime';
 import { useBranchScope, useBranchTimeZone, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
-import { Button, Chip, EmptyState, ErrorState, Label, PermissionState, Segmented, Skeleton, TextAreaField, type Tone } from '../ui/console';
+import { Button, Chip, EmptyState, ErrorState, Field, Label, PermissionState, Segmented, Skeleton, TextAreaField, type Tone } from '../ui/console';
 
 /* ============================================================================
    The trainer console (S07), built for a phone held at 360 px: one column,
@@ -72,22 +72,35 @@ export function LoadError({ t, title, error, onRetry }: { t: T; title: string; e
 
 /**
  * One PT session as a card. A booked session that has started can be closed
- * here: attended or a no-show, with the session log the member will see.
+ * here: attended or a no-show, with the session log the member will see. One
+ * that has not started can be cancelled (K-67): staff cancellations always
+ * give the member's credit back. `showDate` adds the day and the trainer, for
+ * lists that span days (the PT desk).
  */
-export function PtSessionCard({ session, timeZone, onClosed }: { session: PtBookingView; timeZone: string; onClosed?: () => void }) {
+export function PtSessionCard({ session, timeZone, onClosed, showDate = false }: { session: PtBookingView; timeZone: string; onClosed?: () => void; showDate?: boolean }) {
   const t = useT();
   const online = useOnline();
+  const canManage = usePermission('pt.manage');
   const [notes, setNotes] = useState('');
+  const [reason, setReason] = useState('');
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const now = useMinuteClock();
-  const closable = session.state === 'booked' && session.source === 'booking' && Date.parse(session.startsAt) <= now;
+  const started = Date.parse(session.startsAt) <= now;
+  const open = session.state === 'booked' && session.source === 'booking';
+  const closable = open && started;
+  const cancellable = open && !started && canManage;
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['trainer'] });
+    void queryClient.invalidateQueries({ queryKey: ['ptdesk'] });
+  };
   const close = useMutation({
     mutationFn: (outcome: 'attended' | 'no_show') =>
       api<{ booking: PtBookingView }>(`/admin/pt/bookings/${session.id}/complete`, { method: 'POST', body: { outcome, notes: notes.trim() || null } }),
     onSuccess: () => {
       setMessage(t('trainer.pt.closed'));
-      void queryClient.invalidateQueries({ queryKey: ['trainer'] });
+      refresh();
       onClosed?.();
     },
     onError: (error) => {
@@ -95,18 +108,34 @@ export function PtSessionCard({ session, timeZone, onClosed }: { session: PtBook
       setMessage(code === 'PT_NOT_STARTED' ? t('trainer.pt.notStarted') : t('trainer.pt.failed'));
     },
   });
+  const cancel = useMutation({
+    mutationFn: () =>
+      api<{ booking: PtBookingView }>(`/admin/pt/bookings/${session.id}/cancel`, { method: 'POST', body: { reason: reason.trim() || null } }),
+    onSuccess: () => {
+      setConfirmCancel(false);
+      setMessage(t('trainer.pt.cancelled'));
+      refresh();
+      onClosed?.();
+    },
+    onError: (error) => setMessage(error instanceof ApiError ? error.message : t('trainer.pt.failed')),
+  });
+  const time = `${formatTime(session.startsAt, timeZone)}–${formatTime(session.endsAt, timeZone)}`;
   return (
     <li className="flex flex-col gap-2 border-b border-line p-3.5">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="font-utility text-[12px] font-semibold tracking-[0.08em]">
-            {formatTime(session.startsAt, timeZone)}–{formatTime(session.endsAt, timeZone)}
+            {showDate ? t('trainer.pt.when', { date: formatCalendarDate(localIsoDate(timeZone, Date.parse(session.startsAt)), 'weekday'), time }) : time}
           </div>
           <div className="truncate text-[14px]">{session.memberName}</div>
-          <div className="text-[11px] text-foam-45">{session.memberNo}</div>
+          <div className="text-[11px] text-foam-45">
+            {session.memberNo}
+            {showDate ? ` · ${t('trainer.pt.with', { name: session.trainerName })}` : null}
+          </div>
         </div>
         <Chip tone={PT_TONE[session.state] ?? 'neutral'}>{t('trainer.pt.state', { state: session.state })}</Chip>
       </div>
+      {session.bookingNote ? <p className="text-[12px] leading-relaxed text-foam-65">{session.bookingNote}</p> : null}
       {session.notes ? <p className="text-[12px] leading-relaxed text-foam-65">{session.notes}</p> : null}
       {closable ? (
         <div className="flex flex-col gap-2">
@@ -121,6 +150,26 @@ export function PtSessionCard({ session, timeZone, onClosed }: { session: PtBook
           </div>
         </div>
       ) : null}
+      {cancellable && !confirmCancel ? (
+        <div>
+          <Button variant="outline" size="md" disabled={!online} aria-label={t('trainer.pt.cancelLabel', { name: session.memberName })} onClick={() => { setMessage(null); setConfirmCancel(true); }}>
+            {t('trainer.pt.cancel')}
+          </Button>
+        </div>
+      ) : null}
+      {cancellable && confirmCancel ? (
+        <div className="flex flex-col gap-2">
+          <TextAreaField label={t('trainer.pt.cancelReason')} hint={t('trainer.pt.cancelNote')} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="danger" size="md" disabled={!online} pending={cancel.isPending} onClick={() => cancel.mutate()}>
+              {t('trainer.pt.cancelConfirm')}
+            </Button>
+            <Button variant="outline" size="md" disabled={cancel.isPending} onClick={() => setConfirmCancel(false)}>
+              {t('trainer.pt.cancelKeep')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {message ? (
         <p role="status" className="text-[12px] text-foam-65">
           {message}
@@ -130,28 +179,78 @@ export function PtSessionCard({ session, timeZone, onClosed }: { session: PtBook
   );
 }
 
+/** A calendar date moved by whole days (YYYY-MM-DD in, YYYY-MM-DD out). */
+export function shiftIsoDate(date: string, days: number): string {
+  const at = new Date(`${date}T00:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + days);
+  return at.toISOString().slice(0, 10);
+}
+
+/**
+ * Today, or another day the trainer moves to (K-67): a booked session ahead
+ * can be looked at, and cancelled, before its day. No date asks the server
+ * for the branch's today.
+ */
 function TodayTab() {
   const t = useT();
   const { branchId } = useBranchScope();
   const timeZone = useBranchTimeZone();
+  const [date, setDate] = useState<string | null>(null);
   const today = useQuery({
-    queryKey: ['trainer', 'today', branchId],
-    queryFn: () => api<TrainerTodayView>('/admin/trainer/today', { branchId }),
+    queryKey: ['trainer', 'today', branchId, date],
+    queryFn: () => api<TrainerTodayView>(date ? `/admin/trainer/today?date=${date}` : '/admin/trainer/today', { branchId }),
   });
+  const shown = date ?? today.data?.date ?? localIsoDate(timeZone);
+  const nav = (
+    <div className="flex items-end gap-2 border-b border-line p-3.5">
+      <Button variant="outline" size="md" aria-label={t('trainer.today.prev')} onClick={() => setDate(shiftIsoDate(shown, -1))}>
+        ‹
+      </Button>
+      <Field
+        label={t('trainer.today.day')}
+        type="date"
+        className="flex-1"
+        value={shown}
+        // A half-typed date is not a day: keep the one on screen until it is.
+        onChange={(event) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(event.target.value)) setDate(event.target.value);
+        }}
+      />
+      <Button variant="outline" size="md" aria-label={t('trainer.today.next')} onClick={() => setDate(shiftIsoDate(shown, 1))}>
+        ›
+      </Button>
+      {date ? (
+        <Button variant="ghost" size="md" onClick={() => setDate(null)}>
+          {t('trainer.today.backToToday')}
+        </Button>
+      ) : null}
+    </div>
+  );
   if (today.isLoading) {
     return (
-      <div className="flex flex-col gap-2 p-3.5" aria-label={t('trainer.today.loading')}>
-        <Skeleton className="h-14" />
-        <Skeleton className="h-14" />
+      <div className="flex flex-col">
+        {nav}
+        <div className="flex flex-col gap-2 p-3.5" aria-label={t('trainer.today.loading')}>
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+        </div>
       </div>
     );
   }
-  if (today.error || !today.data) return <LoadError t={t} title={t('trainer.today.error')} error={today.error} onRetry={() => void today.refetch()} />;
+  if (today.error || !today.data) {
+    return (
+      <div className="flex flex-col">
+        {nav}
+        <LoadError t={t} title={t('trainer.today.error')} error={today.error} onRetry={() => void today.refetch()} />
+      </div>
+    );
+  }
   const day = today.data;
   const zone = day.timeZone || timeZone;
   const nothing = day.classes.length === 0 && (day.ptSessions?.length ?? 0) === 0;
   return (
     <div className="flex flex-col">
+      {nav}
       <p className="border-b border-line px-3.5 py-2 font-utility text-[11px] uppercase tracking-[0.12em] text-foam-45">
         {t('trainer.today.date', { date: formatCalendarDate(day.date, 'medium') })}
       </p>

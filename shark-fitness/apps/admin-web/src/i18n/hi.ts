@@ -5,6 +5,7 @@ import { hiCrm } from './hi-crm';
 import { hiCampaigns } from './hi-campaigns';
 import { hiClasses } from './hi-classes';
 import { hiTrainer } from './hi-trainer';
+import { hiPtDesk } from './hi-pt';
 
 /**
  * Hindi for the staff console: a scaffold. Only the S03 strings (licences,
@@ -27,6 +28,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   ...hiClasses,
   // S07: the trainer console (hi-trainer.ts). Draft; needs native review.
   ...hiTrainer,
+  ...hiPtDesk,
   // S03: module licences, plan limits and regions. Needs native review.
   'licence.notIncluded.title': 'आपके प्लान में शामिल नहीं',
   'licence.notIncluded.body': '{module} इस जिम के प्लान का हिस्सा नहीं है, इसलिए यह हिस्सा बंद है। जिम के मालिक Shark सपोर्ट से इसे जुड़वा सकते हैं।',

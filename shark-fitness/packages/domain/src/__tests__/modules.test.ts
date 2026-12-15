@@ -124,6 +124,7 @@ describe('path lookups', () => {
     expect(moduleForMemberRoute('/messages/conv_1')).toBe('messaging');
     expect(moduleForMemberRoute('/profile')).toBe('member_app');
     expect(moduleForMemberRoute('/pt')).toBe('pt');
+    expect(NAV_MODULES.pt).toBe('pt');
   });
 });
 

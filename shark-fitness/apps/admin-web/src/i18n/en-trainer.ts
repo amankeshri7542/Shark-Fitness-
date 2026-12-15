@@ -121,4 +121,21 @@ export const trainerMessages = {
   'trainer.commission.line': '{rate}% of {basis}',
   'trainer.commission.state': '{state, select, pending {Pending} approved {Approved} paid {Paid} reversed {Reversed} other {Recorded}}',
   'trainer.commission.noStaff': 'Your account has no staff record, so it has no commission.',
+
+  // A session's cancel, on Today and on the PT desk (K-67).
+  'trainer.pt.cancel': 'Cancel',
+  'trainer.pt.cancelLabel': 'Cancel the session with {name}',
+  'trainer.pt.cancelReason': 'Reason (optional)',
+  'trainer.pt.cancelConfirm': 'Cancel session',
+  'trainer.pt.cancelKeep': 'Keep it',
+  'trainer.pt.cancelNote': 'The member gets the credit back.',
+  'trainer.pt.cancelled': 'Cancelled. The member’s credit is back.',
+  'trainer.pt.when': '{date}, {time}',
+  'trainer.pt.with': 'with {name}',
+
+  // Today's day navigation.
+  'trainer.today.day': 'Day',
+  'trainer.today.prev': 'Previous day',
+  'trainer.today.next': 'Next day',
+  'trainer.today.backToToday': 'Back to today',
 } as const;

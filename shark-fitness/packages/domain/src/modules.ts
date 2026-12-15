@@ -251,6 +251,7 @@ export const NAV_MODULES: Readonly<Record<string, ModuleKey>> = {
   training: 'training',
   coaching: 'training',
   trainer: 'training',
+  pt: 'pt',
   community: 'engagement',
   store: 'store',
   equipment: 'facility',

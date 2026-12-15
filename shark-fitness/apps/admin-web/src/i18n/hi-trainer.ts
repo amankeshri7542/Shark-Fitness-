@@ -118,4 +118,18 @@ export const hiTrainer: Partial<Record<keyof typeof trainerMessages, string>> = 
   'trainer.commission.line': '{basis} का {rate}%',
   'trainer.commission.state': '{state, select, pending {बाकी} approved {मंज़ूर} paid {भुगतान हुआ} reversed {वापस लिया} other {दर्ज}}',
   'trainer.commission.noStaff': 'आपके खाते का कोई स्टाफ़ रिकॉर्ड नहीं है, इसलिए इसका कोई कमीशन नहीं है।',
+
+  'trainer.pt.cancel': 'रद्द करें',
+  'trainer.pt.cancelLabel': '{name} के साथ सेशन रद्द करें',
+  'trainer.pt.cancelReason': 'कारण (वैकल्पिक)',
+  'trainer.pt.cancelConfirm': 'सेशन रद्द करें',
+  'trainer.pt.cancelKeep': 'रहने दें',
+  'trainer.pt.cancelNote': 'सदस्य को क्रेडिट वापस मिलता है।',
+  'trainer.pt.cancelled': 'रद्द हुआ। सदस्य का क्रेडिट वापस आ गया।',
+  'trainer.pt.when': '{date}, {time}',
+  'trainer.pt.with': '{name} के साथ',
+  'trainer.today.day': 'दिन',
+  'trainer.today.prev': 'पिछला दिन',
+  'trainer.today.next': 'अगला दिन',
+  'trainer.today.backToToday': 'आज पर लौटें',
 };

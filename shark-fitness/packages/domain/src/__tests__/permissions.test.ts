@@ -65,6 +65,16 @@ describe('role permissions', () => {
     expect(can('trainer', 'staff.commission.own')).toBe(true);
     expect(can('trainer', 'staff.commission')).toBe(false);
     expect(can('reception', 'training.notes.private')).toBe(false);
+
+    // S07 (K-67): the PT desk is for whoever manages PT: the trainer (their
+    // own times), the desk and managers. Reception reaches it from ⌘K; their
+    // rail stays the desk's seven.
+    expect(trainer).toContain('pt');
+    expect(owner).toContain('pt');
+    expect(navFor('branch_manager').map((m) => m.key)).toContain('pt');
+    expect(navFor('reception').map((m) => m.key)).not.toContain('pt');
+    expect(modulesFor('reception').map((m) => m.key)).toContain('pt');
+    expect(modulesFor('accountant').map((m) => m.key)).not.toContain('pt');
     expect(can('branch_manager', 'training.notes.private')).toBe(true);
 
     const accountant = navFor('accountant').map((m) => m.key);
