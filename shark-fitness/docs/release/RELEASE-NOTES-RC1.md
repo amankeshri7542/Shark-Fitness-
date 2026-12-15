@@ -142,8 +142,10 @@ The full list, with severity and owner, is [KNOWN-ISSUES.md](../KNOWN-ISSUES.md)
 - **Sign-in hardening gaps:** no breached-password check (K-135), no per-account sign-in limit (K-136), member
   sessions slide with no absolute end (K-137).
 - **Two accepted high advisories** in production dependencies until 31 Mar 2027 (K-131).
-- **S12 checks that need a browser** (axe, Lighthouse, the Hindi overflow spec) have not run on this code (K-156,
-  K-160, K-161).
+- **S12 in CI (PR #48, 16 Dec 2026):** all 133 browser specs passed (each with an axe scan of the pages it opens),
+  the Hindi overflow spec included, and Lighthouse measured the member pages signed in for the first time
+  (K-160). The full audit harness (reflow, text spacing, targets, keyboard scenarios) is not part of CI and was
+  not re-run (K-156). Member Pass and Workout score 81 for performance against a target of 90 (K-73).
 - **Website facts** that nobody has confirmed (K-154).
 - **Encryption key:** `SHARK_MFA_ENCRYPTION_KEY` also encrypts health notes, and there is no re-encryption tool
   ([runbook](runbooks/secrets-and-keys.md)).

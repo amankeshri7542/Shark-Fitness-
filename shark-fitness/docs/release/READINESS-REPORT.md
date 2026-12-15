@@ -35,8 +35,8 @@ registrations, an outside security test, and the open decisions below.
 |---|---|---|
 | Domain rules, API, tenant isolation, permissions | Unit and API integration tests (`pnpm test`, Vitest; about 410 test files) | CI `verify` on `main` at 7c8e3ad (S11, PR #47): passed |
 | Console, member app, website components | Component tests (Testing Library) | CI `verify` on `main` at 7c8e3ad: passed |
-| End-to-end flows | Playwright specs (`e2e/specs`, 38 files) at phone widths, with an axe scan of every page they open | CI `e2e` on `main` at 7c8e3ad: passed |
-| Performance and accessibility floors | Lighthouse against `scripts/lighthouse-floors.json` | CI `lighthouse` on `main` at 7c8e3ad: passed |
+| End-to-end flows | Playwright specs (`e2e/specs`) at phone, tablet and desktop widths, with an axe scan of every page they open | CI `e2e` on PR #48 (S12): 133 of 133 passed |
+| Performance and accessibility floors | Lighthouse against `scripts/lighthouse-floors.json`, member pages signed in since S12 (K-160) | CI `lighthouse` on PR #48 (S12), twice: passed. Member performance 81 to 99, accessibility 95 to 100; console accessibility 100 |
 | Dependencies | Audit gate with two accepted advisories until 31 Mar 2027 (K-131) | CI `dependency-audit` on `main` at 7c8e3ad: passed |
 | Docker image and pilot stack | Image build, plus the stack started, backed up and restored on a CI runner | CI `image` and "Pilot stack" on `main` at 7c8e3ad: passed |
 | Accessibility and usability audit | axe, keyboard, reflow, contrast and Lighthouse (`e2e/audit`), 9 Dec 2026 | Console: 21 of 24 findings fixed. Member app: 15 of 17 fixed ([`docs/ux-audit/UX-AUDIT.md`](../ux-audit/UX-AUDIT.md)) |
@@ -46,7 +46,7 @@ registrations, an outside security test, and the open decisions below.
 
 | What | Why it matters |
 |---|---|
-| Everything changed in S12 (console and member polish, the Lighthouse sign-in fix K-160, the Hindi overflow spec K-161) | The S12 branches have not been pushed, so CI has not run on them. Component and built-site tests passed locally only (K-156) |
+| The full S12 audit harness (reflow at 320 px and 200 %, text spacing, 44 px targets, forced colours, keyboard scenarios) | CI runs only its Lighthouse spec. The S12 findings marked fixed are confirmed by component tests, the 133 browser specs with axe, and Lighthouse, not by a fresh audit run (K-156) |
 | A hosted server: deploy, rollback, restore, alerts, TLS, real phones on mobile data | Nothing has been provisioned. Every runbook is "not yet rehearsed" ([runbooks/README.md](runbooks/README.md)) |
 | Real providers: Razorpay, SMS, WhatsApp, email, push, door devices, other gym software | All are mocks or log-only drivers |
 | An outside security test | Only the self-assessment above |
