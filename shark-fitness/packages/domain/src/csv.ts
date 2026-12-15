@@ -26,8 +26,8 @@
 
 /** Characters that start a formula in at least one spreadsheet. */
 const FORMULA_START = new Set(['=', '+', '-', '@', '＝', '＋', '－', '＠', '−']);
-/** Leading characters a spreadsheet may skip before reading the first one. */
-const SKIPPED_LEADING = /^[\s ​‌‍⁠﻿]*/u;
+/** Leading characters a spreadsheet may skip before reading the first one: whitespace, no-break space, zero-width characters and the byte-order mark (an alternation, not a class, so the zero-width joiner stays a character of its own). */
+const SKIPPED_LEADING = /^(?:\s|\u00a0|\u200b|\u200c|\u200d|\u2060|\ufeff)*/u;
 
 /** True when a spreadsheet could read this text as a formula. */
 export function isFormulaLike(text: string): boolean {
