@@ -1,5 +1,5 @@
-import { and, eq, isNull } from 'drizzle-orm';
-import { afterEach, describe, expect, it } from 'vitest';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { db, schema, sqlite } from '../db/client.js';
 import type { RequestContext } from '../lib/context.js';
 import { id } from '../lib/ids.js';
@@ -96,6 +96,18 @@ function createLive(channel: 'in_app' | 'sms', delayMin = 0): string {
 
 afterEach(() => {
   sqlite.exec('DROP TRIGGER IF EXISTS fail_automation_notification_probe');
+});
+
+/* The payment-failure tests insert bare invoices (no lines, no tax document)
+   into the shared test database. Left behind, they break any later file that
+   reconciles the gym's invoices, such as the S09 accounting export (K-138), so
+   they are removed when this file ends. */
+const insertedInvoiceIds: string[] = [];
+const insertedPaymentIds: string[] = [];
+
+afterAll(() => {
+  if (insertedPaymentIds.length > 0) db.delete(schema.payments).where(inArray(schema.payments.id, insertedPaymentIds)).run();
+  if (insertedInvoiceIds.length > 0) db.delete(schema.invoices).where(inArray(schema.invoices.id, insertedInvoiceIds)).run();
 });
 
 describe('truthful automation delivery', () => {
@@ -410,6 +422,8 @@ describe('payment-failure branch ownership', () => {
     const { member } = activeMember('br_kor');
     const invoiceId = id('inv');
     const paymentId = id('pay');
+    insertedInvoiceIds.push(invoiceId);
+    insertedPaymentIds.push(paymentId);
     const atMs = now();
     db.insert(schema.invoices).values({
       id: invoiceId, tenantId: ctx.tenantId, branchId: 'br_hsr', memberId: member.id, number: `INV-${invoiceId}`,
@@ -436,6 +450,8 @@ describe('payment-failure branch ownership', () => {
     const { member } = activeMember('br_kor');
     const invoiceId = id('inv');
     const paymentId = id('pay');
+    insertedInvoiceIds.push(invoiceId);
+    insertedPaymentIds.push(paymentId);
     const atMs = now();
     db.insert(schema.invoices).values({
       id: invoiceId, tenantId: ctx.tenantId, branchId: 'br_kor', memberId: member.id, number: `INV-${invoiceId}`,
