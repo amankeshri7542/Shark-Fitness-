@@ -9,6 +9,7 @@ import { hiPtDesk } from './hi-pt';
 import { hiCommunityBoard } from './hi-community';
 import { hiIntegrations } from './hi-integrations';
 import { hiData } from './hi-data';
+import { hiAnalytics } from './hi-analytics';
 
 /**
  * Hindi for the staff console: a scaffold. Only the S03 strings (licences,
@@ -38,6 +39,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   ...hiIntegrations,
   // S09: data import and export, sync, accounting export, calendar links (hi-data.ts). Draft; needs native review.
   ...hiData,
+  // S10: owner analytics and the phone summary (hi-analytics.ts). Draft; needs native review.
+  ...hiAnalytics,
   // S03: module licences, plan limits and regions. Needs native review.
   'licence.notIncluded.title': 'आपके प्लान में शामिल नहीं',
   'licence.notIncluded.body': '{module} इस जिम के प्लान का हिस्सा नहीं है, इसलिए यह हिस्सा बंद है। जिम के मालिक Shark सपोर्ट से इसे जुड़वा सकते हैं।',

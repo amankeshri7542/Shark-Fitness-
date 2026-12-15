@@ -251,6 +251,8 @@ export const ADMIN_NAV: NavModule[] = [
   { key: 'marketing', label: 'Marketing', to: '/marketing', permission: 'broadcast.send' },
   { key: 'automations', label: 'Automations', to: '/automations', permission: 'automation.manage' },
   { key: 'reports', label: 'Reports', to: '/reports', permission: 'report.view' },
+  // S10: the owner's roll-up, gym → region → branch, and its phone summary.
+  { key: 'analytics', label: 'Analytics', to: '/analytics', permission: 'report.view' },
   // S09: CSV import and export, sync with other software, the accounting export.
   { key: 'data', label: 'Data', to: '/data', permission: 'data.export', orPermissions: ['data.import', 'data.sync', 'accounting.export'] },
   { key: 'support', label: 'Support', to: '/support', permission: 'support.manage' },

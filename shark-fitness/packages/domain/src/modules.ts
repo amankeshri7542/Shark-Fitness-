@@ -260,6 +260,7 @@ export const NAV_MODULES: Readonly<Record<string, ModuleKey>> = {
   marketing: 'messaging',
   automations: 'messaging',
   reports: 'reports',
+  analytics: 'reports',
   support: 'facility',
   data: 'integrations',
 };

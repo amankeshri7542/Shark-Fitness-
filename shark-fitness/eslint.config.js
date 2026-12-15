@@ -118,6 +118,11 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/exchange/AccountingExport.tsx',
   'apps/admin-web/src/screens/exchange/CalendarLinks.tsx',
   'apps/admin-web/src/screens/exchange/shared.tsx',
+  // S10 owner analytics: the roll-up, its views and the phone summary.
+  'apps/admin-web/src/screens/Analytics.tsx',
+  'apps/admin-web/src/screens/AnalyticsMobile.tsx',
+  'apps/admin-web/src/screens/analytics/Views.tsx',
+  'apps/admin-web/src/screens/analytics/shared.tsx',
   // S08 member app v2 (EN/HI): every member screen.
   'apps/member-pwa/src/screens/Home.tsx',
   'apps/member-pwa/src/screens/Profile.tsx',
