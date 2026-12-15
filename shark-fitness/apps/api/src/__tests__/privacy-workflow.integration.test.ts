@@ -255,10 +255,11 @@ describe('a request is a record with a lifecycle', () => {
     expect(response.status).toBe(200);
     const body = (await response.json()) as { status: string; message: string; requestId: string };
 
-    // The honest message is unchanged — no download link, no promise to send.
-    expect(body.status).toBe('recorded_manual');
-    expect(body.message).toMatch(/does not generate or send/i);
-    expect(body.message).not.toMatch(/within 24 hours|download link/i);
+    // Still honest: no turnaround promised, nothing emailed; since S11 the
+    // member downloads the package in their privacy centre when it is ready.
+    expect(body.status).toBe('recorded_in_app');
+    expect(body.message).toMatch(/download it from your privacy centre/i);
+    expect(body.message).not.toMatch(/within 24 hours|email/i);
 
     // And it is now a row somebody can work from.
     const row = db
@@ -493,6 +494,20 @@ describe('the export package', () => {
     const subject = makeSubject();
     const request = await raise(owner, subject.userId, 'export');
 
+    // S11: raised on the member's behalf, so nothing is released until staff
+    // record how they checked who asked.
+    const unchecked = await app.request(`/v1/admin/privacy/requests/${request.requestId}/export`, {
+      method: 'POST',
+      headers: headers(owner, true),
+    });
+    expect(unchecked.status).toBe(412);
+    const checked = await app.request(`/v1/admin/privacy/requests/${request.requestId}/verify-identity`, {
+      method: 'POST',
+      headers: headers(owner, true),
+      body: JSON.stringify({ method: 'in_person_id', note: 'SAMPLE ID seen at the desk' }),
+    });
+    expect(checked.status).toBe(200);
+
     const generate = await app.request(`/v1/admin/privacy/requests/${request.requestId}/export`, {
       method: 'POST',
       headers: headers(owner, true),
@@ -507,10 +522,10 @@ describe('the export package', () => {
 
     expect(body.checksum).toMatch(/^[0-9a-f]{64}$/);
     expect(body.byteSize).toBeGreaterThan(0);
-    // The one thing this system cannot do, said where somebody will read it.
+    // Still nothing is sent outside the product (S11: the member downloads it in-app).
     expect(body.delivery.sent).toBe(false);
-    expect(body.delivery.reason).toBe('no_delivery_provider_configured');
-    expect(body.delivery.message).toMatch(/manual step/i);
+    expect(body.delivery.reason).toBe('in_app_download');
+    expect(body.delivery.message).toMatch(/nothing is emailed or uploaded/i);
 
     // The package is the data, and the checksum is checkable rather than
     // asserted.

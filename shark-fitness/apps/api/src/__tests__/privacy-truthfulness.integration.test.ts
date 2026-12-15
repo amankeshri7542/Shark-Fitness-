@@ -37,9 +37,11 @@ describe('member privacy requests are truthful', () => {
     });
     expect(exportResponse.status).toBe(200);
     const exportBody = (await exportResponse.json()) as { status: string; message: string };
-    expect(exportBody.status).toBe('recorded_manual');
-    expect(exportBody.message).toMatch(/does not generate or send/i);
-    expect(exportBody.message).not.toMatch(/within 24 hours|download link/i);
+    // S11: the gym prepares it and the member downloads it in the app; still no
+    // promised turnaround and nothing claimed to be emailed.
+    expect(exportBody.status).toBe('recorded_in_app');
+    expect(exportBody.message).toMatch(/download it from your privacy centre/i);
+    expect(exportBody.message).not.toMatch(/within 24 hours|email/i);
 
     const deletionResponse = await app.request('/v1/me/deletion-request', {
       method: 'POST',
