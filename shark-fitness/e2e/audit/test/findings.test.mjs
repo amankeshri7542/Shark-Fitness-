@@ -37,6 +37,7 @@ test('each broken rule is reported, by id', () => {
     [{ severity: 'critical' }, /severity must be one of/],
     [{ effort: 'XL' }, /effort must be S, M or L/],
     [{ status: 'done' }, /status must be one of/],
+    [{ status: 'fixed', note: ' ' }, /note, when given, must be text/],
     [{ evidence: null }, /evidence is required/],
     [{ evidence: { screenshot: 'screens/member/book/a.png' } }, /needs a selector or a measurement/],
     [{ evidence: { screenshot: '/tmp/a.png', selector: 'a' } }, /must be a screens\/….png path/],
@@ -46,6 +47,12 @@ test('each broken rule is reported, by id', () => {
   for (const [over, message] of cases) {
     const errors = validateFindings([finding(over)]);
     assert.ok(errors.some((e) => message.test(e)), `${JSON.stringify(over)} → ${JSON.stringify(errors)}`);
+  }
+});
+
+test('a finding can be fixed, won’t-fix or left to the owner, with a note (S12)', () => {
+  for (const status of ['fixed', 'wontfix', 'needs-owner']) {
+    assert.deepEqual(validateFindings([finding({ status, note: 'Why, in a line.' })]), []);
   }
 });
 

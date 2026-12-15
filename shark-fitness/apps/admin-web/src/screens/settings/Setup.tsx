@@ -24,7 +24,7 @@ export default function Setup({ canManage }: { canManage: boolean }) {
   });
 
   if (!canManage) return null;
-  if (setup.isLoading) return <Skeleton className="h-64" />;
+  if (setup.isLoading) return <Skeleton className="h-64" label="Loading setup" />;
   if (setup.error || !setup.data) {
     return (
       <ErrorState

@@ -269,7 +269,14 @@ function TrainerDrawer({
       <div className="flex flex-col">
         {assign.error ? <p className="px-4 pt-3 text-[12px] text-chum">{errorText(assign.error)}</p> : null}
         {trainers.isLoading ? <p className="p-4 text-[12px] text-foam-45">Loading trainers…</p> : null}
-        {trainers.error ? <p className="p-4 text-[12px] text-chum">Could not load trainers.</p> : null}
+        {trainers.error ? (
+          <div role="alert" className="flex items-center gap-3 p-4 text-[12px] text-chum">
+            <span className="flex-1">Could not load trainers.</span>
+            <Button variant="ghost" onClick={() => void trainers.refetch()}>
+              Try again
+            </Button>
+          </div>
+        ) : null}
         {trainers.data?.items.length === 0 ? (
           <p className="p-4 text-[12px] text-foam-45">No active trainers work at this branch.</p>
         ) : null}

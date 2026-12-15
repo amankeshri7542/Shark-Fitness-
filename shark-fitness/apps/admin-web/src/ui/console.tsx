@@ -533,8 +533,16 @@ export function BulkBar({ count, children, onClear }: { count: number; children:
 
 /* — States ————————————————————————————————————————————————— */
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx('sf-skeleton', className)} aria-hidden="true" />;
+/** A loading placeholder. Decorative on its own; give it `label` when it stands
+ *  in for a whole screen or section, so a screen reader hears what is loading
+ *  (S12, K-30). */
+export function Skeleton({ className, label }: { className?: string; label?: string }) {
+  if (!label) return <div className={cx('sf-skeleton', className)} aria-hidden="true" />;
+  return (
+    <div role="status" aria-busy="true" className={cx('sf-skeleton', className)}>
+      <span className="sr-only">{label}</span>
+    </div>
+  );
 }
 
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {

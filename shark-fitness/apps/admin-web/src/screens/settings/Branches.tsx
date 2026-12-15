@@ -52,7 +52,7 @@ export default function Branches({ canManage }: { canManage: boolean }) {
   });
 
   if (!canManage) return null;
-  if (branches.isLoading) return <Skeleton className="h-96" />;
+  if (branches.isLoading) return <Skeleton className="h-96" label="Loading locations" />;
   if (branches.error || !branches.data) {
     return (
       <ErrorState

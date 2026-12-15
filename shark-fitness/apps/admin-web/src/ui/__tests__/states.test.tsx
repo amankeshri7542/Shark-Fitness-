@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ErrorCode } from '@shark/contracts';
 import { ApiError, OfflineError } from '../../lib/api';
-import { EmptyState, ErrorState, PermissionState, Panel, TableScroll, TabPanel, Tabs } from '../console';
+import { EmptyState, ErrorState, PermissionState, Panel, Skeleton, TableScroll, TabPanel, Tabs } from '../console';
 
 /* S12: the shared states say what kind of failure it was (UX-ADM-009, UX-ADM-010,
    K-26), headings descend from the page's h1 (Lighthouse heading-order) and a tab
@@ -134,5 +134,19 @@ describe('TableScroll', () => {
       height.mockRestore();
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('Skeleton (K-30)', () => {
+  it('is decorative on its own', () => {
+    const { container } = render(<Skeleton className="h-4" />);
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('says what is loading when it stands in for a section', () => {
+    render(<Skeleton className="h-64" label="Loading setup" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading setup');
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
   });
 });

@@ -185,7 +185,7 @@ export default function CommissionSurface() {
     );
   }
 
-  if (report.isLoading || rules.isLoading) return <Skeleton className="h-64" />;
+  if (report.isLoading || rules.isLoading) return <Skeleton className="h-64" label="Loading commission" />;
   if (report.error || !report.data) {
     return (
       <ErrorState

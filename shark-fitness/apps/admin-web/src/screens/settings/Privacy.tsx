@@ -73,7 +73,7 @@ function DataProcessingSection({ canManage }: { canManage: boolean }) {
   });
 
   if (!canManage) return null;
-  if (profile.isLoading) return <Skeleton className="h-64" />;
+  if (profile.isLoading) return <Skeleton className="h-64" label="Loading privacy settings" />;
   if (profile.error || !profile.data) {
     return (
       <ErrorState
@@ -241,7 +241,7 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
     setActionError(err instanceof ApiError ? err.message : 'That did not go through. Nothing has changed.');
 
   if (!canManage) return null;
-  if (list.isLoading) return <Skeleton className="h-40" />;
+  if (list.isLoading) return <Skeleton className="h-40" label="Loading requests" />;
   if (list.error || !list.data) {
     return (
       <ErrorState
@@ -384,7 +384,7 @@ function RequestDetailPane({
     onError,
   });
 
-  if (detail.isLoading) return <Skeleton className="h-40" />;
+  if (detail.isLoading) return <Skeleton className="h-40" label="Loading the request" />;
   // A failed read used to render nothing, so "Open" looked like it did nothing.
   if (detail.error || !detail.data) {
     return (
