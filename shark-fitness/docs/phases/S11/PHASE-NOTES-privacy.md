@@ -63,7 +63,9 @@ For a child: marketing on every channel and public leaderboards are refused outr
 necessary purposes (terms, privacy notice, operational notices) are allowed; every other optional purpose
 (photos, phone health data, push, coaching notices) needs a guardian's consent on record first. Promotional
 messages are suppressed at send time for a child whatever the consent rows say (exclusion `minor` in broadcasts and
-campaigns). Recording a guardian is staff's (`member.edit`), with how they were checked; withdrawing it withdraws the
+campaigns). Automations are sent as marketing, so their planner refuses a child up front with the same code, and
+the run log says so; this also withholds automated class, renewal and payment reminders from children (K-149).
+Recording a guardian is staff's (`member.edit`), with how they were checked; withdrawing it withdraws the
 child's optional consents.
 
 **Health data.** Measurements, assessments, daily metrics, weekly check-ins, progress photos and health notes are
