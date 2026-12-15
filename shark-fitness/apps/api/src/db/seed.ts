@@ -4140,6 +4140,45 @@ console.log('  automations, templates and consent');
 }
 
 /* ============================================================================
+   Personal training availability (S07, K-67). SAMPLE weekly windows for one
+   coach (Priya) at Koramangala, Monday to Saturday, so the demo and the
+   end-to-end run have open PT slots to show. Hours only: no bookings, no
+   prices and no PT policy (the late-cancel window and minimum notice stay
+   the owner's, null). Rehan and Nikhil have none: the API suites set and
+   remove their own windows for them.
+   ========================================================================= */
+
+{
+  const SAMPLE_PT_WINDOWS = [
+    { startMinute: 7 * 60, endMinute: 11 * 60 },
+    { startMinute: 17 * 60, endMinute: 20 * 60 },
+  ];
+  let windows = 0;
+  for (let weekday = 0; weekday <= 5; weekday += 1) {
+    for (const window of SAMPLE_PT_WINDOWS) {
+      db.insert(schema.trainerAvailability)
+        .values({
+          id: id('pta'),
+          tenantId,
+          branchId: 'br_kor',
+          trainerId: coachPriya.staffId,
+          weekday,
+          startMinute: window.startMinute,
+          endMinute: window.endMinute,
+          slotMinutes: 60,
+          state: 'active',
+          createdById: coachPriya.userId,
+          createdAt: NOW - 14 * DAY,
+          updatedAt: NOW - 14 * DAY,
+        })
+        .run();
+      windows += 1;
+    }
+  }
+  console.log(`  pt           ${windows} SAMPLE availability windows (Priya, Koramangala); no bookings`);
+}
+
+/* ============================================================================
    The platform operator, and a second gym
 
    Two things the product could not be tested against before Phase 13.

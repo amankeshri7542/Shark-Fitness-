@@ -169,6 +169,12 @@ export const ADMIN_MOUNT_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/training': 'training',
   '/coaching': 'training',
   '/staff/commission': 'pt',
+  // S07: PT bookings, availability and the session log.
+  '/pt': 'pt',
+  // S07: the trainer's console (today, clients, diet plans, private notes,
+  // measurements). Coaching clients is training; PT pieces inside it are also
+  // checked against the pt licence per call.
+  '/trainer': 'training',
   '/store': 'store',
   '/facility': 'facility',
   '/support': 'facility',
@@ -208,6 +214,8 @@ export const MEMBER_MOUNT_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/engagement': 'engagement',
   '/messages': 'messaging',
   '/billing': 'billing',
+  // S07: PT availability and bookings for members.
+  '/pt': 'pt',
 };
 
 export const CORE_MEMBER_MOUNTS: readonly string[] = ['/home', '/media'];
@@ -242,6 +250,8 @@ export const NAV_MODULES: Readonly<Record<string, ModuleKey>> = {
   schedule: 'classes',
   training: 'training',
   coaching: 'training',
+  trainer: 'training',
+  pt: 'pt',
   community: 'engagement',
   store: 'store',
   equipment: 'facility',
@@ -263,6 +273,8 @@ export const MEMBER_ROUTE_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/billing': 'billing',
   '/messages': 'messaging',
   '/book': 'classes',
+  // S07: personal training (trainers, open times, my sessions).
+  '/pt': 'pt',
 };
 
 export function moduleForMemberRoute(path: string): ModuleKey {

@@ -232,6 +232,20 @@
       "when": 1797282940126,
       "tag": "0032_s06_campaigns_dlt",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797287949971,
+      "tag": "0033_s07_class_rules_spots_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1797291973281,
+      "tag": "0034_s07_pt_trainer",
+      "breakpoints": true
     }
   ]
 }

@@ -343,6 +343,8 @@ export const rooms = sqliteTable('rooms', {
   branchId: text('branch_id').notNull(),
   name: text('name').notNull(),
   capacity: integer('capacity').notNull(),
+  /** S07: the room's spot map (`SpotLayout` in @shark/domain), copied onto a class that books by spot. Null: none. */
+  spotLayout: text('spot_layout', { mode: 'json' }).$type<unknown>(),
 });
 
 /**
@@ -399,6 +401,8 @@ export const classSeries = sqliteTable(
     bookingOpensMinBefore: integer('booking_opens_min_before'),
     cancelDeadlineMinBefore: integer('cancel_deadline_min_before'),
     notes: text('notes'),
+    /** S07: copied onto each occurrence it generates. Null: no spot booking. */
+    spotLayout: text('spot_layout', { mode: 'json' }).$type<unknown>(),
 
     /** active | ended | cancelled */
     state: text('state').notNull().default('active'),
@@ -451,6 +455,8 @@ export const classSessions = sqliteTable(
     cancelledReason: text('cancelled_reason'),
     substituteFor: text('substitute_for'),
     notes: text('notes'),
+    /** S07: this occurrence's own spot map. Null (the default): no spots, members book a seat as before. */
+    spotLayout: text('spot_layout', { mode: 'json' }).$type<unknown>(),
     version: integer('version').notNull().default(1),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
@@ -478,9 +484,15 @@ export const bookings = sqliteTable(
     cameFromWaitlist: integer('came_from_waitlist', { mode: 'boolean' }).notNull().default(false),
     idempotencyKey: text('idempotency_key').notNull(),
     attendedAt: integer('attended_at'),
+    /** S07: the spot taken, when the class books by spot (`class_sessions.spot_layout`). */
+    spotId: text('spot_id'),
   },
   (t) => ({
     idemUq: uniqueIndex('bookings_idem_uq').on(t.tenantId, t.idempotencyKey),
+    /** S07: one live booking per spot per class. The last-spot race is lost here, whatever the service believes. */
+    liveSpotUq: uniqueIndex('bookings_live_spot_uq')
+      .on(t.sessionId, t.spotId)
+      .where(sql`spot_id is not null and state in ('held', 'confirmed', 'attended')`),
     /** One live booking per member per session. Enforced by a partial index
      *  created in the migration, since Drizzle's builder has no WHERE clause. */
     bySession: index('bookings_session_idx').on(t.sessionId, t.state),
@@ -501,6 +513,9 @@ export const waitlistEntries = sqliteTable(
     offeredAt: integer('offered_at'),
     offerExpiresAt: integer('offer_expires_at'),
     resolvedAt: integer('resolved_at'),
+    /** S07: the member's plan `classPriorityTier` when they joined. Orders the line only when the gym's
+     *  `classRules.waitlistByPlanTier` is on; otherwise the line is first come, first served. */
+    priorityTier: integer('priority_tier').notNull().default(0),
   },
   (t) => ({
     uq: uniqueIndex('waitlist_uq').on(t.sessionId, t.memberId),
@@ -521,10 +536,116 @@ export const appointments = sqliteTable(
     endsAt: integer('ends_at').notNull(),
     state: text('state').notNull().default('confirmed'),
     creditsUsed: integer('credits_used').notNull().default(0),
+    /** The session log: what happened, written by the trainer on completion. */
     notes: text('notes'),
     createdAt: integer('created_at').notNull(),
+    /** S07: `log` (a session recorded after the fact, the pre-S07 path) or
+     *  `booking` (booked ahead against the trainer's availability). Only
+     *  bookings are held to the no-double-booking trigger (migration 0034). */
+    source: text('source').notNull().default('log'),
+    /** member | staff, for a booking. */
+    bookedBy: text('booked_by'),
+    bookedByUserId: text('booked_by_user_id'),
+    idempotencyKey: text('idempotency_key'),
+    /** reserved (at booking) → spent (on completion) | refunded (cancelled in
+     *  time) | forfeited (cancelled inside the gym's late-cancel window). */
+    creditState: text('credit_state'),
+    bookingNote: text('booking_note'),
+    cancelledAt: integer('cancelled_at'),
+    cancelledByUserId: text('cancelled_by_user_id'),
+    cancelReason: text('cancel_reason'),
+    completedAt: integer('completed_at'),
+    completedByUserId: text('completed_by_user_id'),
+    updatedAt: integer('updated_at'),
   },
-  (t) => ({ byTrainer: index('appointments_trainer_idx').on(t.trainerId, t.startsAt) }),
+  (t) => ({
+    byTrainer: index('appointments_trainer_idx').on(t.trainerId, t.startsAt),
+    byMember: index('appointments_member_idx').on(t.tenantId, t.memberId, t.startsAt),
+    idemUq: uniqueIndex('appointments_idem_uq').on(t.tenantId, t.idempotencyKey),
+  }),
+);
+
+/**
+ * A class fee raised against a booking (S07, K-07): today the late cancellation
+ * fee, invoiced through the billing service when the gym's
+ * `classRules.invoiceLateCancelFees` is on. One per booking and kind, so a
+ * retried cancellation never bills twice. Waiving voids the invoice and keeps
+ * the row, with who and why.
+ */
+export const classFees = sqliteTable(
+  'class_fees',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    branchId: text('branch_id').notNull(),
+    memberId: text('member_id').notNull(),
+    bookingId: text('booking_id').notNull(),
+    sessionId: text('session_id').notNull(),
+    /** late_cancel */
+    kind: text('kind').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    invoiceId: text('invoice_id'),
+    /** invoiced | waived */
+    state: text('state').notNull().default('invoiced'),
+    waivedById: text('waived_by_id'),
+    waivedReason: text('waived_reason'),
+    waivedAt: integer('waived_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => ({
+    oneForEachBooking: uniqueIndex('class_fees_booking_uq').on(t.tenantId, t.bookingId, t.kind),
+    byState: index('class_fees_state_idx').on(t.tenantId, t.state, t.createdAt),
+  }),
+);
+
+/**
+ * Booking paused for a member after repeated no-shows (S07), under the gym's
+ * `classRules.noShow`. One per no-show that triggered it. Staff can lift it
+ * early with a reason; it is never deleted.
+ */
+export const bookingBlocks = sqliteTable(
+  'booking_blocks',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    /** The member's home branch, for staff branch scope. */
+    branchId: text('branch_id').notNull(),
+    memberId: text('member_id').notNull(),
+    triggerBookingId: text('trigger_booking_id').notNull(),
+    strikes: integer('strikes').notNull(),
+    startsAt: integer('starts_at').notNull(),
+    endsAt: integer('ends_at').notNull(),
+    clearedAt: integer('cleared_at'),
+    clearedById: text('cleared_by_id'),
+    clearedReason: text('cleared_reason'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => ({
+    oneForEachTrigger: uniqueIndex('booking_blocks_trigger_uq').on(t.tenantId, t.triggerBookingId),
+    byMember: index('booking_blocks_member_idx').on(t.tenantId, t.memberId, t.endsAt),
+  }),
+);
+
+/**
+ * A member's private calendar feed (S07): a secret URL their calendar app
+ * polls. Only the SHA-256 of the token is stored; resetting revokes the old
+ * row and makes a new one. At most one live feed per member.
+ */
+export const calendarFeeds = sqliteTable(
+  'calendar_feeds',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    memberId: text('member_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    lastUsedAt: integer('last_used_at'),
+  },
+  (t) => ({
+    tokenUq: uniqueIndex('calendar_feeds_token_uq').on(t.tokenHash),
+    liveForMember: uniqueIndex('calendar_feeds_live_uq').on(t.tenantId, t.memberId).where(sql`revoked_at is null`),
+  }),
 );
 
 /* ——— Store and facility ——————————————————————————————————— */

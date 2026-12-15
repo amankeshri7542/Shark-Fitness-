@@ -256,8 +256,12 @@ export const measurements = sqliteTable(
     source: text('source').notNull().default('self'),
     outlier: integer('outlier', { mode: 'boolean' }).notNull().default(false),
     createdAt: integer('created_at').notNull(),
+    /** S07: the trainer who entered a `source = 'trainer'` reading. Members
+     *  cannot write that source; a trainer's reading sits beside the member's
+     *  own for the same day rather than replacing it. */
+    recordedByStaffId: text('recorded_by_staff_id'),
   },
-  (t) => ({ uq: uniqueIndex('measurements_uq').on(t.memberId, t.takenOn) }),
+  (t) => ({ uq: uniqueIndex('measurements_uq').on(t.memberId, t.takenOn, t.source) }),
 );
 
 export const goals = sqliteTable(

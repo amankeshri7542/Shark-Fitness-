@@ -267,6 +267,7 @@ function CreateProductSheet({ onClose, onDone }: { onClose: () => void; onDone: 
             windowStartMin: null,
             windowEndMin: null,
             visitsPerWeek: withRules ? planRulesPayload(rules).visitsPerWeek : null,
+            maxUpcomingBookings: withRules ? planRulesPayload(rules).maxUpcomingBookings : null,
             guestPassesPerMonth: 0,
             classPriorityTier: 1,
             bookingWindowHours: 24,

@@ -21,6 +21,7 @@ export default {
     './src/db/schema/engagement-ops.ts',
     './src/db/schema/front-desk.ts',
     './src/db/schema/crm.ts',
+    './src/db/schema/pt.ts',
   ],
   out: '../../infrastructure/migrations',
   dialect: 'sqlite',

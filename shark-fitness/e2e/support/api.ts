@@ -10,7 +10,7 @@ import { csrfOf, ownerContext } from './member';
 export interface ApiSession {
   context: APIRequestContext;
   get<T>(path: string): Promise<T>;
-  send<T>(method: 'POST' | 'PATCH' | 'PUT', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: T }>;
+  send<T>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: T }>;
   dispose(): Promise<void>;
 }
 
@@ -34,7 +34,7 @@ export async function apiSession(baseURL: string, email: string, password = 'sha
       expect(response.status(), `GET ${path}`).toBe(200);
       return (await response.json()) as T;
     },
-    async send<T>(method: 'POST' | 'PATCH' | 'PUT', path: string, body?: unknown, headers: Record<string, string> = {}) {
+    async send<T>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown, headers: Record<string, string> = {}) {
       const response = await context.fetch(path, { method, data: body ?? {}, headers: { 'x-csrf-token': csrfToken, ...headers } });
       return { status: response.status(), body: (await response.json()) as T };
     },

@@ -1,4 +1,4 @@
-import type { BookingEligibility } from '@shark/contracts';
+import type { BookingEligibility, BookingEligibilityCode } from '@shark/contracts';
 import { formatDateTime, formatTime } from './format.js';
 
 /**
@@ -29,10 +29,21 @@ export interface EligibilityInput {
   waitlistEnabled: boolean;
   /** IANA zone the sentences speak in — the branch's, never the server's. */
   timeZone?: string;
+  /** S07: which rule `bookingOpensAt` comes from, when it is the plan's window (`class-rules.ts`). */
+  bookingOpensSource?: 'session' | 'plan' | null;
+  /** S07: the member's plan window in hours, for the sentence. */
+  planWindowHours?: number | null;
+  /** S07: booking paused after missed classes, until this instant. */
+  blockedUntil?: Date | null;
+  /** S07: live bookings the member holds for classes that have not started. */
+  upcomingBookings?: number;
+  /** S07: the plan's cap on those; null or absent means no cap. */
+  maxUpcomingBookings?: number | null;
 }
 
 export function evaluateEligibility(i: EligibilityInput): BookingEligibility {
   const base = {
+    code: undefined as BookingEligibilityCode | undefined,
     creditsRequired: i.creditsRequired,
     creditsHeld: i.creditsHeld,
     dropInPriceMinor: i.dropInPriceMinor,
@@ -46,6 +57,7 @@ export function evaluateEligibility(i: EligibilityInput): BookingEligibility {
     const canCancelFree = i.cancelDeadlineAt ? i.now < i.cancelDeadlineAt : true;
     return {
       ...base,
+      code: 'BOOKED',
       canBook: false,
       action: 'cancel',
       reason: canCancelFree
@@ -55,25 +67,37 @@ export function evaluateEligibility(i: EligibilityInput): BookingEligibility {
   }
 
   if (i.sessionCancelled) {
-    return { ...base, canBook: false, action: 'blocked', reason: 'This class was cancelled.' };
+    return { ...base, code: 'SESSION_CANCELLED', canBook: false, action: 'blocked', reason: 'This class was cancelled.' };
   }
 
   if (i.startsAt <= i.now) {
-    return { ...base, canBook: false, action: 'closed', reason: 'This class has already started.' };
+    return { ...base, code: 'STARTED', canBook: false, action: 'closed', reason: 'This class has already started.' };
   }
 
   if (!i.membershipEntitled) {
     return {
       ...base,
+      code: 'MEMBERSHIP',
       canBook: false,
       action: 'blocked',
       reason: i.membershipReason ?? 'Your membership does not cover bookings right now.',
     };
   }
 
+  if (i.blockedUntil && i.now < i.blockedUntil) {
+    return {
+      ...base,
+      code: 'BOOKING_BLOCKED',
+      canBook: false,
+      action: 'blocked',
+      reason: `Booking is paused until ${opensWhen(i.blockedUntil, i.timeZone)} after missed classes. Reception can lift it.`,
+    };
+  }
+
   if (!i.branchPermitted) {
     return {
       ...base,
+      code: 'BRANCH',
       canBook: false,
       action: 'blocked',
       reason: 'Your membership does not include this branch.',
@@ -81,37 +105,54 @@ export function evaluateEligibility(i: EligibilityInput): BookingEligibility {
   }
 
   if (i.bookingOpensAt && i.now < i.bookingOpensAt) {
+    const byPlan = i.bookingOpensSource === 'plan';
     return {
       ...base,
+      code: byPlan ? 'PLAN_BOOKING_WINDOW' : 'NOT_OPEN',
       canBook: false,
       action: 'closed',
-      reason: `Booking opens ${opensWhen(i.bookingOpensAt, i.timeZone)}.`,
+      reason: byPlan && i.planWindowHours
+        ? `Your plan books up to ${planWindow(i.planWindowHours)} ahead. Booking opens ${opensWhen(i.bookingOpensAt, i.timeZone)}.`
+        : `Booking opens ${opensWhen(i.bookingOpensAt, i.timeZone)}.`,
     };
   }
 
   if (i.conflictsWithSessionId) {
     return {
       ...base,
+      code: 'CONFLICT',
       canBook: false,
       action: 'blocked',
       reason: 'You already have a booking that overlaps this time.',
     };
   }
 
+  const cap = i.maxUpcomingBookings ?? null;
+  if (cap !== null && (i.upcomingBookings ?? 0) >= cap) {
+    return {
+      ...base,
+      code: 'BOOKING_CAP_REACHED',
+      canBook: false,
+      action: 'blocked',
+      reason: `Your plan allows ${cap} upcoming ${cap === 1 ? 'class' : 'classes'} at a time. Cancel one or wait until one has run.`,
+    };
+  }
+
   const full = i.booked >= i.capacity;
   if (full) {
     if (i.onWaitlist) {
-      return { ...base, canBook: false, action: 'blocked', reason: 'You are on the waitlist.' };
+      return { ...base, code: 'WAITLISTED', canBook: false, action: 'blocked', reason: 'You are on the waitlist.' };
     }
     return i.waitlistEnabled
-      ? { ...base, canBook: true, action: 'waitlist', reason: 'Class is full. Join the waitlist.' }
-      : { ...base, canBook: false, action: 'blocked', reason: 'Class is full.' };
+      ? { ...base, code: 'FULL_WAITLIST', canBook: true, action: 'waitlist', reason: 'Class is full. Join the waitlist.' }
+      : { ...base, code: 'FULL', canBook: false, action: 'blocked', reason: 'Class is full.' };
   }
 
   if (i.creditsRequired > 0 && i.creditsHeld < i.creditsRequired) {
     if (i.dropInPriceMinor !== null) {
       return {
         ...base,
+        code: 'PAY',
         canBook: true,
         action: 'pay',
         reason: `Needs ${i.creditsRequired} class ${i.creditsRequired === 1 ? 'credit' : 'credits'} · you have ${i.creditsHeld}.`,
@@ -119,6 +160,7 @@ export function evaluateEligibility(i: EligibilityInput): BookingEligibility {
     }
     return {
       ...base,
+      code: 'CREDITS',
       canBook: false,
       action: 'blocked',
       reason: `Needs ${i.creditsRequired} class ${i.creditsRequired === 1 ? 'credit' : 'credits'} · you have ${i.creditsHeld}.`,
@@ -128,6 +170,7 @@ export function evaluateEligibility(i: EligibilityInput): BookingEligibility {
   const left = i.capacity - i.booked;
   return {
     ...base,
+    code: 'BOOK',
     canBook: true,
     action: 'book',
     reason: left <= 3 ? `${left} ${left === 1 ? 'seat' : 'seats'} left.` : 'Included in your membership.',
@@ -216,6 +259,10 @@ const FALLBACK_ZONE = 'Asia/Kolkata';
 function cancelUntil(d: Date | null, timeZone = FALLBACK_ZONE): string {
   if (!d) return 'the start of class';
   return formatTime(d, timeZone, '24h');
+}
+
+function planWindow(hours: number): string {
+  return hours % 24 === 0 ? `${hours / 24} ${hours === 24 ? 'day' : 'days'}` : `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
 }
 
 function opensWhen(d: Date, timeZone = FALLBACK_ZONE): string {

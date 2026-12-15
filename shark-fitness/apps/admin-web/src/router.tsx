@@ -47,6 +47,11 @@ const CommunityScreen = lazyRouteComponent(() => import('./screens/Community'));
 const TasksScreen = lazyRouteComponent(() => import('./screens/Tasks'));
 const CoachingScreen = lazyRouteComponent(() => import('./screens/Coaching'));
 const MarketingScreen = lazyRouteComponent(() => import('./screens/Marketing'));
+// S07: the trainer console (Today, My clients, My commission) and a client's page.
+const TrainerScreen = lazyRouteComponent(() => import('./screens/Trainer'));
+const TrainerClientScreen = lazyRouteComponent(() => import('./screens/TrainerClient'));
+// S07 (K-67): PT at the desk: book for a member, trainer availability.
+const PtScreen = lazyRouteComponent(() => import('./screens/Pt'));
 // S05: the self-scan kiosk. Outside the console: it holds no staff session.
 const KioskScreen = lazyRouteComponent(() => import('./screens/Kiosk'));
 
@@ -119,7 +124,12 @@ const consoleRoute = createRoute({
   component: ConsoleLayout,
 });
 
-const homeRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/', component: CommandCenterScreen });
+/** A trainer lands on Today (S07), not the command centre. */
+/** A trainer lands on their console, not the Command Center. */
+export function trainerLanding(): void {
+  if (useAdmin.getState().viewer?.role === 'trainer') throw redirect({ to: '/trainer', search: { tab: 'today' } });
+}
+const homeRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/', beforeLoad: trainerLanding, component: CommandCenterScreen });
 const leadsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/leads', component: LeadsScreen });
 const leadDetailRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/leads/$leadId', component: LeadDetailScreen });
 const renewalsRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/renewals', component: RenewalsScreen });
@@ -178,7 +188,7 @@ const floorRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/flo
 /** The day grid and the recurrence rules behind it are two surfaces on one
  *  path, and which one is open belongs in the URL for the same reasons the
  *  store's do: a manager sends a colleague "the recurring classes screen". */
-const SCHEDULE_TABS = ['day', 'series'] as const;
+const SCHEDULE_TABS = ['day', 'series', 'rules'] as const;
 export interface ScheduleSearch {
   tab: (typeof SCHEDULE_TABS)[number];
   /** Open the new-class form (command palette "Create class"). */
@@ -378,6 +388,28 @@ const marketingRoute = createRoute({
   component: MarketingScreen,
   validateSearch: (search: Record<string, unknown>): { tab?: 'campaigns' } => (search.tab === 'campaigns' ? { tab: 'campaigns' } : {}),
 });
+const TRAINER_TABS = ['today', 'clients', 'commission'] as const;
+export interface TrainerSearch {
+  tab: (typeof TRAINER_TABS)[number];
+}
+const trainerRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: '/trainer',
+  component: TrainerScreen,
+  validateSearch: (search: Record<string, unknown>): TrainerSearch => ({
+    tab: TRAINER_TABS.includes(search.tab as never) ? (search.tab as TrainerSearch['tab']) : 'today',
+  }),
+});
+const trainerClientRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/trainer/clients/$memberId', component: TrainerClientScreen });
+const PT_TABS = ['book', 'availability'] as const;
+const ptRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: '/pt',
+  component: PtScreen,
+  validateSearch: (search: Record<string, unknown>): { tab: (typeof PT_TABS)[number] } => ({
+    tab: PT_TABS.includes(search.tab as never) ? (search.tab as (typeof PT_TABS)[number]) : 'book',
+  }),
+});
 const communityRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/community', component: CommunityScreen });
 
 /** Your own sign-in: two-step and devices. Every role can open it. */
@@ -415,6 +447,9 @@ const routeTree = rootRoute.addChildren([
     tasksRoute,
     coachingRoute,
     marketingRoute,
+    trainerRoute,
+    trainerClientRoute,
+    ptRoute,
   ]),
 ]);
 

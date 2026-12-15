@@ -3,6 +3,8 @@ import { PREDATOR_COPY, type CopyKey } from '@shark/design-tokens';
 import { LOCALES, checkCatalogue, checkSourceCatalogue, formatReport, type LocaleInfo } from '@shark/i18n';
 import { en } from '../en';
 import { hi } from '../hi';
+import { ptEn } from '../en-pt';
+import { ptHi } from '../hi-pt';
 
 /**
  * The catalogue gate (ENGINEERING-STANDARDS §8 "every user-facing string in
@@ -47,5 +49,28 @@ describe('member catalogue', () => {
     for (const [key, text] of Object.entries(hi)) {
       expect(text, key).toMatch(/[ऀ-ॿ]/);
     }
+  });
+});
+
+/**
+ * The personal training catalogue (S07, K-66) lives beside the main one so it
+ * stays out of the main chunk (lib/i18n-pt.ts). The same gate applies.
+ */
+describe('personal training catalogue', () => {
+  it('English: every key follows pt.thing, every message parses, and no key repeats the main catalogue', () => {
+    const report = checkSourceCatalogue(ptEn);
+    expect(report.errors).toEqual([]);
+    for (const key of Object.keys(ptEn)) {
+      expect(key.startsWith('pt.'), key).toBe(true);
+      expect(Object.hasOwn(en, key), key).toBe(false);
+    }
+  });
+
+  it('Hindi: no stale keys, no empty text, same arguments as the English, and Devanagari throughout', () => {
+    const report = checkCatalogue(ptEn, ptHi, 'hi');
+    expect(report.errors).toEqual([]);
+    console.info(formatReport('member pt', report));
+    expect(report.translated).toBeGreaterThan(0);
+    for (const [key, text] of Object.entries(ptHi)) expect(text, key).toMatch(/[ऀ-ॿ]/);
   });
 });

@@ -5,6 +5,8 @@ import { useCopy } from '../lib/store';
 import { useUnits } from '../lib/preferences';
 import { useRouteLicensed } from '../lib/modules';
 import { QK } from '../lib/query-keys';
+import { DietPlanCard } from './pt/DietPlanCard';
+import { PtLink } from './pt/PtLink';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
   Bar,
@@ -164,6 +166,9 @@ export default function TrainScreen() {
               </div>
             }
           />
+          {/* S07: the coach's diet plan (read only) and personal training. */}
+          <DietPlanCard />
+          <PtLink />
         </Stack>
       </ScreenBody>
     );
@@ -437,6 +442,10 @@ export default function TrainScreen() {
               </div>
             )}
           </div>
+
+          {/* S07: the coach's diet plan (read only) and personal training. */}
+          <DietPlanCard />
+          <PtLink />
         </Stack>
       </Surface>
     </ScreenBody>

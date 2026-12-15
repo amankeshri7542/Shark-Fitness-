@@ -40,6 +40,7 @@ export const TENANT_SCOPE_BOUNDARY = {
   'apps/api/src/routes/door.ts': 'a door reader binds the request to the gym it is installed in',
   'apps/api/src/services/kiosk.ts': 'a self-scan kiosk credential is signed for one gym and branch, and binds the request to that gym (S05)',
   'apps/api/src/routes/device-intake.ts': 'a door or biometric device names its gym by its own id (S05, ADR 0008)',
+  'apps/api/src/services/calendar-feed.ts': 'a calendar feed address names its member by a token hash, and binds the request to that gym (S07)',
   'apps/api/src/services/payments/webhooks.ts': 'Razorpay events are matched to a gym by provider ids',
   'apps/api/src/services/platform.ts': 'platform console: support sessions and audit written into the gym',
   'apps/api/src/services/licences.ts': 'a gym\'s licences and usage are read by jobs that sweep every gym, the door and the platform console',
@@ -99,6 +100,13 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/marketing/Campaigns.tsx',
   'apps/admin-web/src/screens/automations/DltFields.tsx',
   'apps/admin-web/src/screens/reports/Sales.tsx',
+  // S07 personal training: the member's PT screen and diet plan, the console's PT desk.
+  'apps/member-pwa/src/screens/Pt.tsx',
+  'apps/member-pwa/src/screens/pt/PtLink.tsx',
+  'apps/member-pwa/src/screens/pt/DietPlanCard.tsx',
+  'apps/admin-web/src/screens/Pt.tsx',
+  'apps/admin-web/src/screens/pt/BookForMember.tsx',
+  'apps/admin-web/src/screens/pt/Availability.tsx',
 ];
 
 export default tseslint.config(

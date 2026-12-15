@@ -483,7 +483,7 @@ const AREAS: Array<[string, RegExp]> = [
   ['billing', /^\/v1\/(admin|member)\/billing/],
   ['attendance', /^\/v1\/admin\/(attendance|access)|^\/v1\/member\/pass/],
   ['schedule', /^\/v1\/(admin|member)\/schedule/],
-  ['training', /^\/v1\/admin\/(training|coaching)|^\/v1\/member\/training/],
+  ['training', /^\/v1\/admin\/(training|coaching|trainer|pt)|^\/v1\/member\/(training|pt)/],
   ['progress', /^\/v1\/member\/(progress|habits|media|home)/],
   ['engagement', /^\/v1\/member\/engagement|^\/v1\/admin\/(community|engagement)/],
   ['messaging', /^\/v1\/admin\/(inbox|broadcasts|campaigns)|^\/v1\/member\/messages|^\/v1\/me\/notifications/],
@@ -530,6 +530,7 @@ const CANARY_TABLES = [
   'challenge_invitations', 'staff_unavailability', 'legal_holds', 'privacy_requests', 'credit_packs', 'broadcasts',
   'community_bans', 'community_mutes', 'conversation_notes', 'tasks', 'webhook_endpoints', 'payment_intents',
   'payment_reconciliation_exceptions', 'automation_runs', 'media_progress', 'live_sessions',
+  'trainer_availability', 'trainer_availability_exceptions', 'diet_plans', 'trainer_notes',
 ] as const;
 
 beforeAll(async () => {

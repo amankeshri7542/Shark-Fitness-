@@ -34,6 +34,9 @@ export const PERMISSIONS = [
   'schedule.view',
   'schedule.manage',
   'booking.manage_others',
+  /** Lift a member's booking pause and waive a late cancellation fee, each
+   *  with a reason (S07 class rules). Managers and the owner. */
+  'booking.rules_override',
   'staff.view',
   'staff.manage',
   /** Clock yourself in and out at your branch (S05). Every staff role. */
@@ -47,6 +50,12 @@ export const PERMISSIONS = [
    *  platform admin hold it; a regional manager who can see the figures
    *  deliberately cannot approve or pay them. */
   'staff.commission.approve',
+  /** Read your own commission lines and nothing else (S07). Trainers. */
+  'staff.commission.own',
+  /** Book, cancel and complete PT sessions, and set trainers' availability
+   *  (S07). A trainer holds it for their own sessions and availability only;
+   *  the service scopes that. */
+  'pt.manage',
   'training.view',
   'training.assign',
   'training.program.manage',
@@ -100,9 +109,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'membership.manage', 'product.manage',
     'billing.view', 'billing.record_payment', 'billing.refund',
     'attendance.view', 'attendance.checkin', 'attendance.override', 'attendance.kiosk',
-    'schedule.view', 'schedule.manage', 'booking.manage_others',
+    'schedule.view', 'schedule.manage', 'booking.manage_others', 'booking.rules_override',
     'staff.view', 'staff.manage', 'staff.commission', 'staff.clock', 'staff.attendance.manage',
-    'training.view', 'training.assign', 'training.program.manage',
+    'training.view', 'training.assign', 'training.program.manage', 'training.notes.private',
+    'pt.manage',
     'lead.view', 'lead.manage', 'lead.assign', 'referral.approve',
     'community.moderate', 'support.manage',
     'inbox.view', 'task.view', 'task.manage', 'broadcast.send',
@@ -117,9 +127,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'membership.manage',
     'billing.view', 'billing.record_payment',
     'attendance.view', 'attendance.checkin', 'attendance.override', 'attendance.kiosk',
-    'schedule.view', 'schedule.manage', 'booking.manage_others',
+    'schedule.view', 'schedule.manage', 'booking.manage_others', 'booking.rules_override',
     'staff.view', 'staff.clock', 'staff.attendance.manage',
-    'training.view', 'training.assign',
+    'training.view', 'training.assign', 'training.notes.private',
+    'pt.manage',
     'lead.view', 'lead.manage', 'lead.assign', 'referral.approve',
     'community.moderate', 'support.manage',
     'inbox.view', 'task.view', 'task.manage', 'broadcast.send',
@@ -135,6 +146,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'attendance.view', 'attendance.checkin',
     'schedule.view', 'booking.manage_others',
     'staff.clock',
+    'pt.manage',
     'lead.view', 'lead.manage',
     'inventory.view',
     'support.manage',
@@ -147,7 +159,8 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'member.view',
     'attendance.view',
     'schedule.view',
-    'staff.clock',
+    'staff.clock', 'staff.commission.own',
+    'pt.manage',
     'training.view', 'training.assign', 'training.program.manage', 'training.notes.private',
     'facility.view',
     'inbox.view', 'task.view',
@@ -180,10 +193,15 @@ export interface NavModule {
   label: string;
   to: string;
   permission: Permission;
+  /** Shown only to these roles, whatever else their permissions open (S07:
+   *  the trainer's Today is a trainer's own day, not a manager's module). */
+  onlyRoles?: Role[];
 }
 
 export const ADMIN_NAV: NavModule[] = [
   { key: 'home', label: 'Command', to: '/', permission: 'dashboard.view' },
+  // S07: the trainer's own day (classes and PT), clients and commission.
+  { key: 'trainer', label: 'Today', to: '/trainer', permission: 'staff.commission.own', onlyRoles: ['trainer'] },
   { key: 'tasks', label: 'Tasks', to: '/tasks', permission: 'task.view' },
   { key: 'inbox', label: 'Inbox', to: '/inbox', permission: 'inbox.view' },
   { key: 'leads', label: 'Leads', to: '/leads', permission: 'lead.view' },
@@ -195,6 +213,8 @@ export const ADMIN_NAV: NavModule[] = [
   { key: 'attendance', label: 'Floor', to: '/floor', permission: 'attendance.view' },
   { key: 'schedule', label: 'Schedule', to: '/schedule', permission: 'schedule.view' },
   { key: 'training', label: 'Training', to: '/training', permission: 'training.view' },
+  // S07 (K-67): PT at the desk: book for a member, trainer availability.
+  { key: 'pt', label: 'PT', to: '/pt', permission: 'pt.manage' },
   { key: 'coaching', label: 'Nutrition & Habits', to: '/coaching', permission: 'training.assign' },
   { key: 'community', label: 'Community', to: '/community', permission: 'community.moderate' },
   { key: 'staff', label: 'Staff', to: '/staff', permission: 'staff.view' },
@@ -245,5 +265,5 @@ export function modulesFor(role: Role): NavModule[] {
   if (PLATFORM_ROLES.includes(role)) {
     return [{ key: 'platform', label: 'Platform', to: '/platform', permission: 'platform.impersonate' }];
   }
-  return ADMIN_NAV.filter((m) => can(role, m.permission));
+  return ADMIN_NAV.filter((m) => can(role, m.permission) && (!m.onlyRoles || m.onlyRoles.includes(role)));
 }

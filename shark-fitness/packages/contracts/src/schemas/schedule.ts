@@ -14,7 +14,30 @@ export type ClassType = z.infer<typeof ClassType>;
 
 /** Why a member can or cannot take this seat. Computed server-side so the
  *  button and its explanation can never disagree (PF-SCH, UX-M04). */
+/** Why a class can or cannot be booked, for a client that words it itself (S07). */
+export const BookingEligibilityCode = z.enum([
+  'BOOKED',
+  'SESSION_CANCELLED',
+  'STARTED',
+  'MEMBERSHIP',
+  'BOOKING_BLOCKED',
+  'BRANCH',
+  'NOT_OPEN',
+  'PLAN_BOOKING_WINDOW',
+  'CONFLICT',
+  'BOOKING_CAP_REACHED',
+  'WAITLISTED',
+  'FULL_WAITLIST',
+  'FULL',
+  'PAY',
+  'CREDITS',
+  'BOOK',
+]);
+export type BookingEligibilityCode = z.infer<typeof BookingEligibilityCode>;
+
 export const BookingEligibility = z.object({
+  /** Absent from servers before S07. */
+  code: BookingEligibilityCode.optional(),
   canBook: z.boolean(),
   action: z.enum(['book', 'waitlist', 'cancel', 'pay', 'blocked', 'closed']),
   /** Member-facing. Explains the action or the block in plain language. */

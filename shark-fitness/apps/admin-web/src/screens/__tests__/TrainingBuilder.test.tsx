@@ -136,7 +136,9 @@ describe('TrainingBuilder', () => {
     expect(await screen.findByRole('heading', { name: 'Strength Base', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Program builder · v2')).toBeInTheDocument();
     expect(screen.getByText('3 days/week · 8 weeks')).toBeInTheDocument();
-    expect(screen.getByText('2 days · 1 exercises')).toBeInTheDocument();
+    // K-27: one exercise is singular, in the summary and on the day.
+    expect(screen.getByText('2 days · 1 exercise')).toBeInTheDocument();
+    expect(screen.getByText('1 exercise')).toBeInTheDocument();
     expect(screen.getByText('Week 1 · Monday')).toBeInTheDocument();
     expect(screen.getByText('3 × 5 · tempo 3-1-1-0 · locked')).toBeInTheDocument();
     // Warm-up and working sets, each with its load and effort.
@@ -169,6 +171,37 @@ describe('TrainingBuilder', () => {
         expect.objectContaining({ method: 'POST', body: expect.objectContaining({ exerciseId: 'exr_row', targetLabel: '3 × 8-10' }) }),
       ),
     );
+  });
+
+  it('says inside the dialog why a day was not added, and stays open (K-21)', async () => {
+    let fail: (error: Error) => void = () => undefined;
+    respond({
+      detail: { program: program(), days: [] },
+      extra: (path, options) => (path.endsWith('/days') && options?.method === 'POST' ? new Promise((_, reject) => (fail = reject)) : undefined),
+    });
+    renderScreen('/training/prg_strength', screens);
+    await userEvent.click(await screen.findByRole('button', { name: 'Add first day' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add program day' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add day' }));
+    // While the request is out, the dialog's button shows it is saving.
+    expect(await within(dialog).findByRole('button', { name: /Saving/ })).toBeDisabled();
+    fail(new ApiError(409, { error: { code: 'CONFLICT', message: 'Week 1 already has a Monday.', requestId: 'r' } }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Week 1 already has a Monday.');
+    expect(screen.getByRole('dialog', { name: 'Add program day' })).toBeInTheDocument();
+  });
+
+  it('says beside the exercise form why an exercise was not added (K-21)', async () => {
+    respond({
+      extra: (path, options) =>
+        path === '/admin/training/days/day_1/items' && options?.method === 'POST'
+          ? refuse(new ApiError(422, { error: { code: 'VALIDATION_FAILED', message: 'That exercise is archived.', requestId: 'r' } }))
+          : undefined,
+    });
+    renderScreen('/training/prg_strength', screens);
+    const lower = (await screen.findByText('Week 1 · Monday')).closest('section')!;
+    await userEvent.click(within(lower).getByRole('button', { name: 'Add exercise' }));
+    await userEvent.click(within(lower).getAllByRole('button', { name: 'Add exercise' }).at(-1)!);
+    expect(await within(lower).findByRole('alert')).toHaveTextContent('That exercise is archived.');
   });
 
   it('confirms before removing an exercise, and says why a removal failed', async () => {

@@ -24,7 +24,7 @@ const Arrow = () => (
   </span>
 );
 
-function LinkRow({ to, title, hint }: { to: '/billing' | '/library' | '/messages' | '/help'; title: string; hint: string }) {
+function LinkRow({ to, title, hint }: { to: '/billing' | '/library' | '/messages' | '/help' | '/pt'; title: string; hint: string }) {
   // An area the gym has not bought is not offered (S03).
   const licensed = useRouteLicensed();
   if (!licensed(to)) return null;
@@ -60,6 +60,7 @@ export function MoreMenu() {
       <SectionRule>{t('more.title')}</SectionRule>
       <nav aria-label={t('more.title')} className="border border-line">
         <LinkRow to="/billing" title={t('more.billing.title')} hint={t('more.billing.hint')} />
+        <LinkRow to="/pt" title={t('more.pt.title')} hint={t('more.pt.hint')} />
         <LinkRow to="/library" title={t('more.library.title')} hint={t('more.library.hint')} />
         <LinkRow to="/messages" title={t('more.messages.title')} hint={t('more.messages.hint')} />
         {install === 'installed' ? (

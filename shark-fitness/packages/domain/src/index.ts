@@ -28,3 +28,6 @@ export * from './front-desk.js';
 export * from './desk-offline.js';
 export * from './crm.js';
 export * from './campaigns.js';
+export * from './class-rules.js';
+export * from './ics.js';
+export * from './pt.js';

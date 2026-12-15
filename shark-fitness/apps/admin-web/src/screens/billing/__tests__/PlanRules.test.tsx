@@ -53,6 +53,7 @@ describe('Plan rules: the rules themselves', () => {
       transfer: { branch: { allowed: false, maxPerTerm: 0, minGapDays: 0, feeMinor: 0 }, person: { allowed: false, feeMinor: 0 } },
       planChange: { upgradeAllowed: false, downgradeAllowed: false },
       visitsPerWeek: null,
+      maxUpcomingBookings: null,
       network: { mode: 'home', branchIds: [], visitsElsewhere: null },
       family: { allowed: false, maxMembers: 1 },
     });
@@ -79,6 +80,7 @@ describe('Plan rules: the rules themselves', () => {
       transfer: { branch: { allowed: true, maxPerTerm: 2, minGapDays: 30, feeMinor: 49950 }, person: { allowed: true, feeMinor: 100000 } },
       planChange: { upgradeAllowed: true, downgradeAllowed: false },
       visitsPerWeek: 5,
+      maxUpcomingBookings: null,
       network: { mode: 'all', branchIds: [], visitsElsewhere: null },
       family: { allowed: false, maxMembers: 1 },
     });
@@ -144,7 +146,7 @@ describe('Plan rules: the editor', () => {
           transfer: { branch: { allowed: true, maxPerTerm: 2, minGapDays: 0, feeMinor: 0 }, person: { allowed: false, feeMinor: 0 } },
           planChange: { upgradeAllowed: false, downgradeAllowed: true },
           family: { allowed: false, maxMembers: 1 },
-          access: { ...ACCESS, visitsPerWeek: 4, network: { mode: 'listed', branchIds: ['br_ind'], visitsElsewhere: { visits: 4, period: 'month' } } },
+          access: { ...ACCESS, visitsPerWeek: 4, maxUpcomingBookings: null, network: { mode: 'listed', branchIds: ['br_ind'], visitsElsewhere: { visits: 4, period: 'month' } } },
         },
       },
     ]);
@@ -169,6 +171,25 @@ describe('Plan rules: the editor', () => {
     await user.click(screen.getByRole('button', { name: 'Save rules' }));
     await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
     expect((writes()[0]?.[1] as Call).body).toMatchObject({ family: { allowed: true, maxMembers: 4 } });
+  });
+
+  it('saves a cap on classes booked ahead (S07), blank for none, and refuses one out of range', async () => {
+    api.mockResolvedValue({ ok: true });
+    const onDone = vi.fn();
+    const user = userEvent.setup();
+    show(<PlanRulesSheet product={product} onClose={vi.fn()} onDone={onDone} />);
+    const cap = screen.getByLabelText('Classes booked ahead at once');
+    expect(cap).toHaveValue(null);
+    await user.type(cap, '101');
+    await user.click(screen.getByRole('button', { name: 'Save rules' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Use from 1 to 100 classes, or leave it blank.');
+    expect(writes()).toHaveLength(0);
+    await user.clear(cap);
+    await user.type(cap, '3');
+    await user.click(screen.getByRole('button', { name: 'Save rules' }));
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect((writes()[0]?.[1] as Call).body).toMatchObject({ access: { ...ACCESS, maxUpcomingBookings: 3 } });
+    expect(planRulesFrom({ access: { ...ACCESS, maxUpcomingBookings: 3 } }).maxUpcomingBookings).toBe('3');
   });
 
   it('shows what is set on a plan, and the server’s refusal when saving fails', async () => {

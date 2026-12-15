@@ -78,6 +78,8 @@ export const AccessRules = z.object({
   guestPassesPerMonth: z.number().int(),
   classPriorityTier: z.number().int(),
   bookingWindowHours: z.number().int(),
+  /** S07: the most classes a member may hold booked ahead at once. Null or absent: no cap. */
+  maxUpcomingBookings: z.number().int().min(1).max(100).nullable().optional(),
   network: NetworkAccess.optional(),
 });
 export type AccessRules = z.infer<typeof AccessRules>;

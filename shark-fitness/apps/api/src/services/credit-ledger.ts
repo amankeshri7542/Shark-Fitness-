@@ -1,6 +1,6 @@
 import { and, asc, eq, gt } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
-import { creditLots, planConsumption, type CreditBalance, type CreditRow } from '@shark/domain';
+import { creditLots, planConsumption, type CreditBalance, type CreditLot, type CreditRow } from '@shark/domain';
 import { db, schema } from '../db/client.js';
 import { audit } from '../lib/audit.js';
 import type { RequestContext } from '../lib/context.js';
@@ -43,6 +43,13 @@ export function creditBalance(memberId: string, kind: CreditKind, today: string)
   return creditLots(ledgerRows(memberId), today, kind);
 }
 
+/** The same balance restricted to the lots a use may draw on (S07: a PT
+ *  session draws only on packs bound to its trainer or to no trainer). */
+export function balanceOfLots(balance: CreditBalance, lotFilter: (lot: CreditLot) => boolean): CreditBalance {
+  const lots = balance.lots.filter(lotFilter);
+  return { lots, usable: lots.reduce((sum, lot) => sum + Math.max(0, lot.usable), 0), unallocatedDebit: balance.unallocatedDebit };
+}
+
 /** Spends `units` earliest-expiry first, one row per lot drawn on. Throws when
  *  the usable balance cannot cover it (eligibility should have said so first). */
 export function spendCredits(
@@ -53,9 +60,11 @@ export function spendCredits(
   ref: { reason: string; refType: string; refId: string },
   today: string,
   atMs: number,
+  lotFilter?: (lot: CreditLot) => boolean,
 ): Array<{ lotId: string; units: number }> {
   if (units <= 0) return [];
-  const plan = planConsumption(creditBalance(memberId, kind, today), units);
+  const balance = creditBalance(memberId, kind, today);
+  const plan = planConsumption(lotFilter ? balanceOfLots(balance, lotFilter) : balance, units);
   if (!plan) {
     throw entitlementMissing(kind === 'pt' ? 'There are no personal training credits left to use.' : 'There are no class credits left to use.');
   }

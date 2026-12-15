@@ -427,7 +427,8 @@ describe('GET /v1/admin/staff/commission/pending and /rules', () => {
       canApprove: boolean;
     }>(response);
     expect(rules.kinds).toEqual(['sale', 'package', 'session']);
-    expect(rules.unsourcedKinds).toEqual(['session']);
+    // S07: completed PT sessions now earn `session` commission, so no kind is unsourced.
+    expect(rules.unsourcedKinds).toEqual([]);
     expect(rules.canApprove).toBe(true);
     const kinds = rules.tenantRates.map((rate) => rate.kind);
     expect(new Set(kinds).size).toBe(kinds.length);

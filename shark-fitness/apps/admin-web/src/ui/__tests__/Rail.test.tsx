@@ -37,12 +37,24 @@ describe('module rail', () => {
 
     render(<Rail />);
 
-    const expected = ADMIN_NAV.filter((m) => can('owner', m.permission));
+    // A module kept to some roles (the trainer console's Today) is not an owner's.
+    const expected = ADMIN_NAV.filter((m) => can('owner', m.permission) && (!m.onlyRoles || m.onlyRoles.includes('owner')));
+    expect(expected.some((m) => m.key === 'trainer')).toBe(false);
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(expected.length);
     for (const module of expected) {
       expect(screen.getByRole('link', { name: module.label })).toHaveAttribute('aria-label', module.label);
     }
+  });
+
+  it('gives a trainer the trainer console, which no other role sees in the rail', () => {
+    viewerMock.mockReturnValue(viewer('trainer'));
+    const { unmount } = render(<Rail />);
+    expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute('href', '/trainer');
+    unmount();
+    viewerMock.mockReturnValue(viewer('branch_manager'));
+    render(<Rail />);
+    expect(screen.queryByRole('link', { name: 'Today' })).not.toBeInTheDocument();
   });
 
   it('hides the modules reception has no permission for', () => {

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, lte, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
-import { offerExpiresAt } from '@shark/domain';
+import { offerExpiresAt, planBookingOpensAt } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
 import type { RequestContext } from '../lib/context.js';
 import { audit } from '../lib/audit.js';
@@ -12,6 +12,7 @@ import { policyValue } from '../lib/policy.js';
 import { branchTimeZone } from '../lib/branch-time.js';
 import { emitIntegrationEvent } from './integration-events.js';
 import { notifyUser } from './notifications.js';
+import { activeBlockUntil, classRules, upcomingBookingCount } from './class-rules.js';
 import {
   LIVE_WAITLIST_STATES,
   assertBranchAcceptsBookings,
@@ -42,7 +43,9 @@ import {
  * `db/migrate.ts`), so a service bug cannot oversell a class either.
  *
  * Order is FIFO by `position`, which is assigned once at join and never
- * renumbered; every join, offer, skip, accept, decline, expiry and withdrawal
+ * renumbered. When the gym turns on `classRules.waitlistByPlanTier` (S07),
+ * a higher plan tier (`priority_tier`, frozen at join) goes first and FIFO
+ * holds within a tier; every join, offer, skip, accept, decline, expiry and withdrawal
  * writes an audit row, so the queue's history can be replayed from the log.
  */
 
@@ -157,6 +160,12 @@ function promotionBlock(tenantId: string, session: SessionRow, entry: Entry, atM
   }
   const clash = overlapWith(session, myBookingsAround(entry.memberId, session.startsAt - DAY, session.endsAt + DAY));
   if (clash) return 'Already booked into an overlapping class';
+  // S07: a booking pause or the plan's cap on upcoming classes applies to an
+  // offer as it would to a booking.
+  if (activeBlockUntil(entry.memberId, atMs) !== null) return 'Booking paused after missed classes';
+  if (standing.maxUpcomingBookings !== null && upcomingBookingCount(entry.memberId, atMs) >= standing.maxUpcomingBookings) {
+    return "At the plan's limit of upcoming classes";
+  }
   return null;
 }
 
@@ -180,11 +189,12 @@ export function offerFreedSeats(ctx: RequestContext, sessionId: string, atMs: nu
     // for whoever books it first, and the queue stays as it is.
     if (deadline === null) return made;
 
+    const byTier = classRules(tenantId).waitlistByPlanTier;
     const next = db
       .select()
       .from(schema.waitlistEntries)
       .where(and(eq(schema.waitlistEntries.sessionId, sessionId), eq(schema.waitlistEntries.state, 'waiting')))
-      .orderBy(asc(schema.waitlistEntries.position))
+      .orderBy(...(byTier ? [desc(schema.waitlistEntries.priorityTier)] : []), asc(schema.waitlistEntries.position))
       .get();
     if (!next) return made;
 
@@ -343,8 +353,18 @@ function endOffer(ctx: RequestContext, entry: Entry, outcome: 'expired' | 'decli
   return offerFreedSeats(ctx, entry.sessionId, atMs);
 }
 
-/** The member's view of where they stand: rank among those still in line. */
-export function waitlistRank(sessionId: string, storedPosition: number): number {
+/**
+ * The member's view of where they stand: rank among those still in line. With
+ * the gym's tier rule on, a higher tier counts as ahead, and anyone already
+ * holding an offer is ahead whatever their tier.
+ */
+export function waitlistRank(sessionId: string, storedPosition: number, priorityTier?: number): number {
+  const session =
+    priorityTier === undefined
+      ? null
+      : db.select({ tenantId: schema.classSessions.tenantId }).from(schema.classSessions).where(eq(schema.classSessions.id, sessionId)).get();
+  const byTier = session ? classRules(session.tenantId).waitlistByPlanTier : false;
+  const tier = priorityTier ?? 0;
   const ahead = db
     .select({ n: sql<number>`count(*)` })
     .from(schema.waitlistEntries)
@@ -352,7 +372,9 @@ export function waitlistRank(sessionId: string, storedPosition: number): number 
       and(
         eq(schema.waitlistEntries.sessionId, sessionId),
         inArray(schema.waitlistEntries.state, [...LIVE_WAITLIST_STATES]),
-        sql`${schema.waitlistEntries.position} < ${storedPosition}`,
+        byTier
+          ? sql`(${schema.waitlistEntries.state} = 'offered' or ${schema.waitlistEntries.priorityTier} > ${tier} or (${schema.waitlistEntries.priorityTier} = ${tier} and ${schema.waitlistEntries.position} < ${storedPosition}))`
+          : sql`${schema.waitlistEntries.position} < ${storedPosition}`,
       ),
     )
     .get();
@@ -398,6 +420,26 @@ export function joinWaitlist(ctx: RequestContext, memberId: string, session: Ses
     const standing = membershipStanding(memberId);
     if (!standing.entitled) throw entitlementMissing(standing.reason ?? 'Your membership does not cover bookings right now.');
 
+    // S07: the gym's class rules hold for the line as they do for a seat.
+    const rules = classRules(ctx.tenantId);
+    const blockedUntil = activeBlockUntil(memberId, atMs);
+    if (blockedUntil !== null) {
+      throw new AppError('FORBIDDEN', 'Booking is paused after missed classes. Reception can lift it.', {
+        details: { code: 'BOOKING_BLOCKED', blockedUntil: new Date(blockedUntil).toISOString() },
+      });
+    }
+    const planOpens = planBookingOpensAt(session.startsAt, standing.bookingWindowHours, rules.planBookingWindow);
+    if (planOpens !== null && atMs < planOpens) {
+      throw new AppError('BOOKING_WINDOW_CLOSED', "Your plan's booking window for this class has not opened yet.", {
+        details: { code: 'PLAN_BOOKING_WINDOW', opensAt: new Date(planOpens).toISOString() },
+      });
+    }
+    if (standing.maxUpcomingBookings !== null && upcomingBookingCount(memberId, atMs) >= standing.maxUpcomingBookings) {
+      throw new AppError('LIMIT_REACHED', `Your plan allows ${standing.maxUpcomingBookings} upcoming classes at a time.`, {
+        details: { code: 'BOOKING_CAP_REACHED' },
+      });
+    }
+
     reapExpiredHolds(session.id, atMs);
     const fresh = sessionById(ctx.tenantId, session.id)!;
     if (fresh.booked < fresh.capacity) throw precondition('There are seats left in this class. Book one instead of waiting.');
@@ -420,7 +462,7 @@ export function joinWaitlist(ctx: RequestContext, memberId: string, session: Ses
     const entryId = previous?.id ?? id('wtl');
     if (previous) {
       db.update(schema.waitlistEntries)
-        .set({ position, state: 'waiting', joinedAt: atMs, offeredAt: null, offerExpiresAt: null, resolvedAt: null })
+        .set({ position, priorityTier: standing.priorityTier, state: 'waiting', joinedAt: atMs, offeredAt: null, offerExpiresAt: null, resolvedAt: null })
         .where(eq(schema.waitlistEntries.id, previous.id))
         .run();
     } else {
@@ -431,6 +473,7 @@ export function joinWaitlist(ctx: RequestContext, memberId: string, session: Ses
           sessionId: session.id,
           memberId,
           position,
+          priorityTier: standing.priorityTier,
           state: 'waiting',
           joinedAt: atMs,
           offeredAt: null,
@@ -446,7 +489,7 @@ export function joinWaitlist(ctx: RequestContext, memberId: string, session: Ses
       entityId: entryId,
       entityLabel: session.name,
       branchId: session.branchId,
-      after: { state: 'waiting', position },
+      after: { state: 'waiting', position, priorityTier: standing.priorityTier },
     });
     emit({
       tenantId: ctx.tenantId,

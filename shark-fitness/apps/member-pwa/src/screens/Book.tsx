@@ -4,6 +4,9 @@ import { formatDate, formatMoney, formatTime } from '@shark/domain/format';
 import { api, idempotencyKey } from '../lib/api';
 import { ApiError } from '../lib/api';
 import { useMemberTimeZone } from '../lib/store';
+import { useT, type MessageKey, type T } from '../lib/i18n';
+import { CalendarFeedPanel } from './book/CalendarFeed';
+import { SpotSheet, type ClassSpots } from './book/SpotPicker';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import { Sheet } from '../ui/Sheet';
 import {
@@ -20,6 +23,8 @@ import {
 } from '../ui/primitives';
 
 interface Eligibility {
+  /** Why, as a code (S07): the app names the new refusals in the member's language. */
+  code?: string;
   canBook: boolean;
   action: 'book' | 'waitlist' | 'cancel' | 'pay' | 'blocked' | 'closed';
   reason: string;
@@ -48,7 +53,9 @@ interface Session {
   state: string;
   cancelledReason: string | null;
   substituteFor: string | null;
-  myBooking: { id: string; state: string; seatNo: number | null } | null;
+  myBooking: { id: string; state: string; seatNo: number | null; spotId?: string | null } | null;
+  /** The class's spot map, each spot free or taken; null when it has none. */
+  spots?: ClassSpots | null;
   myWaitlist: { id: string; position: number; state: string; offerExpiresAt: string | null } | null;
   eligibility: Eligibility;
 }
@@ -81,17 +88,50 @@ interface SchedulePayload {
   items: Session[];
 }
 
+/** Refusals the member app names itself (S07); the server's sentence is the detail. */
+const REFUSAL_KEYS: Record<string, MessageKey> = {
+  BOOKING_BLOCKED: 'book.refusal.blocked',
+  BOOKING_CAP_REACHED: 'book.refusal.capReached',
+  PLAN_BOOKING_WINDOW: 'book.refusal.planWindow',
+  SPOT_TAKEN: 'book.refusal.spotTaken',
+  SPOT_UNKNOWN: 'book.refusal.spotUnknown',
+};
+
+export function refusalTitle(t: T, code: string | undefined): string | null {
+  const key = code ? REFUSAL_KEYS[code] : undefined;
+  return key ? t(key) : null;
+}
+
+interface ActionError {
+  title: string | null;
+  body: string;
+}
+
+function failure(t: T, error: unknown, fallback = 'That did not go through. Try again.'): ActionError {
+  if (!(error instanceof ApiError)) return { title: null, body: fallback };
+  const code = typeof error.details.code === 'string' ? error.details.code : error.code;
+  return { title: refusalTitle(t, code), body: error.message };
+}
+
+interface Pending {
+  session: Session;
+  spotId: string | null;
+}
+
 /** A drop-in price tag: whole rupees drop the `.00`. */
 const rupees = (minor: number): string => formatMoney(minor, 'INR', { dropZeroDecimals: true });
 
 export default function BookScreen() {
+  const t = useT();
   const queryClient = useQueryClient();
   const [date, setDate] = useState<string | null>(null);
   const [category, setCategory] = useState('all');
   const [sheet, setSheet] = useState<Session | null>(null);
   /** A drop-in is money: it is confirmed with its amount and terms first. */
-  const [dropIn, setDropIn] = useState<Session | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [dropIn, setDropIn] = useState<Pending | null>(null);
+  /** The class whose spot is being picked (only classes with a spot map). */
+  const [picking, setPicking] = useState<Session | null>(null);
+  const [actionError, setActionError] = useState<ActionError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   /** The seat offer being answered, by waitlist id. */
   const [answering, setAnswering] = useState<string | null>(null);
@@ -120,25 +160,44 @@ export default function BookScreen() {
      the server to say whether the seat was actually yours (Design PRD §"Feedback
      and status"). */
   const book = useMutation({
-    mutationFn: (session: Session) =>
+    mutationFn: ({ session, spotId }: Pending) =>
       api('/member/schedule/book', {
         method: 'POST',
         body: {
           sessionId: session.id,
           idempotencyKey: idempotencyKey('book', session.id),
           acceptDropInCharge: session.eligibility.action === 'pay',
+          ...(spotId ? { spotId } : {}),
         },
       }),
-    onMutate: () => setActionError(null),
-    onSuccess: refresh,
-    onError: (e) => setActionError(e instanceof ApiError ? e.message : 'That did not go through. Try again.'),
+    onMutate: () => {
+      setActionError(null);
+      setNotice(null);
+    },
+    onSuccess: () => {
+      setPicking(null);
+      refresh();
+    },
+    onError: (e) => {
+      setPicking(null);
+      setActionError(failure(t, e));
+      // A spot someone else just took shows as taken on the next look.
+      refresh();
+    },
   });
 
   const cancel = useMutation({
-    mutationFn: (bookingId: string) => api(`/member/schedule/booking/${bookingId}`, { method: 'DELETE' }),
-    onMutate: () => setActionError(null),
-    onSuccess: refresh,
-    onError: (e) => setActionError(e instanceof ApiError ? e.message : 'That did not go through. Try again.'),
+    mutationFn: (bookingId: string) =>
+      api<{ cancellation?: { message?: string } }>(`/member/schedule/booking/${bookingId}`, { method: 'DELETE' }),
+    onMutate: () => {
+      setActionError(null);
+      setNotice(null);
+    },
+    onSuccess: (result) => {
+      if (result?.cancellation?.message) setNotice(result.cancellation.message);
+      refresh();
+    },
+    onError: (e) => setActionError(failure(t, e)),
   });
 
   const joinWaitlist = useMutation({
@@ -149,7 +208,10 @@ export default function BookScreen() {
       setSheet(null);
       refresh();
     },
-    onError: (e) => setActionError(e instanceof ApiError ? e.message : 'That did not go through. Try again.'),
+    onError: (e) => {
+      setSheet(null);
+      setActionError(failure(t, e));
+    },
   });
 
   const leaveWaitlist = useMutation({
@@ -163,7 +225,7 @@ export default function BookScreen() {
       setNotice(result.message);
       refresh();
     },
-    onError: (e) => setActionError(e instanceof ApiError ? e.message : 'That did not go through. Try again.'),
+    onError: (e) => setActionError(failure(t, e)),
   });
 
   /* Taking a held seat waits for the server, like any last-seat claim. */
@@ -184,7 +246,7 @@ export default function BookScreen() {
     },
     onError: (e) => {
       setAnswering(null);
-      setActionError(e instanceof ApiError ? e.message : 'That did not go through. The seat is still held until the time shown. Try again.');
+      setActionError(failure(t, e, 'That did not go through. The seat is still held until the time shown. Try again.'));
       refresh();
     },
   });
@@ -306,8 +368,9 @@ export default function BookScreen() {
           </div>
 
           {actionError ? (
-            <Panel tone="bad" className="p-3">
-              <p className="text-[13px] leading-relaxed text-foam-80">{actionError}</p>
+            <Panel tone="bad" className="p-3" role="alert">
+              {actionError.title ? <Label className="text-chum">{actionError.title}</Label> : null}
+              <p className={cx('text-[13px] leading-relaxed text-foam-80', actionError.title && 'mt-1')}>{actionError.body}</p>
             </Panel>
           ) : null}
 
@@ -330,7 +393,11 @@ export default function BookScreen() {
                   key={session.id}
                   session={session}
                   busy={busy}
-                  onBook={() => (session.eligibility.action === 'pay' ? setDropIn(session) : book.mutate(session))}
+                  onBook={() => {
+                    if (session.spots) setPicking(session);
+                    else if (session.eligibility.action === 'pay') setDropIn({ session, spotId: null });
+                    else book.mutate({ session, spotId: null });
+                  }}
                   onCancel={() => session.myBooking && cancel.mutate(session.myBooking.id)}
                   onWaitlist={() => setSheet(session)}
                   onLeaveWaitlist={() => session.myWaitlist && leaveWaitlist.mutate(session.myWaitlist.id)}
@@ -339,17 +406,38 @@ export default function BookScreen() {
               ))}
             </div>
           )}
+
+          <CalendarFeedPanel />
         </Stack>
       </Surface>
 
+      {picking?.spots ? (
+        <SpotSheet
+          name={picking.name}
+          time={picking.localTime}
+          spots={picking.spots}
+          busy={book.isPending}
+          onConfirm={(spotId) => {
+            const session = picking;
+            if (session.eligibility.action === 'pay') {
+              setPicking(null);
+              setDropIn({ session, spotId });
+            } else {
+              book.mutate({ session, spotId });
+            }
+          }}
+          onClose={() => setPicking(null)}
+        />
+      ) : null}
+
       {dropIn ? (
         <DropInSheet
-          session={dropIn}
+          session={dropIn.session}
           busy={book.isPending}
           onConfirm={() => {
-            const session = dropIn;
+            const pending = dropIn;
             setDropIn(null);
-            book.mutate(session);
+            book.mutate(pending);
           }}
           onClose={() => setDropIn(null)}
         />
@@ -389,9 +477,12 @@ function SessionRow({ session, busy, onBook, onCancel, onWaitlist, onLeaveWaitli
   onLeaveWaitlist: () => void;
   onAnswerOffer: () => void;
 }) {
+  const t = useT();
   const { eligibility: e } = session;
   const cancelled = session.state === 'cancelled';
   const mine = Boolean(session.myBooking && session.myBooking.state !== 'cancelled');
+  const refusal = !cancelled && !mine ? refusalTitle(t, e.code) : null;
+  const mySpot = mine && session.myBooking?.spotId ? session.spots?.spots.find((spot) => spot.id === session.myBooking?.spotId) : null;
 
   return (
     <Panel
@@ -420,6 +511,13 @@ function SessionRow({ session, busy, onBook, onCancel, onWaitlist, onLeaveWaitli
             {session.seatsLeft > 0 && !cancelled ? ` · ${session.seatsLeft} left` : ''}
             {session.waitlistCount > 0 ? ` · ${session.waitlistCount} waiting` : ''}
           </div>
+
+          {mySpot ? (
+            <p className="mt-1 font-utility text-[11px] font-semibold uppercase tracking-[0.1em] text-sonar">
+              {t('book.spot.mine', { label: mySpot.label })}
+            </p>
+          ) : null}
+          {refusal ? <Label className="mt-1.5 text-flare">{refusal}</Label> : null}
 
           {/* The server's own reason string is the copy. The button and its
               explanation can never disagree because both come from eligibility. */}

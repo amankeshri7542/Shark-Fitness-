@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '../../lib/api';
 import { useBranchScope, usePermission } from '../../lib/store';
@@ -98,7 +98,13 @@ interface SeriesDetail {
   }>;
 }
 
-export default function SeriesSurface() {
+/**
+ * `createRequested` is the address's `create=1` (the command palette's
+ * "Create class"), passed in by the screen so it is seen even when this tab
+ * is already open (K-22). `onCreateHandled` clears it, so the next request
+ * changes it again.
+ */
+export default function SeriesSurface({ createRequested = false, onCreateHandled }: { createRequested?: boolean; onCreateHandled?: () => void } = {}) {
   const { branchId } = useBranchScope();
   const canView = usePermission('schedule.view');
   const canManage = usePermission('schedule.manage');
@@ -110,6 +116,13 @@ export default function SeriesSurface() {
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [includeEnded, setIncludeEnded] = useState(false);
+
+  useEffect(() => {
+    if (!createRequested) return;
+    setCreating(true);
+    onCreateHandled?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createRequested]);
 
   const list = useQuery({
     queryKey: ['schedule', 'series', branchId, includeEnded],
@@ -192,6 +205,16 @@ export default function SeriesSurface() {
           </Button>
         ) : null}
       </Toolbar>
+
+      {creating && canManage && !resources.data ? (
+        // K-23: rooms and coaches could not be read, so there is no form to show; say so.
+        <ErrorState
+          title="Rooms and coaches could not be read"
+          body={resources.error instanceof ApiError ? resources.error.message : 'The server did not answer.'}
+          onRetry={() => void resources.refetch()}
+          requestId={resources.error instanceof ApiError ? resources.error.requestId : undefined}
+        />
+      ) : null}
 
       {creating && canManage && resources.data ? (
         <CreateSeriesForm

@@ -33,6 +33,7 @@ const MARKS: Record<string, string> = {
   coaching: 'polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)',
   community: 'polygon(0 20%,40% 20%,40% 0,100% 0,100% 60%,60% 60%,60% 100%,0 100%)',
   marketing: 'polygon(0 30%,60% 0,60% 100%,0 70%)',
+  pt: 'polygon(50% 0,100% 50%,50% 100%,50% 60%,0 60%,0 40%,50% 40%)',
 };
 
 export function Rail() {

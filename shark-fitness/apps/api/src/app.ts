@@ -41,6 +41,10 @@ import { photoRoutes, uploadRoutes } from './routes/member/photos.js';
 import { fileRoutes } from './routes/files.js';
 import { memberPhotoRoutes } from './routes/admin/member-photos.js';
 import { memberReferralRoutes } from './routes/admin/member-referrals.js';
+import { memberPtRoutes } from './routes/member/pt.js';
+import { memberDietPlanRoutes } from './routes/member/diet-plan.js';
+import { ptRoutes } from './routes/admin/pt.js';
+import { trainerRoutes } from './routes/admin/trainer.js';
 
 import { dashboardRoutes } from './routes/admin/dashboard.js';
 import { memberOperationsRoutes } from './routes/admin/member-operations.js';
@@ -78,6 +82,7 @@ import { broadcastRoutes } from './routes/admin/broadcasts.js';
 import { campaignRoutes } from './routes/admin/campaigns.js';
 import { searchRoutes } from './routes/admin/search.js';
 import { quickAddRoutes } from './routes/admin/quick-add.js';
+import { calendarFeedRoutes } from './routes/calendar.js';
 import { adminModuleGuard, memberModuleGuard, requireModule } from './services/licences.js';
 
 export const app = new Hono();
@@ -189,6 +194,8 @@ app.route('/v1/kiosk', kioskRoutes);
 app.route('/v1/devices', deviceIntakeRoutes);
 // The public website (PF-CRM-001). No session; see routes/public.ts.
 app.route('/v1/public/:tenantSlug', publicRoutes);
+// A member's class calendar feed (S07): the secret address is the credential.
+app.route('/v1/calendar', calendarFeedRoutes);
 
 app.use('/v1/me/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit);
 app.route('/v1/me/push-subscriptions', pushSubscriptionRoutes);
@@ -204,6 +211,8 @@ app.use('/v1/member/*', memberModuleGuard);
 app.route('/v1/member/home', homeRoutes);
 app.route('/v1/member/pass', passRoutes);
 app.route('/v1/member/schedule', memberScheduleRoutes);
+// S07: the coach's diet plan (training licence by prefix), before the training router.
+app.route('/v1/member/training/diet-plan', memberDietPlanRoutes);
 app.route('/v1/member/training', memberTrainingRoutes);
 app.route('/v1/member/progress/photos', photoRoutes);
 app.route('/v1/member/progress', progressRoutes);
@@ -215,6 +224,8 @@ app.route('/v1/member/billing', memberFamilyAutopayRoutes);
 app.route('/v1/member/billing', memberBillingRoutes);
 app.route('/v1/member/media/uploads', uploadRoutes);
 app.route('/v1/member/media', mediaRoutes);
+// S07: PT availability and bookings (pt licence).
+app.route('/v1/member/pt', memberPtRoutes);
 
 app.use('/v1/admin/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit, staffOnly);
 // Module licences (S03): each area's module, from ADMIN_MOUNT_MODULES.
@@ -259,6 +270,9 @@ app.route('/v1/admin/inbox', inboxRoutes);
 app.route('/v1/admin/community', communityRoutes);
 app.route('/v1/admin/tasks', taskRoutes);
 app.route('/v1/admin/coaching', coachingRoutes);
+// S07: PT bookings and availability (pt licence), and the trainer's console (training licence).
+app.route('/v1/admin/pt', ptRoutes);
+app.route('/v1/admin/trainer', trainerRoutes);
 app.route('/v1/admin/broadcasts', broadcastRoutes);
 // S06: campaigns to members or leads (messaging licence).
 app.route('/v1/admin/campaigns', campaignRoutes);

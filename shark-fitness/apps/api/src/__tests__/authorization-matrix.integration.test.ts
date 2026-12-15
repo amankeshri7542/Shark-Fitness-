@@ -186,7 +186,11 @@ function idFor(path: string, param: string): string {
     case 'packId':
       return pick('credit_packs');
     case 'exceptionId':
-      return pick('payment_reconciliation_exceptions');
+      return area.startsWith('pt/') ? pick('trainer_availability_exceptions') : pick('payment_reconciliation_exceptions');
+    case 'windowId':
+      return pick('trainer_availability');
+    case 'appointmentId':
+      return pick('appointments');
     case 'broadcastId':
       return pick('broadcasts');
     case 'campaignId':
@@ -247,6 +251,10 @@ function idFor(path: string, param: string): string {
       return pick('regions');
     case 'deviceId':
       return pick('devices');
+    case 'feeId':
+      return pick('class_fees');
+    case 'blockId':
+      return pick('booking_blocks');
     case 'entryId':
       return pick('staff_clock_entries');
     case 'id':

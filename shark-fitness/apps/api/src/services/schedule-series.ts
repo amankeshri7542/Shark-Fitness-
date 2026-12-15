@@ -10,6 +10,15 @@ import { DAY, MINUTE, addDays, isoDate, localClockOnDay, now } from '../lib/time
 import { branchTimeZone } from '../lib/branch-time.js';
 import { detectClashes, loadSessionInScope, cancelSessions } from './schedule.js';
 import { licenceCheckerFor } from './licences.js';
+import { roomLayoutFor } from './spot-layouts.js';
+import { spotLayoutOf } from '@shark/domain';
+
+/** S07: the spots a new occurrence takes: the series' own layout, else the room's, when it fits. */
+function seriesSpotLayout(series: { tenantId: string; roomId: string | null; capacity: number; spotLayout: unknown }) {
+  const own = spotLayoutOf(series.spotLayout);
+  if (own && own.spots.length >= series.capacity) return own;
+  return roomLayoutFor(series.tenantId, series.roomId, series.capacity);
+}
 
 /**
  * Recurring classes (PF-SCH).
@@ -357,6 +366,8 @@ export function generateOccurrences(
           dropInPriceMinor: series.dropInPriceMinor,
           lateCancelFeeMinor: series.lateCancelFeeMinor,
           waitlistEnabled: series.waitlistEnabled,
+          // S07: the series' spot layout, or else the room's, when it fits.
+          spotLayout: seriesSpotLayout(series),
           cancelledReason: null,
           substituteFor: null,
           notes: series.notes,

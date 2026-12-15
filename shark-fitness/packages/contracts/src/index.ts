@@ -27,3 +27,8 @@ export * from './schemas/autopay.js';
 export * from './schemas/front-desk.js';
 export * from './schemas/desk-offline.js';
 export * from './schemas/crm.js';
+export * from './schemas/class-rules.js';
+// S07 PT and trainer console: types only here. The request schemas are
+// imported from '@shark/contracts/pt' (API only), so the member app's main
+// chunk, which keeps every schema in this index, does not grow (K-61).
+export type * from './schemas/pt.js';

@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PLAIN_ONLY_SURFACES, PREDATOR_COPY, type CopyKey } from '@shark/design-tokens';
 import { LOCALE_STORAGE_KEY, chooseLocale, t, translatorFor, useLocale, useT } from '../i18n';
 import { copyFor } from '../store';
@@ -43,15 +43,15 @@ describe('which language the app starts in', () => {
 
 describe('remembering a choice', () => {
   it('keeps a scaffold language for this tab only, so a stray link cannot leave the app half-translated', () => {
-    act(() => useLocale.getState().setLocale('hi'));
+    act(() => void useLocale.getState().setLocale('hi'));
     expect(sessionStorage.getItem(LOCALE_STORAGE_KEY)).toBe('hi');
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBeNull();
     expect(document.documentElement.lang).toBe('hi-IN');
   });
 
   it('keeps a ready language on the device and clears the tab choice', () => {
-    act(() => useLocale.getState().setLocale('hi'));
-    act(() => useLocale.getState().setLocale('en'));
+    act(() => void useLocale.getState().setLocale('hi'));
+    act(() => void useLocale.getState().setLocale('en'));
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en');
     expect(sessionStorage.getItem(LOCALE_STORAGE_KEY)).toBeNull();
     expect(document.documentElement.lang).toBe('en-IN');
@@ -66,7 +66,7 @@ describe('translating', () => {
     }
     render(<Probe />);
     expect(screen.getByText('Notifications, 3 unread')).toBeInTheDocument();
-    act(() => useLocale.getState().setLocale('hi'));
+    act(() => void useLocale.getState().setLocale('hi'));
     expect(screen.getByText('सूचनाएँ, 3 अपठित')).toBeInTheDocument();
   });
 
@@ -77,7 +77,7 @@ describe('translating', () => {
 
   it('follows the current language outside React too', () => {
     expect(t('shell.status.offline')).toBe('Offline');
-    act(() => useLocale.getState().setLocale('hi'));
+    act(() => void useLocale.getState().setLocale('hi'));
     expect(t('shell.status.offline')).toBe('ऑफ़लाइन');
     expect(t.locale).toBe('hi');
   });
@@ -118,5 +118,59 @@ describe('voice across languages', () => {
       for (const key of keys) expect(copyFor('predator', surface)(key)).toBe(PREDATOR_COPY[key].plain);
       expect(copyFor('predator', surface, translatorFor('hi'))('navHome')).toBe('आज');
     }
+  });
+});
+
+describe('loading a language on demand (K-61: only English is in the main chunk)', () => {
+  // A fresh copy of the module: the test setup loads every catalogue into the shared one.
+  async function freshModule(): Promise<typeof import('../i18n')> {
+    vi.resetModules();
+    return import('../i18n');
+  }
+
+  it('starts with only English in memory and falls back to English until Hindi arrives', async () => {
+    const fresh = await freshModule();
+    expect(fresh.catalogueReady('en')).toBe(true);
+    expect(fresh.catalogueReady('hi')).toBe(false);
+    expect(fresh.translatorFor('hi')('shell.status.offline')).toBe('Offline');
+    await fresh.loadCatalogue('hi');
+    expect(fresh.catalogueReady('hi')).toBe(true);
+    expect(fresh.translatorFor('hi')('shell.status.offline')).toBe('ऑफ़लाइन');
+  });
+
+  it('switches once the catalogue is loaded, remembering the choice at once', async () => {
+    const fresh = await freshModule();
+    const switching = fresh.useLocale.getState().setLocale('hi');
+    expect(sessionStorage.getItem(LOCALE_STORAGE_KEY)).toBe('hi');
+    expect(fresh.useLocale.getState().locale).toBe('en');
+    await switching;
+    expect(fresh.useLocale.getState().locale).toBe('hi');
+    expect(document.documentElement.lang).toBe('hi-IN');
+    expect(fresh.t('shell.status.offline')).toBe('ऑफ़लाइन');
+  });
+
+  it('lets a later choice win over a slower earlier one', async () => {
+    const fresh = await freshModule();
+    const slow = fresh.useLocale.getState().setLocale('hi');
+    await fresh.useLocale.getState().setLocale('en');
+    await slow;
+    expect(fresh.useLocale.getState().locale).toBe('en');
+    expect(document.documentElement.lang).toBe('en-IN');
+  });
+
+  it('loads a remembered Hindi choice before the first render', async () => {
+    sessionStorage.setItem(LOCALE_STORAGE_KEY, 'hi');
+    const fresh = await freshModule();
+    await fresh.localeReady;
+    expect(fresh.useLocale.getState().locale).toBe('hi');
+    expect(fresh.translatorFor('hi').translated('shell.status.offline')).toBe(true);
+  });
+
+  it('asks for the catalogue only once however many times it is wanted', async () => {
+    const fresh = await freshModule();
+    const first = fresh.loadCatalogue('hi');
+    expect(fresh.loadCatalogue('hi')).toBe(first);
+    await Promise.all([first, fresh.loadCatalogue('hi')]);
+    expect(fresh.catalogueReady('hi')).toBe(true);
   });
 });
