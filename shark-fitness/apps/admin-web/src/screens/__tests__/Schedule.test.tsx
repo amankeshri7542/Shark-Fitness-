@@ -87,6 +87,7 @@ function routeApi(overrides: Record<string, Handler> = {}) {
     '/admin/schedule': () => dayPayload(),
     '/admin/schedule/resources': () => ({ classTypes: [], rooms: [], trainers: [{ id: 'stf_rehan', name: 'Rehan Ahmed' }, { id: 'stf_nikhil', name: 'Nikhil Rao' }], branches: [] }),
     '/admin/schedule/session/ses_1': () => detail,
+    '/admin/members': () => ({ items: [{ id: 'mbr_9', memberNo: 'SF-40229', name: 'Kabir Rao' }] }),
     ...overrides,
   };
   apiMock.mockImplementation((path: string, options?: { method?: string; body?: unknown }) => {
@@ -185,7 +186,11 @@ describe('Schedule', () => {
     expect(screen.getByText('Ravi Shah')).toBeInTheDocument();
     expect(screen.getByText('1 booked · 1 waiting')).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText('Book a member on'), 'mbr_9');
+    // Found by member number, the way the desk knows them (UX-ADM-012).
+    expect(screen.getByRole('button', { name: 'Book seat' })).toBeDisabled();
+    await user.type(screen.getByLabelText(/Book a member on/), 'SF-40229');
+    await user.click(await screen.findByRole('button', { name: 'Book Kabir Rao, SF-40229' }));
+    expect(apiMock).toHaveBeenCalledWith('/admin/members?q=SF-40229&limit=6', { branchId: 'br_kor' });
     await user.click(screen.getByRole('button', { name: 'Book seat' }));
     await waitFor(() =>
       expect(apiMock).toHaveBeenCalledWith('/admin/schedule/session/ses_1/book', {
@@ -194,7 +199,33 @@ describe('Schedule', () => {
         branchId: 'br_kor',
       }),
     );
-    expect(await screen.findByText('Seat booked.')).toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent('Seat booked.');
+  });
+
+  it('shows a refused booking beside the booking field and announces it', async () => {
+    const user = userEvent.setup();
+    routeApi({
+      '/admin/schedule/session/ses_1/book': () =>
+        refuse(new ApiError(422, { error: { code: 'VALIDATION_FAILED', message: 'Kabir Rao has no active membership.', requestId: 'r' } })),
+    });
+    renderScreen('/schedule', screens);
+    await user.click(await screen.findByRole('button', { name: /Morning HIIT/ }));
+    await user.type(await screen.findByLabelText(/Book a member on/), 'Kabir');
+    await user.click(await screen.findByRole('button', { name: 'Book Kabir Rao, SF-40229' }));
+    await user.click(screen.getByRole('button', { name: 'Book seat' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Kabir Rao has no active membership.');
+    // Right under the field it came from, not in the banner at the top.
+    expect(alert.previousElementSibling).toContainElement(screen.getByRole('button', { name: 'Book seat' }));
+  });
+
+  it('says when no member matches the search', async () => {
+    const user = userEvent.setup();
+    routeApi({ '/admin/members': () => ({ items: [] }) });
+    renderScreen('/schedule', screens);
+    await user.click(await screen.findByRole('button', { name: /Morning HIIT/ }));
+    await user.type(await screen.findByLabelText(/Book a member on/), 'SF-99999');
+    expect(await screen.findByText('No member matches that name or number at this branch.')).toBeInTheDocument();
   });
 
   it('says the roster could not load inside the class, and retries', async () => {

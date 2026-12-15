@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { formatMoney, formatTime } from '@shark/domain/format';
@@ -175,7 +175,10 @@ function DayGrid() {
   const [openSession, setOpenSession] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [bookMemberId, setBookMemberId] = useState('');
+  const [bookTarget, setBookTarget] = useState<MemberHit | null>(null);
+  // A refused booking is shown beside the booking field, where the keyboard
+  // already is, not in the banner at the top (UX-ADM-012).
+  const [bookError, setBookError] = useState<string | null>(null);
   const [bookOverride, setBookOverride] = useState(false);
   const [overrideReason, setOverrideReason] = useState('');
   const [pendingCharge, setPendingCharge] = useState<{ memberId: string; dropInPriceMinor: number | null } | null>(null);
@@ -269,8 +272,9 @@ function DayGrid() {
       bookAttempt.retire();
       setActionError(null);
       setPendingCharge(null);
+      setBookError(null);
       setNotice(r.replayed ? 'That member already had a seat.' : 'Seat booked.');
-      setBookMemberId('');
+      setBookTarget(null);
       refresh();
     },
     onError: (err, input) => {
@@ -278,13 +282,14 @@ function DayGrid() {
       // explicit-consent drop-in charge the member's own booking would show,
       // rather than dead-ending on a generic error.
       if (err instanceof ApiError && err.code === 'PAYMENT_REQUIRED') {
+        setBookError(null);
         setPendingCharge({
           memberId: input.memberId,
           dropInPriceMinor: (err.details?.dropInPriceMinor as number | undefined) ?? null,
         });
         return;
       }
-      fail(err);
+      setBookError(bookRefusal(err));
     },
   });
 
@@ -305,13 +310,14 @@ function DayGrid() {
     onSuccess: (r) => {
       overrideAttempt.retire();
       setActionError(null);
+      setBookError(null);
       setNotice(r.replayed ? 'That member already had a seat.' : 'Seat booked as an override.');
-      setBookMemberId('');
+      setBookTarget(null);
       setOverrideReason('');
       setBookOverride(false);
       refresh();
     },
-    onError: fail,
+    onError: (err) => setBookError(bookRefusal(err)),
   });
 
   const release = useMutation({
@@ -390,7 +396,7 @@ function DayGrid() {
     <Page title="Schedule" kicker={day.data.dateLabel ? `${branchName} · ${day.data.dateLabel}` : branchName}>
       {notice ? (
         <Panel tone="good" className="border-b border-line">
-          <div className="flex items-center gap-3 px-3.5 py-2.5">
+          <div role="status" className="flex items-center gap-3 px-3.5 py-2.5">
             <p className="flex-1 text-[12px] leading-relaxed">{notice}</p>
             <Button variant="ghost" onClick={() => setNotice(null)}>
               Dismiss
@@ -401,7 +407,7 @@ function DayGrid() {
 
       {actionError ? (
         <Panel tone="bad" className="border-b border-line">
-          <div className="flex items-center gap-3 px-3.5 py-2.5">
+          <div role="alert" className="flex items-center gap-3 px-3.5 py-2.5">
             <p className="flex-1 text-[12px] leading-relaxed">{actionError}</p>
             <Button variant="ghost" onClick={() => setActionError(null)}>
               Dismiss
@@ -430,6 +436,8 @@ function DayGrid() {
             )}
           >
             <span className="font-utility text-[9px] uppercase tracking-[0.14em]">{d.weekday}</span>
+            {/* A spoken gap between the two lines, so the name is "Thu 26" (K-28). */}
+            <span className="sr-only"> </span>
             <span className="font-display text-[15px] leading-none">{d.dayNo}</span>
           </button>
         ))}
@@ -548,8 +556,12 @@ function DayGrid() {
                         canOverrideBooking={canOverrideBooking}
                         canMarkAttendance={canMarkAttendance}
                         trainers={resources.data?.trainers ?? []}
-                        bookMemberId={bookMemberId}
-                        setBookMemberId={setBookMemberId}
+                        bookMember={bookTarget}
+                        setBookMember={(hit) => {
+                          setBookTarget(hit);
+                          setBookError(null);
+                        }}
+                        bookError={bookError}
                         bookOverride={bookOverride}
                         setBookOverride={setBookOverride}
                         overrideReason={overrideReason}
@@ -592,8 +604,9 @@ function SessionDetail({
   canOverrideBooking,
   canMarkAttendance,
   trainers,
-  bookMemberId,
-  setBookMemberId,
+  bookMember,
+  setBookMember,
+  bookError,
   bookOverride,
   setBookOverride,
   overrideReason,
@@ -615,8 +628,9 @@ function SessionDetail({
   canOverrideBooking: boolean;
   canMarkAttendance: boolean;
   trainers: Array<{ id: string; name: string }>;
-  bookMemberId: string;
-  setBookMemberId: (value: string) => void;
+  bookMember: MemberHit | null;
+  setBookMember: (value: MemberHit | null) => void;
+  bookError: string | null;
   bookOverride: boolean;
   setBookOverride: (value: boolean) => void;
   overrideReason: string;
@@ -792,27 +806,30 @@ function SessionDetail({
 
       {canBookOthers && !cancelled && session.seatsLeft > 0 ? (
         <div className="flex flex-col gap-2">
-          <div className="flex items-end gap-2">
-            <Field
-              label="Book a member on"
-              placeholder="Member ID"
-              hint={`${session.seatsLeft} ${session.seatsLeft === 1 ? 'seat' : 'seats'} left`}
-              value={bookMemberId}
-              onChange={(e) => setBookMemberId(e.target.value)}
-              className="max-w-[320px]"
+          <div className="flex flex-wrap items-end gap-2">
+            <MemberLookup
+              chosen={bookMember}
+              onChoose={setBookMember}
+              hint={`Name or member number · ${session.seatsLeft} ${session.seatsLeft === 1 ? 'seat' : 'seats'} left`}
             />
             <Button
               variant={bookOverride ? 'danger' : 'cta'}
-              disabled={busy || bookMemberId.trim().length < 3 || (bookOverride && overrideReason.trim().length < 4)}
-              onClick={() =>
-                bookOverride
-                  ? onBookOverride(bookMemberId.trim(), overrideReason.trim())
-                  : onBook(bookMemberId.trim())
-              }
+              disabled={busy || !bookMember || (bookOverride && overrideReason.trim().length < 4)}
+              onClick={() => {
+                if (!bookMember) return;
+                if (bookOverride) onBookOverride(bookMember.id, overrideReason.trim());
+                else onBook(bookMember.id);
+              }}
             >
               {bookOverride ? 'Book seat (override)' : 'Book seat'}
             </Button>
           </div>
+
+          {bookError ? (
+            <p role="alert" className="max-w-[68ch] border border-chum bg-wash-chum px-3 py-2 text-[12px] leading-relaxed">
+              {bookError}
+            </p>
+          ) : null}
 
           {canOverrideBooking ? (
             <label className="flex items-center gap-2 text-[12px] text-foam-45">
@@ -883,6 +900,113 @@ function SessionDetail({
             they do not take it in time it passes to the next person. Eligibility is re-checked at each offer, so anyone
             whose membership has lapsed is skipped rather than offered a seat they cannot use.
           </p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+interface MemberHit {
+  id: string;
+  memberNo: string;
+  name: string;
+}
+
+/** Why a booking was refused, in the words the server gave. */
+function bookRefusal(err: unknown): string {
+  return err instanceof ApiError ? err.message : 'That did not go through. Nothing has changed.';
+}
+
+function useDebounced<V>(value: V, delayMs: number): V {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return settled;
+}
+
+/**
+ * Find the member to book by name or member number (SF-…), the way the desk
+ * knows them, instead of the internal record id (UX-ADM-012). Uses the same
+ * directory search as the PT desk booking.
+ */
+function MemberLookup({
+  chosen,
+  onChoose,
+  hint,
+}: {
+  chosen: MemberHit | null;
+  onChoose: (hit: MemberHit | null) => void;
+  hint: string;
+}) {
+  const { branchId } = useBranchScope();
+  const [query, setQuery] = useState('');
+  const settled = useDebounced(query.trim(), 250);
+  const hits = useQuery({
+    queryKey: ['schedule', 'member-lookup', branchId, settled],
+    queryFn: () => api<{ items: MemberHit[] }>(`/admin/members?q=${encodeURIComponent(settled)}&limit=6`, { branchId }),
+    enabled: !chosen && settled.length >= 2,
+    staleTime: 30_000,
+  });
+
+  if (chosen) {
+    return (
+      <div className="flex min-w-0 max-w-[420px] flex-1 flex-col gap-1">
+        <Label>Book a member on</Label>
+        <div className="flex items-center gap-2 border border-line-strong px-3 py-2">
+          <span className="min-w-0 flex-1 truncate text-[13px]">{chosen.name}</span>
+          <span className="font-utility text-[10px] uppercase tracking-[0.12em] text-foam-45">{chosen.memberNo}</span>
+          <Button variant="ghost" onClick={() => onChoose(null)} aria-label={`Change member (now ${chosen.name})`}>
+            Change
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const items = hits.data?.items ?? [];
+  return (
+    <div className="flex min-w-0 max-w-[420px] flex-1 flex-col gap-1.5">
+      <Field
+        label="Book a member on"
+        hint={hint}
+        type="search"
+        autoComplete="off"
+        placeholder="Asha or SF-40229"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {settled.length >= 2 ? (
+        <div aria-live="polite">
+          {hits.isError ? (
+            <p className="text-[12px] text-foam-65">
+              {hits.error instanceof ApiError ? hits.error.message : 'The member search did not answer. Try again.'}
+            </p>
+          ) : hits.isFetching && !hits.data ? (
+            <p className="text-[12px] text-foam-45">Searching…</p>
+          ) : items.length === 0 ? (
+            <p className="text-[12px] text-foam-65">No member matches that name or number at this branch.</p>
+          ) : (
+            <ul className="flex flex-col border border-line" aria-label="Matching members">
+              {items.map((hit) => (
+                <li key={hit.id} className="border-b border-line last:border-b-0">
+                  <button
+                    type="button"
+                    aria-label={`Book ${hit.name}, ${hit.memberNo}`}
+                    onClick={() => {
+                      onChoose(hit);
+                      setQuery('');
+                    }}
+                    className="flex min-h-11 w-full items-center gap-2 px-3 text-left hover:bg-wash-sonar focus-visible:bg-wash-sonar"
+                  >
+                    <span className="min-w-0 flex-1 truncate text-[13px]">{hit.name}</span>
+                    <span className="font-utility text-[10px] uppercase tracking-[0.12em] text-foam-45">{hit.memberNo}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : null}
     </div>
