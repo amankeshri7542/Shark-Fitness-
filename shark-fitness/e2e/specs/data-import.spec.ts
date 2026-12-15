@@ -25,7 +25,7 @@ test('an owner imports members from CSV after a dry run, and the same file again
   await page.goto('/admin/data?tab=import');
   await expect(page.getByRole('heading', { level: 1, name: 'Import' })).toBeVisible();
 
-  await page.getByRole('group', { name: 'What' }).getByRole('button', { name: 'Members' }).click();
+  await page.getByRole('group', { name: 'What' }).getByRole('button', { name: 'Members', exact: true }).click();
   await page.getByLabel('Source name').fill(source);
   await page.getByLabel('CSV file').setInputFiles({ name: 'members.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') });
   await expect(page.getByText('members.csv, 2 lines')).toBeVisible();
