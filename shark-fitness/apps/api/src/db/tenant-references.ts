@@ -113,7 +113,7 @@ export const TENANT_REFERENCES: Readonly<Record<string, Readonly<Record<string, 
   community_bans: { member_id: 'members', banned_by_user_id: 'users', lifted_by_user_id: 'users' },
   community_mutes: { member_id: 'members', muted_member_id: 'members' },
   consents: { user_id: 'users' },
-  // S11 personal data (migration 0041).
+  // S11 personal data (migration 0040).
   consent_events: { user_id: 'users', actor_user_id: 'users' },
   guardian_consents: { member_id: 'members', recorded_by_user_id: 'users', withdrawn_by_user_id: 'users' },
   health_notes: { member_id: 'members', created_by_user_id: 'users' },

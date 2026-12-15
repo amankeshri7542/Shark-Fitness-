@@ -222,7 +222,7 @@ K-140 to K-148).
   subscriptions), not only in the app; promotional messages are suppressed at send time whatever consent rows say.
 - **Append-only records.** `consent_events` refuses updates and deletes by trigger; a published notice's text and
   version cannot change and it cannot be deleted. The nine new tables have tenant guard triggers, created last in
-  0041.
+  0040.
 - **Breaches.** `docs/privacy/BREACH-RUNBOOK.md`.
 
 ## Tests and the demo

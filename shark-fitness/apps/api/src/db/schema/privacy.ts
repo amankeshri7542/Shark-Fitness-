@@ -1,7 +1,7 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /* ============================================================================
-   S11 personal data (builder B). Migration 0041.
+   S11 personal data (builder B). Migration 0040 (renumbered from 0041 at the S11 merge).
 
    - `privacy_notices`: the gym's privacy notice as numbered versions. A draft
      is edited; a published version is frozen (a trigger refuses edits to its

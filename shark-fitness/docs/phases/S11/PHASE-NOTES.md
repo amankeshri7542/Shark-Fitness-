@@ -3,7 +3,8 @@
 Branch `feat/s11-security` (from `main` 4881af3). 15 Dec 2026 (IST). Builder A of S11. Builder B's DPDP privacy
 work is on its own branch and described in `PHASE-NOTES-privacy.md` there.
 
-No migration (nothing here needed a schema change, so `0040_s11_security` was not used). No route was added or
+No migration (nothing here needed a schema change, so `0040_s11_security` was not used; after the merge the privacy
+half's migration took the number, `0040_s11_privacy`). No route was added or
 removed. No business number is added: every budget and floor below is an engineering number derived from a
 measurement and says so where it is written. SAMPLE data only.
 

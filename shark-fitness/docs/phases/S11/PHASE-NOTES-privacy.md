@@ -1,9 +1,12 @@
 # Phase S11 (part B): Personal data (DPDP)
 
 Branch `feat/s11-privacy` (from `main` 4881af3), 15 Dec 2026 (IST). Builder B of S11. Builder A (security hardening,
-`application/problem+json` errors, performance budgets) is on its own branch and owns migration 0040. This branch
-carries a **no-op placeholder** `0040_s11_reserved_for_security.sql` (`SELECT 1;`) so its own migration is 0041; at
-merge, drop the placeholder and regenerate 0041's snapshot on top of the real 0040, as was done for S09 and S10.
+`application/problem+json` errors, performance budgets) was on its own branch and had reserved migration 0040.
+This branch carried a no-op placeholder `0040_s11_reserved_for_security.sql` so its own migration was 0041. At the
+merge into the security branch the security half turned out to need no migration, so the placeholder was dropped and
+this migration became `0040_s11_privacy.sql`: drizzle-kit regenerated it on top of 0039 (its DDL matched the
+hand-written tables and indexes statement for statement), and the hand-written file, triggers and tenant guards last,
+was kept under the generated name with the regenerated snapshot.
 
 Built for India's Digital Personal Data Protection Act 2023 (DPDP Act) and the DPDP Rules. **This branch builds
 mechanisms; it does not make a gym compliant and nothing in the product says it does.** Every period, deadline and
@@ -31,7 +34,7 @@ confirmed (K-142).
 | Permissions | `member.health.view` (owner; trainer, limited to their assigned and PT clients), `privacy.incident.manage` (owner only) in `packages/domain/src/permissions.ts` |
 | Contracts | `packages/contracts/src/schemas/privacy.ts` (`@shark/contracts/privacy`) |
 | Tables | `apps/api/src/db/schema/privacy.ts`: `privacy_notices`, `notice_acceptances`, `consent_events` (append-only), `privacy_settings`, `retention_runs`, `privacy_incidents`, `guardian_consents`, `health_notes` (ciphertext only), `privacy_download_grants` (hashed one-time tokens). Columns added: `consents.channel`, `consents.notice_version`, `privacy_requests` nominee and identity-check fields, `members.minor_flag` |
-| Migration | `infrastructure/migrations/0041_s11_privacy.sql`: tables, then append-only and immutability triggers, then the new tables' tenant guards **last** (SQLite runs the newest trigger first). `tenant-guards` count updated with a comment; `SEED_WIPE_TABLES` lists all nine |
+| Migration | `infrastructure/migrations/0040_s11_privacy.sql` (0041 before the merge): tables, then append-only and immutability triggers, then the new tables' tenant guards **last** (SQLite runs the newest trigger first). `tenant-guards` count updated with a comment; `SEED_WIPE_TABLES` lists all nine |
 | Notice, consent ledger, guardians, requests, identity checks, access summary, downloads | `apps/api/src/services/privacy-rights.ts` |
 | Retention job (preview and apply, one function) | `apps/api/src/services/privacy-retention.ts`; daily job `apply-privacy-retention` in `jobs/scheduler.ts` |
 | Breach record | `apps/api/src/services/privacy-incidents.ts`; procedure in `docs/privacy/BREACH-RUNBOOK.md` |
@@ -97,7 +100,7 @@ states, every change audited. No timer (K-145).
 ## `apps/api/drizzle.config.ts`
 
 The schema list gained `./src/db/schema/privacy.ts`. It is needed: without it drizzle-kit does not see the nine
-new tables, so the snapshot and the drift check would disagree with migration 0041. It changes nothing else.
+new tables, so the snapshot and the drift check would disagree with migration 0040. It changes nothing else.
 
 ## To confirm with counsel
 

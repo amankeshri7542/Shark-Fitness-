@@ -1,8 +1,8 @@
 {
-  "id": "2ef0334e-e444-4c31-b2e6-499c0923fc7c",
-  "prevId": "edb2ce35-dcf6-4ad2-aa9a-2df1961948ea",
   "version": "6",
   "dialect": "sqlite",
+  "id": "62a7e239-1f01-445e-be49-b61a655a31ff",
+  "prevId": "edb2ce35-dcf6-4ad2-aa9a-2df1961948ea",
   "tables": {
     "audit_log": {
       "name": "audit_log",
@@ -485,8 +485,8 @@
           "columns": [
             "delivery_id"
           ],
-          "where": "delivery_id is not null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "delivery_id is not null"
         }
       },
       "foreignKeys": {},
@@ -858,6 +858,20 @@
         "ip": {
           "name": "ip",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "channel": {
+          "name": "channel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notice_version": {
+          "name": "notice_version",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -1557,8 +1571,8 @@
           "columns": [
             "consumed_at"
           ],
-          "where": "consumed_at is not null",
-          "isUnique": false
+          "isUnique": false,
+          "where": "consumed_at is not null"
         }
       },
       "foreignKeys": {},
@@ -1656,8 +1670,8 @@
             "delivered_at",
             "seq"
           ],
-          "where": "delivered_at is not null",
-          "isUnique": false
+          "isUnique": false,
+          "where": "delivered_at is not null"
         }
       },
       "foreignKeys": {},
@@ -1857,6 +1871,48 @@
         },
         "correction_value": {
           "name": "correction_value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "nominee_name": {
+          "name": "nominee_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "nominee_contact": {
+          "name": "nominee_contact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "nominee_relationship": {
+          "name": "nominee_relationship",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "identity_verified_at": {
+          "name": "identity_verified_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "identity_method": {
+          "name": "identity_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "identity_note": {
+          "name": "identity_note",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -2099,8 +2155,8 @@
           "columns": [
             "revoked_at"
           ],
-          "where": "revoked_at is not null",
-          "isUnique": false
+          "isUnique": false,
+          "where": "revoked_at is not null"
         }
       },
       "foreignKeys": {},
@@ -3403,6 +3459,14 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "minor_flag": {
+          "name": "minor_flag",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         },
         "gender": {
           "name": "gender",
@@ -5418,8 +5482,8 @@
             "session_id",
             "spot_id"
           ],
-          "where": "spot_id is not null and state in ('held', 'confirmed', 'attended')",
-          "isUnique": true
+          "isUnique": true,
+          "where": "spot_id is not null and state in ('held', 'confirmed', 'attended')"
         },
         "bookings_session_idx": {
           "name": "bookings_session_idx",
@@ -5519,8 +5583,8 @@
             "tenant_id",
             "member_id"
           ],
-          "where": "revoked_at is null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "revoked_at is null"
         }
       },
       "foreignKeys": {},
@@ -5690,8 +5754,8 @@
             "branch_id",
             "entered_at"
           ],
-          "where": "override_by_id is not null",
-          "isUnique": false
+          "isUnique": false,
+          "where": "override_by_id is not null"
         }
       },
       "foreignKeys": {},
@@ -7550,8 +7614,8 @@
             "branch_id",
             "due_on"
           ],
-          "where": "voided = 0 and total_minor > paid_minor",
-          "isUnique": false
+          "isUnique": false,
+          "where": "voided = 0 and total_minor > paid_minor"
         }
       },
       "foreignKeys": {},
@@ -7729,8 +7793,8 @@
             "provider",
             "provider_ref"
           ],
-          "where": "\"payments\".\"provider\" = 'razorpay'",
-          "isUnique": true
+          "isUnique": true,
+          "where": "\"payments\".\"provider\" = 'razorpay'"
         }
       },
       "foreignKeys": {},
@@ -8527,8 +8591,8 @@
             "tenant_id",
             "barcode"
           ],
-          "where": "barcode is not null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "barcode is not null"
         }
       },
       "foreignKeys": {},
@@ -10448,8 +10512,8 @@
           "columns": [
             "slug"
           ],
-          "where": "tenant_id is null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "tenant_id is null"
         },
         "exercises_tenant_slug_uq": {
           "name": "exercises_tenant_slug_uq",
@@ -10457,8 +10521,8 @@
             "tenant_id",
             "slug"
           ],
-          "where": "tenant_id is not null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "tenant_id is not null"
         }
       },
       "foreignKeys": {},
@@ -15039,8 +15103,8 @@
           "columns": [
             "locked_at"
           ],
-          "where": "state = 'sending'",
-          "isUnique": false
+          "isUnique": false,
+          "where": "state = 'sending'"
         }
       },
       "foreignKeys": {},
@@ -15310,8 +15374,8 @@
           "columns": [
             "previous_secret_hash"
           ],
-          "where": "previous_secret_hash is not null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "previous_secret_hash is not null"
         }
       },
       "foreignKeys": {},
@@ -15699,8 +15763,8 @@
             "endpoint_id",
             "event_id"
           ],
-          "where": "replay_of is null and test = 0",
-          "isUnique": true
+          "isUnique": true,
+          "where": "replay_of is null and test = 0"
         }
       },
       "foreignKeys": {},
@@ -16586,8 +16650,8 @@
             "tenant_id",
             "member_id"
           ],
-          "where": "lifted_at is null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "lifted_at is null"
         }
       },
       "foreignKeys": {},
@@ -17092,8 +17156,8 @@
             "channel",
             "dedupe_key"
           ],
-          "where": "dedupe_key is not null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "dedupe_key is not null"
         }
       },
       "foreignKeys": {},
@@ -17286,8 +17350,8 @@
             "tenant_id",
             "generation_key"
           ],
-          "where": "generation_key is not null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "generation_key is not null"
         }
       },
       "foreignKeys": {},
@@ -18992,8 +19056,8 @@
             "source",
             "file_sha256"
           ],
-          "where": "state = 'completed'",
-          "isUnique": true
+          "isUnique": true,
+          "where": "state = 'completed'"
         }
       },
       "foreignKeys": {},
@@ -19315,8 +19379,8 @@
             "tenant_id",
             "staff_id"
           ],
-          "where": "kind = 'staff' and revoked_at is null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "kind = 'staff' and revoked_at is null"
         },
         "schedule_feeds_live_branch_uq": {
           "name": "schedule_feeds_live_branch_uq",
@@ -19324,8 +19388,8 @@
             "tenant_id",
             "branch_id"
           ],
-          "where": "kind = 'branch' and revoked_at is null",
-          "isUnique": true
+          "isUnique": true,
+          "where": "kind = 'branch' and revoked_at is null"
         }
       },
       "foreignKeys": {},
@@ -19451,8 +19515,8 @@
             "entity",
             "external_id"
           ],
-          "where": "state = 'open'",
-          "isUnique": true
+          "isUnique": true,
+          "where": "state = 'open'"
         },
         "sync_conflicts_state_idx": {
           "name": "sync_conflicts_state_idx",
@@ -20003,14 +20067,837 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
+    },
+    "consent_events": {
+      "name": "consent_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "granted": {
+          "name": "granted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "consent_version": {
+          "name": "consent_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notice_version": {
+          "name": "notice_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "channel": {
+          "name": "channel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "at": {
+          "name": "at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "consent_events_user_idx": {
+          "name": "consent_events_user_idx",
+          "columns": [
+            "tenant_id",
+            "user_id",
+            "at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "guardian_consents": {
+      "name": "guardian_consents",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "guardian_name": {
+          "name": "guardian_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "relationship": {
+          "name": "relationship",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "contact": {
+          "name": "contact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "verification_method": {
+          "name": "verification_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "verification_note": {
+          "name": "verification_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'active'"
+        },
+        "recorded_by_user_id": {
+          "name": "recorded_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded_at": {
+          "name": "recorded_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "withdrawn_at": {
+          "name": "withdrawn_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "withdrawn_by_user_id": {
+          "name": "withdrawn_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "guardian_consents_member_idx": {
+          "name": "guardian_consents_member_idx",
+          "columns": [
+            "tenant_id",
+            "member_id",
+            "state"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "health_notes": {
+      "name": "health_notes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "body_ciphertext": {
+          "name": "body_ciphertext",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "author": {
+          "name": "author",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "health_notes_member_idx": {
+          "name": "health_notes_member_idx",
+          "columns": [
+            "tenant_id",
+            "member_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "notice_acceptances": {
+      "name": "notice_acceptances",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notice_id": {
+          "name": "notice_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "channel": {
+          "name": "channel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accepted_at": {
+          "name": "accepted_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "notice_acceptances_user_version_uq": {
+          "name": "notice_acceptances_user_version_uq",
+          "columns": [
+            "tenant_id",
+            "user_id",
+            "version"
+          ],
+          "isUnique": true
+        },
+        "notice_acceptances_user_idx": {
+          "name": "notice_acceptances_user_idx",
+          "columns": [
+            "tenant_id",
+            "user_id",
+            "accepted_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "privacy_download_grants": {
+      "name": "privacy_download_grants",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "artifact_id": {
+          "name": "artifact_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "privacy_download_grants_request_idx": {
+          "name": "privacy_download_grants_request_idx",
+          "columns": [
+            "tenant_id",
+            "request_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "privacy_incidents": {
+      "name": "privacy_incidents",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'open'"
+        },
+        "detected_at": {
+          "name": "detected_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "contained_at": {
+          "name": "contained_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "board_notified_at": {
+          "name": "board_notified_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "people_notified_at": {
+          "name": "people_notified_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "affected_count": {
+          "name": "affected_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "data_categories": {
+          "name": "data_categories",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "log": {
+          "name": "log",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "privacy_incidents_tenant_idx": {
+          "name": "privacy_incidents_tenant_idx",
+          "columns": [
+            "tenant_id",
+            "state"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "privacy_notices": {
+      "name": "privacy_notices",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title_hi": {
+          "name": "title_hi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "body_hi": {
+          "name": "body_hi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "published_by_user_id": {
+          "name": "published_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "retired_at": {
+          "name": "retired_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "privacy_notices_version_uq": {
+          "name": "privacy_notices_version_uq",
+          "columns": [
+            "tenant_id",
+            "version"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "privacy_settings": {
+      "name": "privacy_settings",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sla_days": {
+          "name": "sla_days",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "retention_days": {
+          "name": "retention_days",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "download_link_minutes": {
+          "name": "download_link_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_by_user_id": {
+          "name": "updated_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "privacy_settings_tenant_uq": {
+          "name": "privacy_settings_tenant_uq",
+          "columns": [
+            "tenant_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "retention_runs": {
+      "name": "retention_runs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "result": {
+          "name": "result",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "run_by_user_id": {
+          "name": "run_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "at": {
+          "name": "at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "retention_runs_tenant_idx": {
+          "name": "retention_runs_tenant_idx",
+          "columns": [
+            "tenant_id",
+            "at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
     }
   },
   "views": {},
   "enums": {},
   "_meta": {
-    "columns": {},
     "schemas": {},
-    "tables": {}
+    "tables": {},
+    "columns": {}
   },
   "internal": {
     "indexes": {}
