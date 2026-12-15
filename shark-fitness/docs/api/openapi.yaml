@@ -1,0 +1,1747 @@
+# Generated from packages/contracts by `pnpm -F @shark/api openapi:generate`. Do not edit by hand.
+openapi: 3.1.0
+info:
+  title: Shark Fitness public API
+  version: 1.0.0
+  description: |-
+    Read a gym’s members, memberships, check-ins, classes and billing, and add leads, with a scoped API key.
+
+    Scopes: `members:read`, `contacts:read`, `memberships:read`, `attendance:read`, `classes:read`, `billing:read`, `leads:read`, `leads:write`.
+
+    Lists use cursor pagination, oldest first: pass `nextCursor` back as `cursor` until it is null. A row added while you page never shifts what you have not read.
+
+    Errors use one envelope: `{ "error": { "code", "message", "requestId", "fields"?, "retryAfterSec"? } }`.
+servers:
+  - url: https://{host}
+    variables:
+      host:
+        default: app.example.com
+        description: The Shark Fitness deployment the gym uses.
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: shk_live_… or shk_test_… (49 characters)
+      description: "An API key made in the console under Settings → Integrations → API keys. Send it as `Authorization: Bearer <key>`; a key in the query string is refused."
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_FAILED
+                - UNAUTHENTICATED
+                - FORBIDDEN
+                - NOT_FOUND
+                - CONFLICT
+                - PRECONDITION_FAILED
+                - RATE_LIMITED
+                - IDEMPOTENCY_MISMATCH
+                - CAPACITY_EXHAUSTED
+                - ENTITLEMENT_MISSING
+                - BOOKING_WINDOW_CLOSED
+                - PAYMENT_REQUIRED
+                - PROVIDER_UNAVAILABLE
+                - QUOTA_EXCEEDED
+                - TENANT_SUSPENDED
+                - LEGAL_HOLD
+                - STALE_VERSION
+                - PAYLOAD_TOO_LARGE
+                - SIGNATURE_INVALID
+                - STEP_UP_REQUIRED
+                - MODULE_NOT_LICENSED
+                - LIMIT_REACHED
+                - MFA_REQUIRED
+                - INTERNAL
+            message:
+              type: string
+            fields:
+              type: array
+              items:
+                type: object
+                properties:
+                  path:
+                    type: string
+                  code:
+                    type: string
+                  message:
+                    type: string
+                required:
+                  - path
+                  - code
+                  - message
+            requestId:
+              type: string
+            retryAfterSec:
+              type: integer
+            details:
+              type: object
+              additionalProperties: {}
+          required:
+            - code
+            - message
+            - requestId
+      required:
+        - error
+    ApiKeyInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          type: string
+        prefix:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+            enum:
+              - members:read
+              - contacts:read
+              - memberships:read
+              - attendance:read
+              - classes:read
+              - billing:read
+              - leads:read
+              - leads:write
+        branchId:
+          type:
+            - string
+            - "null"
+          minLength: 1
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        tenant:
+          type: object
+          properties:
+            slug:
+              type: string
+          required:
+            - slug
+          additionalProperties: false
+      required:
+        - id
+        - name
+        - prefix
+        - scopes
+        - branchId
+        - expiresAt
+        - tenant
+      additionalProperties: false
+    ApiMemberPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              memberNo:
+                type: string
+              firstName:
+                type: string
+              lastName:
+                type: string
+              homeBranchId:
+                type: string
+                minLength: 1
+              lifecycle:
+                type: string
+                enum:
+                  - trial
+                  - active
+                  - frozen
+                  - grace
+                  - expired
+                  - suspended
+                  - former
+                  - corporate
+                  - dependent
+                  - digital_only
+              joinedOn:
+                type: string
+                pattern: ^\d{4}-\d{2}-\d{2}$
+              lastVisitAt:
+                type:
+                  - string
+                  - "null"
+                format: date-time
+              updatedAt:
+                type: string
+                format: date-time
+              contact:
+                type: object
+                properties:
+                  email:
+                    type:
+                      - string
+                      - "null"
+                  phone:
+                    type:
+                      - string
+                      - "null"
+                required:
+                  - email
+                  - phone
+                additionalProperties: false
+            required:
+              - id
+              - memberNo
+              - firstName
+              - lastName
+              - homeBranchId
+              - lifecycle
+              - joinedOn
+              - lastVisitAt
+              - updatedAt
+            additionalProperties: false
+        nextCursor:
+          type:
+            - string
+            - "null"
+        total:
+          type: integer
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    ApiMember:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        memberNo:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        homeBranchId:
+          type: string
+          minLength: 1
+        lifecycle:
+          type: string
+          enum:
+            - trial
+            - active
+            - frozen
+            - grace
+            - expired
+            - suspended
+            - former
+            - corporate
+            - dependent
+            - digital_only
+        joinedOn:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        lastVisitAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        contact:
+          type: object
+          properties:
+            email:
+              type:
+                - string
+                - "null"
+            phone:
+              type:
+                - string
+                - "null"
+          required:
+            - email
+            - phone
+          additionalProperties: false
+      required:
+        - id
+        - memberNo
+        - firstName
+        - lastName
+        - homeBranchId
+        - lifecycle
+        - joinedOn
+        - lastVisitAt
+        - updatedAt
+      additionalProperties: false
+    ApiMembershipPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              memberId:
+                type: string
+                minLength: 1
+              productId:
+                type: string
+                minLength: 1
+              planName:
+                type: string
+              state:
+                type: string
+                enum:
+                  - draft
+                  - pending_payment
+                  - active
+                  - frozen
+                  - grace
+                  - cancel_scheduled
+                  - cancelled
+                  - expired
+                  - suspended
+              startedOn:
+                type: string
+                pattern: ^\d{4}-\d{2}-\d{2}$
+              endsOn:
+                type:
+                  - string
+                  - "null"
+                pattern: ^\d{4}-\d{2}-\d{2}$
+              autoRenew:
+                type: boolean
+              priceMinor:
+                type: integer
+              currency:
+                type: string
+              updatedAt:
+                type: string
+                format: date-time
+            required:
+              - id
+              - memberId
+              - productId
+              - planName
+              - state
+              - startedOn
+              - endsOn
+              - autoRenew
+              - priceMinor
+              - currency
+              - updatedAt
+            additionalProperties: false
+        nextCursor:
+          type:
+            - string
+            - "null"
+        total:
+          type: integer
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    ApiMembership:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        memberId:
+          type: string
+          minLength: 1
+        productId:
+          type: string
+          minLength: 1
+        planName:
+          type: string
+        state:
+          type: string
+          enum:
+            - draft
+            - pending_payment
+            - active
+            - frozen
+            - grace
+            - cancel_scheduled
+            - cancelled
+            - expired
+            - suspended
+        startedOn:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        endsOn:
+          type:
+            - string
+            - "null"
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        autoRenew:
+          type: boolean
+        priceMinor:
+          type: integer
+        currency:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - memberId
+        - productId
+        - planName
+        - state
+        - startedOn
+        - endsOn
+        - autoRenew
+        - priceMinor
+        - currency
+        - updatedAt
+      additionalProperties: false
+    ApiCheckInPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              memberId:
+                type:
+                  - string
+                  - "null"
+                minLength: 1
+              branchId:
+                type: string
+                minLength: 1
+              method:
+                type: string
+                enum:
+                  - qr
+                  - staff
+                  - kiosk
+                  - device
+                  - manual
+                  - guest
+              decision:
+                type: string
+                enum:
+                  - granted
+                  - denied_membership_inactive
+                  - denied_grace_outstanding
+                  - denied_branch_not_permitted
+                  - denied_branch_closed
+                  - denied_outside_hours
+                  - denied_capacity
+                  - denied_suspended
+                  - denied_anti_passback
+                  - denied_token_invalid
+                  - denied_token_replayed
+                  - denied_token_expired
+                  - denied_wrong_tenant
+                  - denied_network_visits_used
+                  - denied_weekly_visit_limit
+              enteredAt:
+                type: string
+                format: date-time
+              exitedAt:
+                type:
+                  - string
+                  - "null"
+                format: date-time
+            required:
+              - id
+              - memberId
+              - branchId
+              - method
+              - decision
+              - enteredAt
+              - exitedAt
+            additionalProperties: false
+        nextCursor:
+          type:
+            - string
+            - "null"
+        total:
+          type: integer
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    ApiClassSessionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              branchId:
+                type: string
+                minLength: 1
+              classTypeId:
+                type: string
+                minLength: 1
+              className:
+                type: string
+              category:
+                type: string
+              roomId:
+                type:
+                  - string
+                  - "null"
+                minLength: 1
+              trainerId:
+                type:
+                  - string
+                  - "null"
+                minLength: 1
+              startsAt:
+                type: string
+                format: date-time
+              endsAt:
+                type: string
+                format: date-time
+              capacity:
+                type: integer
+              booked:
+                type: integer
+              state:
+                type: string
+                enum:
+                  - scheduled
+                  - in_progress
+                  - completed
+                  - cancelled
+            required:
+              - id
+              - branchId
+              - classTypeId
+              - className
+              - category
+              - roomId
+              - trainerId
+              - startsAt
+              - endsAt
+              - capacity
+              - booked
+              - state
+            additionalProperties: false
+        nextCursor:
+          type:
+            - string
+            - "null"
+        total:
+          type: integer
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    ApiInvoicePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              number:
+                type: string
+              memberId:
+                type: string
+                minLength: 1
+              branchId:
+                type: string
+                minLength: 1
+              state:
+                type: string
+                enum:
+                  - draft
+                  - open
+                  - partially_paid
+                  - paid
+                  - overdue
+                  - void
+                  - partially_refunded
+                  - refunded
+              issuedOn:
+                type: string
+                pattern: ^\d{4}-\d{2}-\d{2}$
+              dueOn:
+                type: string
+                pattern: ^\d{4}-\d{2}-\d{2}$
+              currency:
+                type: string
+              subtotalMinor:
+                type: integer
+              discountMinor:
+                type: integer
+              taxMinor:
+                type: integer
+              totalMinor:
+                type: integer
+              paidMinor:
+                type: integer
+              refundedMinor:
+                type: integer
+              voided:
+                type: boolean
+              createdAt:
+                type: string
+                format: date-time
+              updatedAt:
+                type: string
+                format: date-time
+            required:
+              - id
+              - number
+              - memberId
+              - branchId
+              - state
+              - issuedOn
+              - dueOn
+              - currency
+              - subtotalMinor
+              - discountMinor
+              - taxMinor
+              - totalMinor
+              - paidMinor
+              - refundedMinor
+              - voided
+              - createdAt
+              - updatedAt
+            additionalProperties: false
+        nextCursor:
+          type:
+            - string
+            - "null"
+        total:
+          type: integer
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    ApiInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        number:
+          type: string
+        memberId:
+          type: string
+          minLength: 1
+        branchId:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          enum:
+            - draft
+            - open
+            - partially_paid
+            - paid
+            - overdue
+            - void
+            - partially_refunded
+            - refunded
+        issuedOn:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        dueOn:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        currency:
+          type: string
+        subtotalMinor:
+          type: integer
+        discountMinor:
+          type: integer
+        taxMinor:
+          type: integer
+        totalMinor:
+          type: integer
+        paidMinor:
+          type: integer
+        refundedMinor:
+          type: integer
+        voided:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - number
+        - memberId
+        - branchId
+        - state
+        - issuedOn
+        - dueOn
+        - currency
+        - subtotalMinor
+        - discountMinor
+        - taxMinor
+        - totalMinor
+        - paidMinor
+        - refundedMinor
+        - voided
+        - createdAt
+        - updatedAt
+      additionalProperties: false
+    ApiPaymentPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              invoiceId:
+                type:
+                  - string
+                  - "null"
+                minLength: 1
+              memberId:
+                type: string
+                minLength: 1
+              branchId:
+                type:
+                  - string
+                  - "null"
+                minLength: 1
+              method:
+                type: string
+              state:
+                type: string
+                enum:
+                  - created
+                  - requires_action
+                  - processing
+                  - succeeded
+                  - failed
+                  - cancelled
+                  - expired
+                  - partially_refunded
+                  - refunded
+                  - chargeback_open
+                  - chargeback_won
+                  - chargeback_lost
+              amountMinor:
+                type: integer
+              currency:
+                type: string
+              provider:
+                type:
+                  - string
+                  - "null"
+              providerRef:
+                type:
+                  - string
+                  - "null"
+              createdAt:
+                type: string
+                format: date-time
+              settledAt:
+                type:
+                  - string
+                  - "null"
+                format: date-time
+            required:
+              - id
+              - invoiceId
+              - memberId
+              - branchId
+              - method
+              - state
+              - amountMinor
+              - currency
+              - provider
+              - providerRef
+              - createdAt
+              - settledAt
+            additionalProperties: false
+        nextCursor:
+          type:
+            - string
+            - "null"
+        total:
+          type: integer
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    ApiLeadPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+              branchId:
+                type: string
+                minLength: 1
+              name:
+                type: string
+              stage:
+                type: string
+                enum:
+                  - new
+                  - contacted
+                  - qualified
+                  - trial_booked
+                  - trial_completed
+                  - nurture
+                  - won
+                  - lost
+                  - disqualified
+                  - reopened
+              source:
+                type: string
+              campaign:
+                type:
+                  - string
+                  - "null"
+              convertedMemberId:
+                type:
+                  - string
+                  - "null"
+                minLength: 1
+              createdAt:
+                type: string
+                format: date-time
+              updatedAt:
+                type: string
+                format: date-time
+              contact:
+                type: object
+                properties:
+                  email:
+                    type:
+                      - string
+                      - "null"
+                  phone:
+                    type:
+                      - string
+                      - "null"
+                required:
+                  - email
+                  - phone
+                additionalProperties: false
+            required:
+              - id
+              - branchId
+              - name
+              - stage
+              - source
+              - campaign
+              - convertedMemberId
+              - createdAt
+              - updatedAt
+            additionalProperties: false
+        nextCursor:
+          type:
+            - string
+            - "null"
+        total:
+          type: integer
+      required:
+        - items
+        - nextCursor
+      additionalProperties: false
+    ApiLeadCreated:
+      type: object
+      properties:
+        lead:
+          type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            branchId:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            stage:
+              type: string
+              enum:
+                - new
+                - contacted
+                - qualified
+                - trial_booked
+                - trial_completed
+                - nurture
+                - won
+                - lost
+                - disqualified
+                - reopened
+            source:
+              type: string
+            campaign:
+              type:
+                - string
+                - "null"
+            convertedMemberId:
+              type:
+                - string
+                - "null"
+              minLength: 1
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+            contact:
+              type: object
+              properties:
+                email:
+                  type:
+                    - string
+                    - "null"
+                phone:
+                  type:
+                    - string
+                    - "null"
+              required:
+                - email
+                - phone
+              additionalProperties: false
+          required:
+            - id
+            - branchId
+            - name
+            - stage
+            - source
+            - campaign
+            - convertedMemberId
+            - createdAt
+            - updatedAt
+          additionalProperties: false
+        duplicateOfId:
+          type:
+            - string
+            - "null"
+          minLength: 1
+      required:
+        - lead
+        - duplicateOfId
+      additionalProperties: false
+  parameters: {}
+paths:
+  /v1/api/key:
+    get:
+      operationId: getKey
+      summary: "The key making the request: its gym, scopes, branch and end date."
+      description: "Any scope. Licensed modules: `integrations` and `core`."
+      tags:
+        - key
+      security:
+        - apiKey: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyInfo"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/members:
+    get:
+      operationId: listMembers
+      summary: Members in the key’s branches, oldest first.
+      description: "Scope: `members:read`. Licensed modules: `integrations` and `core`."
+      tags:
+        - members
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: branchId
+          in: query
+        - schema:
+            type: string
+            enum:
+              - trial
+              - active
+              - frozen
+              - grace
+              - expired
+              - suspended
+              - former
+              - corporate
+              - dependent
+              - digital_only
+          required: false
+          name: lifecycle
+          in: query
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMemberPage"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/members/{memberId}:
+    get:
+      operationId: getMember
+      summary: One member.
+      description: "Scope: `members:read`. Licensed modules: `integrations` and `core`."
+      tags:
+        - members
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+          required: true
+          name: memberId
+          in: path
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMember"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "NOT_FOUND: no such record in the key’s gym and branches."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/memberships:
+    get:
+      operationId: listMemberships
+      summary: Memberships of members in the key’s branches.
+      description: "Scope: `memberships:read`. Licensed modules: `integrations` and `billing`."
+      tags:
+        - memberships
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: memberId
+          in: query
+        - schema:
+            type: string
+            enum:
+              - draft
+              - pending_payment
+              - active
+              - frozen
+              - grace
+              - cancel_scheduled
+              - cancelled
+              - expired
+              - suspended
+          required: false
+          name: state
+          in: query
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMembershipPage"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/memberships/{membershipId}:
+    get:
+      operationId: getMembership
+      summary: One membership.
+      description: "Scope: `memberships:read`. Licensed modules: `integrations` and `billing`."
+      tags:
+        - memberships
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+          required: true
+          name: membershipId
+          in: path
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMembership"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "NOT_FOUND: no such record in the key’s gym and branches."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/check-ins:
+    get:
+      operationId: listCheckIns
+      summary: Check-ins at the key’s branches.
+      description: "Scope: `attendance:read`. Licensed modules: `integrations` and `access`."
+      tags:
+        - check-ins
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: branchId
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: memberId
+          in: query
+        - schema:
+            type: string
+            format: date-time
+          required: false
+          name: from
+          in: query
+        - schema:
+            type: string
+            format: date-time
+          required: false
+          name: to
+          in: query
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiCheckInPage"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/classes:
+    get:
+      operationId: listClasses
+      summary: Class sessions in a window (default the next 14 days, at most 92).
+      description: "Scope: `classes:read`. Licensed modules: `integrations` and `classes`."
+      tags:
+        - classes
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: branchId
+          in: query
+        - schema:
+            type: string
+            format: date-time
+          required: false
+          name: from
+          in: query
+        - schema:
+            type: string
+            format: date-time
+          required: false
+          name: to
+          in: query
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiClassSessionPage"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/invoices:
+    get:
+      operationId: listInvoices
+      summary: Invoices at the key’s branches.
+      description: "Scope: `billing:read`. Licensed modules: `integrations` and `billing`."
+      tags:
+        - invoices
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: memberId
+          in: query
+        - schema:
+            type: string
+            enum:
+              - draft
+              - open
+              - partially_paid
+              - paid
+              - overdue
+              - void
+              - partially_refunded
+              - refunded
+          required: false
+          name: state
+          in: query
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiInvoicePage"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/invoices/{invoiceId}:
+    get:
+      operationId: getInvoice
+      summary: One invoice.
+      description: "Scope: `billing:read`. Licensed modules: `integrations` and `billing`."
+      tags:
+        - invoices
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+          required: true
+          name: invoiceId
+          in: path
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiInvoice"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "NOT_FOUND: no such record in the key’s gym and branches."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/payments:
+    get:
+      operationId: listPayments
+      summary: Payments at the key’s branches.
+      description: "Scope: `billing:read`. Licensed modules: `integrations` and `billing`."
+      tags:
+        - payments
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: memberId
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: invoiceId
+          in: query
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiPaymentPage"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/api/leads:
+    get:
+      operationId: listLeads
+      summary: Leads at the key’s branches.
+      description: "Scope: `leads:read`. Licensed modules: `integrations` and `crm`."
+      tags:
+        - leads
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: false
+          name: branchId
+          in: query
+        - schema:
+            type: string
+            enum:
+              - new
+              - contacted
+              - qualified
+              - trial_booked
+              - trial_completed
+              - nurture
+              - won
+              - lost
+              - disqualified
+              - reopened
+          required: false
+          name: stage
+          in: query
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiLeadPage"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: createLead
+      summary: Adds an enquiry as a new lead (source `api`). Needs an Idempotency-Key.
+      description: "Scope: `leads:write`. Licensed modules: `integrations` and `crm`."
+      tags:
+        - leads
+      security:
+        - apiKey: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]{8,128}$
+            description: Required on every write. The same key with the same body replays the first answer.
+          required: true
+          description: Required on every write. The same key with the same body replays the first answer.
+          name: idempotency-key
+          in: header
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                branchId:
+                  type: string
+                  minLength: 1
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                phone:
+                  type: string
+                  minLength: 6
+                  maxLength: 20
+                email:
+                  type: string
+                  maxLength: 200
+                  format: email
+                campaign:
+                  type: string
+                  maxLength: 80
+              required:
+                - branchId
+                - name
+              additionalProperties: false
+      responses:
+        "201":
+          description: Created (or the first answer, replayed for the same Idempotency-Key).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiLeadCreated"
+        "401":
+          description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: "CONFLICT: the Idempotency-Key was already used for a different request."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+webhooks: {}
