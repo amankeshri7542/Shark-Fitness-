@@ -18,6 +18,7 @@ import BillingPolicies from './settings/BillingPolicies';
 import DeskModeSettings from './settings/DeskModeSettings';
 import FrontDeskSettings from './settings/FrontDeskSettings';
 import Devices from './settings/Devices';
+import Franchise from './settings/Franchise';
 
 /* ============================================================================
    Settings — tenant, branches and policy (PF-TEN).
@@ -49,6 +50,8 @@ const TABS = [
   { key: 'desk', label: null },
   // S05: door devices, guest and staff-clock policy (settings.tabs.frontDesk).
   { key: 'frontDesk', label: null },
+  // S10: branch ownership, franchisees and royalty rules (settings.tabs.franchise).
+  { key: 'franchise', label: null },
   { key: 'setup', label: 'Setup' },
 ] as const;
 
@@ -60,7 +63,7 @@ export default function SettingsScreen() {
   const t = useT();
   const labelOf = (item: (typeof TABS)[number]): string =>
     item.label ??
-    (item.key === 'billing' ? t('settings.tabs.billing') : item.key === 'desk' ? t('settings.tabs.desk') : item.key === 'frontDesk' ? t('settings.tabs.frontDesk') : t('settings.tabs.regions'));
+    (item.key === 'billing' ? t('settings.tabs.billing') : item.key === 'desk' ? t('settings.tabs.desk') : item.key === 'frontDesk' ? t('settings.tabs.frontDesk') : item.key === 'franchise' ? t('settings.tabs.franchise') : t('settings.tabs.regions'));
   const { tab } = useSearch({ from: '/console/settings' });
   const navigate = useNavigate({ from: '/settings' });
 
@@ -127,6 +130,7 @@ export default function SettingsScreen() {
           <Devices canManage={canManage} />
         </>
       ) : null}
+      {tab === 'franchise' ? <Franchise /> : null}
       {tab === 'setup' ? <Setup canManage={canManage} /> : null}
     </Page>
   );

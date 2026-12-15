@@ -149,6 +149,25 @@ describe('Reports — permission', () => {
     open();
     expect(await screen.findByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
   });
+
+  it('offers the same report as an Excel workbook beside the CSV export (S10)', async () => {
+    open();
+    expect(await screen.findByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Excel' })).toBeInTheDocument();
+  });
+
+  it('shows the royalty tab only to a role that may read royalty, and settlement to billing readers (S10)', async () => {
+    open();
+    expect(await screen.findByRole('tab', { name: 'Royalty' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Settlement' })).toBeInTheDocument();
+  });
+
+  it('hides the royalty tab from a regional manager, who still sees settlement (S10)', async () => {
+    useAdmin.setState({ viewer: viewerAs('regional_manager') });
+    open();
+    expect(await screen.findByRole('tab', { name: 'Settlement' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Royalty' })).not.toBeInTheDocument();
+  });
 });
 
 describe('Reports — the URL carries the report', () => {

@@ -9,6 +9,7 @@ import { ptDeskMessages } from './en-pt';
 import { communityBoardMessages } from './en-community';
 import { integrationsMessages } from './en-integrations';
 import { dataMessages } from './en-data';
+import { franchiseMessages } from './en-franchise';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -64,6 +65,8 @@ const messages = {
   ...integrationsMessages,
   // S09: CSV import and export, sync and conflicts, accounting export, calendar links (en-data.ts).
   ...dataMessages,
+  // S10: branch ownership, royalty rules, royalty and settlement reports, Excel downloads (en-franchise.ts).
+  ...franchiseMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',
