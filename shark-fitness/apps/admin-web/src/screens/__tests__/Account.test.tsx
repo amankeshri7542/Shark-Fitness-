@@ -4,12 +4,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { DeviceSession, MfaStatus } from '@shark/contracts';
 import { renderPanel } from '../settings/__tests__/harness';
 
-const mocks = vi.hoisted(() => ({ api: vi.fn(), state: { impersonation: null as unknown, setMfaPending: vi.fn() } }));
+const mocks = vi.hoisted(() => ({ api: vi.fn(), state: { impersonation: null as unknown, setMfaPending: vi.fn() }, permissions: [] as string[] }));
 vi.mock('../../lib/api', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../lib/api')>()), api: mocks.api }));
 vi.mock('../../lib/store', () => {
   const useAdmin = (select: (state: unknown) => unknown) => select(mocks.state);
   useAdmin.getState = () => mocks.state;
-  return { useAdmin, useBranchTimeZone: () => 'Asia/Kolkata' };
+  // S09: calendar links on this screen ask for schedule.view; off unless a test grants it.
+  return { useAdmin, useBranchTimeZone: () => 'Asia/Kolkata', usePermission: (permission: string) => mocks.permissions.includes(permission) };
 });
 vi.mock('../../ui/shell', () => ({ Page: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 
@@ -38,6 +39,7 @@ beforeEach(() => {
   mocks.api.mockReset();
   mocks.state.impersonation = null;
   mocks.state.setMfaPending.mockReset();
+  mocks.permissions = [];
 });
 
 it('shows loading, then the two-step status and every device, and signs another device out', async () => {
@@ -95,4 +97,23 @@ it('does not let a support session change the account holder’s sign-in', async
   await screen.findByRole('table');
   expect(screen.queryByRole('button', { name: /Sign out/ })).not.toBeInTheDocument();
   expect(mocks.api).not.toHaveBeenCalledWith('/auth/mfa');
+});
+
+it('offers calendar links to someone who can see the schedule (S09)', async () => {
+  mocks.permissions = ['schedule.view'];
+  route({
+    'GET /auth/mfa': status(),
+    'GET /me/sessions': { items: [device({})] },
+    'GET /admin/schedule/feeds': { mine: { active: false, createdAt: null, lastUsedAt: null }, branches: [] },
+  });
+  renderPanel(<Account />);
+  expect(await screen.findByText('My schedule')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Make a link' })).toBeInTheDocument();
+});
+
+it('shows calendar links as not available without schedule access', async () => {
+  route({ 'GET /auth/mfa': status(), 'GET /me/sessions': { items: [device({})] } });
+  renderPanel(<Account />);
+  expect(await screen.findByText('Calendar links')).toBeInTheDocument();
+  expect(mocks.api).not.toHaveBeenCalledWith('/admin/schedule/feeds');
 });

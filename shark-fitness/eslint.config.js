@@ -107,6 +107,14 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/Pt.tsx',
   'apps/admin-web/src/screens/pt/BookForMember.tsx',
   'apps/admin-web/src/screens/pt/Availability.tsx',
+  // S09 data exchange: import, export, sync and conflicts, accounting export, calendar links.
+  'apps/admin-web/src/screens/Data.tsx',
+  'apps/admin-web/src/screens/exchange/DataImport.tsx',
+  'apps/admin-web/src/screens/exchange/DataExport.tsx',
+  'apps/admin-web/src/screens/exchange/SyncConflicts.tsx',
+  'apps/admin-web/src/screens/exchange/AccountingExport.tsx',
+  'apps/admin-web/src/screens/exchange/CalendarLinks.tsx',
+  'apps/admin-web/src/screens/exchange/shared.tsx',
   // S08 member app v2 (EN/HI): every member screen.
   'apps/member-pwa/src/screens/Home.tsx',
   'apps/member-pwa/src/screens/Profile.tsx',
