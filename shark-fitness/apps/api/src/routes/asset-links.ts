@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { runtimeConfig } from '../lib/config.js';
+import { problem } from '../lib/problem.js';
 
 /**
  * `/.well-known/assetlinks.json`: Digital Asset Links that let Android open
@@ -15,10 +16,7 @@ export const assetLinksRoutes = new Hono();
 assetLinksRoutes.get('/', (c) => {
   const links = runtimeConfig.androidAppLinks;
   if (!links) {
-    return c.json(
-      { error: { code: 'NOT_FOUND', message: 'No Android app is linked to this site.', requestId: c.get('requestId') ?? 'unknown' } },
-      404,
-    );
+    return problem(c, { code: 'NOT_FOUND', message: 'No Android app is linked to this site.' });
   }
   c.header('Cache-Control', 'public, max-age=3600');
   return c.json([

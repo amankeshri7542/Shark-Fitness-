@@ -5,6 +5,7 @@ import { readinessCheck } from './lib/readiness.js';
 import { authenticate, errorHandler, logger, memberOnly, rateLimit, requestId, requireHeldSession, sessionIfAny, staffOnly, tenantScope } from './middleware/index.js';
 import { streamedBodyLimit } from './middleware/body-limit.js';
 import { allowedOrigins, csrfProtection, securityHeaders } from './lib/security.js';
+import { problem } from './lib/problem.js';
 
 import { accountRecoveryRoutes } from './routes/account-recovery.js';
 import { clientErrorRoutes } from './routes/client-errors.js';
@@ -170,12 +171,7 @@ const defaultBodyLimit = streamedBodyLimit({ maxSize: DEFAULT_BODY_LIMIT_BYTES, 
 app.use('/v1/*', (c, next) => (UPLOAD_PATHS.some((path) => path.test(c.req.path)) ? next() : defaultBodyLimit(c, next)));
 
 app.onError(errorHandler);
-app.notFound((c) =>
-  c.json(
-    { error: { code: 'NOT_FOUND', message: 'That endpoint does not exist.', requestId: c.get('requestId') ?? 'unknown' } },
-    404,
-  ),
-);
+app.notFound((c) => problem(c, { code: 'NOT_FOUND', message: 'That endpoint does not exist.' }));
 
 app.get('/health', (c) => c.json({ ok: true, status: 'alive', at: new Date().toISOString() }));
 app.get('/ready', (c) => {

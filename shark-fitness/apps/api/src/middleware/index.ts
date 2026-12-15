@@ -6,6 +6,7 @@ import { isIP } from 'node:net';
 import { ZodError } from 'zod';
 import { can } from '@shark/domain';
 import { AppError } from '../lib/errors.js';
+import { problem } from '../lib/problem.js';
 import { runtimeConfig } from '../lib/config.js';
 import { id } from '../lib/ids.js';
 import { SESSION_COOKIE, setSessionCookie } from '../lib/security.js';
@@ -80,44 +81,22 @@ export const errorHandler = (thrown: unknown, c: Context): Response => {
   const err = bodyLimitRefusal(c) ?? thrown;
 
   if (err instanceof AppError) {
-    if (err.retryAfterSec !== undefined) c.header('retry-after', String(err.retryAfterSec));
-    return c.json(
-      {
-        error: {
-          code: err.code,
-          message: err.message,
-          ...(err.fields ? { fields: err.fields } : {}),
-          ...(err.retryAfterSec !== undefined ? { retryAfterSec: err.retryAfterSec } : {}),
-          ...(err.details ? { details: err.details } : {}),
-          requestId: requestIdValue,
-        },
-      },
-      err.status as 400,
-    );
+    return problem(c, { code: err.code, message: err.message, fields: err.fields, retryAfterSec: err.retryAfterSec, details: err.details });
   }
 
   if (err instanceof ZodError) {
-    return c.json(
-      {
-        error: {
-          code: 'VALIDATION_FAILED',
-          message: 'Some of those details need another look.',
-          fields: err.errors.map((e) => ({ path: e.path.join('.'), code: e.code, message: e.message })),
-          requestId: requestIdValue,
-        },
-      },
-      422,
-    );
+    return problem(c, {
+      code: 'VALIDATION_FAILED',
+      message: 'Some of those details need another look.',
+      fields: err.errors.map((e) => ({ path: e.path.join('.'), code: e.code, message: e.message })),
+    });
   }
 
   // Hono's validator refuses a body it cannot parse as JSON with a 400
   // HTTPException. That is the caller's mistake, but it fell through to the
   // 500 below and reported an exception to the team on every typo.
   if (err instanceof HTTPException && err.status === 400) {
-    return c.json(
-      { error: { code: 'VALIDATION_FAILED', message: 'The request body is not valid JSON.', requestId: requestIdValue } },
-      422,
-    );
+    return problem(c, { code: 'VALIDATION_FAILED', message: 'The request body is not valid JSON.' });
   }
 
   const message = err instanceof Error ? err.message : String(err);
@@ -126,19 +105,13 @@ export const errorHandler = (thrown: unknown, c: Context): Response => {
   // too. A service let a foreign id through, so the team still hears of it.
   if (message.includes('TENANT_MISMATCH')) {
     reportException(err, { requestId: requestIdValue, route: c.req.routePath || 'unmatched', kind: 'tenant_reference_refused' });
-    return c.json({ error: { code: 'NOT_FOUND', message: 'That record was not found.', requestId: requestIdValue } }, 404);
+    return problem(c, { code: 'NOT_FOUND', message: 'That record was not found.' });
   }
   if (message.includes('CAPACITY_EXHAUSTED')) {
-    return c.json(
-      { error: { code: 'CAPACITY_EXHAUSTED', message: 'That class filled up while you were deciding.', requestId: requestIdValue } },
-      409,
-    );
+    return problem(c, { code: 'CAPACITY_EXHAUSTED', message: 'That class filled up while you were deciding.' });
   }
   if (message.includes('UNIQUE constraint failed')) {
-    return c.json(
-      { error: { code: 'CONFLICT', message: 'That already exists.', requestId: requestIdValue } },
-      409,
-    );
+    return problem(c, { code: 'CONFLICT', message: 'That already exists.' });
   }
 
   const requestContext = c.get('ctx') as RequestContext | undefined;
@@ -153,10 +126,7 @@ export const errorHandler = (thrown: unknown, c: Context): Response => {
         }
       : {}),
   });
-  return c.json(
-    { error: { code: 'INTERNAL', message: 'Something went wrong on our side. The team has been notified.', requestId: requestIdValue } },
-    500,
-  );
+  return problem(c, { code: 'INTERNAL', message: 'Something went wrong on our side. The team has been notified.' });
 };
 
 /**
