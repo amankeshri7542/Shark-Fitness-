@@ -122,7 +122,7 @@ export default function BillingScreen() {
 
   if (isLoading) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.billing.title')}>
         <Stack>
           <Skeleton className="h-28" />
           <Skeleton className="h-16" />
@@ -134,7 +134,7 @@ export default function BillingScreen() {
 
   if (error || !data) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.billing.title')}>
         <Stack>
           <ErrorState
             title={t('billing.error.title')}
@@ -153,7 +153,7 @@ export default function BillingScreen() {
   const canChoosePlan = online && (membershipState === null || membershipState === 'expired' || membershipState === 'cancelled');
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('more.billing.title')}>
       <Stack>
         {checkout.state.phase !== 'idle' ? (
           <CheckoutPanel state={checkout.state} onRetry={(target) => void checkout.pay(target)} onClose={checkout.reset} />

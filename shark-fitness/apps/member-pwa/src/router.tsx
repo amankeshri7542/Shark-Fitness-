@@ -6,7 +6,7 @@ import {
   lazyRouteComponent,
   redirect,
 } from '@tanstack/react-router';
-import { AppHeader, BottomNav } from './ui/shell';
+import { AppHeader, BottomNav, SkipLink } from './ui/shell';
 import { OfflineBanner } from './ui/OfflineBanner';
 import { UpdateBar } from './ui/UpdateBar';
 import { useActiveBranch, useSession } from './lib/store';
@@ -116,6 +116,7 @@ function TabLayout() {
 const rootRoute = createRootRoute({
   component: () => (
     <div className="sf-device">
+      <SkipLink />
       <Outlet />
     </div>
   ),

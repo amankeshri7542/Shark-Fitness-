@@ -1175,6 +1175,7 @@ export default function WorkoutScreen() {
                   value={active.restTotalSec - restRemaining}
                   max={active.restTotalSec}
                   height="h-1"
+                  label={t('workout.restRemaining')}
                 />
               </div>
               <Button variant="outline" onClick={() => useWorkout.getState().skipRest()}>
@@ -1186,7 +1187,13 @@ export default function WorkoutScreen() {
               <Metric value={doneCount} size="lg" />
               <div className="min-w-0 flex-1">
                 <Label>{doneCount === totalCount ? t('workout.allLanded') : t('workout.ofSets', { count: totalCount })}</Label>
-                <Bar className="mt-1.5" value={doneCount} max={totalCount} height="h-1" />
+                <Bar
+                  className="mt-1.5"
+                  value={doneCount}
+                  max={totalCount}
+                  height="h-1"
+                  label={doneCount === totalCount ? t('workout.allLanded') : t('workout.ofSets', { count: totalCount })}
+                />
               </div>
               <Button variant="cta" onClick={() => setFinishing(true)}>
                 {copy('finishSession')}

@@ -23,6 +23,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'tone.navPack.plain': 'समुदाय',
 
   'shell.loading': 'लोड हो रहा है',
+  'shell.skip': 'सामग्री पर जाएँ',
   'shell.nav.label': 'मुख्य',
   'shell.nav.pass': 'पास',
   'shell.status.queued': '{count} कतार में',

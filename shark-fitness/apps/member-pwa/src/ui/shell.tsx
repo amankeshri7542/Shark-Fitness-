@@ -180,10 +180,52 @@ function NotificationBell() {
   );
 }
 
-/** The scrolling body of a screen, with the prototype's top vignette. */
-export function ScreenBody({ children, className }: { children: ReactNode; className?: string }) {
+/** Where the skip link lands: every screen's main region carries this id. */
+export const MAIN_ID = 'main';
+
+/**
+ * The first Tab stop on every screen (UX-MEM-007, -015, WCAG 2.4.1): hidden
+ * until focused, it moves focus past the header and its bell and profile
+ * links to the screen's main region. Focus is moved by hand rather than by
+ * the #main fragment, which the router would treat as a navigation.
+ */
+export function SkipLink() {
+  const t = useT();
   return (
-    <main className={cx('sf-inset-x relative flex-1 overflow-y-auto overflow-x-hidden', className)}>
+    <a
+      href={`#${MAIN_ID}`}
+      onClick={(event) => {
+        const target = document.getElementById(MAIN_ID);
+        if (!target) return;
+        event.preventDefault();
+        target.focus();
+      }}
+      className="sf-skip-link"
+    >
+      {t('shell.skip')}
+    </a>
+  );
+}
+
+/**
+ * The scrolling body of a screen, with the prototype's top vignette. It is the
+ * skip link's target, so it takes focus by script (tabIndex -1). A screen whose
+ * body holds nothing focusable (the workout summary, its buttons pinned below)
+ * passes `scrollFocusable` so a keyboard can still scroll it (UX-MEM-004).
+ */
+export function ScreenBody({ children, className, scrollFocusable = false, title }: {
+  children: ReactNode;
+  className?: string;
+  scrollFocusable?: boolean;
+  /** For a screen with no visible title: its name as the h1 for assistive technology (UX-MEM-013). */
+  title?: string;
+}) {
+  return (
+    <main
+      id={MAIN_ID}
+      tabIndex={scrollFocusable ? 0 : -1}
+      className={cx('sf-inset-x relative flex-1 overflow-y-auto overflow-x-hidden', className)}
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-50"
@@ -191,7 +233,10 @@ export function ScreenBody({ children, className }: { children: ReactNode; class
           background: 'radial-gradient(120% 60% at 50% -10%, var(--sf-shelf-top) 0%, transparent 62%)',
         }}
       />
-      <div className="sf-column relative">{children}</div>
+      <div className="sf-column relative">
+        {title ? <h1 className="sr-only">{title}</h1> : null}
+        {children}
+      </div>
     </main>
   );
 }

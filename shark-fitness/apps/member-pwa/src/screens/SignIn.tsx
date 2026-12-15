@@ -6,6 +6,7 @@ import { takeReturnRoute, useSession } from '../lib/store';
 import { ownerOf } from '../lib/persisted-cache';
 import { setMemberSessionHint } from '../lib/session-hint';
 import { Button, Display, Eyebrow, Field, Panel, Scanlines, SonarSweep } from '../ui/primitives';
+import { MAIN_ID } from '../ui/shell';
 import { useT } from '../lib/i18n';
 import { DemoAccounts } from './sign-in/DemoAccounts';
 
@@ -135,7 +136,7 @@ export default function SignInScreen() {
     });
 
   return (
-    <div className="sf-inset-x relative flex h-full flex-col overflow-y-auto">
+    <main id={MAIN_ID} tabIndex={-1} className="sf-inset-x relative flex h-full flex-col overflow-y-auto">
       <div
         className="relative overflow-hidden px-5 pb-8 pt-14"
         style={{
@@ -290,6 +291,6 @@ export default function SignInScreen() {
           />
         ) : null}
       </div>
-    </div>
+    </main>
   );
 }

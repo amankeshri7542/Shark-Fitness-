@@ -92,7 +92,7 @@ export default function LibraryScreen() {
 
   if (isLoading) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.library.title')}>
         <Stack>
           <Skeleton className="h-16" />
           <Skeleton className="h-11" />
@@ -106,7 +106,7 @@ export default function LibraryScreen() {
 
   if (error || !data) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.library.title')}>
         <Stack>
           <ErrorState
             title={t('library.error.title')}
@@ -121,7 +121,7 @@ export default function LibraryScreen() {
   }
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('more.library.title')}>
       <Stack>
         {/* Said once, plainly, rather than on every card. */}
         {!data.streaming.enabled && data.streaming.message ? (

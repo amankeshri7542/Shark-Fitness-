@@ -145,7 +145,7 @@ export default function ProfileScreen() {
 
   if (!viewer) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('shell.profile.link')}>
         <Stack>
           <Skeleton className="h-24" />
           <Skeleton className="h-40" />
@@ -157,7 +157,7 @@ export default function ProfileScreen() {
   const prefs = viewer.preferences;
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('shell.profile.link')}>
       <Stack>
         {message ? (
           <Panel tone="good" className="p-4">

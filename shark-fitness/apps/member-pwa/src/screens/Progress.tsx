@@ -156,7 +156,7 @@ export default function ProgressScreen() {
                           style={{ height: `${Math.max(2, (week.value / peakTonnage) * 100)}%` }}
                           title={`${week.label}: ${units.format(week.value, 0)}`}
                         />
-                        <span className="text-center text-[8px] tracking-[0.04em] text-foam-25">{week.label}</span>
+                        <span className="text-center text-[9px] tracking-[0.04em] text-foam-50">{week.label}</span>
                       </div>
                     );
                   })}
@@ -182,6 +182,24 @@ export default function ProgressScreen() {
                 <SectionRule>{t('progress.recovery.title')}</SectionRule>
                 <Panel className="p-3.5">
                   <p className="mb-3 text-[12px] text-foam-50">{t('progress.recovery.hint')}</p>
+                  {regions.length > 0 ? (
+                    <label className="mb-3 flex flex-col gap-1.5">
+                      <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-65">
+                        {t('progress.recovery.pick')}
+                      </span>
+                      <select
+                        className="sf-field min-h-11 w-full"
+                        value={selected?.muscle ?? ''}
+                        onChange={(event) => setRegion(event.target.value)}
+                      >
+                        {regions.map((r) => (
+                          <option key={r.muscle} value={r.muscle}>
+                            {t('progress.recovery.region', { label: r.label, percent: r.recoveredPct })}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
 
                   <div className="flex items-start gap-3">
                     <div className="flex flex-none gap-2.5">
@@ -423,7 +441,7 @@ function BodyMap({ side, regions, selected, onSelect }: {
   const byMuscle = new Map(regions.map((r) => [r.muscle, r]));
 
   return (
-    <div>
+    <div aria-hidden="true">
       <div className="relative h-[184px] w-[74px] border border-line">
         <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px bg-line-10" />
         {/* Head */}
@@ -438,18 +456,15 @@ function BodyMap({ side, regions, selected, onSelect }: {
           // the more it is filled in.
           const outstanding = data ? (100 - data.recoveredPct) / 100 : 0;
           const active = selected === r.muscle;
+          // A drawing a finger can tap, not a control: its regions are 12-42 px,
+          // under the 24 px floor (UX-MEM-003, -005), so the muscle picker
+          // below the figures is the control for keyboards and screen readers
+          // (WCAG 2.5.8's equivalent-control exception).
           return (
-            <button
+            <span
               key={r.muscle}
-              type="button"
-              aria-label={
-                data
-                  ? t('progress.recovery.region', { label: data.label, percent: data.recoveredPct })
-                  : r.muscle.replace(/_/g, ' ')
-              }
-              aria-pressed={active}
+              data-muscle={r.muscle}
               onClick={() => data && onSelect(r.muscle)}
-              disabled={!data}
               className={cx(
                 'absolute border p-0',
                 active ? 'border-sonar' : 'border-line-strong',

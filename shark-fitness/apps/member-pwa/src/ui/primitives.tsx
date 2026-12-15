@@ -200,13 +200,20 @@ export function LiveDot({ tone = 'accent' }: { tone?: Tone }) {
   );
 }
 
-export function Bar({ value, max = 100, tone = 'accent', className, height = 'h-1.5', ticks = false }: {
+/**
+ * A progress bar. With a `label` it is a named progressbar for assistive
+ * technology; without one it is drawing only (hidden from it), because every
+ * unlabelled bar in the app sits beside text that already states its value
+ * (UX-MEM-002: 78 unnamed progressbars were announced as just "progress bar").
+ */
+export function Bar({ value, max = 100, tone = 'accent', className, height = 'h-1.5', ticks = false, label }: {
   value: number;
   max?: number;
   tone?: Tone;
   className?: string;
   height?: string;
   ticks?: boolean;
+  label?: string;
 }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   const fill = {
@@ -219,10 +226,9 @@ export function Bar({ value, max = 100, tone = 'accent', className, height = 'h-
   return (
     <div
       className={cx('relative w-full bg-[var(--sf-data-track)]', height, className)}
-      role="progressbar"
-      aria-valuenow={Math.round(pct)}
-      aria-valuemin={0}
-      aria-valuemax={100}
+      {...(label
+        ? { role: 'progressbar', 'aria-label': label, 'aria-valuenow': Math.round(pct), 'aria-valuemin': 0, 'aria-valuemax': 100 }
+        : { 'aria-hidden': true })}
     >
       <div className={cx('h-full transition-[width] duration-500', fill)} style={{ width: `${pct}%` }} />
       {ticks ? (

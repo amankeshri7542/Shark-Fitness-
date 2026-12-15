@@ -34,6 +34,7 @@ import {
   SonarSweep,
   cx,
 } from '../ui/primitives';
+import { MAIN_ID } from '../ui/shell';
 
 /**
  * Entry pass (UX-M03, PF-ATT-001/002/005).
@@ -486,7 +487,9 @@ function FullScreen({ onClose, title, children }: { onClose: () => void; title: 
         <h1 className="flex-1 text-center font-utility text-[11px] font-semibold uppercase tracking-[0.18em]">{title}</h1>
         <span className="h-11 w-11" aria-hidden="true" />
       </header>
-      <div className="sf-column">{children}</div>
+      <main id={MAIN_ID} tabIndex={-1} className="sf-column">
+        {children}
+      </main>
     </div>
   );
 }

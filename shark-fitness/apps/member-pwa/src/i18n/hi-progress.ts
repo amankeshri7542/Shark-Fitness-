@@ -11,6 +11,7 @@ export const progressHi: Partial<Record<ProgressKey, string>> = {
   'progress.prs': 'नए रिकॉर्ड',
   'progress.recovery.title': 'रिकवरी नक्शा',
   'progress.recovery.hint': 'किसी हिस्से पर टैप करें। भरा हुआ मतलब अभी रिकवर हो रहा है।',
+  'progress.recovery.pick': 'मांसपेशी',
   'progress.recovery.recovered': 'रिकवर',
   'progress.recovery.last': 'पिछली बार {when}',
   'progress.recovery.failed': 'रिकवरी का अनुमान लोड नहीं हो सका।',

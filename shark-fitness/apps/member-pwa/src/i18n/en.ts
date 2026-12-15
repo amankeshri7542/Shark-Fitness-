@@ -29,6 +29,7 @@ const messages = {
   // The frame around every screen: header, bottom navigation, banners.
   'shell.brand': 'Shark',
   'shell.loading': 'Loading',
+  'shell.skip': 'Skip to content',
   'shell.nav.label': 'Main',
   'shell.nav.pass': 'Pass',
   'shell.status.queued': '{count} queued',

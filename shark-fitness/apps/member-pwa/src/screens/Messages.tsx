@@ -68,7 +68,7 @@ export default function MessagesScreen() {
 
   if (isLoading) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.messages.title')}>
         <Stack>
           <Skeleton className="h-14" />
           {Array.from({ length: 4 }, (_, i) => (
@@ -81,7 +81,7 @@ export default function MessagesScreen() {
 
   if (error || !data) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.messages.title')}>
         <Stack>
           <ErrorState
             title={t('messages.error.title')}
@@ -96,7 +96,7 @@ export default function MessagesScreen() {
   }
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('more.messages.title')}>
       <Stack>
         {/* Said once. A member should know when to expect a reply before they
             write, not after. */}
