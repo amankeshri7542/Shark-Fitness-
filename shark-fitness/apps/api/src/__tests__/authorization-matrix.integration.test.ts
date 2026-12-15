@@ -273,7 +273,8 @@ function idFor(path: string, param: string): string {
     case 'conflictId':
       return pick('sync_conflicts');
     // S10 franchise: no royalty rule is seeded (the owner sets every rate), so
-    // rule routes are proved cross-tenant in s10-franchise; a month is a period.
+    // rule routes are proved cross-tenant in s10-franchise and in
+    // security-route-enumeration (which builds one); a month is a period.
     case 'ruleId':
       return pick('royalty_rules');
     case 'month':

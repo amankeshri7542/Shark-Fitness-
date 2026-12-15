@@ -3,7 +3,7 @@ import type { ZodTypeAny } from 'zod';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { getTableConfig, type SQLiteColumn, type SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { app } from '../app.js';
-import { db, schema } from '../db/client.js';
+import { db, schema, sqlite } from '../db/client.js';
 import { hashPassword } from '../lib/crypto.js';
 import { id as newId } from '../lib/ids.js';
 import { now } from '../lib/time.js';
@@ -237,6 +237,8 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/\/data\/mappings\/:mappingId/, 'mappingId', schema.dataImportMappings],
   [/\/data\/sync\/connections\/:connectionId/, 'connectionId', schema.syncConnections],
   [/\/data\/sync\/conflicts\/:conflictId/, 'conflictId', schema.syncConflicts],
+  // S10: the seed sets no royalty rule (every term is the owner's), so one is built below (royaltyRuleFixture).
+  [/\/franchise\/royalty-rules\/:ruleId/, 'ruleId', schema.royaltyRules],
 ];
 
 /** Parameters that are not record ids of this gym, with the reason. */
@@ -245,6 +247,7 @@ const NON_ID_PARAMS: Record<string, (route: RouteInfo) => string> = {
   targetType: () => 'post',
   barcode: () => '', // filled from a Shark retail product below
   clientId: () => '', // filled from a Shark workout below
+  month: () => '2026-11', // a royalty statement's period (YYYY-MM); the branch beside it is the record
 };
 
 /** Mounts outside this property, with the reason. */
@@ -362,9 +365,41 @@ function sharkIdFor(route: RouteInfo, param: string): string {
       .where(and(eq(schema.sessions.tenantId, SHARK), isNull(schema.sessions.revokedAt))).get();
     return session!.id;
   }
+  if (param === 'ruleId') return royaltyRuleFixture();
   const table = tableFor(route, param);
   if (!table) throw new Error(`No table mapped for :${param} in ${route.method} ${route.path}`);
   return sharkRowId(table);
+}
+
+/**
+ * A Shark royalty rule for the rule routes. Built here, not by insertMinimal:
+ * the database refuses to delete a royalty rule (it is a history), so afterAll
+ * removes it with the table's triggers lifted for that one statement. Its
+ * terms are a SAMPLE far in the future (2091) that no statement reads.
+ */
+let royaltyRuleId: string | null = null;
+function royaltyRuleFixture(): string {
+  if (royaltyRuleId) return royaltyRuleId;
+  const owner = db.select({ id: schema.users.id }).from(schema.users)
+    .where(and(eq(schema.users.tenantId, SHARK), eq(schema.users.email, 'owner@sharkfitness.in'))).get()!;
+  royaltyRuleId = newId('rrl');
+  db.insert(schema.royaltyRules).values({
+    id: royaltyRuleId, tenantId: SHARK, branchId: 'br_hsr', effectiveFrom: '2091-01-01', effectiveTo: '2091-01-31',
+    basis: null, categoryRatesBp: {}, flatFeeMinor: 100, minimumMinor: null, gstRateBp: null, note: 'SAMPLE: P09 IDOR fixture',
+    createdByUserId: owner.id, createdAt: now(), updatedAt: now(),
+  }).run();
+  return royaltyRuleId;
+}
+
+function removeRoyaltyRuleFixture(): void {
+  if (!royaltyRuleId) return;
+  const triggers = sqlite.prepare("select name, sql from sqlite_master where type = 'trigger' and tbl_name = 'royalty_rules' and sql is not null").all() as Array<{ name: string; sql: string }>;
+  sqlite.transaction(() => {
+    for (const trigger of triggers) sqlite.exec(`DROP TRIGGER "${trigger.name}"`);
+    sqlite.prepare('DELETE FROM royalty_rules WHERE id = ?').run(royaltyRuleId);
+    for (const trigger of triggers) sqlite.exec(trigger.sql);
+  })();
+  royaltyRuleId = null;
 }
 
 /** Body and query ids belong to the *caller's* gym (Reef), so the only
@@ -448,6 +483,7 @@ describe('[P09-SEC-IDOR] every :id route answers 404 to another gym', () => {
 
   afterAll(async () => {
     await razorpay.close();
+    removeRoyaltyRuleFixture();
     db.update(schema.members).set({ userId: null }).where(eq(schema.members.userId, reefMemberUserId)).run();
     db.delete(schema.sessions).where(eq(schema.sessions.userId, reefMemberUserId)).run();
     db.delete(schema.users).where(eq(schema.users.id, reefMemberUserId)).run();
