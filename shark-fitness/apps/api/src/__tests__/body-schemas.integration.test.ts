@@ -35,7 +35,11 @@ interface Finding {
 
 /** Open-ended values a body may carry, each bounded by its value type. */
 const OPEN_FIELDS: Record<string, string> = {
-  '.mapping': 'CSV column → roster field map; keys are refused unless a roster field (z.record(z.enum(RosterFields)))',
+  '.mapping':
+    'CSV column → field map: the roster import refuses keys that are not roster fields (z.record(z.enum(RosterFields))); the S09 data import refuses keys not in DATA_FIELDS (services/data-exchange/import.ts), at most 20',
+  '.planMap': 'S09 import and sync: their plan name → one of this gym\'s products, each id checked against the tenant before use; at most 100',
+  '.stateMap': 'S09 import: their state word → an importable membership state, checked against IMPORTABLE_MEMBERSHIP_STATES per row; at most 100',
+  '.choices': 'S09 conflict merge: field → ours or theirs (enum values); every key must be a field in conflict, else 422',
   '.terminology': 'owner-chosen labels; string values ≤ 40 chars, stored as display copy only',
   '.hours': 'opening hours keyed by weekday enum (WeekHours)',
   '.policy': 'branch policy overrides; keys checked by assertOverridable() before anything is written',
@@ -143,6 +147,12 @@ describe('[P09-SEC-MASS] every JSON body is a closed allowlist', () => {
         return;
       }
       if (def.typeName === z.ZodFirstPartyTypeKind.ZodRecord) seen.add(path);
+      // Walk union branches as inspect() does (the S09 merge resolution's choices sit in one).
+      if (def.typeName === z.ZodFirstPartyTypeKind.ZodUnion || def.typeName === z.ZodFirstPartyTypeKind.ZodDiscriminatedUnion) {
+        const options = def.options as ZodTypeAny[] | Map<unknown, ZodTypeAny>;
+        for (const option of Array.isArray(options) ? options : options.values()) collect(option, path);
+        return;
+      }
       for (const inner of ['schema', 'innerType', 'in', 'type']) {
         const next = def[inner] as ZodTypeAny | undefined;
         if (next && typeof next === 'object' && '_def' in next) collect(next, path);

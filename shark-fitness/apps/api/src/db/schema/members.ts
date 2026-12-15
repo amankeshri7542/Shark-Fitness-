@@ -49,6 +49,13 @@ export const members = sqliteTable(
      * Unique within the gym; compared upper case without spaces.
      */
     referralCode: text('referral_code'),
+    /**
+     * The record's id in the software it came from (S09 import or sync), and
+     * which software: unique per gym and source, so a re-import or a sync
+     * updates this row instead of making a second one. Null for records made here.
+     */
+    externalSource: text('external_source'),
+    externalId: text('external_id'),
     version: integer('version').notNull().default(1),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
@@ -63,6 +70,7 @@ export const members = sqliteTable(
     byTrainer: index('members_trainer_idx').on(t.trainerId),
     referralCodeUq: uniqueIndex('members_referral_code_uq').on(t.tenantId, t.referralCode),
     bySourceLead: index('members_source_lead_idx').on(t.tenantId, t.sourceLeadId),
+    externalUq: uniqueIndex('members_external_uq').on(t.tenantId, t.externalSource, t.externalId),
   }),
 );
 
@@ -161,6 +169,13 @@ export const memberships = sqliteTable(
      * from that primary (services/family-plans.ts) and never derived on their own.
      */
     primaryMembershipId: text('primary_membership_id'),
+    /**
+     * The record's id in the software it came from (S09 import or sync), and
+     * which software: unique per gym and source, so a re-import or a sync
+     * updates this row instead of making a second one. Null for records made here.
+     */
+    externalSource: text('external_source'),
+    externalId: text('external_id'),
     version: integer('version').notNull().default(1),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
@@ -169,6 +184,7 @@ export const memberships = sqliteTable(
     byMember: index('memberships_member_idx').on(t.memberId, t.state),
     byTenantState: index('memberships_tenant_state_idx').on(t.tenantId, t.state, t.endsOn),
     byPrimary: index('memberships_primary_idx').on(t.tenantId, t.primaryMembershipId),
+    externalUq: uniqueIndex('memberships_external_uq').on(t.tenantId, t.externalSource, t.externalId),
   }),
 );
 

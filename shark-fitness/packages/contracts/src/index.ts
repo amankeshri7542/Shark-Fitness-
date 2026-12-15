@@ -38,3 +38,5 @@ export type * from './schemas/community.js';
 // in '@shark/contracts/api-keys' (console and API) and '@shark/contracts/public-api' (API only).
 export type * from './schemas/api-keys.js';
 export type * from './schemas/public-api.js';
+// S09 data exchange: types only, for the same reason ('@shark/contracts/data-exchange' has the schemas).
+export type * from './schemas/data-exchange.js';

@@ -492,7 +492,7 @@ const AREAS: Array<[string, RegExp]> = [
   ['staff', /^\/v1\/admin\/staff/],
   ['reports', /^\/v1\/admin\/(reports|dashboard|search)/],
   ['privacy', /^\/v1\/admin\/privacy|^\/v1\/me\/(consents|sessions|privacy|notification-preferences)/],
-  ['settings', /^\/v1\/admin\/(settings|automations|integrations|security)|^\/v1\/me(\/branches|\/push-subscriptions)?$/],
+  ['settings', /^\/v1\/admin\/(settings|automations|integrations|security|data)|^\/v1\/me(\/branches|\/push-subscriptions)?$/],
 ];
 
 const listRoutesOf = (area: string) => {

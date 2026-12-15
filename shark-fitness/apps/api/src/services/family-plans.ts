@@ -154,6 +154,8 @@ export function addDependent(
       freezeDaysUsed: 0,
       previousMembershipId: null,
       primaryMembershipId: current.id,
+      externalSource: null,
+      externalId: null,
       version: 1,
       createdAt: now(),
       updatedAt: now(),

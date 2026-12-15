@@ -23,6 +23,7 @@ export default {
     './src/db/schema/crm.ts',
     './src/db/schema/pt.ts',
     './src/db/schema/community.ts',
+    './src/db/schema/data-exchange.ts',
   ],
   out: '../../infrastructure/migrations',
   dialect: 'sqlite',

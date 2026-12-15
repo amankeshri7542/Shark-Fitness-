@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
-import { formatMoney } from '@shark/domain';
+import { formatMoney, toCsv } from '@shark/domain';
 import { db, schema, transact } from '../db/client.js';
 import type { RequestContext } from '../lib/context.js';
 import { audit } from '../lib/audit.js';
@@ -357,21 +357,6 @@ export function bulkMessage(ctx: RequestContext, input: { memberIds: string[]; b
 
 /* ——— Export ——————————————————————————————————————————————— */
 
-/**
- * A cell that starts with = + - @ (or a tab/CR) is run as a formula by Excel
- * and Sheets, so a member named "=HYPERLINK(...)" could execute on the
- * operator's machine. Such cells are prefixed with an apostrophe. Phone
- * numbers like "+91 98450 12345" are left alone: they are not formulas and
- * mangling every phone in the file would make the export useless.
- */
-export function csvCell(value: string | number | boolean | null | undefined): string {
-  if (value === null || value === undefined) return '';
-  let text = String(value);
-  const phoneLike = /^[+-]?[\d\s()-]+$/.test(text);
-  if (/^[=+\-@\t\r]/.test(text) && !phoneLike) text = `'${text}`;
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
 export function exportMembersCsv(ctx: RequestContext, memberIds: string[]): { filename: string; csv: string; count: number } {
   const members = membersInScope(ctx, memberIds);
   const ids = members.map((m) => m.id);
@@ -463,9 +448,7 @@ export function exportMembersCsv(ctx: RequestContext, memberIds: string[]): { fi
       m.riskScore,
       m.tags.join('; '),
       ...(canSeeBalances ? [due > 0 ? formatMoney(due, 'INR') : ''] : []),
-    ]
-      .map(csvCell)
-      .join(',');
+    ];
   });
 
   audit(ctx, {
@@ -480,8 +463,9 @@ export function exportMembersCsv(ctx: RequestContext, memberIds: string[]): { fi
   const stamp = isoDate(now(), 'Asia/Kolkata');
   return {
     filename: `members-${stamp}.csv`,
-    // A BOM so Excel opens the UTF-8 file with names like "Zoë" intact.
-    csv: `\uFEFF${[header.map(csvCell).join(','), ...lines].join('\r\n')}\r\n`,
+    // A BOM so Excel opens the UTF-8 file with names like "Zoë" intact. The one
+    // CSV writer (S09) neutralizes formula-like cells, phone numbers included.
+    csv: toCsv(header, lines, { bom: true, eol: '\r\n' }),
     count: members.length,
   };
 }
