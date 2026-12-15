@@ -444,6 +444,19 @@ describe('children (under 18): guardian consent, no marketing, no public boards'
     expect(photos?.granted).toBe(false);
   });
 
+  it('tells staff in scope whether a member is a child and who the guardian is, and nobody outside the gym', async () => {
+    const child = await memberWithLogin('Status', { dob: dobAged(14) });
+    const path = `/v1/admin/privacy/members/${child.memberId}/guardian`;
+    expect((await call(reefOwner, 'GET', path)).status).toBe(404);
+    const before = (await (await call(owner, 'GET', path)).json()) as { isChild: boolean; basis: string; consent: unknown };
+    expect(before).toMatchObject({ isChild: true, basis: 'dob', consent: null });
+    await call(owner, 'POST', path, { guardianName: 'SAMPLE Guardian', relationship: 'Father', contact: 'SAMPLE contact', method: 'signed_form', note: 'Signed form kept at the desk' });
+    const after = (await (await call(manager, 'GET', path)).json()) as { consent: { guardianName: string; method: string } | null };
+    expect(after.consent).toMatchObject({ guardianName: 'SAMPLE Guardian', method: 'signed_form' });
+    // The guardian's contact is not part of the status staff read.
+    expect(JSON.stringify(after)).not.toContain('SAMPLE contact');
+  });
+
   it('does not record a guardian for an adult', async () => {
     const adult = await memberWithLogin('Adult', { dob: dobAged(30) });
     const res = await call(owner, 'POST', `/v1/admin/privacy/members/${adult.memberId}/guardian`, { guardianName: 'SAMPLE Someone', relationship: 'Friend', contact: 'SAMPLE', method: 'other', note: 'Trying to add a guardian' });
@@ -516,6 +529,28 @@ describe('health notes: encrypted, the member, their trainer and the owner only,
     const reads = db.select().from(schema.auditLog).where(and(eq(schema.auditLog.action, 'health.read'), eq(schema.auditLog.entityId, member.memberId))).all();
     expect(reads).toHaveLength(2);
     expect(JSON.stringify(reads)).not.toContain('shoulder');
+  });
+
+  it('lets the owner and the member’s own trainer add a note, stored encrypted, and nobody else', async () => {
+    const member = await memberWithLogin('StaffNote');
+    const path = `/v1/admin/privacy/members/${member.memberId}/health-notes`;
+    const body = { kind: 'injury', body: 'SAMPLE-STAFF-NOTE: sprained ankle' };
+    expect((await call(manager, 'POST', path, body)).status).toBe(403);
+    expect((await call(reefOwner, 'POST', path, body)).status).toBe(404);
+    expect((await call(trainer, 'POST', path, body)).status).toBe(404);
+    expect((await call(owner, 'POST', path, { kind: 'rumour', body: 'x' })).status).toBe(422);
+
+    const added = await call(owner, 'POST', path, body);
+    expect(added.status).toBe(201);
+    expect(await added.json()).toMatchObject({ kind: 'injury', body: body.body, author: 'staff' });
+    db.update(schema.members).set({ trainerId: staffIdFor('rehan@sharkfitness.in') }).where(eq(schema.members.id, member.memberId)).run();
+    expect((await call(trainer, 'POST', path, { kind: 'other', body: 'SAMPLE: warm up longer' })).status).toBe(201);
+
+    const stored = db.select().from(schema.healthNotes).where(eq(schema.healthNotes.memberId, member.memberId)).all();
+    expect(stored).toHaveLength(2);
+    expect(JSON.stringify(stored)).not.toContain('sprained');
+    const own = (await (await call(member.session, 'GET', '/v1/me/privacy/health-notes')).json()) as { notes: Array<{ body: string }> };
+    expect(own.notes.map((n) => n.body)).toContain(body.body);
   });
 
   it('keeps health notes out of what staff can export', async () => {
