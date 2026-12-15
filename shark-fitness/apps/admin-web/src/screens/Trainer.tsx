@@ -202,7 +202,7 @@ function TodayTab() {
   });
   const shown = date ?? today.data?.date ?? localIsoDate(timeZone);
   const nav = (
-    <div className="flex items-end gap-2 border-b border-line p-3.5">
+    <div className="flex flex-wrap items-end gap-2 border-b border-line p-3.5">
       <Button variant="outline" size="md" aria-label={t('trainer.today.prev')} onClick={() => setDate(shiftIsoDate(shown, -1))}>
         ‹
       </Button>
