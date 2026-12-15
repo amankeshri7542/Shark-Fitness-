@@ -24,6 +24,7 @@ export default {
     './src/db/schema/pt.ts',
     './src/db/schema/community.ts',
     './src/db/schema/data-exchange.ts',
+    './src/db/schema/franchise.ts',
   ],
   out: '../../infrastructure/migrations',
   dialect: 'sqlite',
