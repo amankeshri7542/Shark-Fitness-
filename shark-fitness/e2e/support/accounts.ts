@@ -34,6 +34,9 @@ const POOLS = [
     deskMessages: 'shruti.kulkarni@example.com',
     community: 'zoya.ansari@example.com',
     signOut: 'manish.gupta@example.com',
+    // S08: saves the app language to the account (member-locale.spec.ts, @single, so this pool only).
+    // In grace in the seed's mix: signs in and holds a membership.
+    locale: 'trisha.dutta@example.com',
     spare: 'aisha.khan@example.com',
   },
   {
@@ -57,6 +60,8 @@ const POOLS = [
     // Koramangala, where the seeded feed posts are.
     community: 'harsh.vora@example.com',
     signOut: 'anjali.prasad@example.com',
+    // Not used while the locale spec is @single; here so every role has one per pool.
+    locale: 'nandini.raghavan@example.com',
     spare: 'omkar.deshpande@example.com',
   },
 ] as const;
