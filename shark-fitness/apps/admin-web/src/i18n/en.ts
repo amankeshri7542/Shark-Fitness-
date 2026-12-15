@@ -11,6 +11,7 @@ import { integrationsMessages } from './en-integrations';
 import { dataMessages } from './en-data';
 import { analyticsMessages } from './en-analytics';
 import { franchiseMessages } from './en-franchise';
+import { privacyMessages } from './en-privacy';
 
 /**
  * The staff console's English catalogue: the source of truth other languages
@@ -70,6 +71,8 @@ const messages = {
   ...analyticsMessages,
   // S10: branch ownership, royalty rules, royalty and settlement reports, Excel downloads (en-franchise.ts).
   ...franchiseMessages,
+  // S11: personal data: timers, retention, the privacy notice, breaches, guardians, health notes (en-privacy.ts).
+  ...privacyMessages,
   // The frame around every screen: module rail and status strip.
   'shell.brand': 'Shark',
   'shell.brandFull': 'Shark Ops',

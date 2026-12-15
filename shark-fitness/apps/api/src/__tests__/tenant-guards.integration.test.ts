@@ -53,6 +53,8 @@ describe('tenant guards in the live database', () => {
     // S09 (data exchange) added data_import_mappings, data_import_runs, sync_connections, sync_records,
     // sync_conflicts, sync_runs and schedule_feeds.
     // S10 (franchise) added branch_franchisees and royalty_rules.
+    // S11 (personal data) added privacy_notices, notice_acceptances, consent_events, privacy_settings,
+    // retention_runs, privacy_incidents, guardian_consents, health_notes and privacy_download_grants.
     expect(tables.length).toBe(169);
   });
 

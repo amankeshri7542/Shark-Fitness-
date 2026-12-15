@@ -61,6 +61,14 @@ const detail = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+const S11_SETTINGS = {
+  slaDays: { access: null, export: null, correction: null, deletion: null, grievance: null, nomination: null },
+  retentionDays: { former_member_profile: null, former_member_health: null, former_member_photos: null, unconverted_leads: null, privacy_packages: null },
+  downloadLinkMinutes: 15,
+  unset: [],
+  updatedAt: null,
+};
+
 type Handler = (path: string, options?: { method?: string; body?: unknown }) => Promise<unknown> | undefined;
 function respond({
   business = profile({ privacyContact: 'privacy@sharkfitness.in', retentionDays: 1095, consentVersion: '2026-01', jurisdiction: 'India — DPDP Act 2023' }),
@@ -73,6 +81,11 @@ function respond({
     if (path === '/admin/settings/business' && !options?.method) return Promise.resolve(business);
     if (path === '/admin/privacy/requests') return Promise.resolve({ requests, deliveryNote: DELIVERY });
     if (path === '/admin/privacy/requests/prq_1') return Promise.resolve(detail());
+    // S11 sections below the queue (PrivacyCompliance.test.tsx covers them): nothing set, nothing recorded.
+    if (path === '/admin/privacy/settings') return Promise.resolve(S11_SETTINGS);
+    if (path === '/admin/privacy/notices') return Promise.resolve({ notices: [] });
+    if (path === '/admin/privacy/retention/runs') return Promise.resolve({ runs: [] });
+    if (path === '/admin/privacy/incidents') return Promise.resolve({ incidents: [] });
     return Promise.reject(new Error(`unexpected ${path}`));
   });
 }

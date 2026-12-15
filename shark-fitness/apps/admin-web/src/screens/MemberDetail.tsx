@@ -15,6 +15,7 @@ import { MemberPhotos } from './members/MemberPhotos';
 import { MembershipActions } from './members/MembershipActions';
 import { FamilySection } from './members/FamilySection';
 import { AutopaySection } from './members/AutopaySection';
+import { MemberPrivacyPanel } from './members/MemberPrivacyPanel';
 import { AccountRecovery } from '../ui/AccountRecovery';
 import { AccountActivation } from '../ui/AccountActivation';
 import { RecordPaymentSheet } from './Billing';
@@ -198,6 +199,8 @@ export default function MemberDetailScreen() {
         </>
       ) : null}
       <MemberCredits key={`credits:${memberId}`} memberId={memberId} />
+      {/* S11: under 18 and the guardian's consent; health notes for the owner and the member's own trainer. */}
+      <MemberPrivacyPanel key={`privacy:${memberId}`} memberId={memberId} />
       <MemberPhotos key={`photos:${memberId}`} memberId={memberId} />
       <Seam className="border-b border-line">
         <div className="min-w-[190px] flex-1 px-3.5 py-3">

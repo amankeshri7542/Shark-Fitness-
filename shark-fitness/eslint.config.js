@@ -130,6 +130,9 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/reports/Royalty.tsx',
   'apps/admin-web/src/screens/reports/Settlement.tsx',
   'apps/admin-web/src/screens/reports/DownloadButtons.tsx',
+  // S11: personal data in the console.
+  'apps/admin-web/src/screens/settings/PrivacyCompliance.tsx',
+  'apps/admin-web/src/screens/members/MemberPrivacyPanel.tsx',
   // S08 member app v2 (EN/HI): every member screen.
   'apps/member-pwa/src/screens/Home.tsx',
   'apps/member-pwa/src/screens/Profile.tsx',
