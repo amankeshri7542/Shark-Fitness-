@@ -42,7 +42,7 @@ test('a member votes on a gym poll, changes the vote and asks for a correction @
     await expect(poll.getByText('Results show after you vote or when the poll closes.')).toBeVisible();
 
     await poll.getByRole('radio', { name: 'Early morning' }).check();
-    await poll.getByRole('button', { name: 'Vote' }).click();
+    await poll.getByRole('button', { name: 'Vote', exact: true }).click();
     await expect(poll.getByText('Your vote is in.')).toBeVisible();
     // The badge carries a decorative glyph, so match its words inside the results list, not exactly.
     const results = poll.getByRole('list');
@@ -52,7 +52,7 @@ test('a member votes on a gym poll, changes the vote and asks for a correction @
     // Changeable until the poll closes; still one vote.
     await poll.getByRole('button', { name: 'Change my vote' }).click();
     await poll.getByRole('radio', { name: 'Late evening' }).check();
-    await poll.getByRole('button', { name: 'Vote' }).click();
+    await poll.getByRole('button', { name: 'Vote', exact: true }).click();
     await expect(poll.getByText('1 vote', { exact: true })).toBeVisible();
     const lateEvening = poll.getByRole('listitem').filter({ hasText: 'Late evening' });
     await expect(lateEvening.getByText('Your vote')).toBeVisible();
