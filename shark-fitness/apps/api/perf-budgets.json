@@ -1,0 +1,23 @@
+{
+  "$comment": "S11 API p95 budgets, checked by `pnpm perf:budget` (apps/api/scripts/p95-budget.ts) in verify-ci and CI. Engineering numbers, not a service-level objective: PRD §13 sets none. Derived from measurement: four local runs on 15 Dec 2026 (in process, seed data, 40 timed samples after 5 warm-up calls); each budget is 4x the worst p95 of those runs, rounded up to 5 ms, with a 25 ms floor, to leave room for slower CI runners. Raise a budget only with a reason in docs/PERFORMANCE-BASELINE.md; `--write` refreshes the measured block, never the budgets.",
+  "measured": {
+    "at": "2026-12-15T13:38:46.498Z",
+    "runtime": "node v22.23.5 linux-x64",
+    "p95Ms": {
+      "adminDashboard": 8.7,
+      "memberDirectory": 5.8,
+      "adminSchedule": 5.4,
+      "memberHome": 12.1,
+      "memberSchedule": 9.7,
+      "me": 4.1
+    }
+  },
+  "budgetsMs": {
+    "adminDashboard": 50,
+    "memberDirectory": 25,
+    "adminSchedule": 25,
+    "memberHome": 60,
+    "memberSchedule": 70,
+    "me": 25
+  }
+}

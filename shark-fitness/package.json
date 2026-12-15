@@ -18,6 +18,8 @@
     "db:restore": "node scripts/sqlite-backup.mjs restore",
     "db:backup:verify": "node scripts/verify-backup-restore.mjs",
     "perf:baseline": "node scripts/performance-baseline.mjs",
+    "perf:budget": "pnpm -F @shark/api perf:budget",
+    "bundle:budgets": "node scripts/bundle-budgets.mjs",
     "audit:gate": "node scripts/audit-gate.mjs",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",

@@ -22,7 +22,8 @@
     "vapid:keys": "tsx scripts/vapid-keys.ts",
     "route-coverage:update": "D=${SHARK_TEST_DIR:-data/test}; SHARK_DB=$D/shark.db SHARK_PASS_SECRET=phase1-test-pass-secret tsx scripts/route-coverage.ts \"${SHARK_ROUTE_COVERAGE_LOG:-$PWD/data/route-coverage.ndjson}\" --write",
     "db:tenant-guards": "tsx scripts/tenant-guards-sql.ts",
-    "sample:scale": "tsx scripts/sample-scale.ts"
+    "sample:scale": "tsx scripts/sample-scale.ts",
+    "perf:budget": "tsx scripts/p95-budget.ts"
   },
   "dependencies": {
     "@hono/node-server": "1.19.20",
