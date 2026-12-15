@@ -87,6 +87,7 @@ const EXCLUSION_LABEL: Record<string, string> = {
   channel_unavailable: 'cannot be reached: channel not set up here',
   inactive: 'have no active account',
   missing_variable: 'are missing a value the message needs',
+  minor: 'are under 18: offers are never sent to children',
 };
 
 const STATE: Record<BroadcastRow['state'], { label: string; tone: Tone }> = {

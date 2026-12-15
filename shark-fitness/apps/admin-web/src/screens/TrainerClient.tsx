@@ -262,7 +262,9 @@ function MeasurementsSection({ detail, notice, setNotice }: { detail: TrainerCli
   });
   return (
     <Section id="client-measure" title={t('trainer.client.measure.title')}>
-      {detail.measurements.length === 0 ? (
+      {detail.measurements === null ? (
+        <p className="text-[13px] text-foam-65">{t('trainer.client.measure.restricted')}</p>
+      ) : detail.measurements.length === 0 ? (
         <p className="text-[13px] text-foam-65">{t('trainer.client.measure.empty')}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">

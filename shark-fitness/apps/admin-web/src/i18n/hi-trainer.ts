@@ -91,6 +91,7 @@ export const hiTrainer: Partial<Record<keyof typeof trainerMessages, string>> = 
 
   'trainer.client.measure.title': 'माप',
   'trainer.client.measure.empty': 'अभी कोई माप नहीं।',
+  'trainer.client.measure.restricted': 'सेहत से जुड़े माप सिर्फ़ मालिक और सदस्य के अपने ट्रेनर को दिखते हैं।',
   'trainer.client.measure.by': '{who, select, trainer {{name} द्वारा} other {सदस्य द्वारा}}',
   'trainer.client.measure.date': 'तारीख',
   'trainer.client.measure.weight': 'वज़न (kg)',

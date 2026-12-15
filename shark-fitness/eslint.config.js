@@ -174,6 +174,7 @@ const I18N_CONVERTED = [
   'apps/member-pwa/src/screens/Leaderboards.tsx',
   'apps/member-pwa/src/screens/Wearables.tsx',
   'apps/member-pwa/src/screens/Privacy.tsx',
+  'apps/member-pwa/src/screens/PrivacyRights.tsx',
   'apps/member-pwa/src/screens/NotificationPreferences.tsx',
   'apps/member-pwa/src/screens/community/Links.tsx',
   'apps/member-pwa/src/ui/CommunityStates.tsx',
