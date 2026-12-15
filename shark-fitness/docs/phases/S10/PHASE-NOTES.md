@@ -16,6 +16,7 @@ threshold would usually be invented, a definition uses an event that really happ
 | Report table model | `packages/domain/src/report-table.ts`: every export is first a `ReportTable` (typed columns, rows of final cells); `reportTableToCsv` writes it through the one safe CSV writer (formula-like text is neutralised). One model for analytics and part B's royalty, settlement and legacy downloads since the merge; the shape is below |
 | Reads | `apps/api/src/services/analytics.ts`, mounted at `/v1/admin/reports/analytics` (`routes/admin/analytics.ts`): `scopes`, `overview`, `revenue`, `members`, `members/list`, `cohorts`, `peak-hours`, `utilisation`, `leads`, `staff`, `dues`, `store`. Each takes `from`, `to` and an optional `regionId` (or `none`) or `branchId`; query strings are strict |
 | Export | `POST /v1/admin/reports/analytics/export` (`services/analytics-export.ts`): one CSV per report kind, needs `report.export`, `report.financial` for the money-only kinds, and a fresh sign-in; audited; the reports' export rate limit |
+| Excel (after the merge) | `POST /v1/admin/reports/download` with `{ format: 'xlsx' \| 'csv', kind: 'analytics', report, from, to, regionId?, branchId? }` (`analyticsDownload` in `services/analytics-export.ts`, through part B's download route and XLSX writer): the same checks as the CSV export (`report.view`, `report.export`, `report.financial` for revenue and dues, fresh sign-in), audited the same way with the format, the same row cap. The CSV from it is byte-identical to the export's `csv`; the workbook has the table and an "About" sheet with the notes. Console: an "Export … Excel" button beside each CSV export. Tested in `s10-analytics-http` and `Analytics.test.tsx` |
 | Console | Analytics (`screens/Analytics.tsx`, `screens/analytics/Views.tsx`, `shared.tsx`): tabs per report, a scope picker and breadcrumb (gym, region, branch), period presets, a drill from any figure to the members behind it, charts with a table of the same figures, export. English and a Hindi draft (`i18n/en-analytics.ts`, `hi-analytics.ts`) |
 | Phone summary | `/analytics/today` (`screens/AnalyticsMobile.tsx`): today and the month so far, one line per region or branch that opens the full screen there |
 | SAMPLE scale | `apps/api/scripts/sample-scale.ts` (`pnpm -F @shark/api sample:scale generate` then `time`): fills the SAMPLE gym to 50 000 members on a scratch database and times every read. Results in `docs/PERFORMANCE-BASELINE.md` |
@@ -162,4 +163,7 @@ Merged in `chore: merge S10 franchise and royalty into the analytics branch`:
 - **Unions.** i18n catalogues, `app.ts` mounts (analytics before part B's `/v1/admin/reports` router, so an analytics
   read is not counted by the reports' limits twice), `eslint.config.js`, contracts exports and `KNOWN-ISSUES.md`
   (K-110 to K-115 here, K-120 to K-127 from part B, K-105 closed, K-15 as part B updated it).
-- **Route coverage** regenerated from a full API test run of the merged code.
+- **Route coverage** regenerated from a full API test run of the merged code: 631 of 633 routes, the two left being
+  the ones `main` already leaves uncovered.
+- **Excel for analytics** (follow-up commit): part B's download plumbing made it cheap, so analytics reports are also
+  offered as XLSX through `POST /v1/admin/reports/download` (above). No new route.

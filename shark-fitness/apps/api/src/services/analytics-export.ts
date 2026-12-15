@@ -1,5 +1,7 @@
+import type { ReportDownloadInput } from '@shark/contracts/franchise';
 import type { AnalyticsChildRef, AnalyticsExport, AnalyticsExportKind, AnalyticsMeta, LeadFunnelRow } from '@shark/contracts/analytics';
 import { AGEING_BUCKETS, reportRows, reportTableToCsv, ReportTableError, type ReportCell, type ReportColumn, type ReportTable } from '@shark/domain';
+import { XLSX_CONTENT_TYPE } from '@shark/domain/xlsx';
 import { audit } from '../lib/audit.js';
 import { invalid } from '../lib/errors.js';
 import { requirePermission, type RequestContext } from '../lib/context.js';
@@ -17,12 +19,14 @@ import {
   utilisationAnalytics,
   type AnalyticsInput,
 } from './analytics.js';
+import { reportExportMaxRows, reportWorkbook, type ReportDownload } from './royalty.js';
 
 /* ============================================================================
    Analytics exports (S10). Every analytics report is turned into a
    `ReportTable` (packages/domain/src/report-table.ts) and only then written
    out; CSV is `reportTableToCsv`. The XLSX writer (`@shark/domain/xlsx`)
-   takes the same table and uses each column's `type`.
+   takes the same table and uses each column's `type`: `analyticsDownload`
+   answers `POST /v1/admin/reports/download` with `kind: 'analytics'`.
 
    The first row of a table is the scope's total, the rows after it are the
    level below (regions, or branches), so a spreadsheet sum of the child rows
@@ -227,9 +231,9 @@ export function analyticsTable(ctx: RequestContext, kind: AnalyticsExportKind, i
 }
 
 /** The CSV, or a 422 that says to narrow the question when the table is over the export row cap (never a cut file). */
-function csvOf(table: ReportTable): string {
+function csvOf(table: ReportTable, maxRows = reportExportMaxRows()): string {
   try {
-    return reportTableToCsv(table);
+    return reportTableToCsv(table, maxRows);
   } catch (error) {
     if (error instanceof ReportTableError && error.code === 'too_many_rows') throw invalid(error.message);
     throw error;
@@ -239,19 +243,69 @@ function csvOf(table: ReportTable): string {
 /** Revenue and dues are only money; everything else may go out with money withheld. */
 const FINANCIAL_EXPORTS = new Set<AnalyticsExportKind>(['revenue', 'dues']);
 
-export function exportAnalytics(ctx: RequestContext, input: AnalyticsInput & { kind: AnalyticsExportKind }): AnalyticsExport {
+/** The checks every analytics export passes, in either format, then its table. */
+function exportedTable(ctx: RequestContext, kind: AnalyticsExportKind, input: AnalyticsInput): { table: ReportTable; meta: AnalyticsMeta } {
   requirePermission(ctx, 'report.view');
   requirePermission(ctx, 'report.export');
-  if (FINANCIAL_EXPORTS.has(input.kind)) requirePermission(ctx, 'report.financial');
+  if (FINANCIAL_EXPORTS.has(kind)) requirePermission(ctx, 'report.financial');
   requireFreshAuth(ctx, 'report.export');
-  const { table, meta } = analyticsTable(ctx, input.kind, input);
-  const csv = csvOf(table);
+  return analyticsTable(ctx, kind, input);
+}
+
+function auditExport(ctx: RequestContext, kind: AnalyticsExportKind, input: AnalyticsInput, meta: AnalyticsMeta, rows: number, format?: 'csv' | 'xlsx'): void {
   audit(ctx, {
     action: 'report.export',
     entityType: 'report',
-    entityId: `analytics_${input.kind}`,
+    entityId: `analytics_${kind}`,
     branchId: meta.scope.branchId,
-    after: { kind: `analytics_${input.kind}`, from: input.from, to: input.to, regionId: input.regionId ?? null, branchIds: meta.scope.branchIds, rows: table.rows.length },
+    after: {
+      kind: `analytics_${kind}`,
+      ...(format ? { format } : {}),
+      from: input.from,
+      to: input.to,
+      regionId: input.regionId ?? null,
+      branchIds: meta.scope.branchIds,
+      rows,
+    },
   });
-  return { filename: `shark-analytics-${input.kind.replace(/_/g, '-')}-${input.from}-to-${input.to}.csv`, contentType: 'text/csv', rows: table.rows.length, csv };
+}
+
+const fileStem = (kind: AnalyticsExportKind, input: AnalyticsInput) => `shark-analytics-${kind.replace(/_/g, '-')}-${input.from}-to-${input.to}`;
+
+export function exportAnalytics(ctx: RequestContext, input: AnalyticsInput & { kind: AnalyticsExportKind }): AnalyticsExport {
+  const { table, meta } = exportedTable(ctx, input.kind, input);
+  const csv = csvOf(table);
+  auditExport(ctx, input.kind, input, meta, table.rows.length);
+  return { filename: `${fileStem(input.kind, input)}.csv`, contentType: 'text/csv', rows: table.rows.length, csv };
+}
+
+/**
+ * An analytics report as a file, through `POST /v1/admin/reports/download`
+ * (`kind: 'analytics'`): the same permissions, fresh sign-in and audit row as
+ * `exportAnalytics` (with the format), and the same table. The CSV is the
+ * same bytes as the export's `csv`; the XLSX is the table as a sheet, money in
+ * major units, with an "About" sheet holding the notes.
+ */
+export function analyticsDownload(ctx: RequestContext, input: Extract<ReportDownloadInput, { kind: 'analytics' }>): ReportDownload {
+  const scope: AnalyticsInput = {
+    from: input.from,
+    to: input.to,
+    ...(input.regionId !== undefined ? { regionId: input.regionId } : {}),
+    ...(input.branchId !== undefined ? { branchId: input.branchId } : {}),
+  };
+  const { table, meta } = exportedTable(ctx, input.report, scope);
+  let bytes: Uint8Array;
+  try {
+    bytes = input.format === 'csv' ? new TextEncoder().encode(reportTableToCsv(table, reportExportMaxRows())) : reportWorkbook(ctx, [table]);
+  } catch (error) {
+    if (error instanceof ReportTableError && error.code === 'too_many_rows') throw invalid(error.message);
+    throw error;
+  }
+  auditExport(ctx, input.report, scope, meta, table.rows.length, input.format);
+  return {
+    filename: `${fileStem(input.report, scope)}.${input.format}`,
+    contentType: input.format === 'csv' ? 'text/csv; charset=utf-8' : XLSX_CONTENT_TYPE,
+    rows: table.rows.length,
+    bytes,
+  };
 }

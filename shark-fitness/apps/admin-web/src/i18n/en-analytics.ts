@@ -55,6 +55,9 @@ export const analyticsMessages = {
 
   'analytics.export': 'Export CSV',
   'analytics.exportOf': 'Export {what} CSV',
+  'analytics.exportExcel': 'Export Excel',
+  'analytics.exportOfExcel': 'Export {what} Excel',
+  'analytics.excelSaved': 'Saved {filename}. Recorded in the audit log.',
   'analytics.exportNotPermitted': 'Export not permitted',
   'analytics.exporting': 'Preparing…',
   'analytics.exportFailed': 'That export did not run.',

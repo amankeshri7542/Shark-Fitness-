@@ -16,9 +16,10 @@ import type {
 
 const apiMock = vi.hoisted(() => vi.fn());
 const saveBlobMock = vi.hoisted(() => vi.fn());
+const apiDownloadMock = vi.hoisted(() => vi.fn());
 vi.mock('../../lib/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/api')>();
-  return { ...actual, api: apiMock, saveBlob: saveBlobMock };
+  return { ...actual, api: apiMock, apiDownload: apiDownloadMock, saveBlob: saveBlobMock };
 });
 
 import { ApiError } from '../../lib/api';
@@ -143,6 +144,7 @@ const PERIOD = 'from=2030-11-01&to=2030-11-30';
 beforeEach(() => {
   apiMock.mockReset();
   saveBlobMock.mockReset();
+  apiDownloadMock.mockReset();
   setOnline(true);
   signInAs('owner');
 });
@@ -478,12 +480,42 @@ describe('export', () => {
     const owner = renderScreen(`/analytics?view=utilisation&${PERIOD}`, screens);
     expect(await screen.findByRole('button', { name: 'Export Classes CSV' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Export Personal training CSV' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Export Classes Excel' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Export Personal training Excel' })).toBeEnabled();
     expect(screen.getByText('26.7%')).toBeInTheDocument();
     owner.unmount();
 
     signInAs('trainer');
     renderScreen(`/analytics?view=utilisation&${PERIOD}`, screens);
     expect(await screen.findByText('Not available to your role')).toBeInTheDocument();
+  });
+
+  it('downloads the scope on screen as Excel through the report download, and saves it as the server names it', async () => {
+    const user = userEvent.setup();
+    serve();
+    apiDownloadMock.mockResolvedValue({ blob: new Blob(['PK']), filename: 'shark-analytics-overview-2030-11-01-to-2030-11-30.xlsx' });
+    renderScreen(`/analytics?regionId=reg_n&${PERIOD}`, screens);
+    await screen.findByRole('button', { name: 'Open SAMPLE Alpha' });
+    await user.click(screen.getByRole('button', { name: 'Export Excel' }));
+    expect(apiDownloadMock).toHaveBeenCalledWith('/admin/reports/download', {
+      body: { format: 'xlsx', kind: 'analytics', report: 'overview', from: '2030-11-01', to: '2030-11-30', regionId: 'reg_n' },
+      branchId: null,
+    });
+    expect(saveBlobMock).toHaveBeenCalledWith(expect.any(Blob), 'shark-analytics-overview-2030-11-01-to-2030-11-30.xlsx');
+    expect(await screen.findByText('Saved shark-analytics-overview-2030-11-01-to-2030-11-30.xlsx. Recorded in the audit log.')).toBeInTheDocument();
+    // The CSV export is a separate act: Excel does not run it.
+    expect(calls('POST', '/admin/reports/analytics/export')).toHaveLength(0);
+  });
+
+  it('shows the server’s refusal of an Excel download, and saves nothing', async () => {
+    const user = userEvent.setup();
+    serve();
+    apiDownloadMock.mockImplementation(() => refuse(forbidden()));
+    renderScreen(`/analytics?${PERIOD}`, screens);
+    await screen.findByRole('button', { name: 'Open SAMPLE North' });
+    await user.click(screen.getByRole('button', { name: 'Export Excel' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('SAMPLE no');
+    expect(saveBlobMock).not.toHaveBeenCalled();
   });
 
   it('shows the server’s refusal of an export', async () => {

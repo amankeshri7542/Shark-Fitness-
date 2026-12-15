@@ -1,3 +1,4 @@
+import { inflateRawSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { and, desc, eq } from 'drizzle-orm';
 import { db, schema } from '../db/client.js';
@@ -264,5 +265,106 @@ describe('S10 analytics over HTTP: CSV export', () => {
     expect(total!.split(',')[1]).toContain('your branches only');
     expect(total!.split(',')[2]).toBe('');
     expect(csv).not.toContain('Indiranagar');
+  });
+});
+
+/** A minimal ZIP reader for a downloaded workbook: entry name → text (as in s10-franchise). */
+function unzip(bytes: Uint8Array): Map<string, string> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const eocd = bytes.length - 22;
+  expect(view.getUint32(eocd, true)).toBe(0x06054b50);
+  const count = view.getUint16(eocd + 10, true);
+  let offset = view.getUint32(eocd + 16, true);
+  const out = new Map<string, string>();
+  for (let i = 0; i < count; i += 1) {
+    const method = view.getUint16(offset + 10, true);
+    const compressed = view.getUint32(offset + 20, true);
+    const nameLength = view.getUint16(offset + 28, true);
+    const extra = view.getUint16(offset + 30, true);
+    const comment = view.getUint16(offset + 32, true);
+    const local = view.getUint32(offset + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    const raw = bytes.subarray(start, start + compressed);
+    out.set(name, new TextDecoder().decode(method === 8 ? inflateRawSync(raw) : raw));
+    offset += 46 + nameLength + extra + comment;
+  }
+  return out;
+}
+
+describe('S10 analytics over HTTP: Excel and CSV through the report download', () => {
+  const DOWNLOAD = '/v1/admin/reports/download';
+  const download = (session: TestSession, body: Record<string, unknown>) => call(session, 'POST', DOWNLOAD, body);
+
+  it('needs what the CSV export needs: report.export, report.financial for money-only kinds, and a fresh sign-in', async () => {
+    expect((await download(reception, { format: 'xlsx', kind: 'analytics', report: 'overview', from, to })).status).toBe(403);
+    expect((await download(trainer, { format: 'xlsx', kind: 'analytics', report: 'overview', from, to })).status).toBe(403);
+    expect((await download(manager, { format: 'xlsx', kind: 'analytics', report: 'revenue', from, to })).status).toBe(403);
+    expect((await download(manager, { format: 'csv', kind: 'analytics', report: 'dues', from, to })).status).toBe(403);
+    for (const body of [
+      { format: 'xlsx', kind: 'analytics', report: 'everything', from, to },
+      { format: 'xlsx', kind: 'analytics', from, to },
+      { format: 'xlsx', kind: 'analytics', report: 'overview', fromMonth: '2026-11', toMonth: '2026-11' },
+      { format: 'xlsx', kind: 'analytics', report: 'overview', from, to, tenantId: 'ten_reef' },
+      { format: 'xlsx', kind: 'analytics', report: 'overview', from, to, branchId: 'br_kor;drop table invoices' },
+      { format: 'pdf', kind: 'analytics', report: 'overview', from, to },
+    ]) {
+      expect((await download(owner, body)).status, JSON.stringify(body)).toBe(422);
+    }
+
+    const ownerId = userIdFor('owner@sharkfitness.in');
+    db.update(schema.sessions).set({ reauthenticatedAt: now() - 10 * MINUTE }).where(eq(schema.sessions.userId, ownerId)).run();
+    const stale = await download(owner, { format: 'xlsx', kind: 'analytics', report: 'revenue', from, to });
+    expect(stale.status).toBe(401);
+    expect(await errorCode(stale)).toBe('STEP_UP_REQUIRED');
+    expect((await call(owner, 'POST', '/v1/auth/step-up', { password: 'shark1234', code: testTotp(ownerId) })).status).toBe(200);
+  });
+
+  it('writes a report as a workbook that opens, audited with its format', async () => {
+    const response = await download(owner, { format: 'xlsx', kind: 'analytics', report: 'revenue', from, to, regionId: 'reg_blr' });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    expect(response.headers.get('content-disposition')).toBe(`attachment; filename="shark-analytics-revenue-${from}-to-${to}.xlsx"`);
+    expect(response.headers.get('x-report-rows')).toBe('4'); // the region, then its three branches
+    const parts = unzip(new Uint8Array(await response.arrayBuffer()));
+    const workbook = parts.get('xl/workbook.xml')!;
+    expect(workbook).toContain('<sheet name="Revenue billed and collected, w"');
+    expect(workbook).toContain('<sheet name="About"');
+    const sheet = parts.get('xl/worksheets/sheet1.xml')!;
+    expect(sheet).toContain('<t xml:space="preserve">Taxable value</t>');
+    expect(sheet).toContain('<t xml:space="preserve">Bengaluru (SAMPLE)</t>');
+    expect(sheet).not.toMatch(/<f[ >]/);
+    expect(parts.get('xl/worksheets/sheet2.xml')).toContain(`Period ${from} to ${to}`);
+
+    const audit = db
+      .select()
+      .from(schema.auditLog)
+      .where(and(eq(schema.auditLog.tenantId, SHARK), eq(schema.auditLog.action, 'report.export'), eq(schema.auditLog.entityId, 'analytics_revenue')))
+      .orderBy(desc(schema.auditLog.at))
+      .get();
+    expect(audit!.changes).toEqual(expect.arrayContaining([expect.objectContaining({ field: 'format', to: 'xlsx' }), expect.objectContaining({ field: 'regionId', to: 'reg_blr' })]));
+  });
+
+  it('gives the same CSV, byte for byte, as the analytics export', async () => {
+    for (const report of ['overview', 'cohorts', 'class_utilisation', 'store']) {
+      const exported = await json<{ csv: string }>(await call(owner, 'POST', `${BASE}/export`, { kind: report, from, to }));
+      const response = await download(owner, { format: 'csv', kind: 'analytics', report, from, to });
+      expect(response.status, report).toBe(200);
+      expect(response.headers.get('content-disposition')).toBe(`attachment; filename="shark-analytics-${report.replace(/_/g, '-')}-${from}-to-${to}.csv"`);
+      expect(await response.text(), report).toBe(exported.csv);
+    }
+  });
+
+  it('gives a branch manager their branch only, with money left empty in the workbook too', async () => {
+    const managerId = userIdFor('manager@sharkfitness.in');
+    expect((await call(manager, 'POST', '/v1/auth/step-up', { password: 'shark1234', code: testTotp(managerId) })).status).toBe(200);
+    const response = await download(manager, { format: 'xlsx', kind: 'analytics', report: 'overview', from, to });
+    expect(response.status).toBe(200);
+    const sheet = unzip(new Uint8Array(await response.arrayBuffer())).get('xl/worksheets/sheet1.xml')!;
+    expect(sheet).toContain('your branches only');
+    expect(sheet).not.toContain('Indiranagar');
+    // Billed (column C) is withheld for the role: no cell at all, not 0.00.
+    expect(sheet).not.toContain('r="C2"');
+    expect((await download(manager, { format: 'xlsx', kind: 'analytics', report: 'overview', from, to, branchId: 'br_ind' })).status).toBe(403);
   });
 });

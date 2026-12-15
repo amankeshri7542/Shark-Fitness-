@@ -19,6 +19,7 @@ import {
   setBranchOwnership,
   withdrawRoyaltyRule,
 } from '../../services/franchise.js';
+import { analyticsDownload } from '../../services/analytics-export.js';
 import { reportDownload, royaltyLines, royaltyReport, settlementNetReport } from '../../services/royalty.js';
 
 /**
@@ -78,7 +79,9 @@ franchiseReportRoutes.post(
   rateLimit(20, 60_000, { identity: 'actor', bucket: 'report-export' }),
   validate('json', ReportDownloadInput),
   (c) => {
-    const file = reportDownload(ctxOf(c), c.req.valid('json'));
+    const input = c.req.valid('json');
+    // An owner-analytics report goes out through the same route, with the analytics export's own checks.
+    const file = input.kind === 'analytics' ? analyticsDownload(ctxOf(c), input) : reportDownload(ctxOf(c), input);
     return c.body(new Uint8Array(file.bytes), 200, {
       'content-type': file.contentType,
       'content-disposition': `attachment; filename="${file.filename}"`,

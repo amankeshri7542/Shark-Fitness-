@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ANALYTICS_EXPORT_KINDS, AnalyticsQuery } from './analytics.js';
 import { Id, IsoDate, Money, Phone } from './identity.js';
 
 /* ============================================================================
@@ -295,8 +296,19 @@ const MonthRangeDownload = z
   .strict();
 
 /**
+ * An owner-analytics report (S10, part A) as a file: the same period, scope
+ * and report kinds as `POST /v1/admin/reports/analytics/export`, whose CSV
+ * this matches byte for byte.
+ */
+const AnalyticsDownload = AnalyticsQuery.extend({
+  format: DownloadFormat,
+  kind: z.literal('analytics'),
+  report: z.enum(ANALYTICS_EXPORT_KINDS),
+}).strict();
+
+/**
  * `POST /v1/admin/reports/download`: any exportable report as a CSV or XLSX
  * file. The same permission, fresh sign-in and audit as the CSV export.
  */
-export const ReportDownloadInput = z.union([DayRangeDownload, MonthRangeDownload]);
+export const ReportDownloadInput = z.union([DayRangeDownload, MonthRangeDownload, AnalyticsDownload]);
 export type ReportDownloadInput = z.infer<typeof ReportDownloadInput>;

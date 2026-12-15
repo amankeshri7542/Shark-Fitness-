@@ -696,13 +696,39 @@ export interface ReportDownload {
 }
 
 /**
+ * Report tables as one XLSX workbook: a sheet per table, then an "About"
+ * sheet with every table's notes and who made the file when. Over the row
+ * cap it throws ReportTableError (`too_many_rows`); never a cut file.
+ */
+export function reportWorkbook(ctx: RequestContext, tables: ReportTable[], maxRows = exportMaxRows): Uint8Array {
+  const notes = tables.flatMap((table) => table.notes ?? []);
+  const about: ReportTable = {
+    title: 'About',
+    columns: [col('note', 'About this file', 'text')],
+    rows: [...notes, `Made ${iso(now())} by ${ctx.name}.`].map((note) => ({ note })),
+  };
+  return writeXlsx([...tables, about].map((table) => ({ table })), {
+    maxRows: Math.min(maxRows, MAX_LINES_PER_EXPORT_SHEET),
+    deflate: (raw) => new Uint8Array(deflateRawSync(raw)),
+  });
+}
+
+/** The export row cap in force (lowered only by tests). */
+export function reportExportMaxRows(): number {
+  return exportMaxRows;
+}
+
+/** A download this file answers; an owner-analytics one is answered by `services/analytics-export.ts`. */
+export type FranchiseReportDownloadInput = Exclude<ReportDownloadInput, { kind: 'analytics' }>;
+
+/**
  * Any exportable report as a CSV or an XLSX file. The same act as the CSV
  * export: `report.view` + `report.export`, a fresh sign-in, and an audit row
  * with the filters, written before the file is handed back. A royalty file
  * also needs `royalty.view` (a branch manager reads their statement but does
  * not export it); a settlement file needs `billing.view`, as the ledger does.
  */
-export function reportDownload(ctx: RequestContext, input: ReportDownloadInput): ReportDownload {
+export function reportDownload(ctx: RequestContext, input: FranchiseReportDownloadInput): ReportDownload {
   requirePermission(ctx, 'report.view');
   requirePermission(ctx, 'report.export');
   if (input.kind === 'royalty') requirePermission(ctx, 'royalty.view');
@@ -723,7 +749,7 @@ export function reportDownload(ctx: RequestContext, input: ReportDownloadInput):
     branchIds = branchScope(ctx, input.branchId ?? null);
     period = { from: input.fromMonth, to: input.toMonth };
   } else {
-    const range = input as Extract<ReportDownloadInput, { from: string }>;
+    const range = input as Extract<FranchiseReportDownloadInput, { from: string }>;
     const built = legacyReportTable(ctx, range.kind, { from: range.from, to: range.to, branchId: range.branchId });
     tables = [built.table];
     branchIds = built.branchIds;
@@ -735,16 +761,7 @@ export function reportDownload(ctx: RequestContext, input: ReportDownloadInput):
     if (input.format === 'csv') {
       bytes = new TextEncoder().encode(reportTableToCsv(tables[0]!, exportMaxRows));
     } else {
-      const notes = tables.flatMap((table) => table.notes ?? []);
-      const about: ReportTable = {
-        title: 'About',
-        columns: [col('note', 'About this file', 'text')],
-        rows: [...notes, `Made ${iso(now())} by ${ctx.name}.`].map((note) => ({ note })),
-      };
-      bytes = writeXlsx([...tables, about].map((table) => ({ table })), {
-        maxRows: Math.min(exportMaxRows, MAX_LINES_PER_EXPORT_SHEET),
-        deflate: (raw) => new Uint8Array(deflateRawSync(raw)),
-      });
+      bytes = reportWorkbook(ctx, tables);
     }
   } catch (error) {
     if (error instanceof ReportTableError && error.code === 'too_many_rows') throw invalid(error.message);

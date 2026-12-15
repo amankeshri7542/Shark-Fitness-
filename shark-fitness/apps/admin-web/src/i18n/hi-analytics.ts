@@ -58,6 +58,9 @@ export const hiAnalytics: Partial<Record<keyof typeof analyticsMessages | 'nav.a
 
   'analytics.export': 'CSV एक्सपोर्ट करें',
   'analytics.exportOf': '{what} की CSV एक्सपोर्ट करें',
+  'analytics.exportExcel': 'Excel एक्सपोर्ट करें',
+  'analytics.exportOfExcel': '{what} की Excel एक्सपोर्ट करें',
+  'analytics.excelSaved': '{filename} सहेजी गई। ऑडिट लॉग में दर्ज।',
   'analytics.exportNotPermitted': 'एक्सपोर्ट की अनुमति नहीं',
   'analytics.exporting': 'तैयार हो रहा है…',
   'analytics.exportFailed': 'वह एक्सपोर्ट नहीं चला।',

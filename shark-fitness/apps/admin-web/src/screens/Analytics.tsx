@@ -8,8 +8,9 @@ import type {
   AnalyticsCrumb,
   AnalyticsScopes,
 } from '@shark/contracts/analytics';
+import type { ReportDownloadInput } from '@shark/contracts/franchise';
 import { zonedDay } from '@shark/domain';
-import { ApiError, OfflineError, api, saveBlob } from '../lib/api';
+import { ApiError, OfflineError, api, apiDownload, saveBlob } from '../lib/api';
 import { moduleLabel, useT, type T } from '../lib/i18n';
 import { isNotLicensed } from '../lib/membership-changes';
 import { useOnline } from '../lib/realtime';
@@ -100,6 +101,14 @@ const exportLabel = (t: T, kind: AnalyticsExportKind): string =>
       ? t('analytics.exportOf', { what: t('analytics.util.pt') })
       : t('analytics.export');
 
+/** The same report as an Excel workbook (through the reports' file download, S10). */
+const excelLabel = (t: T, kind: AnalyticsExportKind): string =>
+  kind === 'class_utilisation'
+    ? t('analytics.exportOfExcel', { what: t('analytics.util.classes') })
+    : kind === 'pt_utilisation'
+      ? t('analytics.exportOfExcel', { what: t('analytics.util.pt') })
+      : t('analytics.exportExcel');
+
 /** A crumb's scope: the gym is no parameters, a region its id, a branch its id alone. */
 const crumbScope = (crumb: AnalyticsCrumb): Scope =>
   crumb.level === 'branch' ? { branchId: crumb.branchId ?? undefined } : crumb.level === 'region' ? { regionId: crumb.regionId ?? 'none' } : {};
@@ -157,6 +166,21 @@ export default function AnalyticsScreen() {
       api<AnalyticsExport>('/admin/reports/analytics/export', { method: 'POST', body: { kind, from, to, ...scope } }),
     onSuccess: setExported,
   });
+  // Excel goes through `POST /reports/download`: the same permissions, fresh
+  // sign-in and audit row as the CSV, and the workbook is saved as the server names it.
+  const [savedExcel, setSavedExcel] = useState<string | null>(null);
+  const runExcel = useMutation({
+    mutationFn: (kind: AnalyticsExportKind) => {
+      const body: ReportDownloadInput = { format: 'xlsx', kind: 'analytics', report: kind, from, to, ...scope };
+      return apiDownload('/admin/reports/download', { body, branchId: scope.branchId ?? null });
+    },
+    onMutate: () => setSavedExcel(null),
+    onSuccess: ({ blob, filename }, kind) => {
+      const name = filename ?? `shark-analytics-${kind}-${from}-to-${to}.xlsx`;
+      saveBlob(blob, name);
+      setSavedExcel(name);
+    },
+  });
 
   if (!canView) {
     return (
@@ -192,6 +216,20 @@ export default function AnalyticsScreen() {
               {exportAllowed ? exportLabel(t, kind) : t('analytics.exportNotPermitted')}
             </Button>
           ))}
+          {exportAllowed
+            ? EXPORTS[view].map((kind) => (
+                <Button
+                  key={`${kind}-xlsx`}
+                  variant="outline"
+                  disabled={!online || !meta || !viewAllowed || runExcel.isPending}
+                  pending={runExcel.isPending && runExcel.variables === kind}
+                  pendingLabel={t('analytics.exporting')}
+                  onClick={() => runExcel.mutate(kind)}
+                >
+                  {excelLabel(t, kind)}
+                </Button>
+              ))
+            : null}
         </div>
       }
     >
@@ -259,6 +297,20 @@ export default function AnalyticsScreen() {
       {runExport.error ? (
         <p role="alert" className="px-4 pb-3 text-[12px] text-chum">
           {runExport.error instanceof ApiError ? runExport.error.message : t('analytics.exportFailed')}
+        </p>
+      ) : null}
+      {runExcel.error ? (
+        <p role="alert" className="px-4 pb-3 text-[12px] text-chum">
+          {isNotLicensed(runExcel.error)
+            ? t('licence.notIncluded.body', { module: moduleLabel(t, 'reports') })
+            : runExcel.error instanceof ApiError
+              ? runExcel.error.message
+              : t('analytics.exportFailed')}
+        </p>
+      ) : null}
+      {savedExcel ? (
+        <p role="status" className="px-4 pb-3 text-[12px] text-foam-80">
+          {t('analytics.excelSaved', { filename: savedExcel })}
         </p>
       ) : null}
 
