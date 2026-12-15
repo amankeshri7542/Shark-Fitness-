@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
@@ -55,7 +56,8 @@ const production = (overrides: Record<string, string>) => ({
   NODE_ENV: 'production',
   SHARK_DB: '/tmp/shark-process-handlers-unused.db',
   SHARK_PASS_SECRET: 'process-handler-test-secret-with-at-least-48-bytes-of-length',
-  SHARK_MFA_ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'),
+  // 32 varied bytes: production refuses one repeated byte (S11).
+  SHARK_MFA_ENCRYPTION_KEY: createHash('sha256').update('process-handlers-test-key').digest('base64'),
   SHARK_PUBLIC_ORIGIN: 'http://localhost:8788',
   ...overrides,
 });
