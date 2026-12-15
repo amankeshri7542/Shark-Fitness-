@@ -33,7 +33,8 @@ SAMPLE key, already revoked, whose hash matches no secret anyone holds.
 - The tenant-IDOR enumeration test treats `/v1/api` as out of its scope because its own BOLA test
   (`s09-public-api.integration.test.ts`) covers every `:id` route with keys from both gyms and from a branch-limited key.
 
-**Order of checks** on every `/v1/api` request: a per-address limit; a key in the query string is refused (401, also
+**Order of checks** on every `/v1/api` request: a per-address limit; the API's own 16 KB body cap (the rest of
+`/v1` has 1 MB; a lead is a few hundred bytes); a key in the query string is refused (401, also
 when the header is right); a limit of 20 refused authentications a minute per address; the Bearer key; per-key and
 per-gym limits; the `integrations` licence; then per route the scope and the data's own module (core, billing,
 access, classes or crm). Rate-limit numbers are K-92.
@@ -63,13 +64,14 @@ a second rotation ends the first overlap, and revoking ends both.
 - `s09-api-keys.integration.test.ts` (13): owner only (regional manager and other roles refused), step-up on create and
   rotate, mass assignment, rotation with and without overlap, a second rotation, revoke, the SAMPLE key, another gym's
   key id, licence.
-- `s09-public-api.integration.test.ts` (25): another gym's key, revoked and expired keys, wrong scope, a branch-limited
-  key reading another branch, the refused-authentication limit, a key in the query string, mass assignment and
-  idempotency on leads, BOLA on every `:id` route in both directions, a console session refused on `/v1/api` and a key
-  refused on `/v1/admin`, cursor pagination, minimal data, the contacts scope, the last-used throttle, CORS preflight.
+- `s09-public-api.integration.test.ts` (26): another gym's key, revoked and expired keys, wrong scope, a branch-limited
+  key reading another branch, the refused-authentication limit, a key in the query string, mass assignment,
+  idempotency and the 16 KB body cap on leads, BOLA on every `:id` route in both directions, a console session
+  refused on `/v1/api` and a key refused on `/v1/admin`, cursor pagination, minimal data, the contacts scope, the
+  last-used throttle, CORS preflight.
 - `s09-openapi-contract.integration.test.ts` (6): the committed YAML equals the generated one; every Hono route under
-  `/v1/api` is documented and every documented route exists; real 200, 201, 401, 403, 404, 409, 422 and 429 responses
-  validate against the document (Ajv, JSON Schema 2020-12); a response with an extra field fails.
+  `/v1/api` is documented and every documented route exists; real 200, 201, 401, 403, 404, 409, 413, 422 and 429
+  responses validate against the document (Ajv, JSON Schema 2020-12); a response with an extra field fails.
 - `s09-webhook-signatures.test.ts` (9): every vector, including the Standard Webhooks specification's own example,
   computed independently (Python `hmac`) and checked here.
 - `webhook.integration.test.ts`: Standard Webhooks headers on delivery, replay and rotation, and full jitter; redeliver

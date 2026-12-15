@@ -86,6 +86,7 @@ planned for S11, and will cover every route at once):
 | 403 | `MODULE_NOT_LICENSED` | The gym's plan does not include `integrations` or the data's module |
 | 404 | `NOT_FOUND` | No such record in this key's gym and branch |
 | 409 | `CONFLICT` | An `Idempotency-Key` reused with a different body |
+| 413 | `PAYLOAD_TOO_LARGE` | A request body over 16 KB |
 | 422 | `VALIDATION_FAILED` | A bad query, body, cursor or `Idempotency-Key` |
 | 429 | `RATE_LIMITED` | Too many requests; wait `Retry-After` seconds |
 
