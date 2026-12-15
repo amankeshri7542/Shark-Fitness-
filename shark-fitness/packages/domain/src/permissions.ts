@@ -107,6 +107,17 @@ export const PERMISSIONS = [
    *  refunds) for the gym's accounts (S09). The owner and the accountant. The
    *  ledger names it uses are owner settings (`settings.manage`). */
   'accounting.export',
+  /** Mark a branch company-owned or franchised, keep its franchisee's
+   *  details, and set its royalty rules (S10). Owner only by default: it
+   *  decides what a franchisee owes. Every change also needs a step-up. */
+  'franchise.manage',
+  /** See and export the royalty statement of every franchised branch in the
+   *  staff member's branches (S10). The owner and the accountant. */
+  'royalty.view',
+  /** See, read-only, the royalty statement of a franchised branch the staff
+   *  member manages (S10): a franchisee's manager sees what their branch owes
+   *  and how it was worked out. No export and no other branch. */
+  'royalty.statement.own',
   'settings.manage',
   /** Make, rotate and revoke the gym's API keys for the public REST API (S09).
    *  Owner only by default: a key reads member data from outside the building,
@@ -161,6 +172,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'inventory.view', 'inventory.manage',
     'facility.view', 'facility.manage',
     'report.view', 'report.export',
+    'royalty.statement.own',
   ],
   reception: [
     'dashboard.view',
@@ -195,6 +207,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'billing.view', 'billing.record_payment', 'billing.refund', 'billing.write_off',
     'report.view', 'report.financial', 'report.export',
     'accounting.export',
+    'royalty.view',
     'inventory.view',
     'audit.view',
     'task.view',

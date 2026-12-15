@@ -35,3 +35,5 @@ export * from './ics.js';
 export * from './pt.js';
 export * from './member-community.js';
 export * from './wearables.js';
+export * from './royalty.js';
+export * from './report-table.js';
