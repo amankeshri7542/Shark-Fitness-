@@ -1732,6 +1732,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "413":
+          description: "PAYLOAD_TOO_LARGE: the body is over 16 KB."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:

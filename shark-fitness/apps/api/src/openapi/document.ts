@@ -75,6 +75,7 @@ const ERROR_DESCRIPTIONS: Record<number, string> = {
   403: 'FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).',
   404: 'NOT_FOUND: no such record in the key’s gym and branches.',
   409: 'CONFLICT: the Idempotency-Key was already used for a different request.',
+  413: 'PAYLOAD_TOO_LARGE: the body is over 16 KB.',
   422: 'VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted.',
   429: 'RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec.',
 };
@@ -83,7 +84,7 @@ function errorsFor(operation: PublicOperation): number[] {
   const codes = [401, 403];
   if (operation.path.includes(':')) codes.push(404);
   if (operation.query || operation.body || operation.method === 'post') codes.push(422);
-  if (operation.method === 'post') codes.push(409);
+  if (operation.method === 'post') codes.push(409, 413);
   codes.push(429);
   return codes.sort((a, b) => a - b);
 }

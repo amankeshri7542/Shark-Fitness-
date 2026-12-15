@@ -12,6 +12,7 @@ import {
 } from '@shark/contracts/public-api';
 import type { ModuleKey } from '@shark/domain';
 import { validate } from '../middleware/validate.js';
+import { streamedBodyLimit } from '../middleware/body-limit.js';
 import { clientIp, ctxOf, rateLimit } from '../middleware/index.js';
 import { AppError, forbidden } from '../lib/errors.js';
 import { runIdempotently } from '../lib/idempotency.js';
@@ -33,7 +34,9 @@ import * as api from '../services/public-api.js';
  * cookie, so there is no ambient credential to forge a request with.
  *
  * Order, and why:
- * 1. an address limiter counts every request before anything is looked up;
+ * 1. an address limiter counts every request before anything is looked up,
+ *    then this API's own body cap (PUBLIC_API_BODY_LIMIT_BYTES), far below
+ *    the API-wide 1 MB, because its one write is a lead of a few hundred bytes;
  * 2. a key in the query string is refused before it is looked up, because a
  *    URL ends up in logs and browser history (the key should be rotated);
  * 3. the key is resolved from `Authorization: Bearer shk_…`, inside a budget
@@ -85,7 +88,18 @@ const authenticateApiKey: MiddlewareHandler<{ Variables: { apiKey: ApiKeyPrincip
 
 const perKey = (c: Context): string => `key:${ctxOf(c).sessionId}`;
 
+/**
+ * The public API's own body cap. Its one write (`POST /leads`) is a strict
+ * object of five short strings, well under 1 KB; 16 KB leaves room for
+ * whitespace and long Unicode names, and keeps a caller with a key (or
+ * without one: a declared Content-Length is refused before the key is looked
+ * up) from making the server parse 1 MB of JSON per request. An engineering
+ * default, not a PRD §13 figure (K-92).
+ */
+export const PUBLIC_API_BODY_LIMIT_BYTES = 16 * 1024;
+
 publicApiRoutes.use('*', rateLimit(1_200, 60_000, { identity: 'ip', bucket: 'public-api-ip' }));
+publicApiRoutes.use('*', streamedBodyLimit({ maxSize: PUBLIC_API_BODY_LIMIT_BYTES, message: 'That request is too large for the public API (16 KB at most).' }));
 publicApiRoutes.use('*', refuseKeyInQuery);
 // Wraps the key check: counts only refused keys, 20 a minute per address.
 publicApiRoutes.use('*', rateLimit(20, 60_000, { identity: 'ip', bucket: 'public-api-key-refusals', counts: 'refusals' }));

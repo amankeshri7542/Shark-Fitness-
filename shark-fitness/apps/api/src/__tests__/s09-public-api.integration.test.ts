@@ -19,6 +19,7 @@ import { db, schema } from '../db/client.js';
 import { id } from '../lib/ids.js';
 import { MINUTE, now } from '../lib/time.js';
 import { resetRateLimitsForTest } from '../middleware/index.js';
+import { PUBLIC_API_BODY_LIMIT_BYTES } from '../routes/public-api.js';
 import { ORIGIN } from './helpers/browser.js';
 import { call, signIn, type TestSession } from './helpers/session.js';
 
@@ -360,6 +361,41 @@ describe('S09 public API: the one write, POST /leads', () => {
     }
     expect((await post('/leads', fullKey, { branchId: 'br_hsr', name: 'No contact' }, { 'idempotency-key': id('idem') })).status).toBe(422);
     expect(db.select().from(schema.leads).where(inArray(schema.leads.name, ['Mass', 'No contact'])).all()).toHaveLength(0);
+  });
+
+  it('has its own 16 KB body cap, far below the API-wide 1 MB, declared or streamed', async () => {
+    const name = 'B'.repeat(PUBLIC_API_BODY_LIMIT_BYTES);
+    const oversize = JSON.stringify({ branchId: 'br_hsr', name, phone: '9123400005' });
+    const declared = await app.request('/v1/api/leads', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${fullKey}`, 'content-type': 'application/json', 'idempotency-key': id('idem'), 'content-length': String(Buffer.byteLength(oversize)) },
+      body: oversize,
+    });
+    expect(declared.status).toBe(413);
+    expect(await code(declared)).toBe('PAYLOAD_TOO_LARGE');
+    // Streamed with no Content-Length: counted as it is read, still a 413 (not the validator's 422).
+    const bytes = new TextEncoder().encode(oversize);
+    const streamed = await app.request('/v1/api/leads', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${fullKey}`, 'content-type': 'application/json', 'idempotency-key': id('idem') },
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          for (let offset = 0; offset < bytes.length; offset += 4096) controller.enqueue(bytes.slice(offset, offset + 4096));
+          controller.close();
+        },
+      }),
+      duplex: 'half',
+    } as RequestInit);
+    expect(streamed.status).toBe(413);
+    expect(await code(streamed)).toBe('PAYLOAD_TOO_LARGE');
+    // A declared size is refused before any key is looked up.
+    const anonymous = await app.request('/v1/api/leads', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(oversize)) },
+      body: oversize,
+    });
+    expect(anonymous.status).toBe(413);
+    expect(db.select().from(schema.leads).where(eq(schema.leads.name, name)).all()).toHaveLength(0);
   });
 
   it("refuses another gym's branch", async () => {

@@ -115,7 +115,7 @@ describe('S09 contract: real answers validate against the documented schemas', (
     }
   });
 
-  it('POST /leads answers 201, then 409 and 422, as documented', async () => {
+  it('POST /leads answers 201, then 409, 413 and 422, as documented', async () => {
     const path = openApiPath('/leads');
     const key = id('idem');
     const lead = { branchId: 'br_hsr', name: 'Contract Lead', phone: '9555500001' };
@@ -137,6 +137,9 @@ describe('S09 contract: real answers validate against the documented schemas', (
     const invalid = await send({ ...lead, stage: 'won' }, id('idem'));
     expect(invalid.status).toBe(422);
     await expectDocumented(invalid, path, 'post');
+    const tooLarge = await send({ ...lead, name: 'L'.repeat(20_000) }, id('idem'));
+    expect(tooLarge.status).toBe(413);
+    await expectDocumented(tooLarge, path, 'post');
   });
 
   it('errors use the documented envelope: 401, 403, 404, 422 and 429', async () => {
