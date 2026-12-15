@@ -65,9 +65,20 @@ async function code(response: Response): Promise<string> {
   return (await body<{ error: { code: string } }>(response)).error.code;
 }
 
-function firstId(table: 'members' | 'memberships' | 'invoices', tenantId: string): string {
-  const t = schema[table];
-  return db.select({ id: t.id }).from(t).where(eq(t.tenantId, tenantId)).get()!.id;
+/**
+ * The oldest record of a kind that a gym's own full key is served, read
+ * through the API's own list (oldest first). Not an arbitrary database row:
+ * the suite shares one database, and a row another file has just soft-deleted
+ * or put in a branch made for its own test is one this key is rightly not
+ * served, which made a "200 for my own record" check flaky.
+ */
+async function firstId(table: 'members' | 'memberships' | 'invoices', tenantId: string): Promise<string> {
+  const key = tenantId === TENANT ? fullKey : reefKey;
+  const response = await get(`/${table}?limit=1`, key);
+  expect(response.status, `${tenantId} /${table}`).toBe(200);
+  const items = (await body<{ items: Array<{ id: string }> }>(response)).items;
+  expect(items.length, `${tenantId} has ${table}`).toBe(1);
+  return items[0]!.id;
 }
 
 beforeAll(async () => {
@@ -124,10 +135,10 @@ describe('S09 public API: what a key opens', () => {
   });
 
   it('gets one record by id for members, memberships and invoices', async () => {
-    const member = ApiMember.parse(await body(await get(`/members/${firstId('members', TENANT)}`, fullKey)));
-    expect(member.id).toBe(firstId('members', TENANT));
-    ApiMembership.parse(await body(await get(`/memberships/${firstId('memberships', TENANT)}`, fullKey)));
-    ApiInvoice.parse(await body(await get(`/invoices/${firstId('invoices', TENANT)}`, fullKey)));
+    const member = ApiMember.parse(await body(await get(`/members/${await firstId('members', TENANT)}`, fullKey)));
+    expect(member.id).toBe(await firstId('members', TENANT));
+    ApiMembership.parse(await body(await get(`/memberships/${await firstId('memberships', TENANT)}`, fullKey)));
+    ApiInvoice.parse(await body(await get(`/invoices/${await firstId('invoices', TENANT)}`, fullKey)));
   });
 });
 
@@ -220,7 +231,7 @@ describe('S09 public API: scope, licence and branch', () => {
   it('answers 403 for a scope the key does not hold', async () => {
     const membersOnly = (await issue(owner, { scopes: ['members:read'] })).secret;
     expect((await get('/members', membersOnly)).status).toBe(200);
-    for (const path of ['/memberships', '/check-ins', '/classes', '/invoices', '/payments', '/leads', `/invoices/${firstId('invoices', TENANT)}`]) {
+    for (const path of ['/memberships', '/check-ins', '/classes', '/invoices', '/payments', '/leads', `/invoices/${await firstId('invoices', TENANT)}`]) {
       const response = await get(path, membersOnly);
       expect(response.status, path).toBe(403);
       expect(await code(response)).toBe('FORBIDDEN');
@@ -309,19 +320,19 @@ describe('S09 public API: BOLA on every :id route', () => {
       ['/invoices/', 'invoices'],
     ] as const;
     for (const [path, table] of routes) {
-      const sharkId = firstId(table, TENANT);
+      const sharkId = await firstId(table, TENANT);
       expect((await get(`${path}${sharkId}`, fullKey)).status, `${path} shark key, shark id`).toBe(200);
       expect((await get(`${path}${sharkId}`, reefKey)).status, `${path} reef key, shark id`).toBe(404);
       expect((await get(`${path}nope_${id('x')}`, fullKey)).status).toBe(404);
     }
     // The demo's second gym has members only: the other direction, for them.
-    const reefMember = firstId('members', 'ten_reef');
+    const reefMember = await firstId('members', 'ten_reef');
     expect((await get(`/members/${reefMember}`, fullKey)).status).toBe(404);
     expect((await get(`/members/${reefMember}`, reefKey)).status).toBe(200);
   });
 
   it("answers a list filtered by another gym's member with nothing", async () => {
-    const reefMember = firstId('members', 'ten_reef');
+    const reefMember = await firstId('members', 'ten_reef');
     for (const path of ['/memberships', '/check-ins', '/invoices', '/payments']) {
       const page = (await body<{ items: unknown[] }>(await get(`${path}?memberId=${reefMember}`, fullKey)));
       expect(page.items, path).toHaveLength(0);

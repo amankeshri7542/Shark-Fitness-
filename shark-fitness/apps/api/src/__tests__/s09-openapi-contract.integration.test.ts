@@ -1,11 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { eq } from 'drizzle-orm';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import { app } from '../app.js';
-import { db, schema } from '../db/client.js';
 import { id } from '../lib/ids.js';
 import { resetRateLimitsForTest } from '../middleware/index.js';
 import { PUBLIC_API_OPERATIONS, openApiPath, renderOpenApiYaml } from '../openapi/document.js';
@@ -50,8 +48,19 @@ async function expectDocumented(response: Response, path: string, method: string
   return body;
 }
 
-const sample = (table: 'members' | 'memberships' | 'invoices') =>
-  db.select({ id: schema[table].id }).from(schema[table]).where(eq(schema[table].tenantId, 'ten_shark')).get()!.id;
+/**
+ * The oldest record of a kind the full key is served, read through the API's
+ * own list. Not an arbitrary database row: the suite shares one database, and
+ * a member another file has soft-deleted or put in a branch of its own is
+ * rightly a 404 here, which made this test flaky.
+ */
+async function sample(table: 'members' | 'memberships' | 'invoices'): Promise<string> {
+  const response = await app.request(`/v1/api/${table}?limit=1`, { headers: { authorization: `Bearer ${fullKey}` } });
+  expect(response.status, table).toBe(200);
+  const items = ((await response.json()) as { items: Array<{ id: string }> }).items;
+  expect(items.length, table).toBe(1);
+  return items[0]!.id;
+}
 
 let fullKey: string;
 let narrowKey: string;
@@ -91,7 +100,7 @@ describe('S09 OpenAPI document', () => {
 describe('S09 contract: real answers validate against the documented schemas', () => {
   it('the validator is strict: an undocumented field or a wrong type fails it', async () => {
     const validate = validatorFor(openApiPath('/members/:memberId'), 'get', 200);
-    const member = await (await app.request(`/v1/api/members/${sample('members')}`, { headers: { authorization: `Bearer ${fullKey}` } })).json() as Record<string, unknown>;
+    const member = await (await app.request(`/v1/api/members/${await sample('members')}`, { headers: { authorization: `Bearer ${fullKey}` } })).json() as Record<string, unknown>;
     expect(validate(member)).toBe(true);
     expect(validate({ ...member, dateOfBirth: '1990-01-01' })).toBe(false);
     expect(validate({ ...member, lifecycle: 'banished' })).toBe(false);
@@ -99,7 +108,7 @@ describe('S09 contract: real answers validate against the documented schemas', (
   });
 
   it('every GET answers 200 with the documented body, with and without contact details', async () => {
-    const ids: Record<string, string> = { memberId: sample('members'), membershipId: sample('memberships'), invoiceId: sample('invoices') };
+    const ids: Record<string, string> = { memberId: await sample('members'), membershipId: await sample('memberships'), invoiceId: await sample('invoices') };
     for (const operation of PUBLIC_API_OPERATIONS.filter((o) => o.method === 'get')) {
       const concrete = `/v1/api${operation.path.replace(/:([A-Za-z]+)/g, (_, name: string) => ids[name]!)}`;
       for (const key of [fullKey, narrowKey]) {
