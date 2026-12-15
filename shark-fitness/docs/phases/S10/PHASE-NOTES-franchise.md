@@ -14,6 +14,17 @@ Every business number here belongs to the gym owner (PRD-v3 §13). Nothing inven
   `0`. In both the API (`royaltyMinor: null`) and the downloads (empty cell).
 - The seed makes HSR Trench (`br_hsr`) a SAMPLE franchise, with franchisee `SAMPLE Trench Fitness LLP` and **no rule**.
 
+## Decisions (made here; the business ones wait on Aman, K-127)
+
+| Question | Decision |
+|---|---|
+| Royalty basis | The owner picks per rule: `collected` (payments minus refunds, net of GST) or `billed` (invoices' taxable value minus credit notes), or no percentage at all (flat fee only). Rates are per revenue category; a category the rule leaves out counts nothing. Never a default |
+| Proration | By days in force on the branch's own calendar: percentages on the basis of those days; flat fee and minimum `× days ÷ days in month`, half up. A month is the sum of its rule segments. Refunds floor a segment's percentage part at 0, no carry-forward. GST only where the rule sets a rate |
+| Who sees royalty | Owner and accountant (`royalty.view`) every franchised branch in scope, with drill-down and downloads; a franchise's branch manager (`royalty.statement.own`) their own branch, read-only, no download; regional manager, reception and trainer nothing. Only the owner writes (`franchise.manage`, step-up, audited) |
+| XLSX writer | Hand-written OOXML in `packages/domain/src/xlsx.ts`, no new dependency: the product writes plain tables only; exceljs is large for that and the npm SheetJS package is years behind its own fixes. No `<f>` is ever written, so formula injection cannot happen by construction; formula-like text also gets `quotePrefix` |
+| Large exports | Refused over 100,000 rows a sheet (422), never silently cut |
+| Values not set | `null` everywhere (API, console, empty cell in the files), never `0` |
+
 ## Pieces
 
 | Piece | Where |
@@ -97,8 +108,10 @@ for the five existing reports (tested).
 ## The table model (how a report plugs into CSV and XLSX)
 
 ```ts
-interface ReportColumn { key: string; label: string; type: 'text' | 'integer' | 'money' | 'basis_points' | 'date' | 'month' }
-interface ReportTable { title: string; columns: ReportColumn[]; rows: Array<Record<string, string | number | null>>; currency?: string; notes?: string[] }
+type ReportColumnType = 'text' | 'integer' | 'money' | 'basis_points' | 'date' | 'month';
+interface ReportColumn { key: string; label: string; type: ReportColumnType }
+type ReportCell = string | number | null;
+interface ReportTable { title: string; columns: ReportColumn[]; rows: Array<Record<string, ReportCell>>; currency?: string | null; notes?: string[] }
 ```
 
 A report returns one or more `ReportTable`s. The CSV is the first table, `key` as the header, values raw (money in
@@ -111,6 +124,35 @@ a `ReportTable`.
 text cell is an inline string, and text that a spreadsheet could read as a formula (starting `=`, `+`, `-`, `@`, tab,
 CR or full-width forms) is also written with the `quotePrefix` style. Tested against a hostile member name in both
 formats.
+
+## How it was verified
+
+- **Domain** (`royalty.test.ts`, `xlsx.test.ts`, `permissions.test.ts`): royalty for whole and split months, proration
+  and rounding, overlap and terms checks, netting; the workbook read back with the test's own ZIP reader (typed cells,
+  no `<f>`, `quotePrefix` on formula-like text, row cap, identical bytes for the same table).
+- **API** (`s10-franchise.integration.test.ts`, 37 tests over HTTP): exact November and split-December figures on a
+  UTC+14 SAMPLE branch; "no rule" is `null`, never 0; the drill-down; every role (owner, accountant, the franchise's
+  manager read-only, another branch's manager, regional manager, reception) and another gym; step-up and audit on
+  every write and download; negative, zero, fractional and absurd terms, server-owned fields, overlapping rules and
+  the database triggers behind them; a hostile franchisee name in CSV and XLSX; the row cap refused (422), not cut;
+  unlicensed gym refused everywhere.
+- **Security gates**, data-driven over every route: the authorization matrix (`idFor` gives `ruleId`, `month`), the
+  P09 IDOR sweep (`security-route-enumeration`, which builds a SAMPLE 2091 rule so `end`/`withdraw` are proved 404 to
+  another gym), body-schema mass-assignment, tenant isolation of lists (`/franchise/branches` joined the reports
+  area) and of tables (`royalty_rules`, `branch_franchisees`; the tenant guards are created last in 0039 so a
+  cross-gym re-point answers `TENANT_MISMATCH` before the immutable-terms trigger).
+- **Console**: component tests for every state of every new screen (loading, empty, error with retry, no permission,
+  not licensed, and the figures), including a lapsed licence on the rule panel and on a download.
+- Route coverage baseline regenerated from a full API run; `scripts/verify-ci.sh` (all 16 steps) on the branch.
+
+## Not tested
+
+- The Playwright spec has not run in a browser (no browsers on this machine, K-124); it was typechecked and linted.
+- The workbook was read back by our own test reader, not opened in Excel, LibreOffice or Google Sheets.
+- No timing at volume: royalty statements are computed live per read and were not measured at 50k members (builder
+  A's p95 work covers the analytics queries, not these).
+- The Hindi copy is an unreviewed draft (K-120).
+- The proration and rounding choices are tested as implemented, not confirmed with the owner (K-127).
 
 ## Not done here
 

@@ -15,6 +15,8 @@ import { DEMO, signInToConsole } from '../support/demo';
  * record, never counted) before the spec ends. Assertions on the royalty
  * statement accept either "no rule set" or a table, because the other project
  * may hold its own scheduled rule on the same branch while this one reads.
+ * Every role name is matched exactly: "Royalty rules" (the table) is a prefix
+ * of "Royalty rules for HSR Trench" (the region), and "Royalty" of both.
  */
 test.describe.configure({ timeout: 150_000 });
 
@@ -30,19 +32,19 @@ test('an owner adds and withdraws a royalty rule, and downloads reports as Excel
   try {
     await signInToConsole(page);
     await page.goto('/admin/settings?tab=franchise');
-    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings', exact: true })).toBeVisible();
 
-    const ownership = page.getByRole('table', { name: 'Branch ownership' });
+    const ownership = page.getByRole('table', { name: 'Branch ownership', exact: true });
     const row = ownership.getByRole('row').filter({ hasText: BRANCH });
     await expect(row).toContainText('SAMPLE Trench Fitness LLP');
     await expect(row).toContainText('Franchise');
 
     await page.getByRole('button', { name: `Royalty rules: ${BRANCH}`, exact: true }).click();
-    const rules = page.getByRole('region', { name: `Royalty rules for ${BRANCH}` });
+    const rules = page.getByRole('region', { name: `Royalty rules for ${BRANCH}`, exact: true });
     await expect(rules).toBeVisible();
 
     await rules.getByRole('button', { name: 'Add a rule', exact: true }).click();
-    const form = page.getByRole('form', { name: 'New royalty rule' });
+    const form = page.getByRole('form', { name: 'New royalty rule', exact: true });
     // Nothing is pre-filled: the terms are the owner's.
     await expect(form.getByLabel('Flat fee a month (₹)', { exact: true })).toHaveValue('');
     await expect(form.getByLabel('Minimum a month (₹)', { exact: true })).toHaveValue('');
@@ -57,13 +59,13 @@ test('an owner adds and withdraws a royalty rule, and downloads reports as Excel
     ruleId = ((await response.json()) as { id: string }).id;
     await expect(rules.getByRole('status')).toHaveText(`Added a royalty rule from ${from}.`);
 
-    const ruleRow = rules.getByRole('table', { name: 'Royalty rules' }).getByRole('row').filter({ hasText: from });
+    const ruleRow = rules.getByRole('table', { name: 'Royalty rules', exact: true }).getByRole('row').filter({ hasText: from });
     await expect(ruleRow).toContainText('Scheduled');
     await expect(ruleRow).toContainText('flat fee ₹1.00 a month');
     await expect(ruleRow).toContainText('no GST on the royalty');
 
     await ruleRow.getByRole('button', { name: `Withdraw: ${from}`, exact: true }).click();
-    const dialog = page.getByRole('alertdialog', { name: 'Withdraw this rule?' });
+    const dialog = page.getByRole('alertdialog', { name: 'Withdraw this rule?', exact: true });
     await dialog.getByRole('button', { name: 'Withdraw rule', exact: true }).click();
     await expect(rules.getByRole('status')).toHaveText('Withdrew the rule.');
     await expect(ruleRow).toContainText('Withdrawn');
@@ -85,7 +87,7 @@ test('an owner adds and withdraws a royalty rule, and downloads reports as Excel
 
     await page.getByRole('tab', { name: 'Settlement', exact: true }).click();
     await expect(
-      page.getByRole('table', { name: 'Settlement by branch pair' }).or(page.getByText('No settlement in this period', { exact: true })),
+      page.getByRole('table', { name: 'Settlement by branch pair', exact: true }).or(page.getByText('No settlement in this period', { exact: true })),
     ).toBeVisible();
   } finally {
     if (ruleId) {
