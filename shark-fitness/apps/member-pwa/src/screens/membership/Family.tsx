@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { FamilyView } from '@shark/contracts';
-import { formatCalendarDate } from '@shark/domain/format';
+import { formatCalendarDate } from '../../lib/format';
 import { api } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { MEMBERSHIP_API, MEMBERSHIP_QK } from '../../lib/membership-changes';

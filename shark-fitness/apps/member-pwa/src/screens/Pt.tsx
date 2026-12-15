@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PtBookingView, PtOpenSlots } from '@shark/contracts';
-import { formatCalendarDate, formatDate, formatTime } from '@shark/domain/format';
+import { formatCalendarDate, formatDate, formatTime } from '../lib/format';
 import { ApiError, OfflineError, api, idempotencyKey } from '../lib/api';
 import { usePtT, type PtMessageKey, type PtT } from '../lib/i18n-pt';
 import { useOnline } from '../lib/realtime';

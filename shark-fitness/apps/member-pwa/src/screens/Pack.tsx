@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { FeedPostCard, type FeedPost } from './pack/FeedPostCard';
-import { formatDate, formatNumber } from '@shark/domain/format';
+import { formatDate, formatNumber } from '../lib/format';
 import { useCopy, useMemberTimeZone } from '../lib/store';
 import { useT } from '../lib/i18n';
 import { referralRewardNote, referralShareMessage, type ReferralReward } from './pack/referral';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AutopayDebitRecord, AutopayView } from '@shark/contracts';
-import { formatCalendarDate, formatMoney } from '@shark/domain/format';
+import { formatCalendarDate, formatMoney } from '../../lib/format';
 import { ApiError, api } from '../../lib/api';
 import { useT, type MessageKey } from '../../lib/i18n';
 import { AUTOPAY_API, MEMBERSHIP_QK, useAttemptKey } from '../../lib/membership-changes';

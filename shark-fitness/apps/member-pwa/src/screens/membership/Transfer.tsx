@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BranchTransferOptions, ChangeQuote } from '@shark/contracts';
-import { formatCalendarDate, formatMoney } from '@shark/domain/format';
+import { formatCalendarDate, formatMoney } from '../../lib/format';
 import { ApiError, api } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { MEMBERSHIP_API, MEMBERSHIP_QK, useAttemptKey } from '../../lib/membership-changes';

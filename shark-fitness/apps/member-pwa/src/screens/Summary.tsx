@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
-import { formatDate } from '@shark/domain/format';
+import { formatDate } from '../lib/format';
 import { useCopy, useMemberTimeZone } from '../lib/store';
 import { haptic, useUnits, type Units } from '../lib/preferences';
 import { readDoneSnapshot, type DoneSnapshot } from './Workout';

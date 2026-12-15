@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatDate, formatMoney, formatTime } from '@shark/domain/format';
+import { formatDate, formatMoney, formatTime } from '../lib/format';
 import { api, idempotencyKey } from '../lib/api';
 import { ApiError } from '../lib/api';
 import { useMemberTimeZone } from '../lib/store';

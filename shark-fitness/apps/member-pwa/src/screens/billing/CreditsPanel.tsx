@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreditAccount, CreditPackOffer } from '@shark/contracts';
-import { formatCalendarDate } from '@shark/domain/format';
+import { formatCalendarDate } from '../../lib/format';
 import { api, ApiError, idempotencyKey } from '../../lib/api';
 import type { CheckoutTarget } from '../../lib/checkout';
 import { Sheet } from '../../ui/Sheet';

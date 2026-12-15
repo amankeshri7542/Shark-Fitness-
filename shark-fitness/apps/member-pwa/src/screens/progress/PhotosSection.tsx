@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type ChangeEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatCalendarDate, formatDate } from '@shark/domain/format';
+import { formatCalendarDate, formatDate } from '../../lib/format';
 import { ApiError, API_ORIGIN, OfflineError, api } from '../../lib/api';
 import { PhotoPreparationError, prepareUpload } from '../../lib/photo';
 import { useOnline } from '../../lib/realtime';
