@@ -12,7 +12,9 @@ import { totpCodeFor } from '../services/mfa.js';
 import {
   DISABLE_AFTER_CONSECUTIVE_FAILURES,
   RETRY_DELAYS_MS,
+  nextAttemptAfter,
   runWebhookDispatch,
+  setWebhookJitterForTest,
   setWebhookNetworkForTest,
 } from '../services/webhooks.js';
 import { Browser, auditActions, newGym, type TestGym } from './helpers/browser.js';
@@ -49,11 +51,15 @@ afterAll(() => new Promise<void>((done) => server.close(() => done())));
 
 beforeEach(() => {
   resetRateLimitsForTest();
+  // Retries are jittered (S09). The schedule tests run at the upper bound,
+  // where each wait is the full step; the jitter has its own tests below.
+  setWebhookJitterForTest(() => 1);
   received.length = 0;
   answer = (_req, res) => res.writeHead(200).end('ok');
 });
 afterEach(() => {
   setWebhookNetworkForTest({ resolver: null, policy: null });
+  setWebhookJitterForTest(null);
   // Each test owns its endpoints: retire them so a later test's clock jump
   // does not wake an earlier test's pending retries.
   db.update(schema.webhookEndpoints).set({ deletedAt: now(), state: 'paused' }).run();
@@ -74,7 +80,9 @@ async function setup(events: string[] = ['lead.created', 'lead.converted', 'memb
     body: { url: `http://127.0.0.1:${port}/hook`, description: 'CRM sync', events },
   });
   expect(created.status).toBe(201);
-  expect(created.body.secret).toMatch(/^whsec_[\w-]{43}$/);
+  // Standard Webhooks: whsec_ and 32 bytes in standard base64.
+  expect(created.body.secret).toMatch(/^whsec_[A-Za-z0-9+/]{43}=$/);
+  expect(Buffer.from(created.body.secret.slice(6), 'base64')).toHaveLength(32);
   expect(created.body.endpoint.secretHint).toBe(created.body.secret.slice(-4));
   return { gym, owner, endpointId: created.body.endpoint.id, secret: created.body.secret };
 }
@@ -100,6 +108,16 @@ function verifies(secret: string, header: string, body: string, nowSec = Math.fl
   return v1.includes(expected);
 }
 
+/** The Standard Webhooks recipe (docs/SECURITY.md): `v1,<base64 HMAC>` over "<id>.<timestamp>.<body>", keyed with the decoded secret. */
+function verifiesStandard(secret: string, headers: IncomingMessage['headers'], body: string, nowSec = Math.floor(Date.now() / 1000)): boolean {
+  const messageId = String(headers['webhook-id'] ?? '');
+  const timestamp = Number(headers['webhook-timestamp']);
+  if (!messageId || !Number.isFinite(timestamp) || Math.abs(nowSec - timestamp) > 300) return false;
+  const key = Buffer.from(secret.replace(/^whsec_/, ''), 'base64');
+  const expected = createHmac('sha256', key).update(`${messageId}.${timestamp}.${body}`).digest('base64');
+  return String(headers['webhook-signature'] ?? '').split(' ').includes(`v1,${expected}`);
+}
+
 function deliveriesOf(endpointId: string) {
   return db.select().from(schema.webhookDeliveries).where(eq(schema.webhookDeliveries.endpointId, endpointId)).all();
 }
@@ -117,6 +135,13 @@ describe('delivery and signing', () => {
     expect(verifies(secret, String(delivery!.headers['shark-signature']), delivery!.body)).toBe(true);
     expect(verifies(secret, String(delivery!.headers['shark-signature']), `${delivery!.body} `)).toBe(false);
     expect(verifies('whsec_wrong', String(delivery!.headers['shark-signature']), delivery!.body)).toBe(false);
+    // Standard Webhooks headers (S09), beside the deprecated Shark-* ones (K-91).
+    expect(verifiesStandard(secret, delivery!.headers, delivery!.body)).toBe(true);
+    expect(verifiesStandard(secret, delivery!.headers, `${delivery!.body} `)).toBe(false);
+    expect(verifiesStandard(secret, { ...delivery!.headers, 'webhook-id': 'evt_other' }, delivery!.body)).toBe(false);
+    expect(verifiesStandard('whsec_d3Jvbmc=', delivery!.headers, delivery!.body)).toBe(false);
+    expect(delivery!.headers['webhook-id']).toBe(delivery!.headers['shark-event-id']);
+    expect(Number(delivery!.headers['webhook-timestamp'])).toBe(parseSignature(String(delivery!.headers['shark-signature'])).t);
 
     const envelope = WebhookEnvelope.parse(JSON.parse(delivery!.body));
     expect(envelope).toMatchObject({ type: 'lead.created', version: 1, tenant: { id: gym.tenantId, slug: gym.slug } });
@@ -195,6 +220,38 @@ describe('retries', () => {
     expect(attempts.every((row) => row.responseExcerpt === 'nope' && row.latencyMs >= 0)).toBe(true);
   });
 
+  it('jitters each wait between zero and the schedule step (full jitter)', async () => {
+    const created = now();
+    setWebhookJitterForTest(() => 0.25);
+    expect(nextAttemptAfter({ createdAt: created }, 1, created)).toBe(created + RETRY_DELAYS_MS[0] / 4);
+    expect(nextAttemptAfter({ createdAt: created }, 3, created)).toBe(created + RETRY_DELAYS_MS[2] / 4);
+    setWebhookJitterForTest(() => 0);
+    expect(nextAttemptAfter({ createdAt: created }, 2, created)).toBe(created);
+    // Past the schedule, or past 24 hours, it gives up whatever the jitter.
+    expect(nextAttemptAfter({ createdAt: created }, RETRY_DELAYS_MS.length + 1, created)).toBeNull();
+    setWebhookJitterForTest(() => 1);
+    expect(nextAttemptAfter({ createdAt: created }, 6, created + 23 * HOUR)).toBeNull();
+
+    setWebhookJitterForTest(null);
+    const waits = new Set<number>();
+    for (let draw = 0; draw < 200; draw += 1) {
+      const next = nextAttemptAfter({ createdAt: created }, 4, created)!;
+      expect(next).toBeGreaterThanOrEqual(created);
+      expect(next).toBeLessThanOrEqual(created + RETRY_DELAYS_MS[3]);
+      waits.add(next);
+    }
+    expect(waits.size).toBeGreaterThan(100);
+
+    // Through the dispatcher: a failed first attempt is retried inside the jittered window.
+    const { gym, owner, endpointId } = await setup();
+    answer = (_req, res) => res.writeHead(500).end('nope');
+    await createLead(owner, gym);
+    setWebhookJitterForTest(() => 0.5);
+    const start = now();
+    await runWebhookDispatch(() => start);
+    expect(deliveriesOf(endpointId)[0]).toMatchObject({ attempts: 1, nextAttemptAt: start + RETRY_DELAYS_MS[0] / 2 });
+  });
+
   it('succeeds on a later attempt and resets the failure count', async () => {
     const { gym, owner, endpointId } = await setup();
     let failures = 2;
@@ -258,6 +315,8 @@ describe('replay and rotation', () => {
     expect(replay.body.delivery).toMatchObject({ replayOf: original!.id, eventId: original!.eventId, state: 'succeeded' });
     expect(received).toHaveLength(2);
     expect(received[1]!.headers['shark-event-id']).toBe(received[0]!.headers['shark-event-id']);
+    // A replay keeps its webhook-id, so a Standard Webhooks receiver de-duplicates it.
+    expect(received[1]!.headers['webhook-id']).toBe(received[0]!.headers['webhook-id']);
     expect(received[1]!.body).toBe(received[0]!.body);
     expect(auditActions(gym.tenantId, original!.id)).toContain('webhook.delivery_replayed');
     const log = await owner.json<{ items: Array<{ id: string; log: unknown[] }> }>(`/admin/integrations/webhooks/${endpointId}/deliveries`);
@@ -281,6 +340,9 @@ describe('replay and rotation', () => {
     expect(parseSignature(header).v1).toHaveLength(2);
     expect(verifies(newSecret, header, received[0]!.body)).toBe(true);
     expect(verifies(oldSecret, header, received[0]!.body)).toBe(true);
+    expect(String(received[0]!.headers['webhook-signature']).split(' ')).toHaveLength(2);
+    expect(verifiesStandard(newSecret, received[0]!.headers, received[0]!.body)).toBe(true);
+    expect(verifiesStandard(oldSecret, received[0]!.headers, received[0]!.body)).toBe(true);
 
     // A day later only the new secret signs.
     await createLead(owner, gym, 'Next Day');
@@ -290,6 +352,9 @@ describe('replay and rotation', () => {
     expect(parseSignature(nextHeader).v1).toHaveLength(1);
     expect(verifies(newSecret, nextHeader, received[1]!.body, Math.floor(later / 1000))).toBe(true);
     expect(verifies(oldSecret, nextHeader, received[1]!.body, Math.floor(later / 1000))).toBe(false);
+    expect(String(received[1]!.headers['webhook-signature']).split(' ')).toHaveLength(1);
+    expect(verifiesStandard(newSecret, received[1]!.headers, received[1]!.body, Math.floor(later / 1000))).toBe(true);
+    expect(verifiesStandard(oldSecret, received[1]!.headers, received[1]!.body, Math.floor(later / 1000))).toBe(false);
     expect(auditActions(gym.tenantId, endpointId)).toEqual(expect.arrayContaining(['webhook.endpoint_created', 'webhook.secret_rotated']));
   });
 

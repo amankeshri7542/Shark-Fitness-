@@ -39,6 +39,19 @@ describe('P06 secrets never reach logs or error reports', () => {
     expect(redacted).toContain('[redacted-otpauth-uri]');
   });
 
+  it('redacts S09 standard-base64 webhook secrets, Standard Webhooks signatures and API keys whole', () => {
+    const standard = 'whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGx+/Hh8=';
+    const apiKey = `shk_live_${'a1B2c3D4e5'.repeat(4)}`;
+    const text = `new ${standard} sent; webhook-signature: v1,cN0Ab2ubwH/VFpgauvl96eiJv0crbD0uWsA6t8dM+Os= v1,Zm9vYmFy; key ${apiKey}`;
+    const redacted = redactSensitiveText(text);
+    expect(redacted).not.toMatch(/AAECAw|Hh8=|\+\/Hh/);
+    expect(redacted).not.toContain('cN0Ab2');
+    expect(redacted).not.toContain('Zm9vYmFy');
+    expect(redacted).not.toContain('a1B2c3');
+    expect(redacted).toContain('[redacted-webhook-secret]');
+    expect(redacted).toContain('[redacted-api-key]');
+  });
+
   it('keeps every MFA and webhook secret out of structured logs and error reports', () => {
     const lines: string[] = [];
     for (const method of ['log', 'warn', 'error'] as const) {
