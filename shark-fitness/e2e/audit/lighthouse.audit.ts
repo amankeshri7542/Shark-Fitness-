@@ -115,7 +115,15 @@ async function startChromium(statePath: string | undefined): Promise<{ port: num
       await exited;
       clearTimeout(timer);
     }
-    rmSync(profile, { recursive: true, force: true });
+    // Chromium's helper processes can still be writing into the profile for a
+    // moment after the main process exits (ENOTEMPTY on CI), so removal retries.
+    // A profile left in the temp folder costs disk space, not a wrong score, so
+    // a removal that still fails is reported and does not fail the audit.
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch (error) {
+      console.warn(`could not remove the Lighthouse profile ${profile}: ${error instanceof Error ? error.message : String(error)}`);
+    }
   };
   try {
     const port = await new Promise<number>((resolve, reject) => {
