@@ -150,6 +150,27 @@ describe.skipIf(!built)('built website', () => {
     }
   });
 
+  it('keeps headings in order on every page: one h1, and no level skipped on the way down (S12, UX-WEB-005)', () => {
+    for (const { route, doc } of pages) {
+      const levels = [...doc.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((h) => Number(h.tagName[1]));
+      expect(levels.filter((l) => l === 1), route).toHaveLength(1);
+      levels.reduce((previous, level) => {
+        expect(level - previous, `${route}: h${previous} then h${level}`).toBeLessThanOrEqual(1);
+        return level;
+      }, 0);
+    }
+  });
+
+  it('reflows at 320 px: the header wraps, the closed menu takes no space and touch targets are 44 px (S12, UX-WEB-001..003)', () => {
+    // The stylesheet is inlined in hashed <style> elements.
+    const css = [...pages.find((p) => p.route === '/')!.doc.querySelectorAll('style')].map((el) => el.textContent).join(' ').replace(/\s+/g, ' ');
+    const rule = (selector: string): string => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{([^}]*)\\}`))?.[1] ?? '';
+    expect(rule('.site-header .wrap')).toContain('flex-wrap:wrap');
+    expect(rule('.menu:not([open]) .menu-panel')).toContain('display:none');
+    expect(rule('.site-footer ul a')).toContain('min-height:44px');
+    expect(rule('.wordmark')).toContain('min-height:44px');
+  });
+
   it('writes no style="" attributes: the Content-Security-Policy allows inline styles only as hashed <style> elements', () => {
     for (const { route, doc } of pages) {
       expect(doc.querySelectorAll('[style]').length, route).toBe(0);

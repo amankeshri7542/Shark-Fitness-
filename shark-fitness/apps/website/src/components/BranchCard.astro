@@ -4,14 +4,18 @@ import { branchExtra, hoursSummary } from '../content/site';
 
 export interface Props {
   branch: PublicBranch;
+  /** The card title's level: 3 under a section heading (home), 2 straight
+   *  under the page title (/locations, UX-WEB-005). */
+  level?: 2 | 3;
 }
-const { branch } = Astro.props;
+const { branch, level = 3 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
 const extra = branchExtra(branch);
 ---
 
 <article class="cell">
   <p class="label label--accent">{branch.name}</p>
-  <h3><a class="u-no-underline" href={`/locations/${branch.slug}`}>{extra.area}</a></h3>
+  <Heading class="card-title"><a class="u-no-underline" href={`/locations/${branch.slug}`}>{extra.area}</a></Heading>
   <p class="muted">{branch.addressLine}, {branch.city} {extra.postalCode}</p>
   <dl class="u-hours-list">
     {
