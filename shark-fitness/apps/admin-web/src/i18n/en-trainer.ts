@@ -93,6 +93,7 @@ export const trainerMessages = {
 
   'trainer.client.measure.title': 'Measurements',
   'trainer.client.measure.empty': 'No measurements yet.',
+  'trainer.client.measure.restricted': 'Health readings are shown only to the owner and the member’s own trainer.',
   'trainer.client.measure.by': '{who, select, trainer {By {name}} other {By the member}}',
   'trainer.client.measure.date': 'Date',
   'trainer.client.measure.weight': 'Weight (kg)',

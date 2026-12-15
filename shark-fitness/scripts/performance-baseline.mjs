@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -17,7 +18,8 @@ const Database = requireFromApi('better-sqlite3');
 const baseEnvironment = {
   ...process.env,
   SHARK_PASS_SECRET: 'performance-baseline-pass-secret-with-at-least-48-bytes',
-  SHARK_MFA_ENCRYPTION_KEY: Buffer.alloc(32, 9).toString('base64'),
+  // A SHA-256 digest: 32 varied bytes, as production now demands (S11).
+  SHARK_MFA_ENCRYPTION_KEY: createHash('sha256').update('performance-baseline-mfa-key').digest('base64'),
   SHARK_DEMO_READER_KEY: 'performance-baseline-reader-secret',
   SHARK_RELEASE: 'performance-baseline',
 };

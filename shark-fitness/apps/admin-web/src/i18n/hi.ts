@@ -11,6 +11,7 @@ import { hiIntegrations } from './hi-integrations';
 import { hiData } from './hi-data';
 import { hiAnalytics } from './hi-analytics';
 import { hiFranchise } from './hi-franchise';
+import { hiPrivacy } from './hi-privacy';
 
 /**
  * Hindi for the staff console: a scaffold. Only the S03 strings (licences,
@@ -44,6 +45,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   ...hiAnalytics,
   // S10: branch ownership, royalty rules, royalty and settlement reports (hi-franchise.ts). Draft; needs native review.
   ...hiFranchise,
+  // S11: personal data (hi-privacy.ts). Draft; needs native review.
+  ...hiPrivacy,
   // S03: module licences, plan limits and regions. Needs native review.
   'licence.notIncluded.title': 'आपके प्लान में शामिल नहीं',
   'licence.notIncluded.body': '{module} इस जिम के प्लान का हिस्सा नहीं है, इसलिए यह हिस्सा बंद है। जिम के मालिक Shark सपोर्ट से इसे जुड़वा सकते हैं।',

@@ -161,7 +161,7 @@ Settings → Integrations (owners). An endpoint is an HTTPS URL plus a set of ev
 - **Envelope** (`version` 1): `{ "id", "type", "version", "tenant": { "id", "slug" }, "occurredAt", "data" }`. `data` holds ids, states, amounts and timestamps only — never names, contact details, health or injury data, photos, notes or other free text (enforced by a key filter in `services/integration-events.ts`).
 - **Headers (S09, [Standard Webhooks](https://www.standardwebhooks.com/)):** `webhook-id` (the event id: the same on every retry and replay), `webhook-timestamp` (unix seconds), `webhook-signature`, `User-Agent: SharkFitness-Webhooks/1`.
 - **Signature:** `webhook-signature: v1,<base64 HMAC-SHA256(key, "<webhook-id>.<webhook-timestamp>.<raw body>")>`, where `key` is the base64-decoded part of the secret after `whsec_`. For 24 hours after a secret rotation a second, space-separated `v1,…` carries the old secret's signature. Any Standard Webhooks library verifies it; `docs/api/webhook-signature-vectors.json` has test vectors.
-- **Deprecated headers (K-91):** `Shark-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret string, "<t>.<raw body>")>`, `Shark-Event-Id`, `Shark-Event-Type` and `Shark-Delivery-Id` are still sent beside the standard ones, for one deprecation window: they are removed in S11. There are no production receivers yet, so nothing is known to depend on them; new receivers should verify `webhook-signature` only.
+- **Removed headers (K-91, S11):** the pre-S09 `Shark-Signature`, `Shark-Event-Id`, `Shark-Event-Type` and `Shark-Delivery-Id` headers are no longer sent. Read the event id from `webhook-id` and the event type from the signed body's `type`; verify `webhook-signature` only.
 - **Delivery:** from the outbox by the `deliver-webhooks` job (every 30 s). Retries with full jitter: each wait is random, up to 1 min, 5 min, 30 min, 2 h, 6 h and 12 h; a delivery still failing 24 h after it was created is given up. Fifteen failed attempts in a row turn the endpoint off, notify the owners in the app, write `webhook.endpoint_disabled` and raise a Command Center alert. Each attempt is logged (status, latency, first 1 KB of the answer) and shown in the console's delivery log; any delivery can be replayed with the same event id.
 - **SSRF:** https only in production (http and loopback are allowed only outside production, for tests); the host is resolved and *every* address is checked against private, loopback, link-local (including `169.254.169.254`), carrier-grade NAT, documentation, multicast, reserved and unique-local ranges, and IPv6 forms that carry an IPv4 address (mapped, compatible, translated, 6to4, NAT64) are judged by that address or refused, and the connection is made to the checked address; redirects are not followed; 5-second timeout; at most 64 KB of the answer is read.
 - **Secrets** are `whsec_` and 32 random bytes in standard base64 (secrets made before S09 are base64url and still verify: the key is the decoded bytes either way), AES-256-GCM encrypted at rest (its own HKDF purpose), shown once on creation, and shown again or rotated only after a step-up (`webhook.secret_revealed`, `webhook.secret_rotated` audited).
@@ -193,6 +193,37 @@ Reject anything that fails, and de-duplicate on `webhook-id` (a replay or a retr
 ## Key custody
 
 `SHARK_MFA_ENCRYPTION_KEY` (32 random bytes, base64; `openssl rand -base64 32`) is required in production and refused at boot if missing or the wrong length. Store it with the backup encryption key, offline as well as on the server. A restored backup needs the same key to read its TOTP and webhook secrets; without it every member of staff must set up two-step sign-in again (an owner via platform support) and every webhook secret must be rotated. Changing the key on purpose has the same effect; there is no re-encryption tool yet.
+
+## Personal data (S11, DPDP)
+
+Mechanisms for India's DPDP Act 2023; none of this is a claim that a gym complies. Periods and legal wording are the
+owner's settings, unset by default, and to confirm with counsel (`docs/phases/S11/PHASE-NOTES-privacy.md`,
+K-140 to K-148).
+
+- **Who can act.** `/v1/admin/privacy` and `/v1/me/privacy` are core mounts (no licence module), scoped to the
+  signed-in gym and, for staff, their branches. Settings, notices, retention and requests need `settings.manage`
+  (owner); breach records need `privacy.incident.manage` (owner only); guardian records and the under-18 flag need
+  `member.edit`; staff health reads need `member.health.view` (owner, and a trainer for their own assigned or PT
+  clients only, otherwise 404). Every route is in the authorization matrix and the route-enumeration test.
+- **Step-up.** Saving a retention period (which deletes data once it passes) needs a fresh sign-in; so does a
+  member asking for a download link (15 minutes), and a support (impersonation) session is never given one.
+- **One-time downloads.** A member's export or access summary is served from
+  `/v1/me/privacy/downloads/:grantId?token=…` only. The token is 32 random bytes (`lib/ids.ts` `token`), stored as its SHA-256
+  hash, compared in constant time, spent in one conditional update (so two clicks cannot both succeed), and expires (15
+  minutes unless the owner sets 1 to 60). Another member's grant is 404, a wrong token is refused and audited, a spent
+  or expired one is refused. The response is `no-store`.
+- **Identity.** A request staff raise for someone releases nothing (no summary, export or erasure) until staff record
+  how they checked who asked; a request made in the member's own signed-in app counts as checked.
+- **Health notes** are encrypted with AES-256-GCM (`lib/field-encryption.ts`, purpose `health-note`, the note id as
+  associated data), so a copied ciphertext cannot be replayed onto another note. Each staff read is audited
+  (`health.read`). Notes appear only in the member's own export, never in staff exports or analytics. Weekly
+  check-ins are not yet behind this rule (K-143).
+- **Children.** Consent changes for a member under 18 are checked on the server (`routes/me.ts`, push
+  subscriptions), not only in the app; promotional messages are suppressed at send time whatever consent rows say.
+- **Append-only records.** `consent_events` refuses updates and deletes by trigger; a published notice's text and
+  version cannot change and it cannot be deleted. The nine new tables have tenant guard triggers, created last in
+  0040.
+- **Breaches.** `docs/privacy/BREACH-RUNBOOK.md`.
 
 ## Tests and the demo
 

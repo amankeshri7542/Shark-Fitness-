@@ -14,7 +14,7 @@ import { useLocale } from '../../lib/i18n';
 import PrivacyScreen from '../Privacy';
 import { forbidden, notLicensed, refusal, renderScreen, serverError, signIn } from './communityHarness';
 
-/* S08: the member's privacy centre. */
+/* S08: the member's privacy centre. S11 parts: PrivacyRights.test.tsx. */
 
 const consents = {
   items: [
@@ -27,6 +27,7 @@ const consents = {
 const request = (over: Partial<PrivacyRequestView> = {}): PrivacyRequestView => ({
   id: 'prq_1', kind: 'export', state: 'completed', submittedAt: '2026-12-01T05:00:00.000Z', completedAt: '2026-12-03T05:00:00.000Z',
   outcomeNote: null, correctionField: null, correctionValue: null, downloadable: true,
+  dueAt: null, overdue: false, nomineeName: null,
   ...over,
 });
 
@@ -37,6 +38,8 @@ const centre = (over: Partial<PrivacyCentreView> = {}): PrivacyCentreView => ({
     request({ id: 'prq_2', kind: 'correction', state: 'refused', completedAt: null, downloadable: false, correctionField: 'emergency_contact', outcomeNote: 'Please call the desk.' }),
   ],
   consentHistory: [{ purpose: 'community_visibility', granted: false, at: '2026-12-05T05:00:00.000Z' }],
+  notice: { version: null, title: null, body: null, titleHi: null, bodyHi: null, acceptedVersion: null, acceptedAt: null, needsAcceptance: false },
+  guardian: { isChild: false, consentRecorded: false, guardianName: null },
   ...over,
 });
 
@@ -48,6 +51,9 @@ function serve(input: { centre?: unknown; handlers?: Record<string, Handler> } =
     if (handler) return handler(options);
     if (path === '/me/consents') return consents;
     if (path === '/me/privacy') return input.centre ?? centre();
+    if (path === '/me/sessions') return { items: [] };
+    // S11: the member's own health notes (PrivacyRights.test.tsx covers them).
+    if (path === '/me/privacy/health-notes') return { notes: [] };
     throw new Error(`unexpected ${path}`);
   });
 }
@@ -115,16 +121,20 @@ describe('consents and history', () => {
 
 describe('requests', () => {
   it('lists my requests with their state; a ready export downloads my own package', async () => {
-    serve();
+    const issue = vi.fn(() => ({ grantId: 'pdg_1', url: '/v1/me/privacy/downloads/pdg_1?token=SAMPLEtokenSAMPLEtoken', expiresAt: '2026-12-03T05:15:00.000Z' }));
+    serve({ handlers: { 'POST /me/privacy/requests/prq_1/download-link': issue } });
     renderScreen(<PrivacyScreen />);
-    const link = await screen.findByRole('link', { name: 'Download my data' });
-    expect(link).toHaveAttribute('href', '/v1/me/privacy/requests/prq_1/export');
+    fireEvent.click(await screen.findByRole('button', { name: 'Download my data' }));
+    const link = await screen.findByRole('link', { name: 'Save the file' });
+    expect(link).toHaveAttribute('href', '/v1/me/privacy/downloads/pdg_1?token=SAMPLEtokenSAMPLEtoken');
     expect(link).toHaveAttribute('download');
+    expect(screen.getByText(/This link works once, until/)).toBeInTheDocument();
     expect(screen.getByText('Done')).toBeInTheDocument();
     expect(screen.getByText('Refused')).toBeInTheDocument();
     expect(screen.getByText('Detail: Emergency contact')).toBeInTheDocument();
     expect(screen.getByText('Note from the gym: Please call the desk.')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Download my data' })).toHaveLength(1);
+    // Only the built export offers a download.
+    expect(screen.queryAllByRole('button', { name: 'Download my data' })).toHaveLength(0);
   });
 
   it('asks for a copy of my data', async () => {
@@ -197,6 +207,6 @@ describe('requests', () => {
     act(() => useLocale.setState({ locale: 'hi' }));
     renderScreen(<PrivacyScreen />);
     expect(await screen.findByRole('heading', { name: 'प्राइवेसी सेंटर' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'मेरा डेटा डाउनलोड करें' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'मेरा डेटा डाउनलोड करें' })).toBeInTheDocument();
   });
 });

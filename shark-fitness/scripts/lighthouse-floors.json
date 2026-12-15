@@ -1,0 +1,8 @@
+{
+  "$comment": "Lighthouse floors (scripts/lighthouse-floors.mjs), checked in CI after e2e/audit/lighthouse.audit.ts. Engineering numbers derived from the last recorded scores (docs/ux-audit/data/lighthouse.json, 9 Dec 2026, Lighthouse 13.6.0): each floor is the lowest score that app recorded in that category, less 8 points for performance (Lighthouse's run-to-run spread on a shared runner) and 5 for the others. SEO is recorded but not floored: the apps are noindex and the run is on localhost, so its score says nothing about production. These are regression floors, not the audit's targets (performance 90, accessibility 100, best practices 90; docs/ux-audit/automated-checks.md), which member Book and Workout (performance 83) and the console (accessibility 89 and 93) do not meet yet (K-73): a gate at the targets would fail on the code as it is. A score under its floor fails CI; raising a floor after a better run is welcome, lowering one needs a reason in the commit.",
+  "floors": {
+    "website": { "performance": 92, "accessibility": 93, "best-practices": 95 },
+    "member": { "performance": 75, "accessibility": 92, "best-practices": 95 },
+    "admin": { "performance": 91, "accessibility": 84, "best-practices": 91 }
+  }
+}

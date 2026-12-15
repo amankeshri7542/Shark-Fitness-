@@ -350,6 +350,8 @@ describe('GET /v1/admin/privacy/requests/:id/export', () => {
     const before = await call(fresh, 'GET', `/v1/admin/privacy/requests/${requestId}/export`);
     expect(before.status).toBe(404);
 
+    // S11: a request staff raised releases nothing until they record how they checked who asked.
+    expect((await call(fresh, 'POST', `/v1/admin/privacy/requests/${requestId}/verify-identity`, { method: 'in_person_id', note: 'SAMPLE ID seen at the desk' })).status).toBe(200);
     const generated = await call(fresh, 'POST', `/v1/admin/privacy/requests/${requestId}/export`);
     expect(generated.status).toBe(201);
     const { artifactId, checksum } = await json<{ artifactId: string; checksum: string }>(generated);
@@ -371,6 +373,7 @@ describe('GET /v1/admin/privacy/requests/:id/export', () => {
     const { requestId } = await json<{ requestId: string }>(
       await call(fresh, 'POST', '/v1/admin/privacy/requests', { subjectUserId: subject.userId, kind: 'export', reason: null }),
     );
+    expect((await call(fresh, 'POST', `/v1/admin/privacy/requests/${requestId}/verify-identity`, { method: 'in_person_id', note: 'SAMPLE ID seen at the desk' })).status).toBe(200);
     expect((await call(fresh, 'POST', `/v1/admin/privacy/requests/${requestId}/export`)).status).toBe(201);
 
     expect((await call(manager, 'GET', `/v1/admin/privacy/requests/${requestId}/export`)).status).toBe(403);

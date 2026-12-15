@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { timingSafeEqual } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { signatureHeader, standardSignature, standardSignatureHeader, standardWebhookKey } from '../services/webhooks.js';
+import * as webhooks from '../services/webhooks.js';
+import { standardSignature, standardSignatureHeader, standardWebhookKey } from '../services/webhooks.js';
 
 /**
  * S09: outbound webhooks are signed per Standard Webhooks. The published
@@ -15,7 +16,7 @@ import { signatureHeader, standardSignature, standardSignatureHeader, standardWe
 interface Vector { name: string; secrets: string[]; id: string; timestamp: number; body: string; signature: string; valid: boolean }
 const file = JSON.parse(readFileSync(fileURLToPath(new URL('../../../../docs/api/webhook-signature-vectors.json', import.meta.url)), 'utf8')) as {
   vectors: Vector[];
-  deprecated: { vectors: Array<{ name: string; secret: string; timestamp: number; body: string; header: string }> };
+  deprecated?: unknown;
 };
 
 /** A receiver, written from the spec: any `v1,` signature that matches one secret. */
@@ -56,9 +57,9 @@ describe('S09 Standard Webhooks signature vectors', () => {
     expect(standardWebhookKey(`whsec_${bytes.toString('base64url')}`).equals(bytes)).toBe(true);
   });
 
-  it('still produces the deprecated Shark-Signature exactly (K-91)', () => {
-    for (const vector of file.deprecated.vectors) {
-      expect(signatureHeader([vector.secret], vector.timestamp, vector.body)).toBe(vector.header);
-    }
+  it('no longer has the deprecated Shark-Signature scheme anywhere (K-91, removed in S11)', () => {
+    expect(Object.keys(webhooks)).not.toContain('signatureHeader');
+    expect(Object.keys(webhooks)).not.toContain('sign');
+    expect(file.deprecated).toBeUndefined();
   });
 });

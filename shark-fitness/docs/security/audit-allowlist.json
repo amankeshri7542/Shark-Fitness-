@@ -1,0 +1,19 @@
+{
+  "$comment": "High and critical advisories in production dependencies that the CI audit gate (scripts/audit-gate.mjs) accepts, each with why and until when. Anything high or critical not listed here fails the gate. Reasons and the plan are in docs/security/DEPENDENCIES.md.",
+  "accepted": [
+    {
+      "id": "GHSA-gpj5-g38j-94v9",
+      "package": "drizzle-orm",
+      "severity": "high",
+      "reason": "Fixed in 0.45.2; Drizzle is pinned at 0.38.4 because tenant scope patches its internals (ADR 0006). The flaw needs an SQL identifier built from input; every identifier in the code base is a static schema name.",
+      "reviewBy": "2027-03-31"
+    },
+    {
+      "id": "GHSA-mrhx-c7xc-m3w5",
+      "package": "zod",
+      "severity": "high",
+      "reason": "Fixed only in zod 4.6.6, a major upgrade of every schema. The memory exhaustion needs an oversized collection; API bodies are capped at 1 MiB before validation, and uploads have their own smaller caps.",
+      "reviewBy": "2027-03-31"
+    }
+  ]
+}

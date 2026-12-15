@@ -81,6 +81,7 @@ const EXCLUSIONS: CampaignExclusion[] = [
   'channel_unavailable',
   'no_destination',
   'missing_variable',
+  'minor',
   'converted',
   'duplicate',
 ];

@@ -21,7 +21,7 @@ const YAML_PATH = fileURLToPath(new URL('../../../../docs/api/openapi.yaml', imp
 const committed = readFileSync(YAML_PATH, 'utf8');
 const doc = parse(committed) as {
   openapi: string;
-  paths: Record<string, Record<string, { responses: Record<string, { content: { 'application/json': { schema: unknown } } }> }>>;
+  paths: Record<string, Record<string, { responses: Record<string, { content: Record<string, { schema: unknown }> }> }>>;
   components: { schemas: Record<string, unknown> };
 };
 
@@ -29,19 +29,25 @@ const ajv = new Ajv2020({ strict: false, validateFormats: false, allErrors: true
 ajv.addSchema({ $id: 'openapi', components: doc.components });
 const validators = new Map<string, ReturnType<typeof ajv.compile>>();
 
+/** A success is JSON; every error is problem+json (RFC 9457, S11). */
+const mediaTypeFor = (status: number) => (status < 400 ? 'application/json' : 'application/problem+json');
+
 /** The documented schema for one answer, compiled once. */
 function validatorFor(path: string, method: string, status: number) {
   const key = `${method} ${path} ${status}`;
   if (!validators.has(key)) {
     const response = doc.paths[path]?.[method]?.responses[String(status)];
     if (!response) throw new Error(`${key} is not documented`);
-    const schemaJson = JSON.stringify(response.content['application/json'].schema).replaceAll('"#/components/', '"openapi#/components/');
+    const media = response.content[mediaTypeFor(status)];
+    if (!media) throw new Error(`${key} is not documented as ${mediaTypeFor(status)}`);
+    const schemaJson = JSON.stringify(media.schema).replaceAll('"#/components/', '"openapi#/components/');
     validators.set(key, ajv.compile(JSON.parse(schemaJson) as object));
   }
   return validators.get(key)!;
 }
 
 async function expectDocumented(response: Response, path: string, method: string): Promise<unknown> {
+  expect(response.headers.get('content-type'), `${method} ${path} ${response.status}`).toContain(mediaTypeFor(response.status));
   const body = (await response.json()) as unknown;
   const validate = validatorFor(path, method, response.status);
   if (!validate(body)) throw new Error(`${method.toUpperCase()} ${path} ${response.status}: ${ajv.errorsText(validate.errors)}\n${JSON.stringify(body).slice(0, 400)}`);
@@ -149,6 +155,15 @@ describe('S09 contract: real answers validate against the documented schemas', (
     const tooLarge = await send({ ...lead, name: 'L'.repeat(20_000) }, id('idem'));
     expect(tooLarge.status).toBe(413);
     await expectDocumented(tooLarge, path, 'post');
+  });
+
+  it('the problem schema is strict: an undocumented member or a missing RFC member fails it', async () => {
+    const validate = validatorFor(openApiPath('/members'), 'get', 401);
+    const problem = (await (await app.request('/v1/api/members')).json()) as Record<string, unknown>;
+    expect(validate(problem)).toBe(true);
+    expect(validate({ ...problem, stack: 'Error: at …' })).toBe(false);
+    const { instance: _instance, ...withoutInstance } = problem;
+    expect(validate(withoutInstance)).toBe(false);
   });
 
   it('errors use the documented envelope: 401, 403, 404, 422 and 429', async () => {

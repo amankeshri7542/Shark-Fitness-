@@ -6,6 +6,7 @@ import { ApiError, api } from '../../lib/api';
 import { useBranchTimeZone } from '../../lib/store';
 import {
   Button,
+  Checkbox,
   Chip,
   EmptyState,
   ErrorState,
@@ -24,6 +25,7 @@ import {
 import { SettingsSection } from './shared';
 import { CorrectionDecision } from './CorrectionDecision';
 import { useT } from '../../lib/i18n';
+import PrivacyCompliance, { RequestS11Actions, RequestTimer, kindLabel } from './PrivacyCompliance';
 
 type Profile = BusinessProfile & { slug: string; plan: string; status: string };
 
@@ -42,6 +44,8 @@ export default function Privacy({ canManage }: { canManage: boolean }) {
     <>
       <DataProcessingSection canManage={canManage} />
       <RequestQueue canManage={canManage} />
+      {/* S11: timers and retention, the privacy notice, the retention dry run, breach incidents. */}
+      <PrivacyCompliance canManage={canManage} />
     </>
   );
 }
@@ -174,6 +178,16 @@ interface PrivacyRequest {
   /** S08: for a correction request, which detail and what it should say (null once erased). */
   correctionField?: string | null;
   correctionValue?: string | null;
+  /** S11: the owner's timer (null when not set), the late flag and the identity check. */
+  dueAt?: string | null;
+  overdue?: boolean;
+  timerSet?: boolean;
+  identityConfirmed?: boolean;
+  identityMethod?: string | null;
+  reason?: string | null;
+  nomineeName?: string | null;
+  nomineeContact?: string | null;
+  nomineeRelationship?: string | null;
 }
 
 interface RequestDetail {
@@ -210,11 +224,12 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [overdueOnly, setOverdueOnly] = useState(false);
 
   const list = useQuery({
-    queryKey: ['privacy', 'requests'],
+    queryKey: ['privacy', 'requests', { overdueOnly }],
     queryFn: () =>
-      api<{ requests: PrivacyRequest[]; deliveryNote: string }>('/admin/privacy/requests'),
+      api<{ requests: PrivacyRequest[]; deliveryNote: string }>(`/admin/privacy/requests${overdueOnly ? '?overdue=true' : ''}`),
     enabled: canManage,
   });
 
@@ -260,9 +275,16 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
       <p className="border-b border-line px-3.5 py-2.5 text-[11px] leading-relaxed text-foam-45">
         {list.data.deliveryNote}
       </p>
+      <div className="border-b border-line px-3.5 py-2">
+        <Checkbox label={t('privacyAdmin.queue.overdueOnly')} checked={overdueOnly} onChange={(event) => setOverdueOnly(event.target.checked)} />
+      </div>
 
       {rows.length === 0 ? (
-        <EmptyState title="No open requests" body="Nobody has asked to see or delete their data." />
+        overdueOnly ? (
+          <EmptyState title={t('privacyAdmin.queue.noneOverdue.title')} body={t('privacyAdmin.queue.noneOverdue.body')} />
+        ) : (
+          <EmptyState title="No open requests" body="Nobody has asked to see or delete their data." />
+        )
       ) : (
         <TableScroll>
           <Table label="Data-subject requests">
@@ -271,6 +293,7 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
               <TH>Asked for</TH>
               <TH>State</TH>
               <TH>Submitted</TH>
+              <TH>{t('privacyAdmin.queue.due')}</TH>
               <TH>
                 <span className="sr-only">Actions</span>
               </TH>
@@ -279,7 +302,7 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
               {rows.map((row) => (
                 <TR key={row.id}>
                   <TD>{row.subjectName}</TD>
-                  <TD>{row.kind === 'export' ? 'A copy of their data' : row.kind === 'correction' ? t('privacyCorrection.kind') : 'Erasure'}</TD>
+                  <TD>{row.kind === 'export' ? 'A copy of their data' : row.kind === 'correction' ? t('privacyCorrection.kind') : row.kind === 'deletion' ? 'Erasure' : kindLabel(t, row.kind)}</TD>
                   <TD>
                     <Chip tone={STATE_TONE[row.state] ?? 'neutral'}>{row.state.replace(/_/g, ' ')}</Chip>
                     {row.onLegalHold ? (
@@ -289,6 +312,9 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
                     ) : null}
                   </TD>
                   <TD>{formatDate(row.submittedAt, timeZone)}</TD>
+                  <TD>
+                    <RequestTimer row={row} open={!['completed', 'refused'].includes(row.state)} />
+                  </TD>
                   <TD>
                     <Button variant="ghost" onClick={() => setOpen(open === row.id ? null : row.id)}>
                       {open === row.id ? 'Close' : 'Open'}
@@ -443,7 +469,17 @@ function RequestDetailPane({
         />
       ) : null}
 
-      {request.kind === 'correction' ? null : (
+      {/* S11: the identity check for a request raised on someone's behalf, the access summary and written answers. */}
+      <RequestS11Actions
+        request={request}
+        onDone={(message) => {
+          void detail.refetch();
+          onDone(message);
+        }}
+        onError={onError}
+      />
+
+      {request.kind !== 'export' && request.kind !== 'deletion' ? null : (
         <Toolbar className="border-t">
           {request.kind === 'export' ? (
             <Button variant="cta" disabled={generate.isPending} onClick={() => generate.mutate()}>

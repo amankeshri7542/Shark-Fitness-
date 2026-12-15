@@ -8,6 +8,8 @@ import { invalid, notFound, precondition } from '../lib/errors.js';
 import { id } from '../lib/ids.js';
 import { DAY, isoDate, now } from '../lib/time.js';
 import { branchTimeZone } from '../lib/branch-time.js';
+import { identityConfirmed, notifyRequestUpdate, requestQueueExtras, requireIdentityConfirmed, requestTiming } from './privacy-rights.js';
+import { healthNotesForExport } from './health-notes.js';
 
 /**
  * Data-subject requests (PF-COMP).
@@ -249,13 +251,16 @@ export function submitPrivacyRequest(
   ctx: { tenantId: string; userId: string; requestId?: string },
   input: {
     subjectUserId: string;
-    kind: 'export' | 'deletion' | 'correction';
+    kind: 'export' | 'deletion' | 'correction' | 'access' | 'grievance' | 'nomination';
     reason: string | null;
     /** S08: for a correction, which detail is wrong and what it should say. */
     correction?: { field: string; value: string };
+    /** S11: for a nomination, who is named (DPDP Act s. 14). */
+    nominee?: { name: string; contact: string; relationship: string };
   },
 ): { requestId: string; created: boolean; state: string } {
   if (input.kind === 'correction' && !input.correction) throw invalid('Say which detail is wrong and what it should be.');
+  if (input.kind === 'nomination' && !input.nominee) throw invalid('Say who you are naming and how to reach them.');
   const atMs = now();
   const subject = db
     .select()
@@ -306,6 +311,12 @@ export function submitPrivacyRequest(
       reason: input.reason,
       correctionField: input.correction?.field ?? null,
       correctionValue: input.correction?.value ?? null,
+      nomineeName: input.nominee?.name ?? null,
+      nomineeContact: input.nominee?.contact ?? null,
+      nomineeRelationship: input.nominee?.relationship ?? null,
+      identityVerifiedAt: null,
+      identityMethod: null,
+      identityNote: null,
       submittedAt: atMs,
       reviewedAt: null,
       reviewedByUserId: null,
@@ -331,7 +342,7 @@ function loadRequest(ctx: RequestContext, requestId: string): PrivacyRequestRow 
   return request;
 }
 
-export function listPrivacyRequests(ctx: RequestContext, query: { state?: string } = {}) {
+export function listPrivacyRequests(ctx: RequestContext, query: { state?: string; kind?: string; overdue?: boolean } = {}) {
   requirePermission(ctx, 'settings.manage');
   const rows = db
     .select({ request: schema.privacyRequests, subjectName: schema.users.name })
@@ -341,20 +352,29 @@ export function listPrivacyRequests(ctx: RequestContext, query: { state?: string
       and(
         eq(schema.privacyRequests.tenantId, ctx.tenantId),
         query.state ? eq(schema.privacyRequests.state, query.state) : undefined,
+        query.kind ? eq(schema.privacyRequests.kind, query.kind) : undefined,
       ),
     )
     .orderBy(asc(schema.privacyRequests.submittedAt))
     .all();
 
-  return {
-    requests: rows.map((row) => ({
+  // S11: when each is due (owner's timer, null when not set) and whether it is late.
+  const extras = requestQueueExtras(ctx.tenantId, rows.map((row) => row.request));
+  const requests = rows
+    .map((row) => ({
       ...row.request,
+      // A nominee's contact stays out of the list; the detail shows it.
+      nomineeContact: null,
       subjectName: row.subjectName,
       onLegalHold: activeLegalHold(ctx.tenantId, row.request.subjectUserId) !== null,
-    })),
+      ...extras.get(row.request.id)!,
+    }))
+    .filter((row) => (query.overdue ? row.overdue : true));
+  return {
+    requests,
     /** Said on the queue itself, not only in the member's message. */
     deliveryNote:
-      'This system produces the export as an internal record. It does not email it or upload it anywhere — handing it to the member is a manual step.',
+      'A built export or summary is downloaded by the member in their privacy centre, with a one-time link after they confirm it is them. Nothing is emailed or uploaded anywhere.',
   };
 }
 
@@ -545,6 +565,9 @@ export function generateExportPackage(ctx: RequestContext, requestId: string) {
   const request = loadRequest(ctx, requestId);
   if (request.kind !== 'export') throw invalid('That request is not an export request.');
   if (request.state === 'refused') throw precondition('That request was refused.');
+  // S11: nothing is released for a request raised on someone's behalf until
+  // staff have recorded how they checked who asked.
+  requireIdentityConfirmed(request);
 
   const user = db.select().from(schema.users).where(eq(schema.users.id, request.subjectUserId)).get();
   if (!user) throw notFound('That person');
@@ -652,7 +675,31 @@ export function generateExportPackage(ctx: RequestContext, requestId: string) {
     payload.pollVotes = db.select().from(schema.pollVotes).where(eq(schema.pollVotes.memberId, member.id)).all();
     payload.announcementReads = db.select().from(schema.announcementReads).where(eq(schema.announcementReads.memberId, member.id)).all();
     payload.highFivesGiven = db.select().from(schema.prHighFives).where(eq(schema.prHighFives.memberId, member.id)).all();
+    // S11: their own health notes, readable: it is their copy.
+    payload.healthNotes = healthNotesForExport(ctx.tenantId, member.id);
+    payload.guardianConsents = db
+      .select({
+        guardianName: schema.guardianConsents.guardianName,
+        relationship: schema.guardianConsents.relationship,
+        method: schema.guardianConsents.verificationMethod,
+        state: schema.guardianConsents.state,
+        recordedAt: schema.guardianConsents.recordedAt,
+        withdrawnAt: schema.guardianConsents.withdrawnAt,
+      })
+      .from(schema.guardianConsents)
+      .where(and(eq(schema.guardianConsents.tenantId, ctx.tenantId), eq(schema.guardianConsents.memberId, member.id)))
+      .all();
   }
+  payload.consentHistory = db
+    .select()
+    .from(schema.consentEvents)
+    .where(and(eq(schema.consentEvents.tenantId, ctx.tenantId), eq(schema.consentEvents.userId, user.id)))
+    .all();
+  payload.noticeAcceptances = db
+    .select({ version: schema.noticeAcceptances.version, channel: schema.noticeAcceptances.channel, acceptedAt: schema.noticeAcceptances.acceptedAt })
+    .from(schema.noticeAcceptances)
+    .where(and(eq(schema.noticeAcceptances.tenantId, ctx.tenantId), eq(schema.noticeAcceptances.userId, user.id)))
+    .all();
   payload.notificationPreferences = db
     .select()
     .from(schema.notificationPreferences)
@@ -669,7 +716,7 @@ export function generateExportPackage(ctx: RequestContext, requestId: string) {
   payload.notice = {
     producedBy: 'Shark Fitness, internally',
     delivery:
-      'This package was generated inside the gym’s own system. It was not emailed and not uploaded anywhere; it is handed over by the privacy contact.',
+      'This package was generated inside the gym’s own system. It was not emailed and not uploaded anywhere; you downloaded it from your privacy centre with a one-time link.',
     omitted:
       'Records belonging to other people, and internal staff notes about safety or disputes, are not included.',
   };
@@ -713,16 +760,19 @@ export function generateExportPackage(ctx: RequestContext, requestId: string) {
     });
   });
 
+  // S11: the member is told in the app; they download it themselves.
+  notifyRequestUpdate(ctx.tenantId, requestId, 'ready');
+
   return {
     artifactId,
     checksum,
     byteSize: Buffer.byteLength(serialised, 'utf8'),
-    /** The one thing this system cannot do, said where somebody will read it. */
+    /** Still nothing is sent outside the product: the member downloads it in-app. */
     delivery: {
       sent: false,
-      reason: 'no_delivery_provider_configured',
+      reason: 'in_app_download',
       message:
-        'The package exists inside this system. There is no email or storage provider connected, so handing it to the member is a manual step.',
+        'The member has been told in the app. They download it from their privacy centre with a one-time link after confirming it is them. Nothing is emailed or uploaded.',
     },
   };
 }
@@ -794,6 +844,7 @@ export function reviewPrivacyRequest(
     });
   });
 
+  notifyRequestUpdate(ctx.tenantId, requestId, nextState === 'refused' ? 'refused' : 'in_review');
   return { state: nextState };
 }
 
@@ -870,6 +921,26 @@ export function applyErasure(ctx: RequestContext, requestId: string): ErasureRes
     db.delete(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.userId, request.subjectUserId)).run();
     db.delete(schema.pushDeliveries).where(eq(schema.pushDeliveries.userId, request.subjectUserId)).run();
 
+    // S11: health notes go; a guardian's and a nominee's contact details stop
+    // identifying anyone; unused download links stop working.
+    if (request.subjectMemberId) {
+      db.delete(schema.healthNotes)
+        .where(and(eq(schema.healthNotes.tenantId, ctx.tenantId), eq(schema.healthNotes.memberId, request.subjectMemberId)))
+        .run();
+      db.update(schema.guardianConsents)
+        .set({ guardianName: plan.pseudonym, contact: null })
+        .where(and(eq(schema.guardianConsents.tenantId, ctx.tenantId), eq(schema.guardianConsents.memberId, request.subjectMemberId)))
+        .run();
+    }
+    db.update(schema.privacyRequests)
+      .set({ nomineeName: null, nomineeContact: null, nomineeRelationship: null })
+      .where(and(eq(schema.privacyRequests.tenantId, ctx.tenantId), eq(schema.privacyRequests.subjectUserId, request.subjectUserId)))
+      .run();
+    db.update(schema.privacyDownloadGrants)
+      .set({ usedAt: atMs })
+      .where(and(eq(schema.privacyDownloadGrants.tenantId, ctx.tenantId), eq(schema.privacyDownloadGrants.userId, request.subjectUserId), isNull(schema.privacyDownloadGrants.usedAt)))
+      .run();
+
     // A correction request holds the very detail being corrected (a new phone
     // number, say). The request stays; what it said does not.
     db.update(schema.privacyRequests)
@@ -920,8 +991,15 @@ export function privacyRequestDetail(ctx: RequestContext, requestId: string) {
     .where(eq(schema.users.id, request.subjectUserId))
     .get();
 
+  const timing = requestTiming(ctx.tenantId, request);
   return {
-    request: { ...request, subjectName: subject?.name ?? 'Unknown' },
+    request: {
+      ...request,
+      subjectName: subject?.name ?? 'Unknown',
+      dueAt: timing.dueAt ? new Date(timing.dueAt).toISOString() : null,
+      overdue: timing.overdue,
+      identityConfirmed: identityConfirmed(request),
+    },
     legalHold: activeLegalHold(ctx.tenantId, request.subjectUserId),
     retention: evaluateRetention(ctx.tenantId, request.subjectMemberId),
     plan: request.kind === 'deletion'
@@ -987,5 +1065,6 @@ export function decideCorrection(
       after: { state: nextState, field: request.correctionField },
     });
   });
+  notifyRequestUpdate(ctx.tenantId, requestId, nextState === 'completed' ? 'completed' : 'refused');
   return { state: nextState };
 }

@@ -1452,10 +1452,13 @@ engagementRoutes.post('/challenge/:id/invitation/decline', (c) => {
    Community feed
    ========================================================================= */
 
-engagementRoutes.get('/feed', (c) => {
+/** S11: `?limit=abc` was `NaN` after Math.min/max and reached the query as such. */
+const FeedQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(25) });
+
+engagementRoutes.get('/feed', validate('query', FeedQuery), (c) => {
   const ctx = ctxOf(c);
   const scope = scopeOf(ctx);
-  const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 25)));
+  const { limit } = c.req.valid('query');
 
   const feed = feedFor(ctx, scope, limit);
   const budget = postBudget(ctx);

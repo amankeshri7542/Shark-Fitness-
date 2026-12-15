@@ -34,7 +34,8 @@ const baseEnvironment = {
   ...process.env,
   SHARK_PASS_SECRET: 'recovery-proof-pass-secret-with-at-least-48-bytes-long',
   // Test-only, fixed for the run so the restored copy can read the source's MFA secrets.
-  SHARK_MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+  // A SHA-256 digest: 32 varied bytes, as production now demands (S11).
+  SHARK_MFA_ENCRYPTION_KEY: createHash('sha256').update('recovery-proof-mfa-key').digest('base64'),
   SHARK_DEMO_READER_KEY: 'recovery-proof-reader-secret',
   SHARK_RELEASE: `recovery-proof-${proofSuffix}`,
   SHARK_ECHO_OTP: 'false',

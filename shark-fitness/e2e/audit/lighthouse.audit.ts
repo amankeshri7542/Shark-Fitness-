@@ -82,9 +82,17 @@ test('Lighthouse: website pages, member Home/Pass/Book/Workout, console sign-in 
       '--chrome-flags=--headless=new --no-sandbox',
       ...(preset === 'desktop' ? ['--preset=desktop'] : []),
     ];
-    const { code, output } = await run(args, env, 180_000);
+    // Lighthouse sometimes fails to record the page-load trace on a busy CI runner
+    // (NO_NAVSTART, NO_FCP) and says to run it again. Those runtime errors are the tool's,
+    // not the page's, so the page gets up to three runs; any other failure is kept at once.
+    let attempt = 1;
+    let { code, output } = await run(args, env, 180_000);
+    while (code !== 0 && attempt < 3 && /NO_NAVSTART|NO_FCP|Please run Lighthouse again/.test(output)) {
+      attempt += 1;
+      ({ code, output } = await run(args, env, 180_000));
+    }
     if (code !== 0) {
-      result.skipped = `lighthouse exited ${code}: ${output.split('\n').filter(Boolean).slice(-3).join(' | ')}`;
+      result.skipped = `lighthouse exited ${code} after ${attempt} run(s): ${output.split('\n').filter(Boolean).slice(-3).join(' | ')}`;
       results.push(result);
       // No network to fetch the tool: every later run would fail the same way.
       if (/ENOTFOUND|EAI_AGAIN|ERR_PNPM_FETCH|network/i.test(output)) {

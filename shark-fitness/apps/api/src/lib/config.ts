@@ -20,6 +20,31 @@ const DEVELOPMENT_MFA_ENCRYPTION_KEY = Buffer.from('shark-development-only-mfa-k
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
+/**
+ * S11: production refuses a secret that is published (the development
+ * defaults above, the `.env.example` placeholders) or so repetitive that it
+ * cannot be random. Length alone let `aaaa…` and the development pass secret
+ * (52 bytes) through. A secret of n random characters from base64 has far more
+ * than 12 distinct characters once n reaches 32; a person's phrase usually too,
+ * so this refuses only what is plainly not a secret.
+ */
+const PLACEHOLDER_SECRET = /replace-with|change-?me|example|not-for-production|development-only/i;
+const MIN_DISTINCT_CHARACTERS = 12;
+const MIN_DISTINCT_KEY_BYTES = 16;
+
+export function weakSecretReason(value: string): string | null {
+  if (value === DEVELOPMENT_PASS_SECRET) return 'is the published development default';
+  if (PLACEHOLDER_SECRET.test(value)) return 'looks like a placeholder, not a generated secret';
+  if (new Set(value).size < MIN_DISTINCT_CHARACTERS) return `has fewer than ${MIN_DISTINCT_CHARACTERS} distinct characters`;
+  return null;
+}
+
+export function weakKeyReason(key: Buffer): string | null {
+  if (key.equals(DEVELOPMENT_MFA_ENCRYPTION_KEY)) return 'is the published development key';
+  if (new Set(key).size < MIN_DISTINCT_KEY_BYTES) return `has fewer than ${MIN_DISTINCT_KEY_BYTES} distinct bytes, so it is not random`;
+  return null;
+}
+
 const ExactBoolean = z.enum(['true', 'false']).transform((value) => value === 'true');
 const Port = z
   .string()
@@ -488,6 +513,24 @@ const RuntimeEnvironment = RuntimeEnvironmentShape.superRefine((environment, ctx
         code: z.ZodIssueCode.custom,
         path: ['SHARK_PASS_SECRET'],
         message: 'SHARK_PASS_SECRET must contain at least 48 bytes in production.',
+      });
+    }
+    const weakIssue = (path: Array<string>, variable: string, reason: string | null) => {
+      if (reason) ctx.addIssue({ code: z.ZodIssueCode.custom, path, message: `${variable} ${reason}; generate one (openssl rand -base64 48) before starting in production.` });
+    };
+    if (environment.SHARK_PASS_SECRET) weakIssue(['SHARK_PASS_SECRET'], 'SHARK_PASS_SECRET', weakSecretReason(environment.SHARK_PASS_SECRET));
+    // A key that failed its own format check is already reported; only a parsed key is judged here.
+    if (Buffer.isBuffer(environment.SHARK_MFA_ENCRYPTION_KEY)) weakIssue(['SHARK_MFA_ENCRYPTION_KEY'], 'SHARK_MFA_ENCRYPTION_KEY', weakKeyReason(environment.SHARK_MFA_ENCRYPTION_KEY));
+    if (environment.SHARK_METRICS_TOKEN) weakIssue(['SHARK_METRICS_TOKEN'], 'SHARK_METRICS_TOKEN', weakSecretReason(environment.SHARK_METRICS_TOKEN));
+    if (environment.SHARK_RAZORPAY_WEBHOOK_SECRET) weakIssue(['SHARK_RAZORPAY_WEBHOOK_SECRET'], 'SHARK_RAZORPAY_WEBHOOK_SECRET', weakSecretReason(environment.SHARK_RAZORPAY_WEBHOOK_SECRET));
+    for (const [readerId, reader] of Object.entries(environment.SHARK_READER_KEYS_JSON)) {
+      weakIssue(['SHARK_READER_KEYS_JSON', readerId, 'key'], `The key of reader ${readerId.slice(0, 40)}`, weakSecretReason(reader.key));
+    }
+    if (environment.SHARK_E2E_FIXTURES === 'true') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['SHARK_E2E_FIXTURES'],
+        message: 'SHARK_E2E_FIXTURES is for the end-to-end harness only and must not be set in production.',
       });
     }
 

@@ -15,7 +15,8 @@ import { runtimeConfig } from './config.js';
  * Format: `v1:<iv b64url>:<tag b64url>:<ciphertext b64url>`.
  */
 
-export type EncryptionPurpose = 'mfa-totp' | 'webhook-secret';
+/** 'health-note' (S11): free-text medical notes, bound to the note's id. */
+export type EncryptionPurpose = 'mfa-totp' | 'webhook-secret' | 'health-note';
 
 const VERSION = 'v1';
 const keys = new Map<EncryptionPurpose, Buffer>();

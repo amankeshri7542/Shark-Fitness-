@@ -273,7 +273,8 @@ export interface TrainerClientDetail {
   canReadNotes: boolean;
   assignments: Array<{ id: string; programName: string; programVersion: number; state: string; startsOn: string }>;
   dietPlan: DietPlanView | null;
-  measurements: MeasurementView[];
+  /** S11: null when the caller may not read this member's health data (only the owner and their trainer may). */
+  measurements: MeasurementView[] | null;
   ptSessions: PtBookingView[] | null;
   ptLicensed: boolean;
 }

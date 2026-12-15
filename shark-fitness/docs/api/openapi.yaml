@@ -10,7 +10,7 @@ info:
 
     Lists use cursor pagination, oldest first: pass `nextCursor` back as `cursor` until it is null. A row added while you page never shifts what you have not read.
 
-    Errors use one envelope: `{ "error": { "code", "message", "requestId", "fields"?, "retryAfterSec"? } }`.
+    Errors are `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail` and `instance` (`urn:shark:request:<requestId>`, never the path), with the extensions `code`, `requestId`, `errors` (one `{ pointer, detail, code }` per refused field), `retryAfterSec` and `details`. `type` is a stable identifier per `code` under `https://sharkfitness.dev/problems/`; do not fetch it. Until the transition ends (K-130) the same facts are also in the older `error` member (`{ code, message, requestId, fields?, retryAfterSec?, details? }`); read the RFC members.
 servers:
   - url: https://{host}
     variables:
@@ -25,9 +25,71 @@ components:
       bearerFormat: shk_live_… or shk_test_… (49 characters)
       description: "An API key made in the console under Settings → Integrations → API keys. Send it as `Authorization: Bearer <key>`; a key in the query string is refused."
   schemas:
-    Error:
+    Problem:
       type: object
       properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          enum:
+            - VALIDATION_FAILED
+            - UNAUTHENTICATED
+            - FORBIDDEN
+            - NOT_FOUND
+            - CONFLICT
+            - PRECONDITION_FAILED
+            - RATE_LIMITED
+            - IDEMPOTENCY_MISMATCH
+            - CAPACITY_EXHAUSTED
+            - ENTITLEMENT_MISSING
+            - BOOKING_WINDOW_CLOSED
+            - PAYMENT_REQUIRED
+            - PROVIDER_UNAVAILABLE
+            - QUOTA_EXCEEDED
+            - TENANT_SUSPENDED
+            - LEGAL_HOLD
+            - STALE_VERSION
+            - PAYLOAD_TOO_LARGE
+            - SIGNATURE_INVALID
+            - STEP_UP_REQUIRED
+            - MODULE_NOT_LICENSED
+            - LIMIT_REACHED
+            - MFA_REQUIRED
+            - INTERNAL
+        requestId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              pointer:
+                type: string
+              detail:
+                type: string
+              code:
+                type: string
+            required:
+              - pointer
+              - detail
+              - code
+        retryAfterSec:
+          type: integer
+        details:
+          type: object
+          additionalProperties: {}
         error:
           type: object
           properties:
@@ -87,7 +149,15 @@ components:
             - message
             - requestId
       required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
+        - code
+        - requestId
         - error
+      additionalProperties: false
     ApiKeyInfo:
       type: object
       properties:
@@ -981,21 +1051,21 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/members:
     get:
       operationId: listMembers
@@ -1052,27 +1122,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/members/{memberId}:
     get:
       operationId: getMember
@@ -1099,27 +1169,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "404":
           description: "NOT_FOUND: no such record in the key’s gym and branches."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/memberships:
     get:
       operationId: listMemberships
@@ -1175,27 +1245,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/memberships/{membershipId}:
     get:
       operationId: getMembership
@@ -1222,27 +1292,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "404":
           description: "NOT_FOUND: no such record in the key’s gym and branches."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/check-ins:
     get:
       operationId: listCheckIns
@@ -1301,27 +1371,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/classes:
     get:
       operationId: listClasses
@@ -1374,27 +1444,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/invoices:
     get:
       operationId: listInvoices
@@ -1449,27 +1519,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/invoices/{invoiceId}:
     get:
       operationId: getInvoice
@@ -1496,27 +1566,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "404":
           description: "NOT_FOUND: no such record in the key’s gym and branches."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/payments:
     get:
       operationId: listPayments
@@ -1563,27 +1633,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
   /v1/api/leads:
     get:
       operationId: listLeads
@@ -1640,27 +1710,27 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
     post:
       operationId: createLead
       summary: Adds an enquiry as a new lead (source `api`). Needs an Idempotency-Key.
@@ -1717,37 +1787,37 @@ paths:
         "401":
           description: "UNAUTHENTICATED: no key, a wrong, revoked or expired key, or a key sent in the URL."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "403":
           description: FORBIDDEN (the key lacks the scope or the branch) or MODULE_NOT_LICENSED (the gym does not have the module).
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "409":
           description: "CONFLICT: the Idempotency-Key was already used for a different request."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "413":
           description: "PAYLOAD_TOO_LARGE: the body is over 16 KB."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "422":
           description: "VALIDATION_FAILED: a parameter or field is missing, wrong or not accepted."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
         "429":
           description: "RATE_LIMITED: too many requests, or too many refused keys from this address. See retryAfterSec."
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
 webhooks: {}

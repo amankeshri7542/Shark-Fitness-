@@ -110,10 +110,12 @@ describe('preview', () => {
       expect(c.estimatedCostMinor).toBe(c.recipients * rates[c.channel]!);
     }
     expect(preview.chosen.estimatedCostMinor).toBe(preview.chosen.recipients * 30);
-    // Push is not set up on this server: everyone is excluded, and it says why.
+    // Push is not set up on this server: everyone is excluded, and it says why. Since S11 a member under 18
+    // is excluded from a promotional message first (as `minor`, DPDP Act 2023 s. 9(3)), before the channel is
+    // looked at; other test files share this database and may have left children in the segment.
     const push = preview.byChannel.find((c) => c.channel === 'push')!;
     expect(push.recipients).toBe(0);
-    expect(push.excluded.channel_unavailable).toBe(preview.segmentSize);
+    expect((push.excluded.channel_unavailable ?? 0) + (push.excluded.minor ?? 0)).toBe(preview.segmentSize);
   });
 });
 

@@ -185,6 +185,9 @@ const CASES: Case[] = [
     prepare: async (owner) => {
       const raised = await owner.json<{ requestId: string }>('/admin/privacy/requests', { body: { subjectUserId: memberSubject(), kind: 'export', reason: null } });
       expect(raised.status).toBe(201);
+      // S11: a request raised on someone's behalf needs an identity check before anything is released.
+      const checked = await owner.json(`/admin/privacy/requests/${raised.body.requestId}/verify-identity`, { body: { method: 'in_person_id', note: 'SAMPLE ID seen at the desk' } });
+      expect(checked.status).toBe(200);
       return { method: 'POST', path: `/admin/privacy/requests/${raised.body.requestId}/export` };
     },
   },

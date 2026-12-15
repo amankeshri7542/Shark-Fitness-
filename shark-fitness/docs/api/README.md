@@ -72,12 +72,25 @@ answers 404, the same as one that does not exist.
 
 ## Errors
 
-The API uses the same error envelope as the rest of Shark Fitness, not `application/problem+json` (that move is K-09,
-planned for S11, and will cover every route at once):
+Every error is `application/problem+json` (RFC 9457, since S11; ADR 0009). `type` and `code` name the same error
+one to one; `instance` names the request by its id, which is also in the `x-request-id` header and in `requestId`:
 
 ```json
-{ "error": { "code": "FORBIDDEN", "message": "This API key does not have the members:read scope.", "requestId": "req_…" } }
+{
+  "type": "https://sharkfitness.dev/problems/forbidden",
+  "title": "Not allowed",
+  "status": 403,
+  "detail": "This API key does not have the members:read scope.",
+  "instance": "urn:shark:request:req_…",
+  "code": "FORBIDDEN",
+  "requestId": "req_…",
+  "error": { "code": "FORBIDDEN", "message": "This API key does not have the members:read scope.", "requestId": "req_…" }
+}
 ```
+
+A validation refusal adds `errors: [{ pointer, detail, code }]`, each `pointer` a JSON Pointer (RFC 6901) into the
+request body; a 429 adds `retryAfterSec` beside the `Retry-After` header. The `error` member is the pre-S11 envelope,
+kept for a transition and deprecated (K-130): read the RFC members. `type` is an identifier, not a page we serve.
 
 | Status | Code | When |
 |---|---|---|

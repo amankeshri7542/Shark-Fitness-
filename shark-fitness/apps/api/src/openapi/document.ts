@@ -1,7 +1,7 @@
 import { OpenAPIRegistry, OpenApiGeneratorV31, extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { stringify } from 'yaml';
 import { z, type ZodTypeAny } from 'zod';
-import { ErrorEnvelope } from '@shark/contracts';
+import { PROBLEM_CONTENT_TYPE, ProblemDetails } from '@shark/contracts';
 import { API_KEY_SCOPES, type ApiKeyScope } from '@shark/contracts/api-keys';
 import {
   ApiCheckInPage,
@@ -104,7 +104,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31["generate
     bearerFormat: 'shk_live_… or shk_test_… (49 characters)',
     description: 'An API key made in the console under Settings → Integrations → API keys. Send it as `Authorization: Bearer <key>`; a key in the query string is refused.',
   });
-  const error = registry.register('Error', ErrorEnvelope);
+  const error = registry.register('Problem', ProblemDetails);
   const responses = new Map<string, ZodTypeAny>();
   for (const operation of PUBLIC_API_OPERATIONS) {
     if (!responses.has(operation.responseName)) responses.set(operation.responseName, registry.register(operation.responseName, operation.response));
@@ -135,7 +135,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31["generate
           content: { 'application/json': { schema: responses.get(operation.responseName)! } },
         },
         ...Object.fromEntries(
-          errorsFor(operation).map((status) => [status, { description: ERROR_DESCRIPTIONS[status]!, content: { 'application/json': { schema: error } } }]),
+          errorsFor(operation).map((status) => [status, { description: ERROR_DESCRIPTIONS[status]!, content: { [PROBLEM_CONTENT_TYPE]: { schema: error } } }]),
         ),
       },
     });
@@ -150,7 +150,7 @@ export function buildOpenApiDocument(): ReturnType<OpenApiGeneratorV31["generate
         'Read a gym’s members, memberships, check-ins, classes and billing, and add leads, with a scoped API key.',
         `Scopes: ${API_KEY_SCOPES.map((scope) => `\`${scope}\``).join(', ')}.`,
         'Lists use cursor pagination, oldest first: pass `nextCursor` back as `cursor` until it is null. A row added while you page never shifts what you have not read.',
-        'Errors use one envelope: `{ "error": { "code", "message", "requestId", "fields"?, "retryAfterSec"? } }`.',
+        'Errors are `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail` and `instance` (`urn:shark:request:<requestId>`, never the path), with the extensions `code`, `requestId`, `errors` (one `{ pointer, detail, code }` per refused field), `retryAfterSec` and `details`. `type` is a stable identifier per `code` under `https://sharkfitness.dev/problems/`; do not fetch it. Until the transition ends (K-130) the same facts are also in the older `error` member (`{ code, message, requestId, fields?, retryAfterSec?, details? }`); read the RFC members.',
       ].join('\n\n'),
     },
     servers: [{ url: 'https://{host}', variables: { host: { default: 'app.example.com', description: 'The Shark Fitness deployment the gym uses.' } } }],

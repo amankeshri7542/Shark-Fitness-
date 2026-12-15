@@ -119,6 +119,12 @@ export const PERMISSIONS = [
    *  and how it was worked out. No export and no other branch. */
   'royalty.statement.own',
   'settings.manage',
+  /** Read a member's health data on a staff screen: measurements, health notes
+   *  (S11). The owner, and a trainer for their own clients only (the services
+   *  check the assignment). Every read is written to the audit log. */
+  'member.health.view',
+  /** Keep the gym's record of a personal-data breach (S11): owner only. */
+  'privacy.incident.manage',
   /** Make, rotate and revoke the gym's API keys for the public REST API (S09).
    *  Owner only by default: a key reads member data from outside the building,
    *  so it is the owner's call, the way webhook secrets are. A regional manager
@@ -198,6 +204,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'staff.clock', 'staff.commission.own',
     'pt.manage',
     'training.view', 'training.assign', 'training.program.manage', 'training.notes.private',
+    'member.health.view',
     'facility.view',
     'inbox.view', 'task.view',
   ],

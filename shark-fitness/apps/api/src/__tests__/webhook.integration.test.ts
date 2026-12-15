@@ -95,17 +95,9 @@ async function createLead(owner: Browser, gym: TestGym, name = 'Priya Raman'): P
   return response.body.id;
 }
 
-function parseSignature(header: string): { t: number; v1: string[] } {
-  const parts = header.split(',').map((part) => part.split('='));
-  return { t: Number(parts.find(([key]) => key === 't')![1]), v1: parts.filter(([key]) => key === 'v1').map(([, value]) => value!) };
-}
-
-/** The verification recipe documented for consumers in docs/SECURITY.md. */
-function verifies(secret: string, header: string, body: string, nowSec = Math.floor(Date.now() / 1000)): boolean {
-  const { t, v1 } = parseSignature(header);
-  if (Math.abs(nowSec - t) > 300) return false;
-  const expected = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex');
-  return v1.includes(expected);
+/** The event type, which since S11 travels only in the signed body (K-91 removed `Shark-Event-Type`). */
+function eventTypeOf(body: string): string {
+  return String((JSON.parse(body) as { type: unknown }).type);
 }
 
 /** The Standard Webhooks recipe (docs/SECURITY.md): `v1,<base64 HMAC>` over "<id>.<timestamp>.<body>", keyed with the decoded secret. */
@@ -131,21 +123,17 @@ describe('delivery and signing', () => {
     expect(received).toHaveLength(1);
     const [delivery] = received;
     expect(delivery!.headers['content-type']).toBe('application/json');
-    expect(delivery!.headers['shark-event-type']).toBe('lead.created');
-    expect(verifies(secret, String(delivery!.headers['shark-signature']), delivery!.body)).toBe(true);
-    expect(verifies(secret, String(delivery!.headers['shark-signature']), `${delivery!.body} `)).toBe(false);
-    expect(verifies('whsec_wrong', String(delivery!.headers['shark-signature']), delivery!.body)).toBe(false);
-    // Standard Webhooks headers (S09), beside the deprecated Shark-* ones (K-91).
+    expect(eventTypeOf(delivery!.body)).toBe('lead.created');
+    // Standard Webhooks headers only (S09); the deprecated Shark-* ones went in S11 (K-91).
+    expect(Object.keys(delivery!.headers).filter((name) => name.startsWith('shark-'))).toEqual([]);
     expect(verifiesStandard(secret, delivery!.headers, delivery!.body)).toBe(true);
     expect(verifiesStandard(secret, delivery!.headers, `${delivery!.body} `)).toBe(false);
     expect(verifiesStandard(secret, { ...delivery!.headers, 'webhook-id': 'evt_other' }, delivery!.body)).toBe(false);
     expect(verifiesStandard('whsec_d3Jvbmc=', delivery!.headers, delivery!.body)).toBe(false);
-    expect(delivery!.headers['webhook-id']).toBe(delivery!.headers['shark-event-id']);
-    expect(Number(delivery!.headers['webhook-timestamp'])).toBe(parseSignature(String(delivery!.headers['shark-signature'])).t);
 
     const envelope = WebhookEnvelope.parse(JSON.parse(delivery!.body));
     expect(envelope).toMatchObject({ type: 'lead.created', version: 1, tenant: { id: gym.tenantId, slug: gym.slug } });
-    expect(envelope.id).toBe(delivery!.headers['shark-event-id']);
+    expect(envelope.id).toBe(delivery!.headers['webhook-id']);
     // Nothing is sent twice.
     expect((await runWebhookDispatch()).attempted).toBe(0);
   });
@@ -155,7 +143,7 @@ describe('delivery and signing', () => {
     const leadId = await createLead(owner, gym, 'Kavya Iyer');
     expect((await owner.request(`/admin/leads/${leadId}/convert`, { method: 'POST' })).status).toBe(200);
     await runWebhookDispatch();
-    expect(received.map((entry) => entry.headers['shark-event-type']).sort()).toEqual(['lead.converted', 'lead.created', 'member.created']);
+    expect(received.map((entry) => eventTypeOf(entry.body)).sort()).toEqual(['lead.converted', 'lead.created', 'member.created']);
     for (const entry of received) {
       expect(entry.body).not.toMatch(/Kavya|Iyer|kavya\.lead@example\.com|98450|12345/);
       const envelope = WebhookEnvelope.parse(JSON.parse(entry.body));
@@ -314,7 +302,6 @@ describe('replay and rotation', () => {
     expect(replay.status).toBe(200);
     expect(replay.body.delivery).toMatchObject({ replayOf: original!.id, eventId: original!.eventId, state: 'succeeded' });
     expect(received).toHaveLength(2);
-    expect(received[1]!.headers['shark-event-id']).toBe(received[0]!.headers['shark-event-id']);
     // A replay keeps its webhook-id, so a Standard Webhooks receiver de-duplicates it.
     expect(received[1]!.headers['webhook-id']).toBe(received[0]!.headers['webhook-id']);
     expect(received[1]!.body).toBe(received[0]!.body);
@@ -336,10 +323,6 @@ describe('replay and rotation', () => {
 
     await createLead(owner, gym);
     await runWebhookDispatch();
-    const header = String(received[0]!.headers['shark-signature']);
-    expect(parseSignature(header).v1).toHaveLength(2);
-    expect(verifies(newSecret, header, received[0]!.body)).toBe(true);
-    expect(verifies(oldSecret, header, received[0]!.body)).toBe(true);
     expect(String(received[0]!.headers['webhook-signature']).split(' ')).toHaveLength(2);
     expect(verifiesStandard(newSecret, received[0]!.headers, received[0]!.body)).toBe(true);
     expect(verifiesStandard(oldSecret, received[0]!.headers, received[0]!.body)).toBe(true);
@@ -348,10 +331,6 @@ describe('replay and rotation', () => {
     await createLead(owner, gym, 'Next Day');
     const later = now() + 24 * HOUR + MINUTE;
     await runWebhookDispatch(() => later);
-    const nextHeader = String(received[1]!.headers['shark-signature']);
-    expect(parseSignature(nextHeader).v1).toHaveLength(1);
-    expect(verifies(newSecret, nextHeader, received[1]!.body, Math.floor(later / 1000))).toBe(true);
-    expect(verifies(oldSecret, nextHeader, received[1]!.body, Math.floor(later / 1000))).toBe(false);
     expect(String(received[1]!.headers['webhook-signature']).split(' ')).toHaveLength(1);
     expect(verifiesStandard(newSecret, received[1]!.headers, received[1]!.body, Math.floor(later / 1000))).toBe(true);
     expect(verifiesStandard(oldSecret, received[1]!.headers, received[1]!.body, Math.floor(later / 1000))).toBe(false);

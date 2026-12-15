@@ -91,6 +91,7 @@ export const campaignsMessages = {
   'campaigns.reason.channelUnavailable': 'cannot be reached: channel not set up here',
   'campaigns.reason.inactive': 'are no longer active',
   'campaigns.reason.missingVariable': 'are missing a value the message needs',
+  'campaigns.reason.minor': 'are under 18: offers are never sent to children',
   'campaigns.reason.converted': 'have already joined as members',
   'campaigns.reason.duplicate': 'are the same person as another enquiry',
   'campaigns.reason.other': 'were left out for another reason',

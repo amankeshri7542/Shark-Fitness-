@@ -1827,7 +1827,10 @@ for (let dayOffset = 90; dayOffset >= 0; dayOffset--) {
         method: rng.pick(['qr', 'qr', 'qr', 'staff', 'kiosk']),
         decision: 'granted',
         enteredAt,
-        exitedAt: dayOffset === 0 && rng.chance(0.35) ? null : enteredAt + durationMin * MINUTE,
+        // A visit that would end after the seed's NOW is still in progress: a
+        // stored exit in the future made the S09 export round-trip refuse it
+        // on an evening run (S11). The random draw stays where it was.
+        exitedAt: (dayOffset === 0 && rng.chance(0.35)) || enteredAt + durationMin * MINUTE > NOW ? null : enteredAt + durationMin * MINUTE,
         autoClosed: false,
         overrideById: null,
         overrideByName: null,
@@ -4581,6 +4584,38 @@ db.insert(schema.usageMeters)
   .run();
 
 console.log('  platform operator + second gym (Reef Athletic)');
+
+/* ============================================================================
+   S11 personal data. One SAMPLE draft privacy notice for Shark Fitness, so the
+   owner has something to edit and publish. It is a draft on purpose: nobody
+   is asked to accept a notice the owner has not published, and its wording is
+   a placeholder for the gym and its counsel to replace. No timers, no
+   retention periods and no incidents are seeded: every one is the owner's.
+   ========================================================================= */
+db.insert(schema.privacyNotices)
+  .values({
+    id: 'pnt_sample_v1',
+    tenantId,
+    version: 1,
+    state: 'draft',
+    title: 'SAMPLE privacy notice — replace before publishing',
+    body:
+      'SAMPLE text, not legal advice. Say here what personal data the gym collects (identity and contact details, ' +
+      'membership and payment records, visits, training and health information you choose to share), why, who it is ' +
+      'shared with, how long it is kept, how to ask for a copy, a correction or erasure, how to withdraw consent, how ' +
+      'to raise a grievance and with whom, and how to complain to the Data Protection Board of India.',
+    titleHi: null,
+    bodyHi: null,
+    publishedAt: null,
+    publishedByUserId: null,
+    retiredAt: null,
+    createdByUserId: owner.userId,
+    createdAt: NOW,
+    updatedAt: NOW,
+  })
+  .run();
+console.log('  privacy: SAMPLE draft notice (unpublished)');
+
 
 console.log('');
 console.log('seed complete');

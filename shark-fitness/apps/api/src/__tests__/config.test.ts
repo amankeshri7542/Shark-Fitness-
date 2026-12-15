@@ -1,7 +1,11 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseRuntimeConfig, RUNTIME_ENV_KEYS } from '../lib/config.js';
+
+/** 32 varied bytes: production refuses a key of one repeated byte (S11). */
+const testKey = (label: string) => createHash('sha256').update(label).digest('base64');
 
 const STRONG_SECRET = 'A9!production-pass-secret-with-more-than-48-bytes!';
 
@@ -11,7 +15,7 @@ function productionEnv(overrides: Record<string, string | undefined> = {}): Reco
     SHARK_DB: '/var/lib/shark/shark.db',
     SHARK_PASS_SECRET: STRONG_SECRET,
     SHARK_PUBLIC_ORIGIN: 'https://fitness.example',
-    SHARK_MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+    SHARK_MFA_ENCRYPTION_KEY: testKey('config-test-default'),
     ...overrides,
   };
 }
@@ -183,7 +187,7 @@ describe('runtime configuration', () => {
   });
 
   it('accepts only a 32-byte base64 MFA encryption key, and never echoes it', () => {
-    const key = Buffer.alloc(32, 9).toString('base64');
+    const key = testKey('config-test-accepted');
     expect(parseRuntimeConfig(productionEnv({ SHARK_MFA_ENCRYPTION_KEY: key })).mfaEncryptionKey.length).toBe(32);
     for (const bad of [Buffer.alloc(16, 1).toString('base64'), 'not base64 at all!', Buffer.alloc(48, 2).toString('base64')]) {
       try {
@@ -198,6 +202,37 @@ describe('runtime configuration', () => {
     expect(parseRuntimeConfig({}).mfaEncryptionKey.length).toBe(32);
     expect(parseRuntimeConfig({}).cspReportOnly).toBe(false);
     expect(parseRuntimeConfig({ SHARK_CSP_REPORT_ONLY: 'true' }).cspReportOnly).toBe(true);
+  });
+
+  describe('S11: production refuses weak or published secrets at boot', () => {
+    it.each([
+      ['the development pass secret', { SHARK_PASS_SECRET: 'development-only-pass-secret-change-before-deploying' }, 'SHARK_PASS_SECRET'],
+      ['the .env.example placeholder', { SHARK_PASS_SECRET: 'replace-with-at-least-48-random-bytes-replace-with-at-least' }, 'SHARK_PASS_SECRET'],
+      ['a long but repetitive pass secret', { SHARK_PASS_SECRET: 'ab'.repeat(40) }, 'SHARK_PASS_SECRET'],
+      ['the development MFA key', { SHARK_MFA_ENCRYPTION_KEY: Buffer.from('shark-development-only-mfa-key!!', 'utf8').toString('base64') }, 'SHARK_MFA_ENCRYPTION_KEY'],
+      ['an MFA key of one repeated byte', { SHARK_MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64') }, 'SHARK_MFA_ENCRYPTION_KEY'],
+      ['a repetitive metrics token', { SHARK_METRICS_TOKEN: 'x'.repeat(40) }, 'SHARK_METRICS_TOKEN'],
+      ['a placeholder metrics token', { SHARK_METRICS_TOKEN: 'replace-with-at-least-32-random-characters' }, 'SHARK_METRICS_TOKEN'],
+      ['a repetitive reader key', { SHARK_READER_KEYS_JSON: JSON.stringify({ door: { key: '01'.repeat(20), tenantSlug: 'shark', branchSlugs: ['koramangala'] } }) }, 'reader door'],
+      ['the end-to-end fixture switch', { SHARK_E2E_FIXTURES: 'true' }, 'SHARK_E2E_FIXTURES'],
+    ])('refuses %s', (_case, overrides, named) => {
+      let message = '';
+      try {
+        parseRuntimeConfig(productionEnv(overrides));
+      } catch (error) {
+        message = String(error);
+      }
+      expect(message, 'the boot must fail').toContain(named);
+      for (const value of Object.values(overrides)) expect(message).not.toContain(value);
+    });
+
+    it('accepts generated secrets, and the same weak values outside production', () => {
+      expect(parseRuntimeConfig(productionEnv({
+        SHARK_PASS_SECRET: createHash('sha512').update('generated').digest('base64'),
+        SHARK_METRICS_TOKEN: createHash('sha256').update('metrics').digest('hex'),
+      })).isProduction).toBe(true);
+      expect(parseRuntimeConfig({ SHARK_PASS_SECRET: 'ab'.repeat(40), SHARK_MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64') }).isProduction).toBe(false);
+    });
   });
 
   it('does not include secret values in configuration errors', () => {
@@ -356,7 +391,9 @@ describe('error reporting and metrics configuration', () => {
     expect(parseRuntimeConfig({}).metricsToken).toBeNull();
     expect(parseRuntimeConfig({ SHARK_METRICS_TOKEN: 'short-dev-token' }).metricsToken).toBe('short-dev-token');
     expect(() => parseRuntimeConfig(productionEnv({ SHARK_METRICS_TOKEN: 'x'.repeat(31) }))).toThrow(/SHARK_METRICS_TOKEN/);
-    expect(parseRuntimeConfig(productionEnv({ SHARK_METRICS_TOKEN: 'x'.repeat(32) })).metricsToken).toBe('x'.repeat(32));
+    // 32 characters is enough when they are varied; 'x' × 32 is refused since S11 (weak-secret check above).
+    const token = 'k7Qm2Rp9Lx4Vt8Nw3Zc6Hb1Jd5Gf0Ys2';
+    expect(parseRuntimeConfig(productionEnv({ SHARK_METRICS_TOKEN: token })).metricsToken).toBe(token);
   });
 });
 

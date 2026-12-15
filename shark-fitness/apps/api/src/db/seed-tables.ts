@@ -2,6 +2,9 @@ import type Database from 'better-sqlite3';
 
 /** All application tables, ordered child-first for a deterministic reseed. */
 export const SEED_WIPE_TABLES = [
+  // S11 personal data: grants name a request, an artifact and a user; acceptances name a notice.
+  'privacy_download_grants', 'notice_acceptances', 'privacy_notices', 'consent_events', 'guardian_consents', 'health_notes',
+  'privacy_incidents', 'retention_runs', 'privacy_settings',
   // S10 franchise: royalty rules and franchisees name a branch and the users who set them.
   'royalty_rules', 'branch_franchisees',
   // S09 data exchange: conflicts, records and runs name a sync connection; all of them name members, staff or branches.

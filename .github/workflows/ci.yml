@@ -214,6 +214,17 @@ jobs:
       - name: Check the built website (SEO, structured data, JavaScript budgets)
         run: pnpm -F @shark/website budgets
 
+      # S11: gzipped size of what the console and the member app load first,
+      # of all their scripts and of their largest lazy chunk, against
+      # scripts/bundle-budgets.json (the S11 measurement plus headroom).
+      - name: Check console and member app bundle budgets
+        run: node scripts/bundle-budgets.mjs
+
+      # S11 (K-43): p95 of the hot API reads, in process on a scratch seeded
+      # database, against apps/api/perf-budgets.json.
+      - name: Check API p95 budgets
+        run: pnpm perf:budget
+
       - name: Smoke-test production serving and authenticated browser runtime
         env:
           NODE_ENV: production
@@ -227,7 +238,10 @@ jobs:
           # Production refuses to boot without an MFA key (P06). A throwaway key
           # is enough here: the smoke signs in as the manager, who has no TOTP.
           SHARK_MFA_ENCRYPTION_KEY="$(openssl rand -base64 32)"
-          export SHARK_MFA_ENCRYPTION_KEY
+          # The job's pass secret says "not-for-production", which production
+          # refuses as a placeholder since S11; generate one for this boot.
+          SHARK_PASS_SECRET="$(openssl rand -base64 48)"
+          export SHARK_MFA_ENCRYPTION_KEY SHARK_PASS_SECRET
 
           pnpm -F @shark/api start >/tmp/shark-static-smoke.log 2>&1 &
           api_pid=$!
@@ -349,6 +363,104 @@ jobs:
           fi
 
           SHARK_BASE_URL=http://localhost:8787 node scripts/admin-browser-smoke.mjs
+
+  # S11: known advisories in the production dependency tree. Its own job
+  # because it needs the registry, which verify-ci.sh (run offline too) does
+  # not; a high or critical advisory fails unless docs/security/
+  # audit-allowlist.json accepts it with a reason and a review date.
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: shark-fitness
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Fail on high or critical advisories not on the allowlist
+        run: node scripts/audit-gate.mjs
+
+  # S11 (K-73): Lighthouse 13 on the website pages, the member app's Home,
+  # Pass, Book and Workout and the console's sign-in and Command Center, using
+  # the audit harness (e2e/audit/lighthouse.audit.ts) against the production
+  # build, then the floors in scripts/lighthouse-floors.json. Its own job so it
+  # runs beside e2e instead of after it.
+  lighthouse:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: shark-fitness
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: shark-fitness/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Read the pinned Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./e2e/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT" && grep -qE '^version=[0-9]' "$GITHUB_OUTPUT" || { echo 'Could not read the pinned Playwright version from e2e/node_modules'; exit 1; }
+
+      - name: Cache Playwright browsers
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm -F @shark/e2e exec playwright install --with-deps chromium
+
+      - name: Install Chromium's system libraries
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm -F @shark/e2e exec playwright install-deps chromium
+
+      - name: Build applications
+        run: pnpm build
+
+      # The audit's sign-in setup runs first as a project dependency.
+      - name: Run Lighthouse
+        env:
+          SHARK_AUDIT_TEST_TIMEOUT_MIN: '25'
+        run: pnpm -F @shark/e2e exec playwright test --config audit/playwright.audit.config.ts --project=audit lighthouse.audit.ts
+
+      - name: Check Lighthouse floors
+        run: node scripts/lighthouse-floors.mjs
+
+      - name: Upload the Lighthouse scores
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: shark-fitness/docs/ux-audit/data/lighthouse.json
+          if-no-files-found: ignore
+          retention-days: 30
 
   # Playwright against the production single-origin build: a temporary,
   # seeded SQLite database and the API serving both apps (e2e/README.md).

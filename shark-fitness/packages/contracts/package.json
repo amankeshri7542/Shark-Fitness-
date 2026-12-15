@@ -12,7 +12,8 @@
     "./public-api": "./src/schemas/public-api.ts",
     "./data-exchange": "./src/schemas/data-exchange.ts",
     "./analytics": "./src/schemas/analytics.ts",
-    "./franchise": "./src/schemas/franchise.ts"
+    "./franchise": "./src/schemas/franchise.ts",
+    "./privacy": "./src/schemas/privacy.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

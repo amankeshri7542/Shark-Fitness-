@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { parseRuntimeConfig } from '../lib/config.js';
 
@@ -21,7 +22,7 @@ const environments: Record<'development' | 'test' | 'production', Record<string,
     SHARK_PASS_SECRET: STRONG_SECRET,
     SHARK_PUBLIC_ORIGIN: 'https://fitness.example',
     // Production also requires the MFA key since P06 (test value).
-    SHARK_MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+    SHARK_MFA_ENCRYPTION_KEY: createHash('sha256').update('razorpay-config-test-key').digest('base64'),
   },
 };
 

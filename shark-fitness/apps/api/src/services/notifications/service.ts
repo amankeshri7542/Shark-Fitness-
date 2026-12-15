@@ -12,6 +12,7 @@ import {
   preferenceCategory,
   quietForMember,
   quietHoursApply,
+  isChild,
   renderTemplate,
   templateVariables,
   type NotificationChannel,
@@ -106,6 +107,9 @@ interface Recipient {
   email: string | null;
   phone: string | null;
   branchId: string | null;
+  /** S11: date of birth and the staff "under 18" flag, for the child rule. */
+  dob?: string | null;
+  minorFlag?: boolean;
 }
 
 function recipientOf(tenantId: string, userId: string, memberId: string | null): Recipient {
@@ -115,7 +119,13 @@ function recipientOf(tenantId: string, userId: string, memberId: string | null):
     .where(and(eq(schema.users.id, userId), eq(schema.users.tenantId, tenantId)))
     .get();
   const member = db
-    .select({ email: schema.members.email, phone: schema.members.phone, branchId: schema.members.homeBranchId })
+    .select({
+      email: schema.members.email,
+      phone: schema.members.phone,
+      branchId: schema.members.homeBranchId,
+      dob: schema.members.dob,
+      minorFlag: schema.members.minorFlag,
+    })
     .from(schema.members)
     .where(
       and(
@@ -132,6 +142,8 @@ function recipientOf(tenantId: string, userId: string, memberId: string | null):
     email: user?.email ?? member?.email ?? null,
     phone: user?.phone ?? member?.phone ?? null,
     branchId: member?.branchId ?? null,
+    dob: member?.dob ?? null,
+    minorFlag: member?.minorFlag ?? false,
   };
 }
 
@@ -183,7 +195,9 @@ export type ExclusionCode =
   | 'channel_unavailable'
   | 'no_destination'
   | 'missing_variable'
-  | 'quiet_hours';
+  | 'quiet_hours'
+  /** S11: the recipient is under 18 and the message is promotional (DPDP Act 2023 s. 9(3)). */
+  | 'minor';
 
 type Check =
   | { kind: 'ok'; text: string; params: string[]; destination: string }
@@ -229,6 +243,13 @@ function check(row: CheckInput, atMs: number, stage: 'enqueue' | 'send'): Check 
   }
   const recipient = lead ?? recipientOf(row.tenantId, row.userId, row.memberId);
   if (!recipient.active) return { kind: 'suppress', code: 'inactive', reason: 'The member account is not active.' };
+
+  // S11: no targeted advertising directed at children (DPDP Act 2023 s. 9(3)).
+  // Promotional messages never reach a member under 18 on any channel, whatever
+  // consent rows say; operational, coaching and transactional messages do.
+  if (purpose === 'promotional' && !lead && isChild({ dob: recipient.dob, minorFlag: recipient.minorFlag }, new Date(atMs).toISOString().slice(0, 10))) {
+    return { kind: 'suppress', code: 'minor', reason: 'The member is under 18: offers and campaigns are never sent to children.' };
+  }
 
   if (lead) {
     const leadConsent = leadConsentAllows(channel, lead.consents);

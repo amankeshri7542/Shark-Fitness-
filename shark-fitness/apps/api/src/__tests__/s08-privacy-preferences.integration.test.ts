@@ -136,12 +136,15 @@ describe('privacy centre: the member’s own requests', () => {
   });
 
   it('downloads the member’s own export package, and nobody else’s', async () => {
+    // S11: the direct download became a one-time link issued after the member
+    // confirms it is them (s11-privacy-rights.integration.test.ts covers the
+    // link itself: expiry, reuse, forged tokens).
     const member = await memberWithLogin('Export');
     const other = await memberWithLogin('Other');
     const filed = (await (await call(member.session, 'POST', '/v1/me/data-export')).json()) as { requestId: string };
-    const path = `/v1/me/privacy/requests/${filed.requestId}/export`;
+    const linkPath = `/v1/me/privacy/requests/${filed.requestId}/download-link`;
 
-    expect((await call(member.session, 'GET', path)).status).toBe(404);
+    expect((await call(member.session, 'POST', linkPath)).status).toBe(404);
     const before = (await (await call(member.session, 'GET', '/v1/me/privacy')).json()) as Centre;
     expect(before.requests.find((r) => r.id === filed.requestId)?.downloadable).toBe(false);
 
@@ -150,7 +153,10 @@ describe('privacy centre: the member’s own requests', () => {
 
     const after = (await (await call(member.session, 'GET', '/v1/me/privacy')).json()) as Centre;
     expect(after.requests.find((r) => r.id === filed.requestId)?.downloadable).toBe(true);
-    const download = await call(member.session, 'GET', path);
+    const link = await call(member.session, 'POST', linkPath);
+    expect(link.status).toBe(201);
+    const { url } = (await link.json()) as { url: string };
+    const download = await call(member.session, 'GET', url);
     expect(download.status).toBe(200);
     expect(download.headers.get('content-disposition')).toMatch(/attachment; filename="shark-fitness-data-\d{4}-\d{2}-\d{2}\.json"/);
     expect(download.headers.get('cache-control')).toBe('no-store');
@@ -159,10 +165,10 @@ describe('privacy centre: the member’s own requests', () => {
     expect(payload.wearableImports).toEqual([]);
     expect(Array.isArray(payload.notificationPreferences)).toBe(true);
 
-    expect((await call(other.session, 'GET', path)).status).toBe(404);
-    expect((await call(owner, 'GET', path)).status).toBe(404);
-    expect((await call(reefOwner, 'GET', path)).status).toBe(404);
-    expect((await call(member.session, 'GET', '/v1/me/privacy/requests/dsr_missing/export')).status).toBe(404);
+    for (const session of [other.session, owner, reefOwner]) {
+      expect((await call(session, 'POST', linkPath)).status).toBe(404);
+    }
+    expect((await call(member.session, 'POST', '/v1/me/privacy/requests/dsr_missing/download-link')).status).toBe(404);
     const logged = db.select().from(schema.auditLog).where(and(eq(schema.auditLog.action, 'privacy.export_downloaded'), eq(schema.auditLog.entityId, filed.requestId))).all();
     expect(logged).toHaveLength(1);
   });

@@ -92,6 +92,79 @@ export const HTTP_STATUS_FOR: Record<ErrorCode, number> = {
 };
 
 /* ============================================================================
+   Problem details — RFC 9457 (S11, ADR 0009). Every error the API answers is
+   `application/problem+json`: the RFC members, this API's extensions, and the
+   pre-S11 `error` envelope beside them for one transition window (K-130).
+   ========================================================================= */
+
+export const PROBLEM_CONTENT_TYPE = 'application/problem+json';
+
+/** The stable, documented identifier of a problem type. Not fetched by clients
+ *  (RFC 9457 §3.1.1): it names the kind of error, `code` carries the same. */
+export const PROBLEM_TYPE_BASE = 'https://sharkfitness.dev/problems/';
+
+export function problemTypeUri(code: ErrorCode): string {
+  return `${PROBLEM_TYPE_BASE}${code.toLowerCase().replaceAll('_', '-')}`;
+}
+
+/** A short, fixed summary of each problem type (RFC 9457 §3.1.3): the same for
+ *  every occurrence. What happened this time is in `detail`. */
+export const PROBLEM_TITLES: Record<ErrorCode, string> = {
+  VALIDATION_FAILED: 'Some details need another look',
+  UNAUTHENTICATED: 'Sign-in required',
+  FORBIDDEN: 'Not allowed',
+  NOT_FOUND: 'Not found',
+  CONFLICT: 'Conflict',
+  PRECONDITION_FAILED: 'Not possible right now',
+  RATE_LIMITED: 'Too many requests',
+  IDEMPOTENCY_MISMATCH: 'Idempotency key reused',
+  CAPACITY_EXHAUSTED: 'No capacity left',
+  ENTITLEMENT_MISSING: 'Not included in the membership',
+  BOOKING_WINDOW_CLOSED: 'Booking window closed',
+  PAYMENT_REQUIRED: 'Payment required',
+  PROVIDER_UNAVAILABLE: 'Provider unavailable',
+  QUOTA_EXCEEDED: 'Quota exceeded',
+  TENANT_SUSPENDED: 'Gym suspended',
+  LEGAL_HOLD: 'Under legal hold',
+  STALE_VERSION: 'Changed by someone else',
+  PAYLOAD_TOO_LARGE: 'Request too large',
+  SIGNATURE_INVALID: 'Signature did not verify',
+  STEP_UP_REQUIRED: 'Confirm it is you',
+  MODULE_NOT_LICENSED: 'Module not licensed',
+  LIMIT_REACHED: 'Licence limit reached',
+  MFA_REQUIRED: 'Two-step sign-in required',
+  INTERNAL: 'Internal error',
+};
+
+export function problemTitle(code: ErrorCode): string {
+  return PROBLEM_TITLES[code];
+}
+
+/** One field error: an RFC 6901 pointer into the request part that failed. */
+export const ProblemFieldError = z.object({
+  pointer: z.string(),
+  detail: z.string(),
+  code: z.string(),
+});
+
+export const ProblemDetails = z
+  .object({
+    type: z.string().url(),
+    title: z.string(),
+    status: z.number().int().min(400).max(599),
+    detail: z.string(),
+    instance: z.string(),
+    code: ErrorCode,
+    requestId: z.string(),
+    errors: z.array(ProblemFieldError).optional(),
+    retryAfterSec: z.number().int().optional(),
+    details: z.record(z.unknown()).optional(),
+  })
+  .merge(ErrorEnvelope)
+  .strict();
+export type ProblemDetails = z.infer<typeof ProblemDetails>;
+
+/* ============================================================================
    Pagination — cursor based, stable under insert.
    ========================================================================= */
 

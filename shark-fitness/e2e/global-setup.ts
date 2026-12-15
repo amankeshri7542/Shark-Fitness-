@@ -90,11 +90,15 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       // Every seeded member can sign in, so each mutating spec has its own (support/accounts.ts).
       ['src/db/e2e-accounts.ts', DEMO.member.password],
     ];
-    // The fixture scripts, and only they, are told this is an end-to-end run
+    // Only the member-password fixture is told this is an end-to-end run
     // (src/db/e2e-accounts.ts refuses without it); the server never sees it.
-    const fixtureEnv = { ...env, SHARK_E2E_FIXTURES: 'true' };
+    // Since S11 a production configuration refuses SHARK_E2E_FIXTURES, so that
+    // one script runs as a test process; it only hashes a password into the
+    // run's temporary database, which NODE_ENV does not change.
+    const fixtureEnv = { ...env, NODE_ENV: 'test', SHARK_E2E_FIXTURES: 'true' };
     for (const [script, ...args] of scripts) {
-      const result = spawnSync(process.execPath, ['--import', 'tsx', script!, ...args], { cwd: API_ROOT, env: fixtureEnv, encoding: 'utf8' });
+      const scriptEnv = script === 'src/db/e2e-accounts.ts' ? fixtureEnv : env;
+      const result = spawnSync(process.execPath, ['--import', 'tsx', script!, ...args], { cwd: API_ROOT, env: scriptEnv, encoding: 'utf8' });
       if (result.status !== 0) throw new Error(`${script} failed:\n${result.stdout}\n${result.stderr}`);
     }
 

@@ -76,17 +76,5 @@
       "signature": "v1,cN0Ab2ubwH/VFpgauvl96eiJv0crbD0uWsA6t8dM+Os=",
       "valid": false
     }
-  ],
-  "deprecated": {
-    "$comment": "Shark-Signature (K-91, removed in S11): hex HMAC-SHA256 keyed with the whole secret string, over <t>.<raw body>.",
-    "vectors": [
-      {
-        "name": "shark-signature-legacy",
-        "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
-        "timestamp": 1797224400,
-        "body": "{\"id\":\"evt_SAMPLE0001\",\"type\":\"lead.created\",\"version\":1,\"tenant\":{\"id\":\"ten_SAMPLE\",\"slug\":\"sample-gym\"},\"occurredAt\":\"2026-12-15T05:00:00.000Z\",\"data\":{\"leadId\":\"led_SAMPLE0001\",\"branchId\":\"brn_SAMPLE\",\"source\":\"api\",\"stage\":\"new\"}}",
-        "header": "t=1797224400,v1=e8c9cb9f6774d9b3912127ee69d6d9d5ea5f80f2fcf97e6f570df28087dba8c4"
-      }
-    ]
-  }
+  ]
 }

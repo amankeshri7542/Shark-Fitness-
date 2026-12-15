@@ -22,21 +22,22 @@
     "vapid:keys": "tsx scripts/vapid-keys.ts",
     "route-coverage:update": "D=${SHARK_TEST_DIR:-data/test}; SHARK_DB=$D/shark.db SHARK_PASS_SECRET=phase1-test-pass-secret tsx scripts/route-coverage.ts \"${SHARK_ROUTE_COVERAGE_LOG:-$PWD/data/route-coverage.ndjson}\" --write",
     "db:tenant-guards": "tsx scripts/tenant-guards-sql.ts",
-    "sample:scale": "tsx scripts/sample-scale.ts"
+    "sample:scale": "tsx scripts/sample-scale.ts",
+    "perf:budget": "tsx scripts/p95-budget.ts"
   },
   "dependencies": {
-    "@hono/node-server": "1.13.8",
+    "@hono/node-server": "1.19.20",
     "@hono/zod-validator": "0.4.2",
     "@shark/contracts": "workspace:*",
     "@shark/domain": "workspace:*",
     "better-sqlite3": "11.8.1",
     "drizzle-orm": "0.38.4",
-    "hono": "4.6.20",
+    "hono": "4.13.27",
     "otpauth": "9.6.0",
     "saxes": "6.0.0",
-    "tsx": "4.19.2",
+    "tsx": "4.23.16",
     "web-push": "3.6.7",
-    "ws": "8.18.0",
+    "ws": "8.23.2",
     "zod": "3.24.1"
   },
   "devDependencies": {
@@ -48,7 +49,7 @@
     "ajv": "8.20.0",
     "drizzle-kit": "0.30.2",
     "typescript": "5.7.3",
-    "vitest": "3.0.5",
+    "vitest": "3.2.7",
     "yaml": "2.9.1"
   }
 }

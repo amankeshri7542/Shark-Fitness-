@@ -1,10 +1,9 @@
 {
-  "totalRoutes": 633,
-  "coveredRoutes": 631,
+  "totalRoutes": 661,
+  "coveredRoutes": 660,
   "exceptionRoutes": 0,
-  "coveragePercent": 99.68,
+  "coveragePercent": 99.85,
   "uncovered": [
-    "POST /v1/me/notifications/read",
     "POST /v1/member/pass/check-out"
   ],
   "exceptions": [],
@@ -17,7 +16,6 @@
     "GET /v1/member/billing/invoices/:invoiceId",
     "GET /v1/member/home/occupancy/:branchId",
     "PATCH /v1/admin/facility/facility-tasks/:taskId",
-    "PATCH /v1/admin/members/:memberId/notes",
     "PATCH /v1/admin/training/items/:itemId",
     "PATCH /v1/admin/training/programs/:programId",
     "PATCH /v1/member/engagement/challenge/:id/privacy",

@@ -10,6 +10,8 @@
 # i18n, website budgets) reported "pass" while CI failed. Every step here is a
 # step of that job, with the same environment. The browser smoke test needs
 # Chrome and the e2e job needs Playwright browsers: run those with `pnpm e2e`.
+# CI-only (S11): the dependency audit gate (needs the registry) and the
+# Lighthouse floors (need Chromium and a fetched Lighthouse).
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 2
@@ -84,6 +86,8 @@ step screens pnpm screens:untested
 step i18n pnpm i18n:check
 step build env NODE_ENV=production pnpm build
 step website-budgets pnpm -F @shark/website budgets
+step bundle-budgets node scripts/bundle-budgets.mjs
+step api-p95 pnpm perf:budget
 
 if [ ${#failed[@]} -eq 0 ]; then
   echo "verify: all passed"

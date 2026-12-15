@@ -18,6 +18,9 @@ export const members = sqliteTable(
     phoneNormalized: text('phone_normalized'),
     emailNormalized: text('email_normalized'),
     dob: text('dob'),
+    /** S11: staff marked this member as under 18 when no date of birth is on file.
+     *  A date of birth, when present, decides instead (@shark/domain isChild). */
+    minorFlag: integer('minor_flag', { mode: 'boolean' }).notNull().default(false),
     gender: text('gender'),
     addressLine: text('address_line'),
     emergencyContact: text('emergency_contact', { mode: 'json' })

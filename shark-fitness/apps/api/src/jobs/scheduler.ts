@@ -1,5 +1,7 @@
 import { expireWaitlistOffers as expireOffersAndAdvance } from '../services/waitlist.js';
 import { purgeWithdrawnPhotos } from '../services/progress-photos.js';
+import { runRetention } from '../services/privacy-retention.js';
+import { retentionDaysFor } from '../services/privacy-rights.js';
 import { reconcileMembershipDates } from '../services/membership-dates.js';
 import { and, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
@@ -45,8 +47,79 @@ type JobSummary = Record<string, string | number | boolean | null>;
 
 /** Memberships move to grace, then expire, on their dates rather than whenever
  *  someone next opens a screen. */
+/* — Per-gym sweeps (K-12, S11) ————————————————————————————————————————
+
+   A job that touches member data runs once per gym, inside that gym's own
+   tenant scope (ADR 0006), instead of once across every gym in the system
+   scope. The scoped compiler then adds the gym's predicate to every query and
+   refuses an insert for another gym, so a bug in a sweep can at worst act on
+   the gym it is running for. One gym failing is reported and counted
+   (`gymsFailed`, `firstGymError`) and does not stop the others, as
+   close-stale-check-ins already did per branch; the run is then recorded as
+   failed once every gym has been swept (`GymSweepError`), so a gym that fails
+   every tick still shows in job history and alerts. Numeric summary fields are
+   added up across gyms. */
+
+/** A run in which at least one gym's sweep failed; the other gyms' work stands. */
+export class GymSweepError extends Error {
+  override name = 'GymSweepError';
+  constructor(job: string, readonly summary: JobSummary) {
+    super(`${job}: ${String(summary.gymsFailed)} of ${Number(summary.gymsSwept) + Number(summary.gymsFailed)} gyms failed (first: ${String(summary.firstGymError ?? 'unknown')})`);
+  }
+}
+
+function gymSweepFailure(job: string, value: unknown): GymSweepError | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const summary = value as JobSummary;
+  return typeof summary.gymsFailed === 'number' && summary.gymsFailed > 0 ? new GymSweepError(job, summary) : null;
+}
+
+function gymIds(): string[] {
+  // The tenants table itself is not tenant-owned; this read runs in the job's system scope.
+  return db.select({ id: schema.tenants.id }).from(schema.tenants).all().map((row) => row.id);
+}
+
+function addSummary(total: JobSummary, part: JobSummary): void {
+  for (const [key, value] of Object.entries(part)) {
+    const current = total[key];
+    if (typeof value === 'number' && (typeof current === 'number' || current === undefined)) total[key] = (current ?? 0) + value;
+    else if (typeof value === 'boolean' && (typeof current === 'boolean' || current === undefined)) total[key] = Boolean(current) || value;
+    else if (current === undefined) total[key] = value;
+  }
+}
+
+export function eachGym(job: string, sweep: (tenantId: string) => JobSummary): JobSummary {
+  const total: JobSummary = { gymsSwept: 0, gymsFailed: 0 };
+  for (const tenantId of gymIds()) {
+    try {
+      addSummary(total, withTenant(tenantId, () => sweep(tenantId), `scheduled job ${job}`));
+      total.gymsSwept = Number(total.gymsSwept) + 1;
+    } catch (error) {
+      total.gymsFailed = Number(total.gymsFailed) + 1;
+      total.firstGymError ??= safeErrorMessage(error).slice(0, 200);
+      reportException(error, { job, tenantId });
+    }
+  }
+  return total;
+}
+
+export async function eachGymAsync(job: string, sweep: (tenantId: string) => Promise<JobSummary>): Promise<JobSummary> {
+  const total: JobSummary = { gymsSwept: 0, gymsFailed: 0 };
+  for (const tenantId of gymIds()) {
+    try {
+      addSummary(total, await withTenant(tenantId, () => sweep(tenantId), `scheduled job ${job}`));
+      total.gymsSwept = Number(total.gymsSwept) + 1;
+    } catch (error) {
+      total.gymsFailed = Number(total.gymsFailed) + 1;
+      total.firstGymError ??= safeErrorMessage(error).slice(0, 200);
+      reportException(error, { job, tenantId });
+    }
+  }
+  return total;
+}
+
 function expireMemberships(): JobSummary {
-  return { membershipsTransitioned: reconcileMembershipDates() };
+  return eachGym('expire-memberships', () => ({ membershipsTransitioned: reconcileMembershipDates() }));
 }
 
 /** Nobody stays "inside" overnight. Sessions still open past closing are
@@ -127,11 +200,15 @@ function closeBranchStaleCheckIns(branch: typeof schema.branches.$inferSelect, a
 /** A waitlist offer that is not taken up inside its window passes on: the
  *  held seat is released and offered to the next eligible member. */
 function expireWaitlistOffers(): JobSummary {
-  return expireOffersAndAdvance();
+  return eachGym('expire-waitlist-offers', () => expireOffersAndAdvance());
 }
 
 /** Holds do not occupy a seat once they lapse. */
 function releaseExpiredHolds(): JobSummary {
+  return eachGym('release-expired-holds', releaseGymExpiredHolds);
+}
+
+function releaseGymExpiredHolds(): JobSummary {
   const stale = db
     .select()
     .from(schema.bookings)
@@ -163,11 +240,11 @@ function releaseExpiredHolds(): JobSummary {
  * corrected booking after it has ended.
  */
 function rollUpMetrics(): JobSummary {
-  const tenants = db.select({ id: schema.tenants.id }).from(schema.tenants).all();
-  for (const tenant of tenants) {
-    rollUpCompletedDays(tenant.id, 3);
-  }
-  return { tenantsRolledUp: tenants.length };
+  const total = eachGym('roll-up-metrics', (tenantId) => {
+    rollUpCompletedDays(tenantId, 3);
+    return { tenantsRolledUp: 1 };
+  });
+  return total;
 }
 
 /**
@@ -183,20 +260,27 @@ function rollUpMetrics(): JobSummary {
  * times an hour to change nothing.
  */
 function runAutomations(): JobSummary {
-  const { ran, sent } = runDueAutomations();
-  if (ran > 0) log('info', 'scheduler_automations_completed', { ran, sent });
-  return { ran, sent };
+  return eachGym('run-automations', () => {
+    const { ran, sent } = runDueAutomations();
+    if (ran > 0) log('info', 'scheduler_automations_completed', { ran, sent });
+    return { ran, sent };
+  });
 }
 
 function deliverQueuedAutomations(): JobSummary {
-  const result = processDueDeliveries();
-  if (result.processed > 0) {
-    log('info', 'scheduler_automation_delivery_completed', result);
+  const total = eachGym('deliver-automation-queue', () => {
+    const result = processDueDeliveries();
+    if (result.processed > 0) {
+      log('info', 'scheduler_automation_delivery_completed', result);
+    }
+    return safeSummary(result);
+  });
+  // A failed attempt still fails the run, as before the per-gym split.
+  const failed = Number(total.failed ?? 0);
+  if (failed > 0) {
+    throw new Error(`${failed} automation delivery attempt${failed === 1 ? '' : 's'} failed.`);
   }
-  if (result.failed > 0) {
-    throw new Error(`${result.failed} automation delivery attempt${result.failed === 1 ? '' : 's'} failed.`);
-  }
-  return safeSummary(result);
+  return total;
 }
 
 /** Sends due push notifications (quiet-hours deferrals, retries, anything a
@@ -215,21 +299,25 @@ function sweepPushQueue(): { configured: boolean } {
  *  happens, so a second worker finds it taken and moves on. That matters more
  *  here than in the other jobs because the work sends a message to a member. */
 function advanceDunning(): JobSummary {
-  const result = runDueDunning();
-  if (result.sent + result.escalated + result.recovered > 0) {
-    log('info', 'scheduler_dunning_completed', { ...result });
-  }
-  return safeSummary(result);
+  return eachGym('run-dunning', () => {
+    const result = runDueDunning();
+    if (result.sent + result.escalated + result.recovered > 0) {
+      log('info', 'scheduler_dunning_completed', { ...result });
+    }
+    return safeSummary(result);
+  });
 }
 
 /** Autopay renewals (test mode). Claims each debit before it is bought and
  *  keys the provider by the debit, so overlapping ticks cannot charge twice. */
 async function renewByAutopay(): Promise<JobSummary> {
-  const result = await runAutopay();
-  if (result.notified + result.debited + result.failed + result.skipped + result.errors > 0) {
-    log('info', 'scheduler_autopay_completed', { ...result });
-  }
-  return safeSummary(result);
+  return eachGymAsync('run-autopay', async () => {
+    const result = await runAutopay();
+    if (result.notified + result.debited + result.failed + result.skipped + result.errors > 0) {
+      log('info', 'scheduler_autopay_completed', { ...result });
+    }
+    return safeSummary(result);
+  });
 }
 
 /** Roll every active recurring class forward to the horizon.
@@ -239,11 +327,13 @@ async function renewByAutopay(): Promise<JobSummary> {
  *  timetable. That is deliberate: of the eight jobs here it is the one most
  *  likely to be running when somebody scales out by accident. */
 function extendSeriesHorizon(): JobSummary {
-  const result = extendActiveSeries();
-  if (result.created > 0) {
-    log('info', 'scheduler_series_extended', result);
-  }
-  return safeSummary(result);
+  return eachGym('extend-class-series', () => {
+    const result = extendActiveSeries();
+    if (result.created > 0) {
+      log('info', 'scheduler_series_extended', result);
+    }
+    return safeSummary(result);
+  });
 }
 
 /** Ask Razorpay about payments whose webhook never came (P02). A no-op
@@ -266,9 +356,11 @@ function pruneOperationalRows(): JobSummary {
 }
 
 async function deliverNotifications(): Promise<JobSummary> {
-  const result = await processNotificationQueue();
-  if (result.processed > 0) log('info', 'scheduler_notifications_completed', { ...result });
-  return safeSummary(result);
+  return eachGymAsync('deliver-notifications', async () => {
+    const result = await processNotificationQueue();
+    if (result.processed > 0) log('info', 'scheduler_notifications_completed', { ...result });
+    return safeSummary(result);
+  });
 }
 
 /** Every active device of every gym, each in its own gym's scope (ADR 0006).
@@ -316,13 +408,27 @@ async function syncGymSoftware(): Promise<JobSummary> {
   return { connectionsSynced, connectionsFailed };
 }
 
+/** Personal-data retention (S11): once per gym, inside that gym's own scope
+ *  like the other member-data jobs (`eachGym`, K-12). A gym whose owner has
+ *  set no period is counted and left alone; every period left unset keeps its
+ *  data. A person under a legal hold or with an open request is skipped. A gym
+ *  whose run fails is reported and the run recorded as failed
+ *  (`GymSweepError`) once the other gyms have been swept. */
+function applyPrivacyRetention(): JobSummary {
+  return eachGym('apply-privacy-retention', (tenantId): JobSummary => {
+    if (!Object.values(retentionDaysFor(tenantId)).some((value) => value !== null)) return { gymsWithoutPeriods: 1 };
+    const run = runRetention(systemContext(tenantId, 'Retention'), 'applied');
+    return { gymsApplied: 1, applied: run.categories.reduce((sum, row) => sum + row.applied, 0) };
+  });
+}
+
 const JOBS: Job[] = [
   { name: 'deliver-automation-queue', everyMs: MINUTE, run: deliverQueuedAutomations },
   { name: 'deliver-push-queue', everyMs: MINUTE, run: sweepPushQueue },
   { name: 'run-automations', everyMs: HOUR, run: runAutomations },
   { name: 'expire-memberships', everyMs: 6 * HOUR, run: expireMemberships },
   // A pause chosen "from" a day starts at that branch's midnight; a quarter hour late at most.
-  { name: 'start-scheduled-pauses', everyMs: 15 * MINUTE, run: () => ({ pausesStarted: startDuePauses() }) },
+  { name: 'start-scheduled-pauses', everyMs: 15 * MINUTE, run: () => eachGym('start-scheduled-pauses', () => ({ pausesStarted: startDuePauses() })) },
   { name: 'roll-up-metrics', everyMs: 6 * HOUR, run: rollUpMetrics },
   { name: 'close-stale-check-ins', everyMs: 30 * MINUTE, run: closeStaleCheckIns },
   { name: 'expire-waitlist-offers', everyMs: MINUTE, run: expireWaitlistOffers },
@@ -347,12 +453,13 @@ const JOBS: Job[] = [
      itself; a slow receiver delays the next tick rather than doubling up. */
   { name: 'deliver-webhooks', everyMs: 30_000, run: () => runWebhookDispatch() },
   { name: 'purge-withdrawn-photos', everyMs: HOUR, run: () => purgeWithdrawnPhotos() },
+  { name: 'apply-privacy-retention', everyMs: DAY, run: applyPrivacyRetention },
   /* Member notifications on push, email, SMS and WhatsApp (P07). Consent and
      quiet hours are checked again at send time inside the service. */
   { name: 'deliver-notifications', everyMs: MINUTE, run: deliverNotifications },
   /* Turn operational alerts into named tasks (P07). Idempotent through the
      unique generation key, so overlapping ticks cannot duplicate one. */
-  { name: 'generate-tasks', everyMs: 15 * MINUTE, run: () => safeSummary(generateTasks()) },
+  { name: 'generate-tasks', everyMs: 15 * MINUTE, run: () => eachGym('generate-tasks', () => safeSummary(generateTasks())) },
 ];
 
 /** The fixed job names: the only values the `job` metric label takes. */
@@ -409,6 +516,8 @@ export function executeJob(job: Job, clock: () => number = now): void | Promise<
 
   const fail = (error: unknown): never => {
     const finishedAt = clock();
+    // A partly failed per-gym run keeps the summary of what it did.
+    const partial = error instanceof GymSweepError ? safeSummary(error.summary) : {};
     const errorCategory = categoryFor(error);
     const errorMessage = safeErrorMessage(error);
     db.update(schema.jobRuns)
@@ -418,7 +527,7 @@ export function executeJob(job: Job, clock: () => number = now): void | Promise<
         durationMs: Math.max(0, finishedAt - startedAt),
         error: errorMessage,
         errorCategory,
-        summary: {},
+        summary: partial,
       })
       .where(eq(schema.jobRuns.id, runId))
       .run();
@@ -437,6 +546,8 @@ export function executeJob(job: Job, clock: () => number = now): void | Promise<
   // Recording success can itself fail (a full disk, a constraint); that is a
   // failed run too, and must land in job_runs as one.
   const settle = (value: unknown): void => {
+    const gymFailure = gymSweepFailure(job.name, value);
+    if (gymFailure) fail(gymFailure);
     try {
       succeed(value);
     } catch (error) {
@@ -446,10 +557,13 @@ export function executeJob(job: Job, clock: () => number = now): void | Promise<
 
   let result: unknown;
   try {
-    // Every job sweeps due rows across all gyms, so it runs as the system
-    // (ADR 0006). Its queries keep their explicit tenant predicates, and the
-    // cross-tenant reference triggers still refuse a row pointing at another
-    // gym's data. An async job keeps this scope across its awaits.
+    // A job opens in the system scope (ADR 0006) so it can list the gyms;
+    // since S11 (K-12) every job that touches member data then runs each gym
+    // inside that gym's own scope through `eachGym`. The jobs left sweeping
+    // in the system scope (provider reconciliation, webhook dispatch, the push
+    // sender, photo purge and retention pruning) keep explicit tenant
+    // predicates, and the cross-tenant reference triggers still refuse a row
+    // pointing at another gym's data. An async job keeps its scope across awaits.
     result = asSystem(`scheduled job ${job.name}`, () => job.run());
   } catch (error) {
     fail(error);
@@ -602,6 +716,7 @@ export const jobsForTest = {
   releaseExpiredHolds,
   deliverQueuedAutomations,
   pruneOperationalRows,
+  applyPrivacyRetention,
   execute: (name: string, clock?: () => number): void | Promise<void> => {
     const job = JOBS.find((candidate) => candidate.name === name);
     if (!job) throw new Error(`Unknown scheduled job: ${name}`);
