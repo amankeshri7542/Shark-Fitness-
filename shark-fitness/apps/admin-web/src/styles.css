@@ -213,6 +213,19 @@
   .bridge-rail-item {
     border-bottom: 0;
     border-right: 1px solid var(--sf-line-10);
+    /* S12 (UX-ADM-018): on a phone each mark keeps its name under it, like a
+       tab bar, instead of nine unlabelled shapes. The strip still scrolls
+       sideways for the rest. */
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  .bridge-rail-item .bridge-rail-label {
+    display: inline;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
   }
   /* The active indicator runs along the edge the rail sits on. */
   .bridge-rail-mark {
