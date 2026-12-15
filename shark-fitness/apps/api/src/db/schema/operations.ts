@@ -32,6 +32,8 @@ export const invoices = sqliteTable(
     numberUq: uniqueIndex('invoices_number_uq').on(t.tenantId, t.number),
     byMember: index('invoices_member_idx').on(t.memberId, t.state),
     byState: index('invoices_tenant_state_idx').on(t.tenantId, t.state, t.dueOn),
+    /** Billed in a period, per branch (S10 analytics). */
+    byBranchCreated: index('invoices_branch_created_idx').on(t.branchId, t.createdAt),
   }),
 );
 
@@ -122,6 +124,8 @@ export const payments = sqliteTable(
     idemUq: uniqueIndex('payments_idem_uq').on(t.tenantId, t.idempotencyKey),
     byInvoice: index('payments_invoice_idx').on(t.invoiceId),
     byMember: index('payments_member_idx').on(t.memberId, t.createdAt),
+    /** Collected in a period (S10 analytics). */
+    byCreated: index('payments_tenant_created_idx').on(t.tenantId, t.createdAt),
     /** A Razorpay payment settles at most once, whichever of confirm, webhook
      *  or reconciliation gets there first (P02). Historical demo rows are not
      *  covered: they share synthetic references by design. */
@@ -158,6 +162,8 @@ export const refunds = sqliteTable(
     byPayment: index('refunds_payment_idx').on(t.paymentId),
     providerUq: uniqueIndex('refunds_provider_uq').on(t.provider, t.providerRefundId),
     idemUq: uniqueIndex('refunds_idem_uq').on(t.tenantId, t.idempotencyKey),
+    /** Refunded in a period (S10 analytics). */
+    byCreated: index('refunds_tenant_created_idx').on(t.tenantId, t.createdAt),
   }),
 );
 
@@ -565,6 +571,8 @@ export const appointments = sqliteTable(
   (t) => ({
     byTrainer: index('appointments_trainer_idx').on(t.trainerId, t.startsAt),
     byMember: index('appointments_member_idx').on(t.tenantId, t.memberId, t.startsAt),
+    /** PT booked in a period, per branch (S10 analytics). */
+    byBranchTime: index('appointments_branch_time_idx').on(t.branchId, t.startsAt),
     idemUq: uniqueIndex('appointments_idem_uq').on(t.tenantId, t.idempotencyKey),
   }),
 );

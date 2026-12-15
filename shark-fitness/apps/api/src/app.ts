@@ -72,6 +72,7 @@ import { staffRoutes } from './routes/admin/staff.js';
 import { storeRoutes } from './routes/admin/store.js';
 import { facilityRoutes } from './routes/admin/facility.js';
 import { reportsRoutes } from './routes/admin/reports.js';
+import { analyticsRoutes } from './routes/admin/analytics.js';
 import { settingsRoutes } from './routes/admin/settings.js';
 import { automationRoutes } from './routes/admin/automations.js';
 import { platformRoutes } from './routes/platform.js';
@@ -282,6 +283,9 @@ app.route('/v1/admin/staff/commission', commissionRoutes);
 app.route('/v1/admin/staff', staffRoutes);
 app.route('/v1/admin/store', storeRoutes);
 app.route('/v1/admin/facility', facilityRoutes);
+// Before `/v1/admin/reports`, so the reports' rate limits do not count an
+// analytics read twice (S10); both sit under the reports licence.
+app.route('/v1/admin/reports/analytics', analyticsRoutes);
 app.route('/v1/admin/reports', reportsRoutes);
 app.route('/v1/admin/settings', settingsRoutes);
 app.route('/v1/admin/support', supportRoutes);
