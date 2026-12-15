@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import type { BranchState } from '@shark/contracts';
-import { TRIGGERS, TENANT_STATUSES, branchTrades, dedupeKey, decideSend, estimateCostMinor, inQuietHours, isMetered, matches, renderTemplate, templateVariables, triggerSpec, validateConditions, type Condition, type SendFacts, type TenantStatus, formatMoney } from '@shark/domain';
+import { TRIGGERS, TENANT_STATUSES, branchTrades, isChild, dedupeKey, decideSend, estimateCostMinor, inQuietHours, isMetered, matches, renderTemplate, templateVariables, triggerSpec, validateConditions, type Condition, type SendFacts, type TenantStatus, formatMoney } from '@shark/domain';
 import { cleanDlt, serialiseTemplate, type DltInput } from './messaging-policy.js';
 import { db, schema, transact } from '../db/client.js';
 import { audit } from '../lib/audit.js';
@@ -73,6 +73,8 @@ export interface AudienceSubject {
   name: string;
   email: string | null;
   phone: string | null;
+  /** S11: under 18 on the branch's calendar today (date of birth, or the staff flag). */
+  child: boolean;
   /** Variables this trigger offers for this subject. */
   variables: Record<string, string | number | null>;
   /** Fields the conditions may test. */
@@ -193,6 +195,7 @@ export function audienceFor(tenantId: string, trigger: string, atMs: number, sco
       name: `${member.firstName} ${member.lastName}`,
       email: member.email,
       phone: member.phone,
+      child: isChild({ dob: member.dob, minorFlag: member.minorFlag }, isoDate(atMs, branch.timezone)),
       variables: {
         firstName: member.firstName,
         lastName: member.lastName,
@@ -526,6 +529,7 @@ export function planRun(ctx: RequestContext, automation: AutomationRow, atMs: nu
       accountActive: Boolean(subject.userId && activeUserIds.has(subject.userId)),
       providerAvailable: channelDelivers(channel),
       branchTrades: branchTrades(subject.branchState),
+      child: subject.child,
       inQuietHours: inQuietHours(quiet.from, quiet.to, localMinutes(atMs, subject.branchTimezone)),
       alreadySent,
       quotaRemaining: budget,

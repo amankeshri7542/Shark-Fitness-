@@ -339,6 +339,9 @@ describe('deletion and export', () => {
     );
     expect(requested.status).toBe(201);
     const { requestId } = (await requested.json()) as { requestId: string };
+    // S11: a request staff raised releases nothing until they record how they checked who asked.
+    const checked = await send(owner, 'POST', `/v1/admin/privacy/requests/${requestId}/verify-identity`, { method: 'in_person_id', note: 'SAMPLE ID seen at the desk' });
+    expect(checked.status).toBe(200);
     const artifactResponse = await send(owner, 'POST', `/v1/admin/privacy/requests/${requestId}/export`, undefined, { 'idempotency-key': `export-run-${member.memberId}` });
     expect(artifactResponse.status).toBe(201);
     const artifact = db.select().from(schema.privacyArtifacts).where(eq(schema.privacyArtifacts.requestId, requestId)).get()!;

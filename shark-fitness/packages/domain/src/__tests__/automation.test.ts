@@ -201,6 +201,13 @@ describe('the send decision', () => {
     expect(decideSend({ ...base, automationState: 'paused', hasConsent: false }).code).toBe('automation_paused');
   });
 
+  it('never sends to a member under 18, consent or not (S11), and says so before any other reason', () => {
+    expect(decideSend({ ...base, child: true })).toMatchObject({ send: false, code: 'minor' });
+    expect(decideSend({ ...base, child: true, hasConsent: false, missingVariables: ['endsOn'] }).code).toBe('minor');
+    expect(decideSend({ ...base, child: true, automationState: 'paused' }).code).toBe('automation_paused');
+    expect(decideSend({ ...base, child: false }).send).toBe(true);
+  });
+
   it('refuses when the member’s branch is not trading', () => {
     expect(decideSend({ ...base, branchTrades: false }).code).toBe('branch_not_trading');
   });
