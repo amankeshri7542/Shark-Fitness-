@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Eyebrow } from './primitives';
+import { useT } from '../lib/i18n';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -18,6 +19,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * a scrolling screen still covers the whole app at every screen size.
  */
 export function Sheet({ title, label, children, onClose }: { title?: string; label?: string; children: ReactNode; onClose: () => void }) {
+  const t = useT();
   const panel = useRef<HTMLDivElement>(null);
   // Callers often pass an inline arrow; keep the latest one without re-running
   // the focus effect (which would pull focus back to the first control).
@@ -59,7 +61,7 @@ export function Sheet({ title, label, children, onClose }: { title?: string; lab
 
   return createPortal(
     <div className="fixed inset-0 z-40 flex flex-col justify-end bg-scrim" role="dialog" aria-modal="true" aria-label={title ?? label}>
-      <button type="button" aria-label="Close" tabIndex={-1} className="flex-1 cursor-pointer" onClick={() => close.current()} />
+      <button type="button" aria-label={t('common.close')} tabIndex={-1} className="flex-1 cursor-pointer" onClick={() => close.current()} />
       <div ref={panel} className="sf-safe-bottom sf-sheet animate-rise border-t border-line-strong bg-overlay">
         <div className="max-h-[80dvh] overflow-y-auto p-4 pb-6">
           {title ? (
@@ -72,7 +74,7 @@ export function Sheet({ title, label, children, onClose }: { title?: string; lab
                   onClick={() => close.current()}
                   className="grid h-11 min-w-11 cursor-pointer place-items-center px-2 font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-foam-50 hover:text-sonar"
                 >
-                  Close
+                  {t('common.close')}
                 </button>
               </div>
               <div className="mt-2">{children}</div>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { CreditNoteRecord } from '@shark/contracts';
-import { formatCalendarDate, formatMoney } from '@shark/domain/format';
+import { formatCalendarDate, formatMoney } from '../../lib/format';
 import { api } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { MEMBERSHIP_API, MEMBERSHIP_QK } from '../../lib/membership-changes';

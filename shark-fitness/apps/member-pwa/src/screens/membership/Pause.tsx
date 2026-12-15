@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PauseRecord, PauseWallet } from '@shark/contracts';
 import { addDays } from '@shark/domain';
-import { formatCalendarDate } from '@shark/domain/format';
+import { formatCalendarDate } from '../../lib/format';
 import { api } from '../../lib/api';
 import { useT, type MessageKey, type T } from '../../lib/i18n';
 import { MEMBERSHIP_API, MEMBERSHIP_QK, useAttemptKey } from '../../lib/membership-changes';

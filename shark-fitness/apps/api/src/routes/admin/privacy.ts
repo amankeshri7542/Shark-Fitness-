@@ -7,8 +7,10 @@ import { z } from 'zod';
 import { validate } from '../../middleware/validate.js';
 import { ctxOf } from '../../middleware/index.js';
 import { runIdempotently } from '../../lib/idempotency.js';
+import { CorrectionDecisionInput } from '@shark/contracts/community';
 import {
   applyErasure,
+  decideCorrection,
   generateExportPackage,
   listLegalHolds,
   listPrivacyRequests,
@@ -100,6 +102,14 @@ privacyRoutes.get('/requests/:id/export', (c) => {
   requirePermission(ctx, 'settings.manage');
   requireFreshAuth(ctx, 'privacy.export');
   return c.json(readExportPackage(ctx, c.req.param('id')));
+});
+
+/** S08: closes a member's correction request — the fix is made in their
+ *  record by a person; this records that it was made, or why not. */
+privacyRoutes.post('/requests/:id/correction', validate('json', CorrectionDecisionInput), (c) => {
+  const ctx = ctxOf(c);
+  requirePermission(ctx, 'settings.manage');
+  return c.json(decideCorrection(ctx, c.req.param('id'), c.req.valid('json')));
 });
 
 /** Executes the anonymisation plan. Refused while a legal hold or the tenant's

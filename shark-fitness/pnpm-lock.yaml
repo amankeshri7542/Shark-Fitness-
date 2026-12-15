@@ -156,6 +156,9 @@ importers:
       otpauth:
         specifier: 9.6.0
         version: 9.6.0
+      saxes:
+        specifier: 6.0.0
+        version: 6.0.0
       tsx:
         specifier: 4.19.2
         version: 4.19.2

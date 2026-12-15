@@ -7,12 +7,17 @@ import { en, type MessageKey } from '../i18n/en';
  *
  * Which language: an explicit choice first (`?lang=` on the URL, then the
  * choice this device remembers), then the browser's languages, then English.
- * Only an explicit choice can select a scaffold language, and for a scaffold
- * language the choice lasts for this tab only, so a stray link can never
- * leave a member's phone in a half-translated app.
+ * Only an explicit choice can select a scaffold language. A scaffold language
+ * asked for by a link (`?lang=hi`) lasts for this tab only, so a stray link
+ * can never leave a member's phone in a half-translated app; one the member
+ * picks on Profile's language switch is remembered on the device (S08), like
+ * English, because they chose it knowing it is a draft.
  *
- * In S01 the choice lives on the device. S08 moves it to the member's saved
- * preferences so messages the server writes can follow it.
+ * S08: the choice is also saved to the member's preferences on the server
+ * (`viewer.preferences.locale`, lib/locale-preference.ts). Once signed in, the
+ * saved choice wins over this device's, so the member's language follows them
+ * from phone to phone. Hindi is never picked from the browser's languages
+ * while it is a scaffold (a draft translation): see `negotiateLocale`.
  *
  * Only English ships in the main chunk (K-61, S07). Every other catalogue is
  * its own chunk, loaded before the first render when it is the starting
@@ -95,11 +100,18 @@ function read(storage: () => Storage, key: string): string | null {
   }
 }
 
-function remember(locale: Locale): void {
-  // A ready language is remembered on the device; a scaffold one for this tab only.
-  const ready = LOCALES[locale].status === 'ready';
+/**
+ * `device`: remembered on this phone (a ready language, or any language the
+ * member picked on the switch or saved on the server). `tab`: this tab only (a
+ * scaffold language asked for by a link).
+ */
+type Persistence = 'device' | 'tab';
+
+function remember(locale: Locale, persistence?: Persistence): void {
+  // A ready language is remembered on the device; a scaffold one for this tab only, unless the member chose it.
+  const onDevice = persistence ? persistence === 'device' : LOCALES[locale].status === 'ready';
   try {
-    if (ready) {
+    if (onDevice) {
       localStorage.setItem(LOCALE_STORAGE_KEY, locale);
       sessionStorage.removeItem(LOCALE_STORAGE_KEY);
     } else {
@@ -128,9 +140,10 @@ interface LocaleState {
    * Switch language. The choice is remembered at once; the screen changes
    * when the catalogue is in memory (at once for English or a language
    * already loaded, otherwise after its chunk arrives). If the chunk cannot
-   * be loaded the app stays in the language it was in.
+   * be loaded the app stays in the language it was in. `persistence: 'device'`
+   * keeps a scaffold language on this phone too (the member chose it).
    */
-  setLocale: (locale: Locale) => Promise<void>;
+  setLocale: (locale: Locale, options?: { persistence?: Persistence }) => Promise<void>;
 }
 
 /** The latest language asked for, so a slow load cannot overwrite a later choice. */
@@ -138,9 +151,9 @@ let requested: Locale | null = null;
 
 export const useLocale = create<LocaleState>((set) => ({
   locale: 'en',
-  setLocale: (locale) => {
+  setLocale: (locale, options = {}) => {
     requested = locale;
-    remember(locale);
+    remember(locale, options.persistence);
     const apply = (): void => {
       if (requested !== locale) return;
       applyDocumentLanguage(locale);

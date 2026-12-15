@@ -3,7 +3,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { MuscleGroup } from '@shark/contracts';
 import { MUSCLE_LABEL, muscleShare, platesPerSide, sessionVolumeKg } from '@shark/domain';
-import { formatNumber } from '@shark/domain/format';
+import { formatNumber } from '../lib/format';
 import { api } from '../lib/api';
 import { enqueue, useOutboxCount } from '../lib/outbox';
 import { useOnline } from '../lib/realtime';
@@ -12,6 +12,8 @@ import { QK } from '../lib/query-keys';
 import { type ActiveSet, useCopy, useWorkout } from '../lib/store';
 import { ScreenBody } from '../ui/shell';
 import { FreestylePicker, type LibraryExercise } from './workout/FreestylePicker';
+import { useWorkoutT, type WorkoutT } from './workout/copy';
+import { useT } from '../lib/i18n';
 import {
   Bar,
   Button,
@@ -319,6 +321,8 @@ function clock(totalSec: number): string {
 
 export default function WorkoutScreen() {
   const copy = useCopy('workout');
+  const t = useWorkoutT();
+  const common = useT();
   const units = useUnits();
   const navigate = useNavigate();
   const online = useOnline();
@@ -769,16 +773,17 @@ export default function WorkoutScreen() {
         <ScreenBody>
           <div className="flex flex-col gap-3.5 p-4">
             <ErrorState
-              title={offline ? 'No connection right now' : 'Could not load your plan'}
+              title={offline ? t('workout.error.offlineTitle') : t('workout.error.title')}
               body={
                 offline
-                  ? "Today's plan needs one moment of signal to load. Anything you have already logged is safe on this phone and will sync itself."
-                  : 'The plan did not come back. Nothing you have logged before is affected.'
+                  ? t('workout.error.offlineBody')
+                  : t('workout.error.body')
               }
+              retryLabel={common('common.retry')}
               onRetry={() => void refetch()}
             />
             <Button variant="outline" full onClick={() => void navigate({ to: '/' })}>
-              Back to today
+              {t('workout.backToToday')}
             </Button>
           </div>
         </ScreenBody>
@@ -793,20 +798,20 @@ export default function WorkoutScreen() {
         <ScreenBody>
           <div className="flex flex-col gap-3.5 p-4">
             <EmptyState
-              title={day?.isRest ? 'Rest day' : 'No plan for today'}
+              title={day?.isRest ? t('workout.rest.title') : t('workout.none.title')}
               body={
                 day?.isRest
-                  ? 'Nothing is scheduled. Rest is part of the plan — come in for mobility if you want to move, or log a session of your own from the library.'
-                  : 'No coach has written today. You can still build a session from the exercise library and log it here.'
+                  ? t('workout.rest.body')
+                  : t('workout.none.body')
               }
               action={
                 <Button variant="cta" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
-                  Log a workout
+                  {t('workout.logWorkout')}
                 </Button>
               }
             />
             <Button variant="outline" full onClick={() => void navigate({ to: '/' })}>
-              Back to today
+              {t('workout.backToToday')}
             </Button>
           </div>
         </ScreenBody>
@@ -818,7 +823,7 @@ export default function WorkoutScreen() {
 
   const paused = session.pausedAt !== null;
   const targetLine = [
-    `Exercise ${exerciseIndex + 1} of ${exercises.length}`,
+    t('workout.exerciseOf', { index: exerciseIndex + 1, count: exercises.length }),
     exercise.targetLabel,
     prescribed?.targetWeightKg ? units.format(prescribed.targetWeightKg) : null,
   ]
@@ -834,7 +839,7 @@ export default function WorkoutScreen() {
             <button
               type="button"
               onClick={togglePause}
-              aria-label={paused ? 'Resume the session clock' : 'Pause the session clock'}
+              aria-label={paused ? t('workout.resume') : t('workout.pause')}
               aria-pressed={paused}
               className="grid h-11 w-11 flex-none place-items-center border border-line-strong text-foam hover:border-sonar hover:text-sonar"
             >
@@ -845,7 +850,7 @@ export default function WorkoutScreen() {
 
             <div className="min-w-0 flex-1">
               <Eyebrow>
-                {paused ? 'Paused' : `${copy('navTrain')} · set ${doneCount} of ${totalCount}`}
+                {paused ? t('workout.paused') : t('workout.progress', { train: copy('navTrain'), done: doneCount, total: totalCount })}
               </Eyebrow>
             </div>
 
@@ -854,7 +859,7 @@ export default function WorkoutScreen() {
             <button
               type="button"
               onClick={() => setFinishing(true)}
-              aria-label="Finish this session"
+              aria-label={t('workout.finishLabel')}
               className="grid h-11 w-11 flex-none place-items-center border border-line-strong text-foam hover:border-sonar hover:text-sonar"
             >
               <span aria-hidden="true" className="font-display text-[15px] leading-none">
@@ -891,23 +896,22 @@ export default function WorkoutScreen() {
               </span>
               <p className="flex-1 text-[12px] leading-relaxed text-foam-65">
                 {online
-                  ? `Syncing ${queued} ${queued === 1 ? 'set' : 'sets'} to your coach.`
-                  : `Offline. ${queued} ${queued === 1 ? 'set is' : 'sets are'} saved on this phone and will send themselves when signal comes back.`}
+                  ? t('workout.syncing', { count: queued })
+                  : t('workout.offline', { count: queued })}
               </p>
-              <Chip tone={online ? 'accent' : 'warn'}>{queued} queued</Chip>
+              <Chip tone={online ? 'accent' : 'warn'}>{t('workout.queued', { count: queued })}</Chip>
             </Panel>
           ) : null}
 
           {/* — The plan moved under us. Nothing is rewritten mid-session. */}
           {planChanged ? (
             <Panel tone="warn" className="p-3.5">
-              <Label className="text-flare">Your plan changed</Label>
+              <Label className="text-flare">{t('workout.planChanged.title')}</Label>
               <p className="mt-1.5 text-[13px] leading-relaxed text-foam-80">
-                Your coach published a new day while you were training. This session keeps the plan you started
-                with — the new one is waiting for next time.
+                {t('workout.planChanged.body')}
               </p>
               <Button className="mt-3" variant="outline" size="sm" onClick={() => setPlanChanged(false)}>
-                Got it
+                {t('workout.gotIt')}
               </Button>
             </Panel>
           ) : null}
@@ -915,18 +919,18 @@ export default function WorkoutScreen() {
           {/* — Adaptive rule fired. Flare, with its receipt attached. —— */}
           {session.adaptive && session.adaptiveDecision === 'pending' ? (
             <Panel tone="warn" className="p-3.5">
-              <Label className="text-flare">Adaptive rule fired</Label>
+              <Label className="text-flare">{t('workout.adaptive.title')}</Label>
               <p className="mt-1.5 font-utility text-[15px] font-semibold">{session.adaptive.headline}</p>
               <p className="mt-1.5 text-[13px] leading-relaxed text-foam-80">{session.adaptive.explanation}</p>
               <p className="mt-2 border-t border-line pt-2 text-[11px] leading-relaxed text-foam-45">
-                Rules {session.adaptive.rulesVersion} · {session.adaptive.confidence} confidence
-                {session.adaptive.reviewedByName ? ` · reviewed by ${session.adaptive.reviewedByName}` : ''}.{' '}
+                {t('workout.adaptive.receipt', { version: session.adaptive.rulesVersion, confidence: session.adaptive.confidence })}
+                {session.adaptive.reviewedByName ? ` ${t('workout.adaptive.reviewed', { name: session.adaptive.reviewedByName })}` : ''}.{' '}
                 {session.adaptive.limitations}
               </p>
               <div className="mt-3 flex gap-2.5">
                 {session.adaptive.newLoadKg ? (
                   <Button variant="cta" size="sm" className="flex-1" onClick={applyAdaptive}>
-                    Use {units.format(session.adaptive.newLoadKg)}
+                    {t('workout.adaptive.use', { load: units.format(session.adaptive.newLoadKg) })}
                   </Button>
                 ) : null}
                 <Button
@@ -935,7 +939,7 @@ export default function WorkoutScreen() {
                   className="flex-1"
                   onClick={() => save({ ...session, adaptiveDecision: 'kept' })}
                 >
-                  Keep original
+                  {t('workout.adaptive.keep')}
                 </Button>
               </div>
             </Panel>
@@ -964,7 +968,7 @@ export default function WorkoutScreen() {
                       complete ? 'text-kelp' : i === exerciseIndex ? 'text-sonar' : 'text-foam-45',
                     )}
                   >
-                    {complete ? '✓ done' : `${sets.filter((s) => s.done).length}/${sets.length}`}
+                    {complete ? t('workout.rail.done') : `${sets.filter((s) => s.done).length}/${sets.length}`}
                   </span>
                   <span className="mt-0.5 block truncate text-[12px] text-foam-80">{e.exerciseName}</span>
                 </button>
@@ -976,16 +980,16 @@ export default function WorkoutScreen() {
           <Panel>
             <div className="flex items-center border-b border-line px-3 py-2">
               <span className="w-9 font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-45">
-                Set
+                {t('workout.col.set')}
               </span>
               <span className="flex-1 font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-45">
-                Weight
+                {t('workout.col.weight')}
               </span>
               <span className="w-14 font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-45">
-                Reps
+                {t('workout.col.reps')}
               </span>
               <span className="w-[68px] text-right font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-45">
-                Log
+                {t('workout.col.log')}
               </span>
             </div>
 
@@ -1004,7 +1008,7 @@ export default function WorkoutScreen() {
                   <button
                     type="button"
                     onClick={() => useWorkout.getState().goToExercise(exerciseIndex)}
-                    aria-label={`Set ${set.setIndex + 1}, ${units.format(set.weightKg)} for ${set.reps} reps`}
+                    aria-label={t('workout.row', { set: set.setIndex + 1, weight: units.format(set.weightKg), reps: set.reps })}
                     className="flex min-h-[52px] flex-1 cursor-pointer items-center px-3 text-left"
                   >
                     <span
@@ -1013,7 +1017,7 @@ export default function WorkoutScreen() {
                         set.done ? 'text-kelp' : selected ? 'text-sonar' : 'text-foam-45',
                       )}
                     >
-                      {target?.isWarmup ? 'W' : set.setIndex + 1}
+                      {target?.isWarmup ? t('workout.warmup') : set.setIndex + 1}
                     </span>
                     <span className="flex-1 font-utility text-[17px] font-semibold tabular-nums">
                       {units.value(set.weightKg)}
@@ -1026,7 +1030,7 @@ export default function WorkoutScreen() {
                     type="button"
                     onClick={() => (set.done ? undoSet(set) : logSet(set))}
                     aria-label={
-                      set.done ? `Undo set ${set.setIndex + 1}` : `Log set ${set.setIndex + 1}`
+                      set.done ? t('workout.undoSet', { set: set.setIndex + 1 }) : t('workout.logSetLabel', { set: set.setIndex + 1 })
                     }
                     className={cx(
                       'flex min-h-[52px] w-[68px] flex-none cursor-pointer items-center justify-center border-l border-line-10',
@@ -1034,7 +1038,7 @@ export default function WorkoutScreen() {
                       set.done ? 'text-kelp hover:text-foam' : 'text-sonar hover:bg-wash-sonar',
                     )}
                   >
-                    {set.done ? '✓ undo' : 'log'}
+                    {set.done ? t('workout.undo') : t('workout.log')}
                   </button>
                 </div>
               );
@@ -1046,7 +1050,7 @@ export default function WorkoutScreen() {
                 onClick={addSet}
                 className="min-h-11 flex-1 cursor-pointer border-r border-line font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-foam-50 hover:text-sonar"
               >
-                + Add a set
+                {t('workout.addSet')}
               </button>
               <button
                 type="button"
@@ -1054,7 +1058,7 @@ export default function WorkoutScreen() {
                 disabled={exercise.trainerLocked || exercise.allowedSubstitutions.length === 0}
                 className="min-h-11 flex-1 cursor-pointer font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-foam-50 hover:text-sonar disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {exercise.trainerLocked ? 'Locked by coach' : 'Substitute'}
+                {exercise.trainerLocked ? t('workout.locked') : t('workout.substitute')}
               </button>
             </div>
           </Panel>
@@ -1063,17 +1067,17 @@ export default function WorkoutScreen() {
           {!current.done ? (
             <Panel tone="accent" className="p-3.5">
               <div className="flex items-baseline gap-2">
-                <Label>Set {current.setIndex + 1}</Label>
+                <Label>{t('workout.set', { set: current.setIndex + 1 })}</Label>
                 <span className="flex-1" />
                 {exercise.lastPerformance ? (
-                  <span className="text-[11px] text-foam-50">Last time {units.text(exercise.lastPerformance.label)}</span>
+                  <span className="text-[11px] text-foam-50">{t('workout.lastTime', { label: units.text(exercise.lastPerformance.label) })}</span>
                 ) : (
-                  <span className="text-[11px] text-foam-35">First time on this lift</span>
+                  <span className="text-[11px] text-foam-35">{t('workout.firstTime')}</span>
                 )}
               </div>
 
               <Stepper
-                label="Weight"
+                label={t('workout.weight')}
                 unit={units.unit}
                 value={units.value(current.weightKg)}
                 step={units.system === 'imperial' ? 5 : 2.5}
@@ -1082,8 +1086,8 @@ export default function WorkoutScreen() {
                 }
               />
               <Stepper
-                label="Reps"
-                unit={target(prescribed)}
+                label={t('workout.reps')}
+                unit={target(t, prescribed)}
                 value={current.reps}
                 step={1}
                 onAdjust={(delta) => useWorkout.getState().adjust(current.clientId, 'reps', delta)}
@@ -1091,9 +1095,9 @@ export default function WorkoutScreen() {
 
               {exercise.usesBarbell ? (
                 <p className="mt-3 border-t border-line pt-2.5 font-utility text-[11px] uppercase tracking-[0.12em] text-foam-50">
-                  Per side{' '}
+                  {t('workout.perSide')}{' '}
                   <span className="text-foam">
-                    {plates ? plates.label : 'not loadable with standard plates'}
+                    {plates ? plates.label : t('workout.notLoadable')}
                   </span>
                 </p>
               ) : null}
@@ -1102,7 +1106,7 @@ export default function WorkoutScreen() {
                   guessing it is worse than leaving it blank. */}
               <div className="mt-3 border-t border-line pt-3">
                 <Label>
-                  Effort {prescribed?.targetRpe ? `· target RPE ${prescribed.targetRpe}` : '· optional'}
+                  {t('workout.effort')} {prescribed?.targetRpe ? t('workout.effortTarget', { rpe: prescribed.targetRpe }) : t('workout.effortOptional')}
                 </Label>
                 <div className="mt-2 flex gap-1">
                   {[6, 7, 8, 9, 10].map((rpe) => (
@@ -1125,7 +1129,7 @@ export default function WorkoutScreen() {
               </div>
 
               <Button variant="cta" size="lg" full className="mt-3.5" onClick={() => logSet(current)}>
-                Log set {current.setIndex + 1}
+                {t('workout.logSet', { set: current.setIndex + 1 })}
               </Button>
             </Panel>
           ) : (
@@ -1133,7 +1137,7 @@ export default function WorkoutScreen() {
               <span aria-hidden="true" className="font-display text-[15px] leading-none text-kelp">
                 ✓
               </span>
-              <p className="flex-1 text-[13px] text-foam-80">Every set here is logged.</p>
+              <p className="flex-1 text-[13px] text-foam-80">{t('workout.allLogged')}</p>
               {lastLogged ? (
                 <Button
                   variant="outline"
@@ -1143,7 +1147,7 @@ export default function WorkoutScreen() {
                     if (set) undoSet(set);
                   }}
                 >
-                  Undo last
+                  {t('workout.undoLast')}
                 </Button>
               ) : null}
             </Panel>
@@ -1151,7 +1155,7 @@ export default function WorkoutScreen() {
 
           {exercise.notes ? (
             <>
-              <SectionRule>Coach note</SectionRule>
+              <SectionRule>{t('workout.coachNote')}</SectionRule>
               <p className="text-[13px] leading-relaxed text-foam-65">{exercise.notes}</p>
             </>
           ) : null}
@@ -1165,7 +1169,7 @@ export default function WorkoutScreen() {
             <>
               <Metric value={clock(restRemaining)} size="lg" tone="accent" />
               <div className="min-w-0 flex-1">
-                <Label>Rest remaining</Label>
+                <Label>{t('workout.restRemaining')}</Label>
                 <Bar
                   className="mt-1.5"
                   value={active.restTotalSec - restRemaining}
@@ -1174,14 +1178,14 @@ export default function WorkoutScreen() {
                 />
               </div>
               <Button variant="outline" onClick={() => useWorkout.getState().skipRest()}>
-                Skip
+                {t('workout.skip')}
               </Button>
             </>
           ) : (
             <>
               <Metric value={doneCount} size="lg" />
               <div className="min-w-0 flex-1">
-                <Label>{doneCount === totalCount ? 'Every set landed' : `of ${totalCount} sets`}</Label>
+                <Label>{doneCount === totalCount ? t('workout.allLanded') : t('workout.ofSets', { count: totalCount })}</Label>
                 <Bar className="mt-1.5" value={doneCount} max={totalCount} height="h-1" />
               </div>
               <Button variant="cta" onClick={() => setFinishing(true)}>
@@ -1193,10 +1197,9 @@ export default function WorkoutScreen() {
       </div>
 
       {substituting && exercise ? (
-        <Sheet title="Substitute this exercise" onClose={() => setSubstituting(false)}>
+        <Sheet title={t('workout.substitute.title')} onClose={() => setSubstituting(false)}>
           <p className="text-[13px] leading-relaxed text-foam-65">
-            Swapping {exercise.exerciseName} is recorded for your coach. Sets you have already logged stay
-            exactly as they are.
+            {t('workout.substitute.body', { name: exercise.exerciseName })}
           </p>
           <div className="mt-3.5 flex flex-col">
             {exercise.allowedSubstitutions.map((option) => (
@@ -1215,22 +1218,21 @@ export default function WorkoutScreen() {
       ) : null}
 
       {finishing ? (
-        <Sheet title={doneCount === 0 ? 'Leave this session?' : copy('finishSession')} onClose={() => setFinishing(false)}>
+        <Sheet title={doneCount === 0 ? t('workout.leave.title') : copy('finishSession')} onClose={() => setFinishing(false)}>
           {doneCount === 0 ? (
             <p className="text-[13px] leading-relaxed text-foam-65">
-              Nothing has been logged yet, so there is nothing to save. Leaving discards this session and your
-              plan stays exactly as it is.
+              {t('workout.leave.body')}
             </p>
           ) : (
             <>
               <div className="flex border border-line">
                 <div className="flex-1 border-r border-line px-3 py-2.5">
                   <Metric value={clock(elapsedSec)} size="md" />
-                  <Label className="mt-0.5 block">Duration</Label>
+                  <Label className="mt-0.5 block">{t('workout.duration')}</Label>
                 </div>
                 <div className="flex-1 border-r border-line px-3 py-2.5">
                   <Metric value={doneCount} size="md" />
-                  <Label className="mt-0.5 block">Sets logged</Label>
+                  <Label className="mt-0.5 block">{t('workout.setsLogged')}</Label>
                 </div>
                 <div className="flex-1 px-3 py-2.5">
                   <Metric
@@ -1247,19 +1249,18 @@ export default function WorkoutScreen() {
                     unit={units.unit}
                     size="md"
                   />
-                  <Label className="mt-0.5 block">Volume</Label>
+                  <Label className="mt-0.5 block">{t('workout.volume')}</Label>
                 </div>
               </div>
 
               {doneCount < totalCount ? (
                 <p className="mt-3 text-[12px] leading-relaxed text-foam-50">
-                  {totalCount - doneCount} of {totalCount} sets are unlogged. Finishing here is fine — a short
-                  session still counts.
+                  {t('workout.unlogged', { left: totalCount - doneCount, total: totalCount })}
                 </p>
               ) : null}
 
               <div className="mt-3.5">
-                <Label>How hard was the whole session? Optional</Label>
+                <Label>{t('workout.sessionRpe')}</Label>
                 <div className="mt-2 flex gap-1">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((rpe) => (
                     <button
@@ -1281,12 +1282,12 @@ export default function WorkoutScreen() {
               </div>
 
               <label className="mt-3.5 block">
-                <Label>Anything to tell your coach? Optional</Label>
+                <Label>{t('workout.notes')}</Label>
                 <textarea
                   className="sf-field mt-1.5 min-h-[76px]"
                   value={active.notes}
                   onChange={(e) => useWorkout.getState().setNotes(e.target.value)}
-                  placeholder="Left knee felt tight on the last squat set."
+                  placeholder={t('workout.notesPlaceholder')}
                 />
               </label>
             </>
@@ -1294,10 +1295,10 @@ export default function WorkoutScreen() {
 
           <div className="mt-4 flex gap-2.5">
             <Button variant="outline" className="flex-1" onClick={() => setFinishing(false)}>
-              Keep going
+              {t('workout.keepGoing')}
             </Button>
             <Button variant={doneCount === 0 ? 'danger' : 'cta'} className="flex-1" onClick={finish}>
-              {doneCount === 0 ? 'Discard' : 'Save session'}
+              {doneCount === 0 ? t('workout.discard') : t('workout.save')}
             </Button>
           </div>
         </Sheet>
@@ -1308,11 +1309,11 @@ export default function WorkoutScreen() {
 
 /* — Pieces ————————————————————————————————————————————————— */
 
-function target(prescribed: SessionSet | undefined): string {
-  if (!prescribed) return 'reps';
+function target(t: WorkoutT, prescribed: SessionSet | undefined): string {
+  if (!prescribed) return t('workout.repsUnit');
   return prescribed.repLow === prescribed.repHigh
-    ? `target ${prescribed.repLow}`
-    : `target ${prescribed.repLow}–${prescribed.repHigh}`;
+    ? t('workout.target', { reps: prescribed.repLow })
+    : t('workout.targetRange', { low: prescribed.repLow, high: prescribed.repHigh });
 }
 
 /** Full-bleed shell: this screen deliberately sits outside the tab chrome so
@@ -1329,6 +1330,7 @@ function Stepper({ label, unit, value, step, onAdjust }: {
   step: number;
   onAdjust: (delta: number) => void;
 }) {
+  const t = useWorkoutT();
   return (
     <div className="mt-3">
       <div className="flex items-baseline gap-2">
@@ -1339,7 +1341,7 @@ function Stepper({ label, unit, value, step, onAdjust }: {
         <button
           type="button"
           onClick={() => onAdjust(-1)}
-          aria-label={`Decrease ${label.toLowerCase()} by ${step}`}
+          aria-label={t('workout.decrease', { label: label.toLowerCase(), step })}
           className="min-h-[52px] w-[56px] flex-none cursor-pointer border-r border-line-strong font-display text-[22px] leading-none text-foam hover:bg-wash-sonar hover:text-sonar"
         >
           <span aria-hidden="true">−</span>
@@ -1350,7 +1352,7 @@ function Stepper({ label, unit, value, step, onAdjust }: {
         <button
           type="button"
           onClick={() => onAdjust(1)}
-          aria-label={`Increase ${label.toLowerCase()} by ${step}`}
+          aria-label={t('workout.increase', { label: label.toLowerCase(), step })}
           className="min-h-[52px] w-[56px] flex-none cursor-pointer border-l border-line-strong font-display text-[22px] leading-none text-foam hover:bg-wash-sonar hover:text-sonar"
         >
           <span aria-hidden="true">+</span>
@@ -1365,6 +1367,7 @@ function Sheet({ title, children, onClose }: {
   children: React.ReactNode;
   onClose: () => void;
 }) {
+  const t = useWorkoutT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose();
@@ -1375,7 +1378,7 @@ function Sheet({ title, children, onClose }: {
 
   return (
     <div className="absolute inset-0 z-20 flex flex-col justify-end bg-scrim" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Close" className="flex-1 cursor-pointer" onClick={onClose} />
+      <button type="button" aria-label={t('workout.close')} className="flex-1 cursor-pointer" onClick={onClose} />
       <div className="sf-safe-bottom sf-sheet animate-rise border-t border-line-strong bg-overlay">
         <div className="max-h-[72dvh] overflow-y-auto p-4">
           <div className="flex items-center gap-2.5">
@@ -1384,7 +1387,7 @@ function Sheet({ title, children, onClose }: {
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t('workout.close')}
               className="grid h-9 w-9 flex-none place-items-center border border-line-strong hover:border-sonar hover:text-sonar"
             >
               <span aria-hidden="true">×</span>

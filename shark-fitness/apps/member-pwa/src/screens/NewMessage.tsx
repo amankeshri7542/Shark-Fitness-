@@ -3,6 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { ScreenBody, Stack } from '../ui/shell';
+import { screenCatalogue } from '../lib/i18n-screen';
+import { useT } from '../lib/i18n';
+import { messagesEn } from '../i18n/en-messages';
+import { messagesHi } from '../i18n/hi-messages';
 import { Button, Display, ErrorState, Label, Panel, SectionRule, Skeleton, cx } from '../ui/primitives';
 
 /**
@@ -39,8 +43,12 @@ interface InboxPayload {
 
 type To = 'coach' | 'desk';
 
+const useMessagesT = screenCatalogue(messagesEn, { hi: messagesHi });
+
 export default function NewMessageScreen() {
   const navigate = useNavigate();
+  const t = useMessagesT();
+  const common = useT();
   const queryClient = useQueryClient();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['messages'],
@@ -80,8 +88,9 @@ export default function NewMessageScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not open a new message"
-            body={error instanceof OfflineError ? 'You are offline. Starting a conversation needs a connection.' : 'Try again in a moment.'}
+            title={t('messages.start.error.title')}
+            body={error instanceof OfflineError ? t('messages.start.error.offline') : t('messages.start.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
             requestId={error instanceof ApiError ? error.requestId : undefined}
           />
@@ -96,13 +105,13 @@ export default function NewMessageScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <Display size="md">New message</Display>
+          <Display size="md">{t('messages.new')}</Display>
           <Panel tone="warn" className="flex flex-col gap-2 p-4">
-            <Label>Messages are not available</Label>
+            <Label>{t('messages.start.blocked')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">{start.blockedReason}</p>
           </Panel>
           <Link to="/messages" className="self-start">
-            <span className="font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-sonar">Back to messages</span>
+            <span className="font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-sonar">{t('messages.start.back')}</span>
           </Link>
         </Stack>
       </ScreenBody>
@@ -113,11 +122,11 @@ export default function NewMessageScreen() {
   const canSend = Boolean(to && topic && body.trim().length > 0 && !send.isPending);
   const sendError =
     send.error instanceof OfflineError
-      ? 'You are offline. Your message is still here — send it when you have signal.'
+      ? t('messages.start.offline')
       : send.error instanceof ApiError
         ? send.error.message
         : send.error
-          ? 'That did not send. Your message is still here; try again.'
+          ? t('messages.start.failed')
           : null;
 
   return (
@@ -129,18 +138,22 @@ export default function NewMessageScreen() {
           if (canSend) send.mutate();
         }}
       >
-        <Display size="md">New message</Display>
+        <Display size="md">{t('messages.new')}</Display>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-50">Who to</legend>
+          <legend className="mb-2 font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-50">{t('messages.start.who')}</legend>
           <ChoiceCard
             name="to"
             value="coach"
             checked={to === 'coach'}
             disabled={!start.coach}
             onSelect={() => setTo('coach')}
-            title={start.coach ? start.coach.name : 'Your coach'}
-            subtitle={start.coach ? `Coach · ${start.coach.responseWindow}` : (start.coachMissingNote ?? 'No coach assigned')}
+            title={start.coach ? start.coach.name : t('messages.start.yourCoach')}
+            subtitle={
+              start.coach
+                ? t('messages.start.coachWindow', { window: start.coach.responseWindow })
+                : (start.coachMissingNote ?? t('messages.start.noCoach'))
+            }
           />
           <ChoiceCard
             name="to"
@@ -159,30 +172,29 @@ export default function NewMessageScreen() {
         ) : null}
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-50">About</span>
+          <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-50">{t('messages.start.about')}</span>
           <select className="sf-field" value={topic} onChange={(e) => setTopic(e.target.value)} required>
-            <option value="">Choose a topic</option>
-            {start.topics.map((t) => (
-              <option key={t.key} value={t.key}>
-                {t.label}
+            <option value="">{t('messages.start.topic')}</option>
+            {start.topics.map((item) => (
+              <option key={item.key} value={item.key}>
+                {item.label}
               </option>
             ))}
           </select>
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-50">Message</span>
+          <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-50">{t('messages.start.message')}</span>
           <textarea
             className="sf-field min-h-32 resize-y"
             value={body}
             maxLength={4000}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="Write your message"
+            placeholder={t('messages.start.placeholder')}
           />
         </label>
         <p className="text-[12px] leading-relaxed text-foam-50">
-          You can add a photo or PDF once the conversation is open. If something is urgent or you are hurt, tell the
-          team in person.
+          {t('messages.start.hint')}
         </p>
 
         {sendError ? (
@@ -191,9 +203,9 @@ export default function NewMessageScreen() {
           </p>
         ) : null}
 
-        <SectionRule>{chosen ? chosen.responseWindow : 'Choose who to write to'}</SectionRule>
+        <SectionRule>{chosen ? chosen.responseWindow : t('messages.start.chooseWho')}</SectionRule>
         <Button type="submit" variant="cta" size="lg" full disabled={!canSend}>
-          {send.isPending ? 'Sending…' : 'Send'}
+          {send.isPending ? t('messages.start.sending') : t('messages.start.send')}
         </Button>
       </form>
     </ScreenBody>

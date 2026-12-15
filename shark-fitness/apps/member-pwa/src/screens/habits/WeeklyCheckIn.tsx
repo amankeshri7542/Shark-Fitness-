@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api } from '../../lib/api';
 import { Button, ErrorState, Label, Panel, SectionRule, Skeleton, cx } from '../../ui/primitives';
+import { useT } from '../../lib/i18n';
+import { useTrainT } from '../train-copy';
 
 /**
  * The weekly check-in (PF-NUTR-003): six 1–5 scales and a note, read by the
@@ -57,14 +59,16 @@ interface SubmitResponse {
   acknowledgement: string | null;
 }
 
-function failure(error: unknown): string {
-  if (error instanceof OfflineError) return 'You are offline. Nothing was sent. Try again when you are back online.';
+function failure(t: ReturnType<typeof useTrainT>, error: unknown): string {
+  if (error instanceof OfflineError) return t('checkIn.offline');
   if (error instanceof ApiError) return error.message;
-  return 'Your check-in did not send. Try again.';
+  return t('checkIn.failed');
 }
 
 export function WeeklyCheckIn() {
   const queryClient = useQueryClient();
+  const t = useTrainT();
+  const common = useT();
   const [values, setValues] = useState<Partial<Record<ScaleKey, number>>>({});
   const [note, setNote] = useState('');
 
@@ -86,8 +90,9 @@ export function WeeklyCheckIn() {
   if (query.isError) {
     return (
       <ErrorState
-        title="Could not load this week’s check-in"
-        body={query.error instanceof OfflineError ? 'You are offline. The check-in needs a connection.' : 'Try again in a moment.'}
+        title={t('checkIn.error.title')}
+        body={query.error instanceof OfflineError ? t('checkIn.error.offline') : t('checkIn.error.body')}
+        retryLabel={common('common.retry')}
         onRetry={() => void query.refetch()}
         requestId={query.error instanceof ApiError ? query.error.requestId : undefined}
       />
@@ -97,12 +102,12 @@ export function WeeklyCheckIn() {
   const data = query.data;
   // Nutrition and recovery tracking is switched off (PF-NUTR-006): no prompt.
   if (data.optedOut) return null;
-  const coachName = data.coach.name ?? 'Your coach';
+  const coachName = data.coach.name ?? t('checkIn.yourCoach');
 
   return (
     <section aria-labelledby="weekly-check-in">
       <SectionRule>
-        <span id="weekly-check-in">Weekly check-in</span>
+        <span id="weekly-check-in">{t('checkIn.title')}</span>
       </SectionRule>
       <Panel className="mt-3 flex flex-col gap-4 p-4">
         <div>
@@ -126,22 +131,22 @@ export function WeeklyCheckIn() {
                 {r.contact ? <p className="text-foam-80">{r.contact}</p> : null}
               </div>
             ))}
-            {submit.data.safety.reference ? <p className="text-[12px] text-foam-50">Reference {submit.data.safety.reference}</p> : null}
+            {submit.data.safety.reference ? <p className="text-[12px] text-foam-50">{t('checkIn.reference', { reference: submit.data.safety.reference })}</p> : null}
           </div>
         ) : data.checkIn?.submitted ? (
           <div className="flex flex-col gap-2 text-[13px]">
             <p className="text-foam-80">
-              {submit.data?.acknowledgement ?? `Sent ${data.checkIn.submittedRelative ?? 'this week'}.`}
+              {submit.data?.acknowledgement ?? t('checkIn.sent', { when: data.checkIn.submittedRelative ?? t('checkIn.thisWeek') })}
             </p>
             {data.checkIn.note ? <p className="whitespace-pre-wrap text-foam-65">“{data.checkIn.note}”</p> : null}
             {data.checkIn.coachReply ? (
               <div className="border-l-2 border-sonar pl-3">
-                <Label>{coachName} replied</Label>
+                <Label>{t('checkIn.replied', { name: coachName })}</Label>
                 <p className="mt-1 whitespace-pre-wrap leading-relaxed">{data.checkIn.coachReply}</p>
               </div>
             ) : (
               <p className="text-foam-50">
-                {data.checkIn.safetyEscalated ? 'A person will read this before anything else happens.' : `Waiting for ${coachName} to reply.`}
+                {data.checkIn.safetyEscalated ? t('checkIn.person') : t('checkIn.waiting', { name: coachName })}
               </p>
             )}
           </div>
@@ -174,7 +179,11 @@ export function WeeklyCheckIn() {
                           name={scale.key}
                           value={n}
                           checked={chosen}
-                          aria-label={`${scale.label}: ${n} of 5${n === 1 ? ` (${scale.low})` : n === 5 ? ` (${scale.high})` : ''}`}
+                          aria-label={
+                            n === 1 || n === 5
+                              ? t('checkIn.scoreEnd', { label: scale.label, value: n, end: n === 1 ? scale.low : scale.high })
+                              : t('checkIn.score', { label: scale.label, value: n })
+                          }
                           onChange={() => setValues((v) => ({ ...v, [scale.key]: n }))}
                         />
                         {n}
@@ -189,16 +198,16 @@ export function WeeklyCheckIn() {
               </fieldset>
             ))}
             <label className="flex flex-col gap-1.5">
-              <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-50">Anything else (optional)</span>
+              <span className="font-utility text-[10px] font-semibold uppercase tracking-[0.14em] text-foam-50">{t('checkIn.note')}</span>
               <textarea className="sf-field min-h-20" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
             </label>
             {submit.isError ? (
               <p role="alert" className="text-[12px] text-chum">
-                {failure(submit.error)}
+                {failure(t, submit.error)}
               </p>
             ) : null}
             <Button type="submit" variant="cta" disabled={submit.isPending || data.scales.some((s) => values[s.key] === undefined)}>
-              {submit.isPending ? 'Sending…' : `Send to ${coachName}`}
+              {submit.isPending ? t('checkIn.sending') : t('checkIn.send', { name: coachName })}
             </Button>
           </form>
         )}

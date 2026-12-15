@@ -22,6 +22,8 @@ import {
   Toolbar,
 } from '../../ui/console';
 import { SettingsSection } from './shared';
+import { CorrectionDecision } from './CorrectionDecision';
+import { useT } from '../../lib/i18n';
 
 type Profile = BusinessProfile & { slug: string; plan: string; status: string };
 
@@ -159,7 +161,7 @@ function DataProcessingSection({ canManage }: { canManage: boolean }) {
 
 interface PrivacyRequest {
   id: string;
-  kind: 'export' | 'deletion' | string;
+  kind: 'export' | 'deletion' | 'correction' | string;
   state: string;
   subjectUserId: string;
   subjectName: string;
@@ -169,6 +171,9 @@ interface PrivacyRequest {
   outcomeNote: string | null;
   artifactId: string | null;
   onLegalHold: boolean;
+  /** S08: for a correction request, which detail and what it should say (null once erased). */
+  correctionField?: string | null;
+  correctionValue?: string | null;
 }
 
 interface RequestDetail {
@@ -199,6 +204,7 @@ const STATE_TONE: Record<string, 'good' | 'warn' | 'bad' | 'accent' | 'neutral'>
 };
 
 function RequestQueue({ canManage }: { canManage: boolean }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const timeZone = useBranchTimeZone();
   const [open, setOpen] = useState<string | null>(null);
@@ -273,7 +279,7 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
               {rows.map((row) => (
                 <TR key={row.id}>
                   <TD>{row.subjectName}</TD>
-                  <TD>{row.kind === 'export' ? 'A copy of their data' : 'Erasure'}</TD>
+                  <TD>{row.kind === 'export' ? 'A copy of their data' : row.kind === 'correction' ? t('privacyCorrection.kind') : 'Erasure'}</TD>
                   <TD>
                     <Chip tone={STATE_TONE[row.state] ?? 'neutral'}>{row.state.replace(/_/g, ' ')}</Chip>
                     {row.onLegalHold ? (
@@ -423,21 +429,37 @@ function RequestDetailPane({
         </div>
       ) : null}
 
-      <Toolbar className="border-t">
-        {request.kind === 'export' ? (
-          <Button variant="cta" disabled={generate.isPending} onClick={() => generate.mutate()}>
-            {generate.isPending ? 'Building…' : artifact ? 'Rebuild package' : 'Build package'}
-          </Button>
-        ) : (
-          <Button
-            variant="danger"
-            disabled={erase.isPending || request.state === 'completed' || (plan?.blockers.length ?? 0) > 0}
-            onClick={() => erase.mutate()}
-          >
-            {erase.isPending ? 'Erasing…' : 'Apply erasure'}
-          </Button>
-        )}
-      </Toolbar>
+      {request.kind === 'correction' ? (
+        <CorrectionDecision
+          requestId={request.id}
+          field={request.correctionField ?? null}
+          value={request.correctionValue ?? null}
+          open={request.state !== 'completed' && request.state !== 'refused'}
+          onDone={(message) => {
+            void detail.refetch();
+            onDone(message);
+          }}
+          onError={onError}
+        />
+      ) : null}
+
+      {request.kind === 'correction' ? null : (
+        <Toolbar className="border-t">
+          {request.kind === 'export' ? (
+            <Button variant="cta" disabled={generate.isPending} onClick={() => generate.mutate()}>
+              {generate.isPending ? 'Building…' : artifact ? 'Rebuild package' : 'Build package'}
+            </Button>
+          ) : (
+            <Button
+              variant="danger"
+              disabled={erase.isPending || request.state === 'completed' || (plan?.blockers.length ?? 0) > 0}
+              onClick={() => erase.mutate()}
+            >
+              {erase.isPending ? 'Erasing…' : 'Apply erasure'}
+            </Button>
+          )}
+        </Toolbar>
+      )}
     </div>
   );
 }

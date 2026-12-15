@@ -1,5 +1,5 @@
 import { and, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
-import { STAFF_IDLE_TIMEOUT_MINUTES, type MfaState, type Role, type SessionEndReason, type SessionTiming, type Viewer } from '@shark/contracts';
+import { SavedLocale, STAFF_IDLE_TIMEOUT_MINUTES, type MfaState, type Role, type SessionEndReason, type SessionTiming, type Viewer } from '@shark/contracts';
 import { TENANT_STATUSES, containImpersonatedPermissions, permissionsFor, type TenantStatus } from '@shark/domain';
 import { db, schema } from '../db/client.js';
 import { asSystem, withTenant } from '../db/tenant-scope.js';
@@ -731,6 +731,9 @@ export function viewerFor(userId: string): Viewer {
       theme: (prefs.theme as 'dark' | 'light' | 'system') ?? 'dark',
       haptics: (prefs.haptics as boolean) ?? true,
       reducedMotion: (prefs.reducedMotion as boolean) ?? false,
+      // Only a value the preferences route accepted is read back; anything else
+      // stored by hand reads as "never chosen".
+      locale: SavedLocale.safeParse(prefs.locale).success ? (prefs.locale as SavedLocale) : null,
     },
   };
 }

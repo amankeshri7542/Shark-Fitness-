@@ -9,7 +9,7 @@ import { readIds, resolvePath, storageStateFor } from './lib/session';
 
 /**
  * Lighthouse (performance, accessibility, best practices, SEO) for every
- * website page, the member app's Home, Book and Workout, and the console's
+ * website page, the member app's Home, Pass, Book and Workout, and the console's
  * sign-in and Command Center. Signed-in pages get the saved session cookie as
  * an extra header. Lighthouse is run with `pnpm dlx` at a pinned version (the
  * one P03 measured with) rather than added to the lockfile: it is a large
@@ -21,7 +21,7 @@ const LIGHTHOUSE = 'lighthouse@13.6.0';
 
 const TARGETS: Array<{ route: AuditRoute; preset: 'mobile' | 'desktop' }> = [
   ...WEBSITE_ROUTES.filter((r) => r.slug !== 'not-found').map((route) => ({ route, preset: 'mobile' as const })),
-  ...MEMBER_ROUTES.filter((r) => ['home', 'book', 'workout'].includes(r.slug)).map((route) => ({ route, preset: 'mobile' as const })),
+  ...MEMBER_ROUTES.filter((r) => ['home', 'pass', 'book', 'workout'].includes(r.slug)).map((route) => ({ route, preset: 'mobile' as const })),
   ...ADMIN_ROUTES.filter((r) => ['sign-in', 'command-center'].includes(r.slug)).map((route) => ({ route, preset: 'desktop' as const })),
 ];
 
@@ -50,7 +50,7 @@ function run(args: string[], env: NodeJS.ProcessEnv, timeoutMs: number): Promise
   });
 }
 
-test('Lighthouse: website pages, member Home/Book/Workout, console sign-in and Command Center', async () => {
+test('Lighthouse: website pages, member Home/Pass/Book/Workout, console sign-in and Command Center', async () => {
   const baseURL = process.env.SHARK_E2E_BASE_URL!;
   const ids = readIds();
   const results: LighthouseResult[] = [];

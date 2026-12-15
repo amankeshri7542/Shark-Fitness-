@@ -9,32 +9,42 @@ import {
 } from '../lib/install';
 import { Button, Label } from './primitives';
 import { Sheet } from './Sheet';
+import { screenCatalogue, withBold } from '../lib/i18n-screen';
+import { installEn } from '../i18n/en-install';
+import { installHi } from '../i18n/hi-install';
+
+const useInstallT = screenCatalogue(installEn, { hi: installHi });
+
+/** A sentence with the button names in bold. */
+function Steps({ text }: { text: string }) {
+  return (
+    <span>
+      {withBold(text).map((part, i) => (typeof part === 'string' ? part : <strong key={i}>{part.bold}</strong>))}
+    </span>
+  );
+}
 
 /** How to add the app on iOS, where there is no install button to press. */
 export function IosInstallSheet({ onClose }: { onClose: () => void }) {
+  const t = useInstallT();
   return (
-    <Sheet title="Add to Home Screen" onClose={onClose}>
+    <Sheet title={t('install.ios.title')} onClose={onClose}>
       <ol className="flex flex-col gap-3 text-[14px] leading-relaxed">
         <li className="flex gap-3">
           <span className="font-display text-[18px] leading-none text-sonar">1</span>
-          <span>
-            Tap <strong>Share</strong> in Safari's toolbar (the square with an arrow pointing up).
-          </span>
+          <Steps text={t('install.ios.step1')} />
         </li>
         <li className="flex gap-3">
           <span className="font-display text-[18px] leading-none text-sonar">2</span>
-          <span>
-            Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.
-          </span>
+          <Steps text={t('install.ios.step2')} />
         </li>
         <li className="flex gap-3">
           <span className="font-display text-[18px] leading-none text-sonar">3</span>
-          <span>Open Shark from your Home Screen. Notifications can be turned on from there (iOS 16.4 or later).</span>
+          <span>{t('install.ios.step3')}</span>
         </li>
       </ol>
       <p className="mt-4 text-[12px] leading-relaxed text-foam-50">
-        On an iPhone the app is installed from Safari, not the App Store. It is the same app, with your data on our
-        servers, not on Apple's.
+        {t('install.ios.note')}
       </p>
     </Sheet>
   );
@@ -46,6 +56,7 @@ export function IosInstallSheet({ onClose }: { onClose: () => void }) {
  */
 export function InstallBanner() {
   const option = useInstallOption();
+  const t = useInstallT();
   const [dismissed, setDismissed] = useState(installBannerDismissed);
   const [showIos, setShowIos] = useState(false);
   if (!shouldOfferInstallBanner(visitCount(), option, dismissed) && !showIos) return null;
@@ -60,8 +71,8 @@ export function InstallBanner() {
       {!dismissed ? (
         <div data-testid="install-banner" className="flex items-center gap-3 border border-line-accent bg-wash-sonar p-3.5">
           <div className="min-w-0 flex-1">
-            <Label className="text-sonar">Install Shark</Label>
-            <p className="mt-1 text-[13px] leading-snug text-foam-80">Open it from your home screen, full screen, even offline.</p>
+            <Label className="text-sonar">{t('install.banner.title')}</Label>
+            <p className="mt-1 text-[13px] leading-snug text-foam-80">{t('install.banner.body')}</p>
           </div>
           <Button
             variant="cta"
@@ -71,12 +82,12 @@ export function InstallBanner() {
               else void promptInstall().finally(close);
             }}
           >
-            Install
+            {t('install.banner.install')}
           </Button>
           <button
             type="button"
             onClick={close}
-            aria-label="Not now"
+            aria-label={t('install.banner.notNow')}
             className="grid h-11 w-11 flex-none cursor-pointer place-items-center text-foam-50 hover:text-foam"
           >
             <span aria-hidden="true" className="font-display text-[16px] leading-none">

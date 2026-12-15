@@ -20,8 +20,13 @@
  * - A calendar date that is not an instant (`2026-11-26`: a due date, a
  *   birthday) is formatted as that day, with no zone arithmetic at all.
  *
- * English only (Decision 17); every string comes from `Intl` with the `en-IN`
- * locale, so adding a language later means passing a locale, not rewriting.
+ * Language (S08): every function takes an optional `locale`, `en-IN` (the
+ * default, so callers written before S08 are unchanged) or `hi-IN`. Only those
+ * two are read; anything else is `en-IN`, so a stray value never throws. With
+ * ICU's data `hi-IN` keeps Latin digits (`latn`) and lakh grouping, and writes
+ * month and weekday names in Devanagari (`26 नव॰ 2026`, `गुरुवार`). The rupee
+ * sign, the U+2212 minus and the `am`/`pm` of a 12-hour clock are the same in
+ * both. Money in another currency keeps that currency's own locale.
  */
 import { CURRENCIES, type Currency } from './money.js';
 
@@ -29,6 +34,15 @@ import { CURRENCIES, type Currency } from './money.js';
 export const MINUS = '−';
 
 const LOCALE = 'en-IN';
+
+/** The locales the apps format in (S08). `en-IN` is the default everywhere. */
+export const FORMAT_LOCALES = ['en-IN', 'hi-IN'] as const;
+export type FormatLocale = (typeof FORMAT_LOCALES)[number];
+
+/** Only a known locale is handed to Intl; anything else is the default. */
+function localeOf(locale: unknown): FormatLocale {
+  return (FORMAT_LOCALES as readonly unknown[]).includes(locale) ? (locale as FormatLocale) : LOCALE;
+}
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 function numberFormat(locale: string, minimumFractionDigits: number, maximumFractionDigits: number): Intl.NumberFormat {
@@ -44,6 +58,8 @@ function numberFormat(locale: string, minimumFractionDigits: number, maximumFrac
 export interface MoneyFormatOptions {
   /** A price tag (`₹2,999` on a plan card) drops `.00`; amounts never do. */
   dropZeroDecimals?: boolean;
+  /** `en-IN` (default) or `hi-IN`; applies to rupees. Another currency keeps its own locale. */
+  locale?: FormatLocale;
 }
 
 /** ISO 4217 codes the runtime knows; `null` where Intl cannot list them, and then every three-letter code counts. */
@@ -79,13 +95,16 @@ export function formatMoney(minor: number, currency = 'INR', options: MoneyForma
   const magnitude = Math.round(Math.abs(minor));
   const whole = magnitude % c.minorPerMajor === 0;
   const decimals = options.dropZeroDecimals && whole ? 0 : 2;
-  const body = numberFormat(c.locale, decimals, decimals).format(magnitude / c.minorPerMajor);
+  const locale = c.code === 'INR' ? localeOf(options.locale) : c.locale;
+  const body = numberFormat(locale, decimals, decimals).format(magnitude / c.minorPerMajor);
   return `${minor < 0 && magnitude > 0 ? MINUS : ''}${c.symbol}${body}`;
 }
 
 export interface NumberFormatOptions {
   minimumFractionDigits?: number;
   maximumFractionDigits?: number;
+  /** `en-IN` (default) or `hi-IN`. */
+  locale?: FormatLocale;
 }
 
 /** `formatNumber(1234567)` → `12,34,567`; negatives use U+2212. */
@@ -93,15 +112,15 @@ export function formatNumber(value: number, options: NumberFormatOptions = {}): 
   if (!Number.isFinite(value)) return '—';
   const maximum = options.maximumFractionDigits ?? 2;
   const minimum = Math.min(options.minimumFractionDigits ?? 0, maximum);
-  const text = numberFormat(LOCALE, minimum, maximum).format(Math.abs(value));
+  const text = numberFormat(localeOf(options.locale), minimum, maximum).format(Math.abs(value));
   const shownAsZero = /^[0.,]+$/.test(text);
   return `${value < 0 && !shownAsZero ? MINUS : ''}${text}`;
 }
 
 /** Basis points as a percentage: `formatBasisPoints(1250)` → `12.5%`. */
-export function formatBasisPoints(bp: number, fractionDigits = 1): string {
+export function formatBasisPoints(bp: number, fractionDigits = 1, locale?: FormatLocale): string {
   if (!Number.isFinite(bp)) return '—';
-  return `${formatNumber(bp / 100, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits })}%`;
+  return `${formatNumber(bp / 100, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits, locale })}%`;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -144,14 +163,15 @@ const TIME_OPTIONS: Record<ClockStyle, Intl.DateTimeFormatOptions> = {
 };
 
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
-function dateFormat(timeZone: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+function dateFormat(timeZone: string, options: Intl.DateTimeFormatOptions, locale?: FormatLocale): Intl.DateTimeFormat {
   // Intl reads `timeZone: undefined` as "the host's zone", the one answer this
   // module must never give; an empty, null or unknown zone already throws.
   if (typeof timeZone !== 'string') throw new RangeError(`A time zone is required, got ${String(timeZone)}: there is no default zone.`);
-  const key = `${timeZone}|${JSON.stringify(options)}`;
+  const tag = localeOf(locale);
+  const key = `${tag}|${timeZone}|${JSON.stringify(options)}`;
   let format = dateFormats.get(key);
   if (!format) {
-    format = new Intl.DateTimeFormat(LOCALE, { ...options, timeZone });
+    format = new Intl.DateTimeFormat(tag, { ...options, timeZone });
     dateFormats.set(key, format);
   }
   return format;
@@ -210,15 +230,15 @@ function toDate(value: Instant): Date | null {
 }
 
 /** An instant's calendar date in `timeZone`. */
-export function formatDate(value: Instant, timeZone: string, style: DateStyle = 'medium'): string {
+export function formatDate(value: Instant, timeZone: string, style: DateStyle = 'medium', locale?: FormatLocale): string {
   const date = toDate(value);
-  return date ? dateFormat(timeZone, DATE_OPTIONS[style]).format(date) : '—';
+  return date ? dateFormat(timeZone, DATE_OPTIONS[style], locale).format(date) : '—';
 }
 
 /** An instant's wall-clock time in `timeZone`. */
-export function formatTime(value: Instant, timeZone: string, clock: ClockStyle = '24h'): string {
+export function formatTime(value: Instant, timeZone: string, clock: ClockStyle = '24h', locale?: FormatLocale): string {
   const date = toDate(value);
-  return date ? dateFormat(timeZone, TIME_OPTIONS[clock]).format(date) : '—';
+  return date ? dateFormat(timeZone, TIME_OPTIONS[clock], locale).format(date) : '—';
 }
 
 /** Date and time: `26 Nov 2026, 18:30` (`medium`) or `26 Nov, 18:30` (`short`). */
@@ -227,9 +247,10 @@ export function formatDateTime(
   timeZone: string,
   style: Extract<DateStyle, 'medium' | 'short' | 'weekday'> = 'medium',
   clock: ClockStyle = '24h',
+  locale?: FormatLocale,
 ): string {
   const date = toDate(value);
-  return date ? dateFormat(timeZone, { ...DATE_OPTIONS[style], ...TIME_OPTIONS[clock] }).format(date) : '—';
+  return date ? dateFormat(timeZone, { ...DATE_OPTIONS[style], ...TIME_OPTIONS[clock] }, locale).format(date) : '—';
 }
 
 /**
@@ -248,13 +269,13 @@ const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]00:00(?::00(?:\.0{1,9})?)?
  * that is 11 January in India — so its UTC day is not shown as the date. Use
  * `formatDate(instant, zone)` for an instant.
  */
-export function formatCalendarDate(isoDate: string, style: DateStyle = 'medium'): string {
+export function formatCalendarDate(isoDate: string, style: DateStyle = 'medium', locale?: FormatLocale): string {
   const match = typeof isoDate === 'string' ? CALENDAR_DATE.exec(isoDate) : null;
   if (!match) return '—';
   // utcDay refuses 2026-02-29 rather than rolling it into 1 March: a day that
   // does not exist is not shown as another one.
   const midnight = utcDay(Number(match[1]), Number(match[2]), Number(match[3]));
-  return midnight === null ? '—' : dateFormat('UTC', DATE_OPTIONS[style]).format(midnight);
+  return midnight === null ? '—' : dateFormat('UTC', DATE_OPTIONS[style], locale).format(midnight);
 }
 
 /** `H:MM` or `HH:MM`, optionally `:SS`; the whole string, nothing after it. */
@@ -270,7 +291,7 @@ const WALL_CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
  * another one (`25:00` is not 01:00, `18:60` is not a time, and `1:30 pm` is
  * not the stored 24-hour form, so it is not read as 01:30).
  */
-export function formatClock(hhmm: string, clock: ClockStyle = '24h'): string {
+export function formatClock(hhmm: string, clock: ClockStyle = '24h', locale?: FormatLocale): string {
   if (typeof hhmm !== 'string') return '—';
   if (!/^\d+:\d/.test(hhmm)) return hhmm;
   const match = WALL_CLOCK.exec(hhmm);
@@ -280,6 +301,8 @@ export function formatClock(hhmm: string, clock: ClockStyle = '24h'): string {
   const hours = h % 24;
   const minutes = match[2]!;
   if (clock === '24h') return `${String(hours).padStart(2, '0')}:${minutes}`;
+  // A locale other than the default asks Intl, reading the wall clock as that time on a UTC day.
+  if (locale !== undefined && localeOf(locale) !== LOCALE) return dateFormat('UTC', TIME_OPTIONS['12h'], locale).format(Date.UTC(2000, 0, 1, hours, Number(minutes)));
   const suffix = hours < 12 ? 'am' : 'pm';
   return `${hours % 12 === 0 ? 12 : hours % 12}:${minutes} ${suffix}`;
 }

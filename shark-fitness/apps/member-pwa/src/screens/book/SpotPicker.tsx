@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useT } from '../../lib/i18n';
+import { useBookT } from './copy';
 import { Sheet } from '../../ui/Sheet';
 import { Button, Display, cx } from '../../ui/primitives';
 
@@ -37,7 +37,7 @@ export function SpotSheet({ name, time, spots, busy, onConfirm, onClose }: {
   onConfirm: (spotId: string | null) => void;
   onClose: () => void;
 }) {
-  const t = useT();
+  const t = useBookT();
   const [choice, setChoice] = useState<string | null>(null);
   const free = spots.spots.filter((spot) => !spot.taken).length;
   const chosen = spots.spots.find((spot) => spot.id === choice) ?? null;

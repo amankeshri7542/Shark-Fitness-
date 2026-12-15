@@ -290,7 +290,7 @@ export const privacyRequests = sqliteTable(
     /** The person the data is about. */
     subjectUserId: text('subject_user_id').notNull(),
     subjectMemberId: text('subject_member_id'),
-    /** export | deletion */
+    /** export | deletion | correction */
     kind: text('kind').notNull(),
     /**
      * submitted | in_review | on_hold | completed | refused
@@ -312,6 +312,11 @@ export const privacyRequests = sqliteTable(
     outcomeNote: text('outcome_note'),
     /** The generated export, when there is one. */
     artifactId: text('artifact_id'),
+    /** A correction request (S08, DPDP right to correction): which detail is
+     *  wrong, in the member's words or as one of the profile fields. */
+    correctionField: text('correction_field'),
+    /** What it should say instead. Erased with the person (privacy.ts). */
+    correctionValue: text('correction_value'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },

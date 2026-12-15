@@ -53,12 +53,21 @@ export async function apiAs(email: string, password = 'shark1234'): Promise<{ ap
   return { api, csrf: csrfToken };
 }
 
-/** Waits until the member app's own worker controls the page (reloading once
- *  if needed: the very first load registers it). */
+/** Waits until the member app's own worker controls the page. The very first
+ *  load registers it; activation claims the page, which can race a reload of
+ *  our own and leave a page that is not controlled. So: reload and look again,
+ *  a few times, before giving up. A page the worker never controls still fails. */
 export async function waitForMemberWorker(page: Page): Promise<string> {
   await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration('/app/'))?.active?.state === 'activated');
-  if (!(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? null))) await page.reload();
-  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const controlled = await page
+      .waitForFunction(() => Boolean(navigator.serviceWorker.controller), undefined, { timeout: attempt === 0 ? 2_000 : 10_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (controlled) return page.evaluate(() => navigator.serviceWorker.controller!.scriptURL);
+    await page.reload();
+  }
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), undefined, { timeout: 5_000 });
   return page.evaluate(() => navigator.serviceWorker.controller!.scriptURL);
 }
 

@@ -19,6 +19,8 @@ import {
   TextAreaField,
 } from '../ui/console';
 import { Modal } from '../ui/overlay';
+import { GymBoard } from './community/GymBoard';
+import { useT } from '../lib/i18n';
 
 /* ============================================================================
    Community — moderation (P07; PF-GAME-005, UX-M11).
@@ -29,7 +31,7 @@ import { Modal } from '../ui/overlay';
    author able to see their own words; "remove" leaves a tombstone for all.
    ========================================================================= */
 
-type Section = 'reports' | 'approvals' | 'bans';
+type Section = 'reports' | 'approvals' | 'bans' | 'board';
 
 interface Author {
   id: string;
@@ -91,6 +93,9 @@ function failure(error: unknown): string {
 export default function CommunityScreen() {
   const canModerate = usePermission('community.moderate');
   const canSettings = usePermission('settings.manage');
+  // S08: announcements and polls (community/GymBoard.tsx).
+  const canAnnounce = usePermission('community.announce');
+  const t = useT();
   const { branchId, branchName } = useBranchScope();
   const online = useOnline();
   const queryClient = useQueryClient();
@@ -158,6 +163,7 @@ export default function CommunityScreen() {
           { key: 'reports', label: 'Reports', ...(openReports ? { hint: String(openReports) } : {}) },
           { key: 'approvals', label: 'Approval', ...(pending ? { hint: String(pending) } : {}) },
           { key: 'bans', label: 'Blocked from posting' },
+          ...(canAnnounce ? [{ key: 'board', label: t('gymboard.tab') }] : []),
         ]}
         active={section}
         onChange={(key) => setSection(key as Section)}
@@ -305,6 +311,8 @@ export default function CommunityScreen() {
             )}
           </>
         ) : null}
+
+        {section === 'board' && canAnnounce ? <GymBoard /> : null}
 
         {section === 'bans' ? (
           bans.isPending ? (

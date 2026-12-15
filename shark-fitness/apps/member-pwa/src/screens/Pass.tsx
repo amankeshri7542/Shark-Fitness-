@@ -14,6 +14,10 @@ import {
   type PassCode,
 } from '../lib/pass';
 import { QrCode } from '../ui/QrCode';
+import { useT } from '../lib/i18n';
+import { screenCatalogue } from '../lib/i18n-screen';
+import { passEn } from '../i18n/en-pass';
+import { passHi } from '../i18n/hi-pass';
 import {
   Bar,
   Button,
@@ -64,6 +68,8 @@ export interface PassPayload {
 
 /** Refetch cadence while the screen is open: half the six-window run. */
 const REFRESH_MS = 90_000;
+
+const usePassT = screenCatalogue(passEn, { hi: passHi });
 
 function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(() => Date.now());
@@ -121,6 +127,7 @@ export default function PassScreen() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const copy = useCopy('pass');
+  const t = usePassT();
   const online = useOnline();
   const viewer = useViewer();
   const [branchId, setBranchId] = useState<string | null>(null);
@@ -172,14 +179,14 @@ export default function PassScreen() {
     <FullScreen onClose={close} title={title}>
       <div className="flex flex-col gap-4 p-4 pt-5">
         <div className="flex items-center gap-2">
-          <Eyebrow>Access</Eyebrow>
+          <Eyebrow>{t('pass.eyebrow')}</Eyebrow>
           <span className="flex-1" />
           {data.openSession ? (
-            <Chip tone="good">Checked in</Chip>
+            <Chip tone="good">{t('pass.checkedIn')}</Chip>
           ) : data.code ? (
-            <Chip tone={data.state === 'grace' ? 'warn' : 'good'}>{data.state === 'grace' ? 'Grace period' : 'Valid'}</Chip>
+            <Chip tone={data.state === 'grace' ? 'warn' : 'good'}>{data.state === 'grace' ? t('pass.grace') : t('pass.valid')}</Chip>
           ) : (
-            <Chip tone="warn">No entry code</Chip>
+            <Chip tone="warn">{t('pass.noCode')}</Chip>
           )}
         </div>
 
@@ -210,24 +217,24 @@ export default function PassScreen() {
           <>
             <Seam>
               <SeamCell>
-                <Label>Inside for</Label>
+                <Label>{t('pass.insideFor')}</Label>
                 <div className="mt-1.5">
-                  <Metric value={data.openSession.minutesInside} unit="min" size="md" />
+                  <Metric value={data.openSession.minutesInside} unit={t('pass.minutes')} size="md" />
                 </div>
               </SeamCell>
               <SeamCell>
-                <Label>Floor now</Label>
+                <Label>{t('pass.floorNow')}</Label>
                 <div className="mt-1.5">
                   <Metric value={`${data.occupancy.inside}/${data.occupancy.capacity}`} size="sm" tone="accent" />
                 </div>
               </SeamCell>
             </Seam>
             <Button variant="outline" size="lg" full disabled={checkOut.isPending} onClick={() => checkOut.mutate()}>
-              {checkOut.isPending ? 'Checking out…' : copy('checkOut')}
+              {checkOut.isPending ? t('pass.checkingOut') : copy('checkOut')}
             </Button>
             {checkOut.isError ? (
               <p role="alert" className="text-[13px] text-chum">
-                Could not check you out. Try again, or tell reception on your way out.
+                {t('pass.checkOutFailed')}
               </p>
             ) : null}
           </>
@@ -235,11 +242,11 @@ export default function PassScreen() {
 
         <Seam>
           <SeamCell>
-            <Label>Membership</Label>
-            <div className="mt-1.5 font-utility text-[14px] font-semibold">{data.membership?.productName ?? 'No active plan'}</div>
+            <Label>{t('pass.membership')}</Label>
+            <div className="mt-1.5 font-utility text-[14px] font-semibold">{data.membership?.productName ?? t('pass.noPlan')}</div>
           </SeamCell>
           <SeamCell>
-            <Label>Floor</Label>
+            <Label>{t('pass.floor')}</Label>
             <div className="mt-1.5">
               <Metric value={data.occupancy.label} size="sm" tone="accent" />
             </div>
@@ -247,10 +254,10 @@ export default function PassScreen() {
         </Seam>
 
         <div>
-          <Label>Recent visits</Label>
+          <Label>{t('pass.visits')}</Label>
           <Panel className="mt-2">
             {data.history.length === 0 ? (
-              <p className="p-3.5 text-[13px] text-foam-65">No visits recorded yet. Your first one shows up here.</p>
+              <p className="p-3.5 text-[13px] text-foam-65">{t('pass.noVisits')}</p>
             ) : (
               <ul>
                 {data.history.map((visit) => (
@@ -288,6 +295,7 @@ function LiveCode({
   refetch: () => void;
 }) {
   const now = useNow();
+  const t = usePassT();
   const reducedMotion = useReducedMotion();
   const serverMs = code.serverTime ? Date.parse(code.serverTime) : code.serverEpoch * 1000;
   const offset = clockOffsetMs(serverMs / 1000, receivedAt);
@@ -310,7 +318,7 @@ function LiveCode({
       <Panel tone="accent" className="relative overflow-hidden p-4" aria-busy="true">
         {reducedMotion ? null : <SonarSweep durationSec={2.8} />}
         <div className="grid aspect-square w-full place-items-center bg-[#ffffff]">
-          <span className="font-utility text-[13px] uppercase tracking-[0.14em] text-[#04080b]">Getting a fresh code…</span>
+          <span className="font-utility text-[13px] uppercase tracking-[0.14em] text-[#04080b]">{t('pass.fresh')}</span>
         </div>
       </Panel>
     ) : (
@@ -322,7 +330,7 @@ function LiveCode({
     <Panel tone="accent" className="relative overflow-hidden p-4">
       {acquiring && !reducedMotion ? <SonarSweep durationSec={2.8} /> : null}
       <div className="mx-auto w-full max-w-[320px] bg-[#ffffff] p-3">
-        <QrCode value={current.pass.token} label={`Entry code for ${member.name}. Show it to reception to scan.`} />
+        <QrCode value={current.pass.token} label={t('pass.qr', { name: member.name })} />
       </div>
       <div className="mt-3.5 flex items-end justify-between gap-3">
         <div className="min-w-0">
@@ -332,17 +340,16 @@ function LiveCode({
           <div className="mt-0.5 text-[12px] text-foam-65">{branchName}</div>
         </div>
         <div className="text-right" aria-live="off">
-          <span className="sr-only">Code changes in </span>
+          <span className="sr-only">{t('pass.changesIn')} </span>
           <span data-testid="pass-countdown" className="font-display text-[24px] tabular-nums leading-none text-sonar">
             {current.secondsLeft}
           </span>
-          <span className="ml-1 font-utility text-[11px] uppercase tracking-[0.14em] text-foam-65">sec</span>
+          <span className="ml-1 font-utility text-[11px] uppercase tracking-[0.14em] text-foam-65">{t('pass.seconds')}</span>
         </div>
       </div>
       <Bar value={current.secondsLeft} max={code.rotateSec} className="mt-3" height="h-1" />
       <p className="mt-3 text-[13px] leading-relaxed text-foam-65">
-        The code changes every {code.rotateSec} seconds and works once, so a screenshot will not get anyone in. Turn your
-        screen brightness up if the scanner struggles.
+        {t('pass.rotates', { seconds: code.rotateSec })}
       </p>
     </Panel>
   );
@@ -359,30 +366,32 @@ function MemberNumberFallback({
   reason: 'offline' | 'refresh';
   onRetry?: () => void;
 }) {
+  const t = usePassT();
+  const common = useT();
   return (
     <Panel tone="accent" className="p-4" role="status">
-      <Label>{reason === 'offline' ? 'You are offline' : 'Could not get a fresh code'}</Label>
+      <Label>{reason === 'offline' ? t('pass.offline') : t('pass.noFresh')}</Label>
       {memberNo ? (
         <>
           <Display size="sm" as="h2" className="mt-2">
             {memberNo}
           </Display>
           {name ? <p className="mt-1 text-[16px]">{name}</p> : null}
-          <p className="mt-3 text-[14px] leading-relaxed">Reception can check you in with this number.</p>
+          <p className="mt-3 text-[14px] leading-relaxed">{t('pass.byNumber')}</p>
         </>
       ) : (
         <p className="mt-2 text-[14px] leading-relaxed">
-          Reception can check you in by your name or phone number.
+          {t('pass.byName')}
         </p>
       )}
       <p className="mt-2 text-[13px] text-foam-65">
         {reason === 'offline'
-          ? 'Your entry code needs a connection. It comes back as soon as you are online.'
-          : 'Your entry code could not be refreshed. Try again in a moment.'}
+          ? t('pass.offlineBody')
+          : t('pass.refreshBody')}
       </p>
       {onRetry ? (
         <Button variant="outline" size="md" className="mt-3" onClick={onRetry}>
-          Try again
+          {common('common.retry')}
         </Button>
       ) : null}
     </Panel>
@@ -390,9 +399,10 @@ function MemberNumberFallback({
 }
 
 function MemberCard({ memberNo, name }: { memberNo: string; name: string }) {
+  const t = usePassT();
   return (
     <Panel className="p-4">
-      <Label>Member number</Label>
+      <Label>{t('pass.memberNo')}</Label>
       <Display size="sm" as="h2" className="mt-2">
         {memberNo}
       </Display>
@@ -404,6 +414,7 @@ function MemberCard({ memberNo, name }: { memberNo: string; name: string }) {
 function StateNotice({ notice }: { notice: NonNullable<PassPayload['notice']> }) {
   // Billing is its own module (S03): without it, the front desk is the way.
   const billing = useRouteLicensed()('/billing');
+  const t = usePassT();
   return (
     <Panel tone="warn" className="p-4" role="status">
       <h2 className="font-utility text-[15px] font-semibold uppercase tracking-[0.12em]">{notice.title}</h2>
@@ -413,10 +424,10 @@ function StateNotice({ notice }: { notice: NonNullable<PassPayload['notice']> })
           to="/billing"
           className="mt-3 inline-flex min-h-11 items-center border border-line-strong px-4 font-utility text-[12px] font-semibold uppercase tracking-[0.12em] hover:border-sonar hover:text-sonar"
         >
-          Open Billing
+          {t('pass.openBilling')}
         </Link>
       ) : notice.action === 'reception' || notice.action === 'billing' ? (
-        <p className="mt-3 text-[13px] text-foam-65">Reception can help with this when you arrive.</p>
+        <p className="mt-3 text-[13px] text-foam-65">{t('pass.reception')}</p>
       ) : null}
     </Panel>
   );
@@ -431,8 +442,9 @@ function BranchPicker({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const t = usePassT();
   return (
-    <div role="radiogroup" aria-label="Branch you are checking in at" className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label={t('pass.branch')} className="flex flex-wrap gap-2">
       {branches.map((branch) => {
         const checked = branch.id === value;
         return (
@@ -448,7 +460,7 @@ function BranchPicker({
             )}
           >
             {branch.name}
-            {branch.home ? <span className="sr-only"> (home branch)</span> : null}
+            {branch.home ? <span className="sr-only"> {t('pass.home')}</span> : null}
           </button>
         );
       })}
@@ -457,6 +469,7 @@ function BranchPicker({
 }
 
 function FullScreen({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
+  const t = usePassT();
   return (
     <div className="sf-inset-x sf-safe-bottom min-h-0 flex-1 overflow-y-auto bg-abyss">
       {/* Clear of the notch and the status bar in an installed app. */}
@@ -464,7 +477,7 @@ function FullScreen({ onClose, title, children }: { onClose: () => void; title: 
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close entry pass"
+          aria-label={t('pass.close')}
           className="grid h-11 w-11 place-items-center border border-transparent text-sonar hover:border-line"
         >
           <span aria-hidden="true">×</span>

@@ -157,6 +157,9 @@ homeRoutes.get('/', (c) => {
         title: programDay.label,
         focus: programDay.focus,
         blockLabel: `Block ${assignment?.currentBlock ?? 'A'} · Week ${assignment?.currentWeek ?? 1}`,
+        // S08: the parts of blockLabel, so the app can write it in the member's language.
+        block: assignment?.currentBlock ?? 'A',
+        week: assignment?.currentWeek ?? 1,
         exerciseCount: itemCount,
         setCount,
         estimatedMin: programDay.estimatedMin,
@@ -184,6 +187,8 @@ homeRoutes.get('/', (c) => {
         title: 'No plan assigned yet',
         focus: '',
         blockLabel: '',
+        block: null,
+        week: null,
         exerciseCount: 0,
         setCount: 0,
         estimatedMin: 0,
@@ -349,12 +354,19 @@ homeRoutes.get('/', (c) => {
 
   /* — Card order. Explicit, inspectable, no feed algorithm. ————— */
 
+  // S08: Home leads with "today": the pass, today's class, today's workout and
+  // anything owed, on one card the app builds from this payload. Only a
+  // membership that blocks entry goes above it. A class booked for today is on
+  // that card, so the separate booking card is kept for a later day's class.
+  const classToday = nextBooking ? isoDate(nextBooking.startsAt, tz) === today : false;
   const order: string[] = [];
-  if (membershipIssue) order.push('membership_issue');
-  if (nextBooking && nextBooking.startsAt - atMs < 3 * HOUR) order.push('next_booking');
+  if (membershipIssue?.severity === 'blocking') order.push('membership_issue');
+  order.push('today');
+  if (membershipIssue && membershipIssue.severity !== 'blocking') order.push('membership_issue');
+  if (nextBooking && !classToday && nextBooking.startsAt - atMs < 3 * HOUR) order.push('next_booking');
   order.push('training');
   if (adaptive) order.push('adaptive');
-  if (!order.includes('next_booking') && nextBooking) order.push('next_booking');
+  if (!order.includes('next_booking') && nextBooking && !classToday) order.push('next_booking');
   order.push('stats');
   if (coachMessage && !coachMessage.readAt) order.push('coach');
   order.push('occupancy');

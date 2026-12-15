@@ -1,8 +1,11 @@
 import { PhotosSection } from './progress/PhotosSection';
+import { WearablesLink } from './community/Links';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
 import { useCopy } from '../lib/store';
+import { useT } from '../lib/i18n';
+import { useProgressT } from './progress/copy';
 import { useUnits, type Units } from '../lib/preferences';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
@@ -79,6 +82,8 @@ interface Records {
 
 export default function ProgressScreen() {
   const copy = useCopy('progress');
+  const t = useProgressT();
+  const common = useT();
   const units = useUnits();
   const [region, setRegion] = useState<string>('chest');
 
@@ -104,8 +109,9 @@ export default function ProgressScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load your progress"
-            body="Your logged sessions are safe on this phone and on the server."
+            title={t('progress.error.title')}
+            body={t('progress.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void progress.refetch()}
             requestId={progress.error instanceof ApiError ? progress.error.requestId : undefined}
           />
@@ -124,15 +130,16 @@ export default function ProgressScreen() {
       <Surface>
         <Stack className="md:grid md:grid-cols-2 md:items-start md:gap-4">
           <div className="md:col-span-2">
-            <Eyebrow>Depth chart · {d.rangeWeeks} weeks</Eyebrow>
+            <Eyebrow>{t('progress.eyebrow', { count: d.rangeWeeks })}</Eyebrow>
             <Display size="lg" className="mt-1.5">
               {copy('progressTitle')}
             </Display>
           </div>
 
+          <WearablesLink className="md:col-span-2" />
           {d.insufficientData ? (
             <EmptyState
-              title="Not enough logged yet"
+              title={t('progress.notEnough')}
               body={d.insufficientData}
             />
           ) : (
@@ -157,24 +164,24 @@ export default function ProgressScreen() {
                 <div className="mt-3 flex gap-5 border-t border-line pt-2.5">
                   <div>
                     <Metric value={`${d.tonnageChangePct > 0 ? '+' : ''}${d.tonnageChangePct}%`} size="sm" />
-                    <Label className="mt-0.5 block">Tonnage</Label>
+                    <Label className="mt-0.5 block">{t('progress.tonnage')}</Label>
                   </div>
                   <div>
                     <Metric value={`${d.adherencePct}%`} size="sm" />
-                    <Label className="mt-0.5 block">Adherence</Label>
+                    <Label className="mt-0.5 block">{t('progress.adherence')}</Label>
                   </div>
                   <div>
                     <Metric value={d.newPrCount} size="sm" tone="accent" />
-                    <Label className="mt-0.5 block">New PRs</Label>
+                    <Label className="mt-0.5 block">{t('progress.prs')}</Label>
                   </div>
                 </div>
               </Panel>
 
               {/* Recovery map — the signature member visualisation. */}
               <div>
-                <SectionRule>Recovery map</SectionRule>
+                <SectionRule>{t('progress.recovery.title')}</SectionRule>
                 <Panel className="p-3.5">
-                  <p className="mb-3 text-[12px] text-foam-50">Tap a region. Filled means still recovering.</p>
+                  <p className="mb-3 text-[12px] text-foam-50">{t('progress.recovery.hint')}</p>
 
                   <div className="flex items-start gap-3">
                     <div className="flex flex-none gap-2.5">
@@ -188,7 +195,7 @@ export default function ProgressScreen() {
                           <div className="font-utility text-[15px] font-semibold">{selected.label}</div>
                           <div className="mt-1 flex items-baseline gap-1.5">
                             <Metric value={`${selected.recoveredPct}%`} size="md" tone="accent" />
-                            <span className="text-[11px] text-foam-50">recovered</span>
+                            <span className="text-[11px] text-foam-50">{t('progress.recovery.recovered')}</span>
                           </div>
                           <Bar
                             className="mt-2"
@@ -197,7 +204,7 @@ export default function ProgressScreen() {
                           />
                           <p className="mt-2 text-[11px] leading-relaxed text-foam-50">{selected.note}</p>
                           <p className="mt-1.5 font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
-                            Last worked {selected.lastWorkedLabel}
+                            {t('progress.recovery.last', { when: selected.lastWorkedLabel })}
                           </p>
                         </Panel>
                       ) : recovery.isLoading ? (
@@ -205,16 +212,16 @@ export default function ProgressScreen() {
                       ) : recovery.error ? (
                         // A failed estimate is not "nothing logged".
                         <div className="flex flex-col items-start gap-2">
-                          <p className="text-[12px] text-foam-65">Could not load the recovery estimate.</p>
+                          <p className="text-[12px] text-foam-65">{t('progress.recovery.failed')}</p>
                           <Button variant="outline" size="sm" onClick={() => void recovery.refetch()}>
-                            Try again
+                            {common('common.retry')}
                           </Button>
                         </div>
                       ) : (
-                        <p className="text-[12px] text-foam-45">No sets logged yet.</p>
+                        <p className="text-[12px] text-foam-45">{t('progress.recovery.none')}</p>
                       )}
                       <p className="mt-2 text-[10px] leading-relaxed text-foam-35">
-                        An estimate from logged sets and days since. Not a medical measure.
+                        {t('progress.recovery.estimate')}
                       </p>
                     </div>
                   </div>
@@ -229,8 +236,9 @@ export default function ProgressScreen() {
                 ) : records.error ? (
                   // A failed load is not "no records yet".
                   <ErrorState
-                    title="Could not load your records"
-                    body="Your records are safe on the server. Try again in a moment."
+                    title={t('progress.records.error.title')}
+                    body={t('progress.records.error.body')}
+                    retryLabel={common('common.retry')}
                     onRetry={() => void records.refetch()}
                     requestId={records.error instanceof ApiError ? records.error.requestId : undefined}
                   />
@@ -253,15 +261,15 @@ export default function ProgressScreen() {
                   </div>
                 ) : (
                   <EmptyState
-                    title="No records yet"
-                    body="Log a few sessions and your best lifts start showing up here automatically."
+                    title={t('progress.records.empty.title')}
+                    body={t('progress.records.empty.body')}
                   />
                 )}
               </div>
 
               {/* Attendance */}
               <div>
-                <SectionRule>Attendance · last {d.attendance.length} weeks</SectionRule>
+                <SectionRule>{t('progress.attendance.title', { count: d.attendance.length })}</SectionRule>
                 <Panel className="p-3.5">
                   <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${d.attendance.length}, 1fr)` }}>
                     {d.attendance.map((week) => (
@@ -269,8 +277,8 @@ export default function ProgressScreen() {
                         key={week.label}
                         title={
                           week.branchClosed
-                            ? `${week.label}: branch closed`
-                            : `${week.label}: ${week.sessions} of ${week.planned}`
+                            ? t('progress.attendance.closed', { week: week.label })
+                            : t('progress.attendance.week', { week: week.label, sessions: week.sessions, planned: week.planned })
                         }
                         className={cx(
                           'aspect-square border',
@@ -290,10 +298,8 @@ export default function ProgressScreen() {
                     ))}
                   </div>
                   <p className="mt-2.5 text-[12px] text-foam-50">
-                    Averaging {d.averageSessionsPerWeek} sessions a week against a target of {d.weeklyTarget}.
-                    {d.attendance.some((w) => w.branchClosed)
-                      ? ' Dashed weeks are when the gym was shut — those do not count against you.'
-                      : ''}
+                    {t('progress.attendance.average', { average: d.averageSessionsPerWeek, target: d.weeklyTarget })}
+                    {d.attendance.some((w) => w.branchClosed) ? ` ${t('progress.attendance.dashed')}` : ''}
                   </p>
                 </Panel>
               </div>
@@ -301,7 +307,7 @@ export default function ProgressScreen() {
               {/* Body composition */}
               {d.bodyComposition ? (
                 <div>
-                  <SectionRule>Body composition · {d.bodyComposition.takenOn}</SectionRule>
+                  <SectionRule>{t('progress.body.title', { date: d.bodyComposition.takenOn })}</SectionRule>
                   <Seam>
                     {d.bodyComposition.items.slice(0, 3).map((item) => (
                       <SeamCell key={item.label}>
@@ -327,7 +333,7 @@ export default function ProgressScreen() {
                     ))}
                   </Seam>
                   <p className="mt-2 text-[11px] leading-relaxed text-foam-45">
-                    Trainer-only fields stay private. Photos are below, private unless you share them.
+                    {t('progress.body.private')}
                   </p>
                 </div>
               ) : null}
@@ -336,11 +342,11 @@ export default function ProgressScreen() {
 
               {/* Goals */}
               <div>
-                <SectionRule>Goals</SectionRule>
+                <SectionRule>{t('progress.goals.title')}</SectionRule>
                 {d.goals.length === 0 ? (
                   <EmptyState
-                    title="No goals set"
-                    body="A goal gives the plan something to aim at. Your coach can set one, or you can."
+                    title={t('progress.goals.empty.title')}
+                    body={t('progress.goals.empty.body')}
                   />
                 ) : (
                   <div className="flex flex-col gap-2">
@@ -349,12 +355,15 @@ export default function ProgressScreen() {
                         <div className="flex items-baseline gap-2">
                           <span className="font-utility text-[14px] font-semibold">{goal.title}</span>
                           <span className="flex-1" />
-                          <Chip tone={goal.onTrack ? 'good' : 'warn'}>{goal.onTrack ? 'On track' : 'Behind'}</Chip>
+                          <Chip tone={goal.onTrack ? 'good' : 'warn'}>{goal.onTrack ? t('progress.goals.onTrack') : t('progress.goals.behind')}</Chip>
                         </div>
                         <div className="mt-2 flex items-baseline gap-1.5">
                           <Metric value={goal.unit === 'kg' ? units.value(goal.current) : goal.current} size="sm" />
                           <span className="text-[11px] text-foam-45">
-                            of {goal.unit === 'kg' ? units.format(goal.target) : `${goal.target} ${goal.unit}`} · by {goal.targetDate}
+                            {t('progress.goals.of', {
+                              target: goal.unit === 'kg' ? units.format(goal.target) : `${goal.target} ${goal.unit}`,
+                              date: goal.targetDate,
+                            })}
                           </span>
                         </div>
                         <Bar className="mt-2" value={goal.progressPct} tone={goal.onTrack ? 'accent' : 'warn'} />
@@ -409,6 +418,7 @@ function BodyMap({ side, regions, selected, onSelect }: {
   selected: string;
   onSelect: (muscle: string) => void;
 }) {
+  const t = useProgressT();
   const layout = side === 'front' ? FRONT_REGIONS : BACK_REGIONS;
   const byMuscle = new Map(regions.map((r) => [r.muscle, r]));
 
@@ -434,7 +444,7 @@ function BodyMap({ side, regions, selected, onSelect }: {
               type="button"
               aria-label={
                 data
-                  ? `${data.label}, ${data.recoveredPct}% recovered`
+                  ? t('progress.recovery.region', { label: data.label, percent: data.recoveredPct })
                   : r.muscle.replace(/_/g, ' ')
               }
               aria-pressed={active}
@@ -453,7 +463,7 @@ function BodyMap({ side, regions, selected, onSelect }: {
           );
         })}
       </div>
-      <div className="mt-1 text-center font-utility text-[9px] uppercase tracking-[0.1em] text-foam-35">{side}</div>
+      <div className="mt-1 text-center font-utility text-[9px] uppercase tracking-[0.1em] text-foam-35">{t('progress.recovery.side', { side })}</div>
     </div>
   );
 }

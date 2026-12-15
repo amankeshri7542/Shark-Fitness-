@@ -107,6 +107,55 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/Pt.tsx',
   'apps/admin-web/src/screens/pt/BookForMember.tsx',
   'apps/admin-web/src/screens/pt/Availability.tsx',
+  // S08 member app v2 (EN/HI): every member screen.
+  'apps/member-pwa/src/screens/Home.tsx',
+  'apps/member-pwa/src/screens/Profile.tsx',
+  'apps/member-pwa/src/ui/PushSettings.tsx',
+  'apps/member-pwa/src/ui/LanguageSwitch.tsx',
+  'apps/member-pwa/src/screens/Workout.tsx',
+  'apps/member-pwa/src/screens/Summary.tsx',
+  'apps/member-pwa/src/screens/Progress.tsx',
+  'apps/member-pwa/src/screens/Pass.tsx',
+  'apps/member-pwa/src/screens/Train.tsx',
+  'apps/member-pwa/src/screens/Habits.tsx',
+  'apps/member-pwa/src/screens/Pack.tsx',
+  'apps/member-pwa/src/screens/Challenge.tsx',
+  'apps/member-pwa/src/screens/Billing.tsx',
+  'apps/member-pwa/src/screens/NewMessage.tsx',
+  'apps/member-pwa/src/screens/Exercise.tsx',
+  'apps/member-pwa/src/screens/Book.tsx',
+  'apps/member-pwa/src/screens/Library.tsx',
+  'apps/member-pwa/src/screens/Help.tsx',
+  'apps/member-pwa/src/screens/Conversation.tsx',
+  'apps/member-pwa/src/screens/Messages.tsx',
+  'apps/member-pwa/src/screens/Notifications.tsx',
+  'apps/member-pwa/src/screens/SignIn.tsx',
+  'apps/member-pwa/src/screens/progress/PhotosSection.tsx',
+  'apps/member-pwa/src/screens/billing/CheckoutPanel.tsx',
+  'apps/member-pwa/src/screens/billing/PlanSheet.tsx',
+  'apps/member-pwa/src/screens/billing/CreditsPanel.tsx',
+  'apps/member-pwa/src/screens/workout/FreestylePicker.tsx',
+  'apps/member-pwa/src/ui/ErrorBoundary.tsx',
+  'apps/member-pwa/src/ui/primitives.tsx',
+  'apps/member-pwa/src/ui/QrCode.tsx',
+  'apps/member-pwa/src/ui/Sheet.tsx',
+  'apps/member-pwa/src/ui/SignOut.tsx',
+  'apps/member-pwa/src/router.tsx',
+  'apps/member-pwa/src/ui/Install.tsx',
+  'apps/member-pwa/src/screens/pack/FeedPostCard.tsx',
+  'apps/member-pwa/src/screens/book/CalendarFeed.tsx',
+  'apps/member-pwa/src/screens/book/SpotPicker.tsx',
+  'apps/member-pwa/src/screens/habits/WeeklyCheckIn.tsx',
+  // S08 community and data (builder B): gym board, leaderboards, steps and sleep, privacy centre, notification settings.
+  'apps/member-pwa/src/screens/Board.tsx',
+  'apps/member-pwa/src/screens/Leaderboards.tsx',
+  'apps/member-pwa/src/screens/Wearables.tsx',
+  'apps/member-pwa/src/screens/Privacy.tsx',
+  'apps/member-pwa/src/screens/NotificationPreferences.tsx',
+  'apps/member-pwa/src/screens/community/Links.tsx',
+  'apps/member-pwa/src/ui/CommunityStates.tsx',
+  'apps/admin-web/src/screens/community/GymBoard.tsx',
+  'apps/admin-web/src/screens/settings/CorrectionDecision.tsx',
 ];
 
 export default tseslint.config(
@@ -197,6 +246,23 @@ export default tseslint.config(
         {
           selector: ':matches(NewExpression, CallExpression)[callee.object.name="Intl"][callee.property.name=/Format$/]',
           message: 'Format money, numbers and dates with @shark/domain/format, not a new Intl formatter.',
+        },
+      ],
+    },
+  },
+
+  // S08: the member app formats in the member's language. Its screens import
+  // the formatters from src/lib/format.ts, which passes the current locale
+  // (en-IN or hi-IN) to @shark/domain/format; a direct import would leave a
+  // date or an amount in English on a Hindi screen.
+  {
+    files: ['apps/member-pwa/src/**/*.{ts,tsx}'],
+    ignores: ['apps/member-pwa/src/lib/format.ts', '**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [{ name: '@shark/domain/format', message: 'Import formatters from src/lib/format.ts, which formats in the member’s language (S08).' }],
         },
       ],
     },

@@ -20,15 +20,40 @@ import { useActiveBranch, useSession } from './lib/store';
 import SignInScreen from './screens/SignIn';
 import { RecoveryScreen } from './ui/ErrorBoundary';
 import { LicenceGate } from './ui/NotLicensed';
-import { APP_BASE } from './lib/paths';
+import { APP_BASE, openingScreen } from './lib/paths';
+import { useT } from './lib/i18n';
 
-const HomeScreen = lazyRouteComponent(() => import('./screens/Home'));
-const PassScreen = lazyRouteComponent(() => import('./screens/Pass'));
+const loadHome = () => import('./screens/Home');
+const loadPass = () => import('./screens/Pass');
+const loadWorkout = () => import('./screens/Workout');
+const loadBook = () => import('./screens/Book');
+
+/**
+ * The screens a member most often opens straight from a link or the home
+ * screen icon. Their chunk is otherwise requested only once the router has
+ * matched the URL, after the main chunk has run: starting it at boot puts the
+ * two downloads side by side (S08; Lighthouse had Book and Workout at 83).
+ */
+const OPENING_SCREENS: Array<[RegExp, () => Promise<unknown>]> = [
+  [/^\/$/, loadHome],
+  [/^\/pass\/?$/, loadPass],
+  [/^\/book\/?$/, loadBook],
+  [/^\/workout\/?$/, loadWorkout],
+];
+
+/** Starts the chunk of the screen this URL opens, if it is one of the above. Never throws. */
+export function preloadOpeningScreen(pathname: string): void {
+  const load = openingScreen(pathname, OPENING_SCREENS);
+  if (load) void load().catch(() => undefined);
+}
+
+const HomeScreen = lazyRouteComponent(loadHome);
+const PassScreen = lazyRouteComponent(loadPass);
 const TrainScreen = lazyRouteComponent(() => import('./screens/Train'));
-const WorkoutScreen = lazyRouteComponent(() => import('./screens/Workout'));
+const WorkoutScreen = lazyRouteComponent(loadWorkout);
 const SummaryScreen = lazyRouteComponent(() => import('./screens/Summary'));
 const ExerciseScreen = lazyRouteComponent(() => import('./screens/Exercise'));
-const BookScreen = lazyRouteComponent(() => import('./screens/Book'));
+const BookScreen = lazyRouteComponent(loadBook);
 const PtScreen = lazyRouteComponent(() => import('./screens/Pt'));
 const ProgressScreen = lazyRouteComponent(() => import('./screens/Progress'));
 const HabitsScreen = lazyRouteComponent(() => import('./screens/Habits'));
@@ -47,10 +72,17 @@ const LibraryScreen = lazyRouteComponent(() => import('./screens/Library'));
 const ProfileScreen = lazyRouteComponent(() => import('./screens/Profile'));
 const NotificationsScreen = lazyRouteComponent(() => import('./screens/Notifications'));
 const HelpScreen = lazyRouteComponent(() => import('./screens/Help'));
+// S08 community and data: each its own lazy, online-only chunk (vite.config.ts).
+const BoardScreen = lazyRouteComponent(() => import('./screens/Board'));
+const LeaderboardsScreen = lazyRouteComponent(() => import('./screens/Leaderboards'));
+const WearablesScreen = lazyRouteComponent(() => import('./screens/Wearables'));
+const PrivacyScreen = lazyRouteComponent(() => import('./screens/Privacy'));
+const NotificationPreferencesScreen = lazyRouteComponent(() => import('./screens/NotificationPreferences'));
 
 /** Shown while a route chunk is in flight. Mirrors the boot splash so a slow
  *  network looks like the app loading, not the app breaking. */
 function RoutePending() {
+  const t = useT();
   return (
     <div className="grid min-h-[40vh] place-items-center">
       <span
@@ -58,7 +90,7 @@ function RoutePending() {
         className="h-1.5 w-16"
         style={{ background: 'repeating-linear-gradient(90deg, var(--sf-sonar) 0 2px, transparent 2px 6px)' }}
       />
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t('shell.loading')}</span>
     </div>
   );
 }
@@ -174,6 +206,18 @@ const notificationsRoute = createRoute({
 });
 
 const helpRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/help', component: HelpScreen });
+// S08: the gym board and leaderboards sit under /pack (engagement licence),
+// steps and sleep under /progress (training); the privacy centre and
+// notification settings are core (moduleForMemberRoute).
+const boardRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/pack/board', component: BoardScreen });
+const leaderboardsRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/pack/leaderboards', component: LeaderboardsScreen });
+const wearablesRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/progress/wearables', component: WearablesScreen });
+const privacyRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/privacy', component: PrivacyScreen });
+const notificationPreferencesRoute = createRoute({
+  getParentRoute: () => tabsRoute,
+  path: '/notifications/preferences',
+  component: NotificationPreferencesScreen,
+});
 
 const passRoute = createRoute({ getParentRoute: () => bareRoute, path: '/pass', component: PassScreen });
 const workoutRoute = createRoute({
@@ -214,6 +258,11 @@ const routeTree = rootRoute.addChildren([
     profileRoute,
     notificationsRoute,
     helpRoute,
+    boardRoute,
+    leaderboardsRoute,
+    wearablesRoute,
+    privacyRoute,
+    notificationPreferencesRoute,
   ]),
   bareRoute.addChildren([passRoute, workoutRoute, summaryRoute]),
 ]);

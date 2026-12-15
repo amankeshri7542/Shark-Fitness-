@@ -22,6 +22,7 @@ export default {
     './src/db/schema/front-desk.ts',
     './src/db/schema/crm.ts',
     './src/db/schema/pt.ts',
+    './src/db/schema/community.ts',
   ],
   out: '../../infrastructure/migrations',
   dialect: 'sqlite',

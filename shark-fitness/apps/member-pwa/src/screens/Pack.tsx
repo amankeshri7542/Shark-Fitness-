@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { FeedPostCard, type FeedPost } from './pack/FeedPostCard';
-import { formatDate, formatNumber } from '@shark/domain/format';
+import { BoardLinks } from './community/Links';
+import { formatDate, formatNumber } from '../lib/format';
 import { useCopy, useMemberTimeZone } from '../lib/store';
 import { useT } from '../lib/i18n';
 import { referralRewardNote, referralShareMessage, type ReferralReward } from './pack/referral';
+import { usePackT } from './pack/copy';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import {
   Bar,
@@ -86,6 +88,7 @@ interface EngagementPayload {
 export default function PackScreen() {
   const copy = useCopy('community');
   const t = useT();
+  const p = usePackT();
   const queryClient = useQueryClient();
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState('');
@@ -119,7 +122,7 @@ export default function PackScreen() {
       setComposerOpen(false);
       setPostNotice(
         result.awaitingApproval
-          ? 'Posted. A moderator checks new posts before the gym sees them; until then only you can see it.'
+          ? p('pack.posted')
           : (result.safetyNote ?? null),
       );
       refreshFeed();
@@ -128,12 +131,12 @@ export default function PackScreen() {
   const postError =
     post.error instanceof ApiError
       ? post.error.status === 429
-        ? 'You have posted a lot in the last hour. Try again a little later.'
+        ? p('pack.tooMany')
         : post.error.message
       : post.error instanceof OfflineError
-        ? 'You are offline. Your post is still in the box.'
+        ? p('pack.offline')
         : post.error
-          ? 'That did not post. Try again.'
+          ? p('pack.notPosted')
           : null;
 
   if (engagement.isLoading) return <PackSkeleton />;
@@ -143,8 +146,9 @@ export default function PackScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load the pack"
-            body="Your own progress is unaffected."
+            title={p('pack.error.title')}
+            body={p('pack.error.body')}
+            retryLabel={t('common.retry')}
             onRetry={() => void engagement.refetch()}
           />
         </Stack>
@@ -160,7 +164,7 @@ export default function PackScreen() {
       <Surface>
         <Stack>
           <div>
-            <Eyebrow>The pack</Eyebrow>
+            <Eyebrow>{p('pack.eyebrow')}</Eyebrow>
             <Display size="lg" className="mt-1.5">
               {copy('packTitle')}
             </Display>
@@ -169,7 +173,7 @@ export default function PackScreen() {
           {/* Level and streak */}
           <Seam>
             <SeamCell>
-              <Label>Apex tier</Label>
+              <Label>{p('pack.tier')}</Label>
               <div className="mt-1.5 flex items-baseline gap-1.5">
                 <Metric value={d.level.level} size="md" tone="accent" />
                 <span className="text-[12px] text-sonar">{d.level.name}</span>
@@ -177,15 +181,19 @@ export default function PackScreen() {
               <Bar className="mt-2" value={d.level.progressPct} height="h-[3px]" />
               <p className="mt-1.5 text-[11px] text-foam-50">
                 {d.level.nextName
-                  ? `${formatNumber(d.level.xpIntoLevel)} / ${formatNumber(d.level.xpForNextLevel)} to ${d.level.nextName}`
-                  : 'Top tier'}
+                  ? p('pack.tierProgress', {
+                      into: formatNumber(d.level.xpIntoLevel),
+                      next: formatNumber(d.level.xpForNextLevel),
+                      name: d.level.nextName,
+                    })
+                  : p('pack.topTier')}
               </p>
             </SeamCell>
             <SeamCell>
               <Label>{copy('streakLabel')}</Label>
               <div className="mt-1.5 flex items-baseline gap-1.5">
                 <Metric value={d.streak.current} size="md" />
-                <span className="text-[11px] text-foam-45">best {d.streak.longest}</span>
+                <span className="text-[11px] text-foam-45">{p('pack.best', { count: d.streak.longest })}</span>
               </div>
               <div className="mt-2 flex gap-1" aria-hidden="true">
                 {d.streak.week.map((done, i) => (
@@ -193,7 +201,7 @@ export default function PackScreen() {
                 ))}
               </div>
               <p className="mt-1.5 text-[11px] text-foam-50">
-                {d.streak.thisWeek} of {d.streak.weeklyTarget} this week
+                {p('pack.thisWeek', { done: d.streak.thisWeek, target: d.streak.weeklyTarget })}
               </p>
             </SeamCell>
           </Seam>
@@ -207,13 +215,14 @@ export default function PackScreen() {
               decision waiting on the member, and a decision waiting is worth
               more room than a leaderboard they are already on. */}
           <Invitations />
+          <BoardLinks />
 
           {/* Challenge */}
           {challenges.length > 0 ? (
             <div>
               <SectionRule
                 action={
-                  <span className="text-[11px] text-foam-45">{challenges.length} active</span>
+                  <span className="text-[11px] text-foam-45">{p('pack.active', { count: challenges.length })}</span>
                 }
               >
                 {copy('challengeTitle')}
@@ -226,16 +235,16 @@ export default function PackScreen() {
                 <div className="flex items-center gap-2">
                   <span className="font-display text-[15px] tracking-[0.06em] text-sonar">{challenge.name}</span>
                   <span className="flex-1" />
-                  <span className="text-[11px] text-foam-50">{challenge.daysLeft} days left</span>
+                  <span className="text-[11px] text-foam-50">{p('pack.daysLeft', { count: challenge.daysLeft })}</span>
                 </div>
 
                 {challenge.teamMode && challenge.teamTarget ? (
                   <>
                     <p className="mt-1.5 text-[13px] leading-relaxed text-foam-65">
-                      Team target {challenge.teamTarget} {challenge.metricLabel}.
+                      {p('pack.teamTarget', { target: challenge.teamTarget, metric: challenge.metricLabel })}{' '}
                       {challenge.teamShort && challenge.teamShort > 0
-                        ? ` ${challenge.teamName ?? 'Your squad'} is ${challenge.teamShort} short.`
-                        : ' Target met.'}
+                        ? p('pack.teamShort', { team: challenge.teamName ?? p('pack.yourSquad'), short: challenge.teamShort })
+                        : p('pack.targetMet')}
                     </p>
                     <Bar className="mt-2.5" value={challenge.teamProgressPct ?? 0} height="h-2" />
                   </>
@@ -273,7 +282,7 @@ export default function PackScreen() {
                     </span>
                     <span className="min-w-0 flex-1 truncate font-utility text-[14px] font-semibold">
                       {row.displayName}
-                      {row.isPrivate ? <span className="ml-1.5 text-[11px] font-normal text-foam-35">private</span> : null}
+                      {row.isPrivate ? <span className="ml-1.5 text-[11px] font-normal text-foam-35">{p('pack.private')}</span> : null}
                     </span>
                     <span className="font-display text-[16px] tabular-nums">{row.score}</span>
                   </div>
@@ -281,7 +290,7 @@ export default function PackScreen() {
                 {challenge.myRank && challenge.myRank > challenge.board.length ? (
                   <div className="flex items-center gap-3 border-t border-line bg-wash-sonar px-3 py-2.5">
                     <span className="w-6 flex-none font-display text-[17px] text-sonar">{challenge.myRank}</span>
-                    <span className="min-w-0 flex-1 font-utility text-[14px] font-semibold">You</span>
+                    <span className="min-w-0 flex-1 font-utility text-[14px] font-semibold">{p('pack.you')}</span>
                     <span className="font-display text-[16px] tabular-nums">{challenge.myScore}</span>
                   </div>
                 ) : null}
@@ -295,8 +304,8 @@ export default function PackScreen() {
             </div>
           ) : (
             <EmptyState
-              title="No challenge running"
-              body="Your gym runs these monthly. When the next one opens it shows up here."
+              title={p('pack.noChallenge.title')}
+              body={p('pack.noChallenge.body')}
             />
           )}
 
@@ -335,7 +344,7 @@ export default function PackScreen() {
           {/* Achievements */}
           <div>
             <SectionRule>
-              Achievements · {d.achievementsEarned} of {d.achievementsTotal}
+              {p('pack.achievements', { earned: d.achievementsEarned, total: d.achievementsTotal })}
             </SectionRule>
             <div className="grid grid-cols-2 gap-2">
               {d.achievements.slice(0, 6).map((a) => (
@@ -356,17 +365,17 @@ export default function PackScreen() {
             <SectionRule
               action={
                 <Button variant="ghost" size="sm" onClick={() => setComposerOpen((v) => !v)}>
-                  {composerOpen ? 'Close' : 'Post'}
+                  {composerOpen ? p('pack.close') : p('pack.post')}
                 </Button>
               }
             >
-              Gym feed
+              {p('pack.feed')}
             </SectionRule>
 
             {composerOpen ? (
               <Panel className="mb-2.5 p-3">
                 <label htmlFor="post_body" className="sr-only">
-                  Write a post
+                  {p('pack.write')}
                 </label>
                 <textarea
                   id="post_body"
@@ -374,7 +383,7 @@ export default function PackScreen() {
                   onChange={(e) => setDraft(e.target.value)}
                   rows={3}
                   maxLength={500}
-                  placeholder="Share a session, a milestone, or a question for the gym."
+                  placeholder={p('pack.placeholder')}
                   className="sf-field resize-none"
                 />
                 {postError ? (
@@ -393,7 +402,7 @@ export default function PackScreen() {
                     disabled={draft.trim().length < 3 || post.isPending}
                     onClick={() => post.mutate(draft.trim())}
                   >
-                    {post.isPending ? 'Posting…' : 'Post'}
+                    {post.isPending ? p('pack.posting') : p('pack.post')}
                   </Button>
                 </div>
               </Panel>
@@ -409,8 +418,8 @@ export default function PackScreen() {
               <Skeleton className="h-32 w-full" />
             ) : !feed.data || feed.data.items.length === 0 ? (
               <EmptyState
-                title="Nothing posted yet"
-                body="This is your gym's own feed — members here, nobody else. Be the first to put something up."
+                title={p('pack.emptyFeed.title')}
+                body={p('pack.emptyFeed.body')}
               />
             ) : (
               <div className="flex flex-col gap-2.5">
@@ -452,6 +461,7 @@ function PackSkeleton() {
  */
 function Invitations() {
   const timeZone = useMemberTimeZone();
+  const p = usePackT();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
 
@@ -482,7 +492,7 @@ function Invitations() {
       setError(null);
       refresh();
     },
-    onError: () => setError('That did not go through. Nothing has changed.'),
+    onError: () => setError(p('pack.failed')),
   });
 
   const decline = useMutation({
@@ -492,7 +502,7 @@ function Invitations() {
       setError(null);
       refresh();
     },
-    onError: () => setError('That did not go through. Nothing has changed.'),
+    onError: () => setError(p('pack.failed')),
   });
 
   const rows = invitations.data?.invitations ?? [];
@@ -500,7 +510,7 @@ function Invitations() {
 
   return (
     <div>
-      <SectionRule>You have been invited</SectionRule>
+      <SectionRule>{p('pack.invited')}</SectionRule>
       {error ? <p className="mb-2 text-[12px] text-signal-bad">{error}</p> : null}
       <div className="grid gap-2">
         {rows.map((row) => (
@@ -510,7 +520,7 @@ function Invitations() {
               <span className="flex-1" />
               {row.expiresAt ? (
                 <Chip tone="neutral">
-                  Reply by {formatDate(row.expiresAt, timeZone, 'short')}
+                  {p('pack.replyBy', { date: formatDate(row.expiresAt, timeZone, 'short') })}
                 </Chip>
               ) : null}
             </div>
@@ -526,7 +536,7 @@ function Invitations() {
                 disabled={join.isPending}
                 onClick={() => join.mutate(row.challengeId)}
               >
-                Join
+                {p('pack.join')}
               </Button>
               <Button
                 variant="ghost"
@@ -534,7 +544,7 @@ function Invitations() {
                 disabled={decline.isPending}
                 onClick={() => decline.mutate(row.challengeId)}
               >
-                No thanks
+                {p('pack.noThanks')}
               </Button>
             </div>
           </Panel>

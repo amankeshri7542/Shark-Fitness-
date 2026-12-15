@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CreditAccount, CreditPackOffer } from '@shark/contracts';
-import { formatCalendarDate } from '@shark/domain/format';
+import { formatCalendarDate } from '../../lib/format';
 import { api, ApiError, idempotencyKey } from '../../lib/api';
 import type { CheckoutTarget } from '../../lib/checkout';
 import { Sheet } from '../../ui/Sheet';
 import { Button, Chip, Display, Label, Metric, Panel, Seam, SeamCell, SectionRule, type Tone } from '../../ui/primitives';
+import { useBillingT } from './copy';
 
 /**
  * Credits on the member's Billing screen (decision 11, PF-CAT-004/005).
@@ -15,14 +16,12 @@ import { Button, Chip, Display, Label, Metric, Panel, Seam, SeamCell, SectionRul
  * credits appear when it is paid (online now, or at reception).
  */
 
-const KIND_LABEL = { class: 'Class credits', pt: 'Personal training sessions' } as const;
-
-const PACK_STATE: Record<string, { label: string; tone: Tone }> = {
-  pending_payment: { label: 'Waiting for payment', tone: 'warn' },
-  active: { label: 'Active', tone: 'good' },
-  partially_refunded: { label: 'Part refunded', tone: 'neutral' },
-  refunded: { label: 'Refunded', tone: 'neutral' },
-  void: { label: 'Cancelled', tone: 'neutral' },
+const PACK_TONE: Record<string, Tone> = {
+  pending_payment: 'warn',
+  active: 'good',
+  partially_refunded: 'neutral',
+  refunded: 'neutral',
+  void: 'neutral',
 };
 
 function dateLabel(iso: string): string {
@@ -43,6 +42,7 @@ export function CreditsPanel({ credits, online, busy, pay }: {
   pay: (target: CheckoutTarget) => void;
 }) {
   const queryClient = useQueryClient();
+  const t = useBillingT();
   const [buying, setBuying] = useState<CreditPackOffer | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -67,7 +67,7 @@ export function CreditsPanel({ credits, online, busy, pay }: {
       void queryClient.invalidateQueries({ queryKey: ['billing'] });
       if (result.payOnline) pay({ kind: 'invoice', invoiceId: result.invoiceId, label: offer.name });
     },
-    onError: (error) => setFailure(error instanceof ApiError ? error.message : 'That did not go through. Nothing was bought or charged. Try again.'),
+    onError: (error) => setFailure(error instanceof ApiError ? error.message : t('billing.credits.failed')),
   });
 
   const offers = credits.offers ?? [];
@@ -75,20 +75,20 @@ export function CreditsPanel({ credits, online, busy, pay }: {
 
   return (
     <>
-      <SectionRule>Credits</SectionRule>
+      <SectionRule>{t('billing.credits.title')}</SectionRule>
       <Seam>
         {credits.balances.map((balance) => (
           <SeamCell key={balance.kind} className="flex-1">
-            <Label>{KIND_LABEL[balance.kind]}</Label>
+            <Label>{t('billing.credits.kind', { kind: balance.kind })}</Label>
             <div className="mt-1">
               <Metric value={String(balance.usableUnits ?? 0)} size="lg" />
             </div>
             <p className="mt-1 text-[12px] leading-snug text-foam-65">
               {balance.nextExpiry
-                ? `${balance.nextExpiry.units} ${balance.nextExpiry.units === 1 ? 'expires' : 'expire'} on ${dateLabel(balance.nextExpiry.on)}`
+                ? t('billing.credits.expires', { count: balance.nextExpiry.units, date: dateLabel(balance.nextExpiry.on) })
                 : (balance.usableUnits ?? 0) > 0
-                  ? 'No expiry date'
-                  : 'None to use'}
+                  ? t('billing.credits.noExpiry')
+                  : t('billing.credits.none')}
             </p>
             {balance.warning ? (
               <p role="alert" className="mt-1 text-[12px] leading-snug text-flare">
@@ -99,8 +99,7 @@ export function CreditsPanel({ credits, online, busy, pay }: {
         ))}
       </Seam>
       <p className="text-[12px] leading-relaxed text-foam-65">
-        Credits are used earliest expiry first. Cancel a class before its deadline and the credit comes back with its original
-        expiry date. A late cancellation or a missed class uses the credit.
+        {t('billing.credits.rules')}
       </p>
 
       {notice ? (
@@ -117,7 +116,7 @@ export function CreditsPanel({ credits, online, busy, pay }: {
       {packs.length > 0 ? (
         <Seam direction="col">
           {packs.map((pack) => {
-            const state = PACK_STATE[pack.state] ?? { label: pack.state.replace(/_/g, ' '), tone: 'neutral' as Tone };
+            const state = { label: t('billing.credits.packState', { state: pack.state }), tone: PACK_TONE[pack.state] ?? ('neutral' as Tone) };
             return (
               <SeamCell key={pack.id}>
                 <div className="flex items-start justify-between gap-2">
@@ -125,8 +124,14 @@ export function CreditsPanel({ credits, online, busy, pay }: {
                     <div className="text-[14px]">{pack.productName}</div>
                     <div className="mt-0.5 text-[12px] text-foam-65">
                       {pack.state === 'pending_payment'
-                        ? `Invoice ${pack.invoiceNumber}. The ${pack.units} credits are added once it is paid.`
-                        : `${pack.remaining} of ${pack.units} left${pack.expiresOn ? ` · ${pack.expired ? 'expired' : 'expires'} ${dateLabel(pack.expiresOn)}` : ''}`}
+                        ? t('billing.credits.pending', { number: pack.invoiceNumber, units: pack.units })
+                        : pack.expiresOn
+                          ? t(pack.expired ? 'billing.credits.leftExpired' : 'billing.credits.leftExpires', {
+                              remaining: pack.remaining,
+                              units: pack.units,
+                              date: dateLabel(pack.expiresOn),
+                            })
+                          : t('billing.credits.left', { remaining: pack.remaining, units: pack.units })}
                     </div>
                   </div>
                   <Chip tone={state.tone}>{state.label}</Chip>
@@ -139,7 +144,7 @@ export function CreditsPanel({ credits, online, busy, pay }: {
                     disabled={busy}
                     onClick={() => pay({ kind: 'invoice', invoiceId: pack.invoiceId, label: pack.productName })}
                   >
-                    Pay {pack.priceLabel} now
+                    {t('billing.credits.payNow', { amount: pack.priceLabel })}
                   </Button>
                 ) : null}
               </SeamCell>
@@ -150,7 +155,7 @@ export function CreditsPanel({ credits, online, busy, pay }: {
 
       {offers.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <Label>Buy a pack</Label>
+          <Label>{t('billing.credits.buy')}</Label>
           <Seam direction="col">
             {offers.map((offer) => (
               <SeamCell key={offer.productId}>
@@ -158,10 +163,10 @@ export function CreditsPanel({ credits, online, busy, pay }: {
                   <div className="min-w-0">
                     <div className="text-[14px]">{offer.name}</div>
                     <div className="mt-0.5 text-[12px] text-foam-65">
-                      {offer.units} {offer.kind === 'pt' ? 'sessions' : 'credits'} · {offer.perCreditLabel} each · use within {offer.validDays} days
+                      {t('billing.credits.offer', { units: offer.units, kind: offer.kind, price: offer.perCreditLabel, days: offer.validDays })}
                     </div>
                   </div>
-                  <Button variant="outline" size="md" disabled={busy || purchase.isPending} onClick={() => setBuying(offer)} aria-label={`Buy ${offer.name} for ${offer.totalLabel}`}>
+                  <Button variant="outline" size="md" disabled={busy || purchase.isPending} onClick={() => setBuying(offer)} aria-label={t('billing.credits.buyLabel', { name: offer.name, amount: offer.totalLabel })}>
                     {offer.totalLabel}
                   </Button>
                 </div>
@@ -170,11 +175,11 @@ export function CreditsPanel({ credits, online, busy, pay }: {
           </Seam>
         </div>
       ) : (
-        <p className="text-[12px] text-foam-65">{credits.saleUnavailableReason || 'No packs are on sale right now.'}</p>
+        <p className="text-[12px] text-foam-65">{credits.saleUnavailableReason || t('billing.credits.noneOnSale')}</p>
       )}
 
       <details className="text-[13px]">
-        <summary className="cursor-pointer underline">Credit history</summary>
+        <summary className="cursor-pointer underline">{t('billing.credits.history')}</summary>
         <p className="my-2 text-[12px] text-foam-65">{credits.historyNotice}</p>
         {credits.entries.length ? (
           <ul className="flex flex-col gap-2.5">
@@ -182,45 +187,50 @@ export function CreditsPanel({ credits, online, busy, pay }: {
               <li key={entry.id} className="border-b border-line-10 pb-2 last:border-b-0">
                 <p>
                   <span className="font-display tabular-nums">{entry.delta > 0 ? `+${entry.delta}` : entry.delta}</span>{' '}
-                  {entry.kind === 'pt' ? 'PT' : 'class'} · {entry.reason}
+                  {t('billing.credits.entryKind', { kind: entry.kind })} · {entry.reason}
                 </p>
                 <p className="text-[12px] text-foam-65">
                   {dateLabel(entry.createdAt.slice(0, 10))}
-                  {entry.expiresOn ? ` · ${entry.expired ? 'expired' : 'expires'} ${dateLabel(entry.expiresOn)}` : ''}
+                  {entry.expiresOn
+                    ? ` · ${t(entry.expired ? 'billing.credits.entryExpired' : 'billing.credits.entryExpires', { date: dateLabel(entry.expiresOn) })}`
+                    : ''}
                 </p>
               </li>
             ))}
           </ul>
         ) : (
-          <p>No credit activity yet.</p>
+          <p>{t('billing.credits.noActivity')}</p>
         )}
       </details>
 
       {buying ? (
-        <Sheet label={`Buy ${buying.name}`} onClose={() => (purchase.isPending ? undefined : setBuying(null))}>
+        <Sheet label={t('billing.credits.sheet', { name: buying.name })} onClose={() => (purchase.isPending ? undefined : setBuying(null))}>
           <Display size="sm" as="h2">
-            Buy {buying.name}?
+            {t('billing.credits.sheetTitle', { name: buying.name })}
           </Display>
           <Panel className="mt-3 p-3">
-            <Label>Total</Label>
+            <Label>{t('billing.credits.total')}</Label>
             <div className="mt-1">
               <Metric value={buying.totalLabel} size="md" />
             </div>
             <p className="mt-2 text-[12px] leading-relaxed text-foam-65">
-              {buying.units} {buying.kind === 'pt' ? 'personal training sessions' : 'class credits'}, to use within {buying.validDays} days of
-              payment. {online ? 'You pay online next; the credits are added when the payment is confirmed.' : 'You pay at reception; the credits are added when they record it.'}
+              {t('billing.credits.what', { units: buying.units, kind: buying.kind, days: buying.validDays })}{' '}
+              {online ? t('billing.credits.payOnline') : t('billing.credits.payDesk')}
             </p>
             <p className="mt-2 text-[12px] leading-relaxed text-foam-65">
-              Refunds: if you have used none, the full amount. If you have used some, the unused credits at {buying.perCreditLabel} each. Expired
-              credits are not refundable.
+              {t('billing.credits.refunds', { price: buying.perCreditLabel })}
             </p>
           </Panel>
           <div className="mt-3.5 flex gap-2.5">
             <Button variant="cta" size="lg" className="flex-1" disabled={purchase.isPending} onClick={() => purchase.mutate(buying)}>
-              {purchase.isPending ? 'Raising the invoice…' : online ? `Continue to pay ${buying.totalLabel}` : 'Raise the invoice'}
+              {purchase.isPending
+                ? t('billing.credits.raising')
+                : online
+                  ? t('billing.credits.continue', { amount: buying.totalLabel })
+                  : t('billing.credits.raise')}
             </Button>
             <Button variant="outline" size="lg" disabled={purchase.isPending} onClick={() => setBuying(null)}>
-              Not now
+              {t('billing.plans.notNow')}
             </Button>
           </div>
         </Sheet>

@@ -1,4 +1,4 @@
-import { formatTime } from '@shark/domain/format';
+import { formatTime } from '../lib/format';
 import { useOnline } from '../lib/realtime';
 import { useMemberTimeZone } from '../lib/store';
 import { useT } from '../lib/i18n';

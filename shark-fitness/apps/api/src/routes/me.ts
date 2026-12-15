@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { PHOTO_CONSENT_PURPOSE, PHOTO_CONSENT_TEXT, PHOTO_CONSENT_VERSION, onPhotoConsentChanged } from '../services/progress-photos.js';
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { SavedLocale } from '@shark/contracts';
 import { validate } from '../middleware/validate.js';
 import { db, schema, transact } from '../db/client.js';
 import { ctxOf } from '../middleware/index.js';
@@ -62,6 +63,8 @@ const PreferencesInput = z.object({
   theme: z.enum(['dark', 'light', 'system']).optional(),
   haptics: z.boolean().optional(),
   reducedMotion: z.boolean().optional(),
+  /** S08: the member app's language. Null clears a saved choice. Unknown codes are refused. */
+  locale: SavedLocale.nullable().optional(),
 });
 
 meRoutes.patch('/preferences', validate('json', PreferencesInput), (c) => {

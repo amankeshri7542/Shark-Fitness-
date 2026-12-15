@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { signOutAndWipe, unsyncedWarning } from '../lib/session';
 import { Button, Panel, SectionRule } from './primitives';
+import { useT } from '../lib/i18n';
 
 /**
  * Sign out of this phone. If anything is still waiting to sync, say what and
@@ -9,6 +10,7 @@ import { Button, Panel, SectionRule } from './primitives';
  */
 export function SignOutPanel() {
   const navigate = useNavigate();
+  const t = useT();
   const [warning, setWarning] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -30,29 +32,28 @@ export function SignOutPanel() {
 
   return (
     <div data-testid="sign-out">
-      <SectionRule>This phone</SectionRule>
+      <SectionRule>{t('signOut.title')}</SectionRule>
       {warning ? (
         <Panel tone="warn" className="flex flex-col gap-3 p-4" role="alertdialog" aria-labelledby="signout-warning">
           <p id="signout-warning" className="text-[14px] leading-relaxed">
-            {warning}. If you sign out now they are deleted from this phone and never reach the gym. Stay signed in
-            with a connection for a moment and they upload on their own.
+            {t('signOut.warning', { unsynced: warning })}
           </p>
           <div className="flex gap-2.5">
             <Button variant="danger" className="flex-1" disabled={busy} onClick={() => void leave()}>
-              Sign out anyway
+              {t('signOut.anyway')}
             </Button>
             <Button variant="cta" className="flex-1" disabled={busy} onClick={() => setWarning(null)}>
-              Stay
+              {t('signOut.stay')}
             </Button>
           </div>
         </Panel>
       ) : (
         <Panel className="flex flex-col gap-2 p-4">
           <p className="text-[13px] leading-relaxed text-foam-65">
-            Removes your data from this phone, including anything saved for offline use, and stops notifications here.
+            {t('signOut.body')}
           </p>
           <Button variant="outline" disabled={busy} onClick={() => void start()}>
-            Sign out
+            {t('signOut.action')}
           </Button>
         </Panel>
       )}

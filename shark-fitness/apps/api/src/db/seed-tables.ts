@@ -13,6 +13,9 @@ export const SEED_WIPE_TABLES = [
   'media_progress', 'media_assets', 'live_sessions', 'usage_meters',
   'ticket_events', 'interventions', 'feedback',
   'messages', 'conversations', 'tickets',
+  // S08: announcement reads name gym posts; votes name options and polls; high-fives name PRs.
+  'announcement_reads', 'poll_votes', 'poll_options', 'polls', 'pr_high_fives', 'wearable_imports',
+  'notification_preferences',
   'reactions', 'comments', 'content_reports', 'blocks', 'posts',
   'challenge_invitations', 'challenge_participants', 'challenges', 'referrals', 'member_achievements', 'achievements',
   'streaks', 'xp_ledger',

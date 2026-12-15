@@ -2,6 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ApiError, api } from '../lib/api';
 import { ScreenBody, Stack } from '../ui/shell';
+import { screenCatalogue } from '../lib/i18n-screen';
+import { useT } from '../lib/i18n';
+import { messagesEn } from '../i18n/en-messages';
+import { messagesHi } from '../i18n/hi-messages';
 import {
   Chip,
   Display,
@@ -22,6 +26,8 @@ import {
  * will read it, so the desk's hours and response window are stated on the list
  * rather than discovered after sending.
  */
+
+const useMessagesT = screenCatalogue(messagesEn, { hi: messagesHi });
 
 interface Conversation {
   id: string;
@@ -53,6 +59,8 @@ interface Payload {
 }
 
 export default function MessagesScreen() {
+  const t = useMessagesT();
+  const common = useT();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['messages'],
     queryFn: () => api<Payload>('/member/messages'),
@@ -76,8 +84,9 @@ export default function MessagesScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load your messages"
-            body="Nothing you sent has been lost. Try again in a moment."
+            title={t('messages.error.title')}
+            body={t('messages.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
             requestId={error instanceof ApiError ? error.requestId : undefined}
           />
@@ -93,7 +102,7 @@ export default function MessagesScreen() {
             write, not after. */}
         {data.desk?.outsideHours && data.desk.outsideNote ? (
           <Panel tone="warn" className="flex flex-col gap-1.5 p-4">
-            <Label>Reception is closed</Label>
+            <Label>{t('messages.deskClosed')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">{data.desk.outsideNote}</p>
           </Panel>
         ) : null}
@@ -104,20 +113,22 @@ export default function MessagesScreen() {
               to="/messages/new"
               className="inline-flex min-h-11 items-center border border-line-strong px-3 font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-foam hover:border-sonar hover:text-sonar"
             >
-              New message
+              {t('messages.new')}
             </Link>
           }
         >
-          {data.unreadTotal > 0 ? `${data.unreadTotal} unread` : `${data.branch.name} · ${data.items.length} threads`}
+          {data.unreadTotal > 0
+            ? t('messages.unread', { count: data.unreadTotal })
+            : t('messages.threads', { branch: data.branch.name, count: data.items.length })}
         </SectionRule>
 
         {data.items.length === 0 ? (
           <EmptyState
-            title="No messages yet"
-            body="Your coach and the front desk can reach you here, and you can reach them. Anything about billing or access gets answered fastest at reception."
+            title={t('messages.empty.title')}
+            body={t('messages.empty.body')}
             action={
               <Link to="/messages/new" className="inline-flex min-h-11 items-center border border-sonar px-4 font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-sonar">
-                Write to the gym
+                {t('messages.empty.action')}
               </Link>
             }
           />
@@ -143,7 +154,7 @@ export default function MessagesScreen() {
 
                   <p className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">
                     {conversation.counterpartRole.replace(/_/g, ' ')}
-                    {conversation.responseWindow ? ` · replies ${conversation.responseWindow}` : ''}
+                    {conversation.responseWindow ? ` · ${t('messages.replies', { window: conversation.responseWindow })}` : ''}
                   </p>
 
                   <p
@@ -152,13 +163,14 @@ export default function MessagesScreen() {
                       conversation.unread > 0 ? 'text-foam' : 'text-foam-65',
                     )}
                   >
-                    {conversation.lastMessageFromMe ? 'You: ' : ''}
-                    {conversation.lastMessage}
+                    {conversation.lastMessageFromMe
+                      ? t('messages.you', { message: conversation.lastMessage })
+                      : conversation.lastMessage}
                   </p>
 
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {conversation.unread > 0 ? <Chip tone="accent">{conversation.unread} new</Chip> : null}
-                    {conversation.muted ? <Chip tone="neutral">Muted</Chip> : null}
+                    {conversation.unread > 0 ? <Chip tone="accent">{t('messages.newCount', { count: conversation.unread })}</Chip> : null}
+                    {conversation.muted ? <Chip tone="neutral">{t('messages.muted')}</Chip> : null}
                     {conversation.ticket ? (
                       <Chip tone={conversation.ticket.state === 'resolved' ? 'good' : 'warn'}>
                         {conversation.ticket.reference}

@@ -5,6 +5,11 @@ import { disablePush, enablePush, fetchPushConfig, pushSupported, thisDeviceSubs
 import { ownerOf } from '../lib/persisted-cache';
 import { useViewer } from '../lib/store';
 import { Button, Chip, Panel, SectionRule } from './primitives';
+import { screenCatalogue } from '../lib/i18n-screen';
+import { profileEn } from '../i18n/en-profile';
+import { profileHi } from '../i18n/hi-profile';
+
+const useProfileT = screenCatalogue(profileEn, { hi: profileHi });
 
 /**
  * Phone notifications (PF-COMM-002). Plain register: this is a permission
@@ -21,6 +26,7 @@ export function PushSettings() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const supported = pushSupported();
+  const t = useProfileT();
 
   const config = useQuery({
     queryKey: ['push-config'],
@@ -43,7 +49,7 @@ export function PushSettings() {
       await queryClient.invalidateQueries({ queryKey: ['push-config'] });
       await queryClient.invalidateQueries({ queryKey: ['consents'] });
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : 'That did not go through. Nothing has changed.');
+      setProblem(error instanceof ApiError ? error.message : t('profile.failed'));
     } finally {
       setBusy(false);
     }
@@ -51,39 +57,31 @@ export function PushSettings() {
 
   return (
     <div data-testid="push-settings">
-      <SectionRule>Phone notifications</SectionRule>
+      <SectionRule>{t('push.title')}</SectionRule>
       <Panel className="flex flex-col gap-3 p-4">
         {enabledHere ? (
           <>
             <div className="flex items-center gap-2">
-              <Chip tone="good">On for this phone</Chip>
+              <Chip tone="good">{t('push.on')}</Chip>
             </div>
-            <p className="text-[13px] leading-relaxed text-foam-65">
-              Class reminders, booking and waitlist changes, messages from your coach and payment updates arrive here.
-            </p>
+            <p className="text-[13px] leading-relaxed text-foam-65">{t('push.onBody')}</p>
             <Button variant="outline" disabled={busy} onClick={() => void run(() => disablePush(owner))}>
-              Turn off on this phone
+              {t('push.turnOff')}
             </Button>
           </>
         ) : blocked ? (
-          <p className="text-[13px] leading-relaxed text-foam-65">
-            Notifications are blocked for this app in your browser or phone settings. Allow them there, then come back
-            here to turn them on.
-          </p>
+          <p className="text-[13px] leading-relaxed text-foam-65">{t('push.blocked')}</p>
         ) : rationale ? (
           <>
-            <p className="text-[14px] leading-relaxed">We'll only notify you about things that need you:</p>
+            <p className="text-[14px] leading-relaxed">{t('push.why')}</p>
             <ul className="flex list-none flex-col gap-1.5 text-[13px] leading-relaxed text-foam-80">
-              <li>· a reminder before a class you booked</li>
-              <li>· a booking or waitlist change, including a seat that opens up</li>
-              <li>· a message from your coach or the front desk</li>
-              <li>· a payment that went through or failed</li>
+              <li>{t('push.why.class')}</li>
+              <li>{t('push.why.booking')}</li>
+              <li>{t('push.why.message')}</li>
+              <li>{t('push.why.payment')}</li>
             </ul>
-            <p className="text-[12px] leading-relaxed text-foam-50">
-              No offers or marketing. Nothing arrives during your gym's quiet hours. Notifications show a title and a
-              short line, so anyone who can see your lock screen can read them. Turn them off here at any time.
-            </p>
-            <div className="flex gap-2.5">
+            <p className="text-[12px] leading-relaxed text-foam-50">{t('push.privacy')}</p>
+            <div className="flex flex-wrap gap-2.5">
               <Button
                 variant="cta"
                 className="flex-1"
@@ -91,25 +89,23 @@ export function PushSettings() {
                 onClick={() =>
                   void run(async () => {
                     const result = await enablePush(owner, config.data!.publicKey!);
-                    if (result === 'denied') setProblem('Notifications were not allowed. Nothing has changed.');
+                    if (result === 'denied') setProblem(t('push.denied'));
                     setRationale(false);
                   })
                 }
               >
-                Allow notifications
+                {t('push.allow')}
               </Button>
               <Button variant="ghost" onClick={() => setRationale(false)}>
-                Not now
+                {t('push.notNow')}
               </Button>
             </div>
           </>
         ) : (
           <>
-            <p className="text-[13px] leading-relaxed text-foam-65">
-              Get class reminders, booking changes, coach messages and payment updates on this phone.
-            </p>
+            <p className="text-[13px] leading-relaxed text-foam-65">{t('push.offer')}</p>
             <Button variant="outline" onClick={() => setRationale(true)}>
-              Turn on notifications
+              {t('push.turnOn')}
             </Button>
           </>
         )}

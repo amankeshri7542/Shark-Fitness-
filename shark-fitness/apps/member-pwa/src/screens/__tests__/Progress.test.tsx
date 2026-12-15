@@ -1,14 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Viewer } from '@shark/contracts';
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock('../../lib/api', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../lib/api')>()), api, API_ORIGIN: '' }));
+// The link to steps and sleep (S08) needs a router; it has its own test (CommunityLinks.test.tsx).
+vi.mock('../community/Links', () => ({ WearablesLink: () => null }));
 
 import { ApiError } from '../../lib/api';
 import ProgressScreen from '../Progress';
 import { useSession } from '../../lib/store';
+import { useLocale } from '../../lib/i18n';
 
 const viewer = {
   userId: 'usr_aman', tenantId: 'ten_shark', memberId: 'mbr_aman', staffId: null, name: 'Aman Mehta', initials: 'AM', email: null,
@@ -112,7 +115,10 @@ function renderProgress() {
 }
 
 beforeEach(() => useSession.setState({ viewer, status: 'signed-in' } as never));
-afterEach(() => api.mockReset());
+afterEach(() => {
+  api.mockReset();
+  act(() => useLocale.setState({ locale: 'en' }));
+});
 
 const fail = (requestId = 'r') => {
   throw new ApiError(500, { error: { code: 'INTERNAL', message: 'x', requestId } });
@@ -204,6 +210,31 @@ describe('Progress', () => {
     renderProgress();
     expect(await screen.findByText('Before you add photos')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add a photo' })).not.toBeInTheDocument();
+  });
+
+  it('in Hindi (S08): headings, chips, the recovery map and the photo section are Hindi; API text stays as written', async () => {
+    act(() => useLocale.setState({ locale: 'hi' }));
+    serve();
+    renderProgress();
+    expect(await screen.findByText('रिकवरी नक्शा')).toBeInTheDocument();
+    expect(screen.getByText('आगे')).toBeInTheDocument();
+    expect(screen.getAllByText('पीछे')).toHaveLength(2); // the back of the body map, and the goal that is behind
+    expect(screen.getByText('शरीर की बनावट · 2026-11-20')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Quads, 92% रिकवर' })).toBeInTheDocument();
+    expect(screen.getByText(/डैश वाले हफ़्तों में जिम बंद था/)).toBeInTheDocument();
+    expect(await screen.findByText('प्रगति की फ़ोटो')).toBeInTheDocument();
+    // Goal titles, notes and exercise names come from the API in English (K-70).
+    expect(screen.getByText('Squat 100 kg')).toBeInTheDocument();
+    expect(await screen.findByText('Back squat')).toBeInTheDocument();
+  });
+
+  it('in Hindi the error and its retry are Hindi', async () => {
+    act(() => useLocale.setState({ locale: 'hi' }));
+    serve({ '/member/progress': () => fail('req_hi') });
+    renderProgress();
+    expect(await screen.findByRole('heading', { name: 'आपकी प्रगति लोड नहीं हो सकी' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'फिर से कोशिश करें' })).toBeInTheDocument();
+    expect(screen.getByText('संदर्भ req_hi')).toBeInTheDocument();
   });
 
   it('error: says logged sessions are safe, and retries', async () => {

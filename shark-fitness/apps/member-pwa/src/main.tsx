@@ -2,7 +2,7 @@ import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
-import { router } from './router';
+import { preloadOpeningScreen, router } from './router';
 import { useSession } from './lib/store';
 import { useMemberConnection } from './lib/realtime';
 import { API_ORIGIN } from './lib/api';
@@ -14,6 +14,7 @@ import { installGlobalErrorListeners } from './lib/error-reporting';
 import { AppErrorBoundary } from './ui/ErrorBoundary';
 import { registerServiceWorker } from './lib/sw-update';
 import { useAppearance } from './lib/preferences';
+import { useLocalePreference } from './lib/locale-preference';
 import { captureInstallPrompt, countVisit } from './lib/install';
 import { applyDocumentLanguage, localeReady, useT } from './lib/i18n';
 import './styles.css';
@@ -71,6 +72,7 @@ function Boot() {
 
   useMemberConnection(viewer, queryClient);
   useAppearance();
+  useLocalePreference();
   const t = useT();
 
   // Keep a per-person snapshot of the screens that must work offline.
@@ -126,6 +128,8 @@ captureInstallPrompt();
 countVisit();
 registerServiceWorker();
 void purgeExpiredSnapshots();
+// Signed in (as far as this browser knows): fetch the opening screen's chunk now, beside the catalogue.
+if (hasMemberSessionHint()) preloadOpeningScreen(window.location.pathname);
 
 // A member whose language is not English gets its catalogue chunk (precached,
 // so this works offline) before the first paint; localeReady never rejects.
