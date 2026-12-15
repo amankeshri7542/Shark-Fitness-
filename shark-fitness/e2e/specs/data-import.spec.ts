@@ -19,7 +19,8 @@ test.describe.configure({ timeout: 120_000 });
 
 test('an owner imports members from CSV after a dry run, and the same file again changes nothing @admin', async ({ page }, testInfo) => {
   const source = `e2e-${runLabel(testInfo)}`.slice(0, 40);
-  const csv = ['externalId,firstName,lastName', `${source}-1,SAMPLE,Import One`, `${source}-2,SAMPLE,Import Two`].join('\n');
+  // A new member needs an email or a phone, or the dry run rejects the row; these addresses are unique to the run.
+  const csv = ['externalId,firstName,lastName,email', `${source}-1,SAMPLE,Import One,${source}-1@example.test`, `${source}-2,SAMPLE,Import Two,${source}-2@example.test`].join('\n');
 
   await signInToConsole(page);
   await page.goto('/admin/data?tab=import');
@@ -32,6 +33,7 @@ test('an owner imports members from CSV after a dry run, and the same file again
   // Columns named like a field map themselves.
   await expect(page.getByLabel('External ID', { exact: true })).toHaveValue('externalId');
   await expect(page.getByLabel('First name', { exact: true })).toHaveValue('firstName');
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('email');
 
   const previews: string[] = [];
   page.on('request', (request) => {
