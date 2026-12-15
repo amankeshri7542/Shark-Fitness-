@@ -9,9 +9,11 @@ Every business number here belongs to the gym owner (PRD-v3 §13). Nothing new i
 - PT pack prices stay on the owner's products.
 - The PT late-cancel window defaults to `null`, which means a cancel always refunds the credit.
 - Commission uses the owner's existing `session` rate, and only when one exists.
-- The seed adds no availability, bookings, diet plans or notes. Test fixtures write their own rows and remove them.
+- The seed adds no bookings, diet plans or notes. Test fixtures write their own rows and remove them. The follow-up
+  below seeds SAMPLE weekly availability for one trainer (Priya), with no prices.
 
-Nothing here touches `apps/member-pwa`. The member side is API only (see K-66).
+Part B did not touch `apps/member-pwa`; the follow-up below adds the member's PT screen (K-66) and the console's PT
+desk (K-67).
 
 ## Pieces
 
@@ -149,15 +151,50 @@ Booking refusals (staff and member alike):
   - "1 exercise" is now singular.
   - Two tests were added. The old assertion of "1 exercises" was corrected.
 
+## Follow-up: the member's PT screen, the console's PT desk, SAMPLE availability (15 Dec)
+
+- **Member app (K-66, closed).** `/pt` (`screens/Pt.tsx`, lazy, online only): choose a trainer at my branch, the next
+  seven days of open times in the branch's clock, a confirmation sheet, then `POST /v1/member/pt/bookings` with one
+  Idempotency-Key per confirmation. Usable credits show up front, including those bound to one trainer; times are
+  disabled when no credit covers the chosen trainer, with the reason. Each refusal code is named in English and Hindi
+  with the server's sentence below it. "Your sessions" lists what is booked, each with Cancel (a sheet with a reason);
+  the notice says whether the credit came back. Loading, error with retry, offline and not-licensed states. Train shows
+  the coach's diet plan read only (`screens/pt/DietPlanCard.tsx`) and a link to PT; the More menu links to PT.
+  `/pt` maps to the `pt` module for the licence gate. The strings are `i18n/en-pt.ts` and `hi-pt.ts` (draft), loaded
+  with the screen through `lib/i18n-pt.ts`, so the main chunk only gained the More menu's two lines and the route:
+  **231,541 of 256,000 bytes** (the limit is unchanged).
+- **Console (K-67, closed).** `/pt` (`screens/Pt.tsx`, "PT" in the rail for `pt.manage`; reception's rail stays seven
+  and reaches it from the command palette):
+  - Book PT: member search, trainer (one without weekly times says so), day and open time in branch time, note,
+    `POST /v1/admin/pt/bookings` with an Idempotency-Key per chosen time; refusals named with the server's sentence.
+    Below, upcoming booked sessions, each cancellable before it starts.
+  - Availability: weekly times and dated changes (a day off, part of a day, extra times), added and removed. A trainer
+    opens on their own; the server's `canEdit` decides, and the screen is read only otherwise.
+  - Today on the trainer console moves to another day (previous, next or a date field) and the shared session card
+    cancels a session that has not started (staff cancels always refund).
+  - Strings in `i18n/en-pt.ts` / `hi-pt.ts` (draft) and `en-trainer.ts`.
+- **Seed.** Priya (Koramangala) has SAMPLE weekly windows Monday to Saturday, 07:00–11:00 and 17:00–20:00, 60-minute
+  sessions. Times her own classes take are not offered. Rehan and Nikhil stay without windows: the PT API tests add
+  and remove theirs.
+- **K-69 (left open, with reasons).** A logged session has no time of its own: the log route stamps the moment it is
+  recorded and an hour after. Refusing a log that overlaps a booking would refuse a trainer who records a session just
+  delivered while a booked one is still open, and the record is of something that already happened. The fix belongs
+  with a log that carries the session's real time, which the API does not take yet.
+- **Tests.** Member: `screens/__tests__/Pt.test.tsx` (23: every state, credits per trainer, the branch's clock, the
+  booking body and key, each refusal, cancel refunded and forfeited, a refused cancel, Hindi) and `PtExtras.test.tsx`
+  (5: the diet plan card, the link and its licence). The catalogue test covers the PT catalogue in both languages.
+  Console: `screens/__tests__/PtDesk.test.tsx` (17: no permission, loading, empty, error, not licensed, offline, booking
+  with its key, a refusal, cancel, a trainer's own list, availability list, remove, add with an overlap, extra times,
+  read only, Today's day navigation and cancel, Hindi) at 360 px. Domain: the rail and module maps for `pt`.
+  e2e: `e2e/specs/pt-booking.spec.ts` (below).
+
 ## Not done or not tested
 
-- **No member-pwa screen for PT booking.** The brief kept builder B out of the member app (K-66).
-- **No console screen for editing availability or booking PT on a member's behalf.**
-  - The API is complete, and the Today tab closes sessions.
-  - Managers and trainers set windows through the API only for now (K-67).
-- **360 px is checked by class assertions in jsdom, which has no layout.**
-  - No Playwright spec was added, because Playwright browsers are not installed here (K-68).
+- **The e2e spec has not been run here.** `e2e/specs/pt-booking.spec.ts` (`@member`, both phone projects) is
+  typechecked and linted only; Playwright browsers are not installed in this environment. CI runs it. It is the first
+  browser check of the trainer console at 360 px, for Today only (K-68 narrowed).
+- **Console form controls are the console's compact height.** Buttons on the PT desk and Today are 44 px; the text,
+  date, time and select fields use the console's shared 36 px control.
+- **The PT desk lists upcoming sessions from the moment the screen opened**, up to 50, across the branches in scope.
+  There is no history view or filter by trainer.
 - **The Hindi strings are a draft.**
-- **No SAMPLE availability rows are seeded.**
-  - Test fixtures copy seeded rows, and the double-booking trigger would bite them.
-  - A demo gym shows "no trainers with availability" until a trainer adds a window.

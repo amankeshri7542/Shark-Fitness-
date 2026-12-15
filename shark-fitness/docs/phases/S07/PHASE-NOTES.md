@@ -113,7 +113,8 @@ the member switches (`setLocale` remembers the choice at once and changes the sc
 choice wins over a slower earlier one). The chunk is not in `ONLINE_ONLY_SCREENS`, so the service worker precaches it
 and a Hindi member who opens the app offline still gets Hindi. The main chunk went from 255,870 to 227,257 bytes:
 **28,743 bytes of headroom** under the unchanged 256,000-byte (250 KiB) per-file limit. The S07 Book strings below
-add about 4 KB of English to it: 231,225 bytes at the end of this work, **24,775 bytes of headroom**. Component tests load every
+add about 4 KB of English to it: 231,225 bytes at the end of this work, **24,775 bytes of headroom**. The PT screen
+(K-66) keeps its strings in its own lazy chunk; the main chunk is 231,541 bytes after it (24,459 of headroom). Component tests load every
 catalogue in `src/test/setup.ts` (they switch language synchronously); `src/lib/__tests__/i18n.test.tsx` adds five
 tests on a fresh module for the on-demand path (English fallback before the load, switch after it, a later choice
 wins, a remembered Hindi choice before the first render, one load however many callers).
