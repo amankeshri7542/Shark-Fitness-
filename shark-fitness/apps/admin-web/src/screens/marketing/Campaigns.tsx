@@ -129,6 +129,7 @@ const REASONS = {
   channel_unavailable: 'campaigns.reason.channelUnavailable',
   inactive: 'campaigns.reason.inactive',
   missing_variable: 'campaigns.reason.missingVariable',
+  minor: 'campaigns.reason.minor',
   converted: 'campaigns.reason.converted',
   duplicate: 'campaigns.reason.duplicate',
 } as const;

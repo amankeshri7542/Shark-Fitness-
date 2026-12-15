@@ -42,3 +42,5 @@ export type * from './schemas/public-api.js';
 export type * from './schemas/data-exchange.js';
 // S10 franchise, royalty and report downloads: types only, for the same reason ('@shark/contracts/franchise' has the schemas).
 export type * from './schemas/franchise.js';
+// S11 personal data: types only ('@shark/contracts/privacy' has the schemas).
+export type * from './schemas/privacy.js';

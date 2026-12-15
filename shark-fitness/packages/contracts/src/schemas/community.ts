@@ -183,27 +183,50 @@ export type CorrectionDecisionInput = z.infer<typeof CorrectionDecisionInput>;
 
 export interface PrivacyRequestView {
   id: string;
-  kind: 'export' | 'deletion' | 'correction';
+  /** S11 adds access (a summary), grievance and nomination. */
+  kind: 'access' | 'export' | 'deletion' | 'correction' | 'grievance' | 'nomination';
   state: string;
   submittedAt: string;
   completedAt: string | null;
   outcomeNote: string | null;
   correctionField: string | null;
   correctionValue: string | null;
-  /** An export whose package has been built and can be downloaded by its subject. */
+  /** An export or access summary whose package has been built and can be downloaded by its subject. */
   downloadable: boolean;
+  /** S11: when the gym has said it will answer by, from the owner's setting; null when the owner set no timer. */
+  dueAt: string | null;
+  /** S11: still open and past `dueAt`. */
+  overdue: boolean;
+  /** S11: for a nomination, who was named. */
+  nomineeName: string | null;
 }
 
 export interface ConsentHistoryEntry {
   purpose: string;
   granted: boolean;
   at: string;
+  /** S11: the notice version in force and how it was given (app, desk, …); null for entries before S11. */
+  noticeVersion?: number | null;
+  channel?: string | null;
 }
 
 export interface PrivacyCentreView {
   privacyContact: string | null;
   requests: PrivacyRequestView[];
   consentHistory: ConsentHistoryEntry[];
+  /** S11: the gym's privacy notice and whether this person has accepted the version in force. */
+  notice: {
+    version: number | null;
+    title: string | null;
+    body: string | null;
+    titleHi: string | null;
+    bodyHi: string | null;
+    acceptedVersion: number | null;
+    acceptedAt: string | null;
+    needsAcceptance: boolean;
+  };
+  /** S11: whether the person is a child under the Act and a guardian's consent is on record. */
+  guardian: { isChild: boolean; consentRecorded: boolean; guardianName: string | null };
 }
 
 /* ——— Notification preferences ————————————————————————————— */

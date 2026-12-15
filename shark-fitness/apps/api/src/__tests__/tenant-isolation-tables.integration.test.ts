@@ -178,6 +178,9 @@ describe.each(tables.map((meta) => [meta.name, meta] as const))('%s', (_name, me
   });
 });
 
+/** Tables with a unique index on tenant_id alone: one row per gym. */
+const ONE_ROW_PER_GYM = new Set(['privacy_settings']);
+
 const references = Object.entries(TENANT_REFERENCES).flatMap(([table, columns]) =>
   Object.entries(columns).flatMap(([column, parents]) =>
     (typeof parents === 'string' ? [parents] : parents).map((parent) => [`${table}.${column} → ${parent}`, table, column, parent] as const),
@@ -194,14 +197,20 @@ describe('a gym B row may not point at a gym A row (composite-key equivalent)', 
       asSystem('test: cross-gym reference', () => db.insert(table).values(syntheticRow(table, B, { [column]: parentId })).run()),
     ).toThrow(`TENANT_MISMATCH: ${tableName}.${column}`);
 
-    // The same reference inside gym A is accepted.
-    asSystem('test: same-gym reference', () => db.insert(table).values(syntheticRow(table, A, { [column]: parentId })).run());
+    const key = Object.entries(getTableColumns(table)).find(([, c]) => c.name === column)![0];
+    const meta = tables.find((candidate) => candidate.name === tableName)!;
+
+    // The same reference inside gym A is accepted. A table that holds one row per gym (a unique index on
+    // tenant_id, such as S11's privacy_settings) already has gym A's planted row, so the reference is set on it.
+    if (ONE_ROW_PER_GYM.has(tableName)) {
+      asSystem('test: same-gym reference', () => db.update(table).set({ [key]: parentId }).where(keyWhere(table, meta, planted.get(tableName)!)).run());
+    } else {
+      asSystem('test: same-gym reference', () => db.insert(table).values(syntheticRow(table, A, { [column]: parentId })).run());
+    }
 
     // And an existing gym B row cannot be re-pointed at gym A's parent either.
     const own = syntheticRow(table, B);
     asSystem('test: plant a gym B row', () => db.insert(table).values(own).run());
-    const key = Object.entries(getTableColumns(table)).find(([, c]) => c.name === column)![0];
-    const meta = tables.find((candidate) => candidate.name === tableName)!;
     expect(() =>
       asSystem('test: re-point across gyms', () => db.update(table).set({ [key]: parentId }).where(keyWhere(table, meta, own)).run()),
     ).toThrow(/TENANT_MISMATCH|append-only/);

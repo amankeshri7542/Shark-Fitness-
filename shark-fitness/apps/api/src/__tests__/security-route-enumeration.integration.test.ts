@@ -239,6 +239,11 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/\/data\/sync\/conflicts\/:conflictId/, 'conflictId', schema.syncConflicts],
   // S10: the seed sets no royalty rule (every term is the owner's), so one is built below (royaltyRuleFixture).
   [/\/franchise\/royalty-rules\/:ruleId/, 'ruleId', schema.royaltyRules],
+  // S11 personal data: a SAMPLE draft notice is seeded; incidents, grants and health notes are built.
+  [/\/privacy\/notices\/:noticeId/, 'noticeId', schema.privacyNotices],
+  [/\/privacy\/incidents\/:incidentId/, 'incidentId', schema.privacyIncidents],
+  [/\/me\/privacy\/downloads\/:grantId/, 'grantId', schema.privacyDownloadGrants],
+  [/\/me\/privacy\/health-notes\/:id/, 'id', schema.healthNotes],
 ];
 
 /** Parameters that are not record ids of this gym, with the reason. */

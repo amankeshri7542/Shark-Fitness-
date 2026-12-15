@@ -1,3 +1,4 @@
+import { CHILD_AGE_YEARS } from './privacy.js';
 /**
  * Notification rules (PF-COMM-002, PF-COMM-005, PF-COMM-006; PRD 04 consent).
  *
@@ -166,11 +167,13 @@ export function ageOn(dob: string | null | undefined, isoDay: string): number | 
   return age;
 }
 
-/** Under 18 on that day. An unknown date of birth is treated as an adult —
- *  the gym records DOB at enrolment for exactly this reason. */
+/** Under 18 on that day (the DPDP Act 2023's definition of a child, s. 2(f):
+ *  `CHILD_AGE_YEARS` in privacy.ts). An unknown date of birth is treated as an
+ *  adult here — the gym records DOB at enrolment for exactly this reason; S11's
+ *  `isChild` also honours the staff "under 18" flag for a member with no DOB. */
 export function isMinor(dob: string | null | undefined, isoDay: string): boolean {
   const age = ageOn(dob, isoDay);
-  return age !== null && age < 18;
+  return age !== null && age < CHILD_AGE_YEARS;
 }
 
 /* ——— Coach habit templates (PF-NUTR-002) ———————————————————— */

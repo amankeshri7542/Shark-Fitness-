@@ -194,6 +194,37 @@ Reject anything that fails, and de-duplicate on `webhook-id` (a replay or a retr
 
 `SHARK_MFA_ENCRYPTION_KEY` (32 random bytes, base64; `openssl rand -base64 32`) is required in production and refused at boot if missing or the wrong length. Store it with the backup encryption key, offline as well as on the server. A restored backup needs the same key to read its TOTP and webhook secrets; without it every member of staff must set up two-step sign-in again (an owner via platform support) and every webhook secret must be rotated. Changing the key on purpose has the same effect; there is no re-encryption tool yet.
 
+## Personal data (S11, DPDP)
+
+Mechanisms for India's DPDP Act 2023; none of this is a claim that a gym complies. Periods and legal wording are the
+owner's settings, unset by default, and to confirm with counsel (`docs/phases/S11/PHASE-NOTES-privacy.md`,
+K-140 to K-148).
+
+- **Who can act.** `/v1/admin/privacy` and `/v1/me/privacy` are core mounts (no licence module), scoped to the
+  signed-in gym and, for staff, their branches. Settings, notices, retention and requests need `settings.manage`
+  (owner); breach records need `privacy.incident.manage` (owner only); guardian records and the under-18 flag need
+  `member.edit`; staff health reads need `member.health.view` (owner, and a trainer for their own assigned or PT
+  clients only, otherwise 404). Every route is in the authorization matrix and the route-enumeration test.
+- **Step-up.** Saving a retention period (which deletes data once it passes) needs a fresh sign-in; so does a
+  member asking for a download link (15 minutes), and a support (impersonation) session is never given one.
+- **One-time downloads.** A member's export or access summary is served from
+  `/v1/me/privacy/downloads/:grantId?token=…` only. The token is 32 random bytes (`lib/ids.ts` `token`), stored as its SHA-256
+  hash, compared in constant time, spent in one conditional update (so two clicks cannot both succeed), and expires (15
+  minutes unless the owner sets 1 to 60). Another member's grant is 404, a wrong token is refused and audited, a spent
+  or expired one is refused. The response is `no-store`.
+- **Identity.** A request staff raise for someone releases nothing (no summary, export or erasure) until staff record
+  how they checked who asked; a request made in the member's own signed-in app counts as checked.
+- **Health notes** are encrypted with AES-256-GCM (`lib/field-encryption.ts`, purpose `health-note`, the note id as
+  associated data), so a copied ciphertext cannot be replayed onto another note. Each staff read is audited
+  (`health.read`). Notes appear only in the member's own export, never in staff exports or analytics. Weekly
+  check-ins are not yet behind this rule (K-143).
+- **Children.** Consent changes for a member under 18 are checked on the server (`routes/me.ts`, push
+  subscriptions), not only in the app; promotional messages are suppressed at send time whatever consent rows say.
+- **Append-only records.** `consent_events` refuses updates and deletes by trigger; a published notice's text and
+  version cannot change and it cannot be deleted. The nine new tables have tenant guard triggers, created last in
+  0041.
+- **Breaches.** `docs/privacy/BREACH-RUNBOOK.md`.
+
 ## Tests and the demo
 
 - The seeded demo owners have no two-step sign-in, so a fresh demo signs in and shows the enrolment gate on first use (the owner sets it up with any authenticator app).

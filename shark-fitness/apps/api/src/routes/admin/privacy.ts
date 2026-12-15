@@ -9,6 +9,36 @@ import { ctxOf } from '../../middleware/index.js';
 import { runIdempotently } from '../../lib/idempotency.js';
 import { CorrectionDecisionInput } from '@shark/contracts/community';
 import {
+  GuardianConsentInput,
+  GuardianWithdrawInput,
+  HealthNoteInput,
+  IdentityCheckInput,
+  IncidentInput,
+  IncidentUpdateInput,
+  MinorFlagInput,
+  NoticeDraftInput,
+  PrivacySettingsInput,
+  RequestResponseInput,
+} from '@shark/contracts/privacy';
+import {
+  buildAccessSummary,
+  createNoticeDraft,
+  getPrivacySettings,
+  guardianStatus,
+  listNotices,
+  publishNotice,
+  recordGuardianConsent,
+  respondToRequest,
+  setMinorFlag,
+  updateNoticeDraft,
+  updatePrivacySettings,
+  verifyRequestIdentity,
+  withdrawGuardianConsent,
+} from '../../services/privacy-rights.js';
+import { listRetentionRuns, previewRetention } from '../../services/privacy-retention.js';
+import { getIncident, listIncidents, recordIncident, updateIncident } from '../../services/privacy-incidents.js';
+import { addStaffHealthNote, staffHealthNotes } from '../../services/health-notes.js';
+import {
   applyErasure,
   decideCorrection,
   generateExportPackage,
@@ -33,7 +63,15 @@ export const privacyRoutes = new Hono();
 
 privacyRoutes.get(
   '/requests',
-  validate('query', z.object({ state: z.enum(['submitted', 'in_review', 'on_hold', 'completed', 'refused']).optional() })),
+  validate(
+    'query',
+    z.object({
+      state: z.enum(['submitted', 'in_review', 'on_hold', 'completed', 'refused']).optional(),
+      // S11: by kind, and only the late ones.
+      kind: z.enum(['access', 'export', 'correction', 'deletion', 'grievance', 'nomination']).optional(),
+      overdue: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+    }),
+  ),
   (c) => c.json(listPrivacyRequests(ctxOf(c), c.req.valid('query'))),
 );
 
@@ -150,4 +188,96 @@ privacyRoutes.post(
   '/holds/:id/release',
   validate('json', z.object({ reason: z.string().trim().min(4).max(500) })),
   (c) => c.json(releaseLegalHold(ctxOf(c), c.req.param('id'), c.req.valid('json').reason)),
+);
+
+/* ============================================================================
+   S11: identity checks, answers, access summaries
+   ========================================================================= */
+
+/** How staff checked who asked, for a request raised on someone's behalf. Nothing is released before it. */
+privacyRoutes.post('/requests/:id/verify-identity', validate('json', IdentityCheckInput), (c) =>
+  c.json(verifyRequestIdentity(ctxOf(c), c.req.param('id'), c.req.valid('json'))),
+);
+
+/** Build the access summary (DPDP Act s. 11). Releasing data, so it needs a fresh sign-in, as the export does. */
+privacyRoutes.post('/requests/:id/summary', (c) => {
+  const ctx = ctxOf(c);
+  requirePermission(ctx, 'settings.manage');
+  requireFreshAuth(ctx, 'privacy.export');
+  const requestId = c.req.param('id');
+  const response = runIdempotently(ctx, `/admin/privacy/requests/${requestId}/summary`, c.req.header('idempotency-key'), {}, () =>
+    buildAccessSummary(ctx, requestId),
+  );
+  return c.json(response, 201);
+});
+
+/** Close an access, grievance or nomination request with a written answer the member reads. */
+privacyRoutes.post('/requests/:id/respond', validate('json', RequestResponseInput), (c) =>
+  c.json(respondToRequest(ctxOf(c), c.req.param('id'), c.req.valid('json'))),
+);
+
+/* ——— Owner settings: timers and retention (every value null until set) ——— */
+
+privacyRoutes.get('/settings', (c) => c.json(getPrivacySettings(ctxOf(c))));
+
+privacyRoutes.put('/settings', validate('json', PrivacySettingsInput), (c) => {
+  const ctx = ctxOf(c);
+  const body = c.req.valid('json');
+  // A retention period deletes data once it passes: the same proof as erasure.
+  if (body.retentionDays) requireFreshAuth(ctx, 'privacy.retention');
+  return c.json(updatePrivacySettings(ctx, body));
+});
+
+/* ——— Privacy notices ——————————————————————————————————————— */
+
+privacyRoutes.get('/notices', (c) => c.json(listNotices(ctxOf(c))));
+
+privacyRoutes.post('/notices', validate('json', NoticeDraftInput), (c) => c.json(createNoticeDraft(ctxOf(c), c.req.valid('json')), 201));
+
+privacyRoutes.put('/notices/:noticeId', validate('json', NoticeDraftInput), (c) =>
+  c.json(updateNoticeDraft(ctxOf(c), c.req.param('noticeId'), c.req.valid('json'))),
+);
+
+privacyRoutes.post('/notices/:noticeId/publish', (c) => c.json(publishNotice(ctxOf(c), c.req.param('noticeId'))));
+
+/* ——— Retention: preview (dry run) and history ——————————————————— */
+
+privacyRoutes.post('/retention/preview', (c) => c.json(previewRetention(ctxOf(c)), 201));
+
+privacyRoutes.get('/retention/runs', (c) => c.json(listRetentionRuns(ctxOf(c))));
+
+/* ——— Breach incidents (owner only) ————————————————————————————— */
+
+privacyRoutes.get('/incidents', (c) => c.json(listIncidents(ctxOf(c))));
+
+privacyRoutes.post('/incidents', validate('json', IncidentInput), (c) => c.json(recordIncident(ctxOf(c), c.req.valid('json')), 201));
+
+privacyRoutes.get('/incidents/:incidentId', (c) => c.json(getIncident(ctxOf(c), c.req.param('incidentId'))));
+
+privacyRoutes.patch('/incidents/:incidentId', validate('json', IncidentUpdateInput), (c) =>
+  c.json(updateIncident(ctxOf(c), c.req.param('incidentId'), c.req.valid('json'))),
+);
+
+/* ——— Children and guardians (branch scope: the member must be in yours) ——— */
+
+privacyRoutes.get('/members/:memberId/guardian', (c) => c.json(guardianStatus(ctxOf(c), c.req.param('memberId'))));
+
+privacyRoutes.post('/members/:memberId/guardian', validate('json', GuardianConsentInput), (c) =>
+  c.json(recordGuardianConsent(ctxOf(c), c.req.param('memberId'), c.req.valid('json')), 201),
+);
+
+privacyRoutes.post('/members/:memberId/guardian/withdraw', validate('json', GuardianWithdrawInput), (c) =>
+  c.json(withdrawGuardianConsent(ctxOf(c), c.req.param('memberId'), c.req.valid('json').note)),
+);
+
+privacyRoutes.put('/members/:memberId/minor', validate('json', MinorFlagInput), (c) =>
+  c.json(setMinorFlag(ctxOf(c), c.req.param('memberId'), c.req.valid('json'))),
+);
+
+/* ——— Health notes: the owner, and a trainer for their own clients; reads are logged ——— */
+
+privacyRoutes.get('/members/:memberId/health-notes', (c) => c.json(staffHealthNotes(ctxOf(c), c.req.param('memberId'))));
+
+privacyRoutes.post('/members/:memberId/health-notes', validate('json', HealthNoteInput), (c) =>
+  c.json(addStaffHealthNote(ctxOf(c), c.req.param('memberId'), c.req.valid('json')), 201),
 );

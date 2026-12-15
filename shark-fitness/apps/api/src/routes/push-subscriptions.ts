@@ -1,3 +1,4 @@
+import { consentVerdictFor, recordConsentEvent } from '../services/privacy-rights.js';
 import { Hono } from 'hono';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -191,11 +192,16 @@ function grantPushConsent(ctx: ReturnType<typeof ctxOf>, at: number): void {
     )
     .get();
   if (existing?.granted) return;
+  // S11: a member under 18 needs a guardian's consent on record first (DPDP Act 2023 s. 9(1)).
+  if (consentVerdictFor(ctx.tenantId, ctx.userId, PUSH_CONSENT_PURPOSE, true) !== 'allowed') {
+    throw forbidden('Members under 18 need a parent or guardian’s consent, recorded at the desk, before phone notifications can be switched on.');
+  }
+  const { noticeVersion } = recordConsentEvent(ctx, { subjectUserId: ctx.userId, purpose: PUSH_CONSENT_PURPOSE, granted: true, consentVersion: '1.0', channel: 'app' }, at);
   if (existing) {
-    db.update(schema.consents).set({ granted: true, updatedAt: at, ip: ctx.ip }).where(eq(schema.consents.id, existing.id)).run();
+    db.update(schema.consents).set({ granted: true, updatedAt: at, ip: ctx.ip, channel: 'app', noticeVersion }).where(eq(schema.consents.id, existing.id)).run();
   } else {
     db.insert(schema.consents)
-      .values({ id: id('con'), tenantId: ctx.tenantId, userId: ctx.userId, purpose: PUSH_CONSENT_PURPOSE, granted: true, version: '1.0', updatedAt: at, ip: ctx.ip })
+      .values({ id: id('con'), tenantId: ctx.tenantId, userId: ctx.userId, purpose: PUSH_CONSENT_PURPOSE, granted: true, version: '1.0', updatedAt: at, ip: ctx.ip, channel: 'app', noticeVersion })
       .run();
   }
   audit(ctx, {

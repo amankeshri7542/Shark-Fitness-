@@ -271,7 +271,9 @@ export type SuppressionCode =
   | 'no_destination'
   | 'account_unavailable'
   | 'provider_unavailable'
-  | 'automation_paused';
+  | 'automation_paused'
+  /** S11: automations go out as marketing, which never reaches a member under 18 (DPDP Act 2023 s. 9(3)). */
+  | 'minor';
 
 export interface SendDecision {
   send: boolean;
@@ -292,6 +294,8 @@ export interface SendFacts {
    * An unavailable provider is a suppression, never a pretend delivery. */
   providerAvailable?: boolean;
   branchTrades: boolean;
+  /** S11: the member is under 18 (date of birth, or the staff flag when none is on file). */
+  child?: boolean;
   inQuietHours: boolean;
   alreadySent: boolean;
   quotaRemaining: number | null;
@@ -314,6 +318,12 @@ const SEND = { send: true, code: null, reason: '' } as const;
 export function decideSend(facts: SendFacts): SendDecision {
   if (facts.automationState !== 'active') {
     return { send: false, code: 'automation_paused', reason: 'The automation is not running.' };
+  }
+  if (facts.child) {
+    // Automations are sent as marketing (services/automations.ts), so the
+    // send-time child rule would suppress them anyway; deciding it here keeps
+    // a dry run and the run log truthful.
+    return { send: false, code: 'minor', reason: 'This member is under 18: automated messages are sent as marketing, which never goes to children.' };
   }
   if (!facts.hasConsent) {
     return { send: false, code: 'no_consent', reason: `This member has not agreed to ${facts.channel} messages.` };

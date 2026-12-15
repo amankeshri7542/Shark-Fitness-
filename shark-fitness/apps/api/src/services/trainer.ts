@@ -1,3 +1,4 @@
+import { auditHealthRead, mayReadHealth } from './health-notes.js';
 import { and, asc, desc, eq, gte, inArray, isNull, lt, ne } from 'drizzle-orm';
 import type {
   DietPlanBody,
@@ -448,6 +449,8 @@ export function addTrainerMeasurement(ctx: RequestContext, memberId: string, bod
 
 export function clientDetail(ctx: RequestContext, memberId: string): TrainerClientDetail {
   const { member, via } = loadClient(ctx, memberId);
+  const health = mayReadHealth(ctx, member);
+  if (health) auditHealthRead(ctx, member, 'measurements');
   const ptLicensed = isLicensed(ctx.tenantId, 'pt');
   const assignments = db
     .select({ id: schema.assignments.id, programName: schema.programs.name, programVersion: schema.assignments.programVersion, state: schema.assignments.state, startsOn: schema.assignments.startsOn })
@@ -484,7 +487,8 @@ export function clientDetail(ctx: RequestContext, memberId: string): TrainerClie
     canReadNotes: can(ctx.role, 'training.notes.private'),
     assignments,
     dietPlan: activeDietPlan(ctx.tenantId, member.id),
-    measurements: measurementRows(ctx.tenantId, member.id),
+    // S11: health data. The owner and the member's own trainer only, and the read is logged.
+    measurements: health ? measurementRows(ctx.tenantId, member.id) : null,
     ptSessions,
     ptLicensed,
   };

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CorrectionField, PrivacyCentreView, PrivacyRequestView } from '@shark/contracts';
 import { CORRECTION_FIELDS } from '@shark/contracts/community';
 import { formatDate } from '../lib/format';
-import { API_ORIGIN, ApiError, api } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { useCommunityT, type CommunityMessageKey, type CommunityT } from '../lib/i18n-community';
 import { useOnline } from '../lib/realtime';
 import { requestDeletionAndSignOut } from '../lib/session';
@@ -12,6 +12,7 @@ import { useMemberTimeZone } from '../lib/store';
 import { CommunityLoadFailure, CommunityLoading, Notice, camel } from '../ui/CommunityStates';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
 import { Button, Chip, Display, Panel, SectionRule, type Tone } from '../ui/primitives';
+import { AskTheGym, DevicesSection, DownloadPackage, GuardianSection, HealthNotesSection, NoticeSection, type Result } from './PrivacyRights';
 
 /* ============================================================================
    The member's privacy centre (S08): what they agree to and when that
@@ -22,6 +23,11 @@ import { Button, Chip, Display, Panel, SectionRule, type Tone } from '../ui/prim
    The rights themselves live on the server: export and deletion are the
    existing `/me/data-export` and `/me/deletion-request`, corrections and the
    history are `/me/privacy`. Nothing here is decided on the phone.
+
+   S11 (DPDP Act 2023) adds the gym's privacy notice and its acceptance, the
+   status of a member under 18, requests for a summary, a complaint or a
+   nominee with the date the gym set to answer by, a one-time download after
+   the member proves it is them, and the devices signed in (PrivacyRights.tsx).
    ========================================================================= */
 
 interface Consent {
@@ -30,8 +36,6 @@ interface Consent {
   required: boolean;
   description: string;
 }
-
-type Result = { tone: 'good' | 'bad'; title: string; body?: string | null };
 
 const STATE_TONE: Record<string, Tone> = { submitted: 'neutral', in_review: 'accent', on_hold: 'warn', completed: 'good', refused: 'bad' };
 
@@ -116,6 +120,19 @@ export default function PrivacyScreen() {
           ) : null}
           {result ? <Notice tone={result.tone} title={result.title} body={result.body} /> : null}
 
+          <NoticeSection
+            t={t}
+            notice={view.notice}
+            online={online}
+            timeZone={zone}
+            onDone={(next) => {
+              setResult(next);
+              refresh();
+            }}
+          />
+
+          <GuardianSection t={t} guardian={view.guardian} />
+
           <section aria-labelledby="privacy-consents" className="flex flex-col gap-2">
             <SectionRule>
               <span id="privacy-consents">{t('privacyCentre.consents.title')}</span>
@@ -154,7 +171,10 @@ export default function PrivacyScreen() {
                         ? t('privacyCentre.history.granted', { purpose: nameOf(t, entry.purpose) })
                         : t('privacyCentre.history.withdrawn', { purpose: nameOf(t, entry.purpose) })}
                     </span>
-                    <span className="text-[12px] text-foam-50">{formatDate(entry.at, zone, 'medium')}</span>
+                    <span className="text-[12px] text-foam-50">
+                      {formatDate(entry.at, zone, 'medium')}
+                      {entry.noticeVersion ? ` · ${t('privacyCentre.history.version', { version: entry.noticeVersion })}` : null}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -188,6 +208,15 @@ export default function PrivacyScreen() {
             </Panel>
           </section>
 
+          <AskTheGym
+            t={t}
+            online={online}
+            onDone={(next) => {
+              setResult(next);
+              refresh();
+            }}
+          />
+
           <CorrectionForm
             t={t}
             online={online}
@@ -196,6 +225,10 @@ export default function PrivacyScreen() {
               refresh();
             }}
           />
+
+          <HealthNotesSection t={t} online={online} timeZone={zone} onDone={(next) => setResult(next)} />
+
+          <DevicesSection t={t} online={online} onDone={(next) => setResult(next)} />
 
           <EraseAccount t={t} online={online} onFailed={(next) => setResult(next)} />
         </Stack>
@@ -211,12 +244,17 @@ function RequestRow({ t, request, timeZone }: { t: CommunityT; request: PrivacyR
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[14px] font-semibold">{t(`privacyCentre.kind.${request.kind}` as CommunityMessageKey)}</span>
           <Chip tone={STATE_TONE[request.state] ?? 'neutral'}>{t(`privacyCentre.state.${camel(request.state)}` as CommunityMessageKey)}</Chip>
+          {request.overdue ? <Chip tone="warn">{t('privacyCentre.request.overdue')}</Chip> : null}
         </div>
         <p className="text-[12px] text-foam-50">
           {request.completedAt
             ? t('privacyCentre.request.completed', { date: formatDate(request.completedAt, timeZone, 'medium') })
             : t('privacyCentre.request.submitted', { date: formatDate(request.submittedAt, timeZone, 'medium') })}
         </p>
+        {request.dueAt && !request.completedAt ? (
+          <p className="text-[12px] text-foam-65">{t('privacyCentre.request.due', { date: formatDate(request.dueAt, timeZone, 'medium') })}</p>
+        ) : null}
+        {request.nomineeName ? <p className="break-words text-[12px] text-foam-65">{t('privacyCentre.request.nominee', { name: request.nomineeName })}</p> : null}
         {request.correctionField ? (
           <p className="text-[12px] text-foam-65">
             {t('privacyCentre.request.field', { field: t(`privacyCentre.field.${camel(request.correctionField)}` as CommunityMessageKey) })}
@@ -225,15 +263,7 @@ function RequestRow({ t, request, timeZone }: { t: CommunityT; request: PrivacyR
         {request.outcomeNote ? (
           <p className="break-words text-[12px] text-foam-65">{t('privacyCentre.request.note', { note: request.outcomeNote })}</p>
         ) : null}
-        {request.downloadable ? (
-          <a
-            href={`${API_ORIGIN}/v1/me/privacy/requests/${encodeURIComponent(request.id)}/export`}
-            download
-            className="inline-flex min-h-11 items-center self-start font-utility text-[12px] font-semibold uppercase tracking-[0.12em] text-sonar underline"
-          >
-            {t('privacyCentre.request.download')}
-          </a>
-        ) : null}
+        {request.downloadable ? <DownloadPackage t={t} request={request} timeZone={timeZone} /> : null}
       </Panel>
     </li>
   );

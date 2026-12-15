@@ -341,6 +341,7 @@ export function createMember(ctx: RequestContext, index: GymIndex, input: { bran
     phoneNormalized: normalizePhone(phone),
     emailNormalized: email,
     dob: input.values.dob ?? null,
+    minorFlag: false,
     gender: null,
     addressLine: input.values.addressLine ?? null,
     emergencyContact: null,

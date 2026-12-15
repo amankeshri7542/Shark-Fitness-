@@ -89,6 +89,7 @@ export const hiCampaigns: Partial<Record<keyof typeof campaignsMessages, string>
   'campaigns.reason.channelUnavailable': 'तक नहीं पहुँचा जा सकता: यहाँ चैनल सेट नहीं है',
   'campaigns.reason.inactive': 'अब सक्रिय नहीं हैं',
   'campaigns.reason.missingVariable': 'के लिए संदेश में ज़रूरी कोई जानकारी नहीं है',
+  'campaigns.reason.minor': '18 साल से कम उम्र के हैं: बच्चों को ऑफ़र कभी नहीं भेजे जाते',
   'campaigns.reason.converted': 'पहले ही सदस्य बन चुके हैं',
   'campaigns.reason.duplicate': 'किसी दूसरी पूछताछ वाले ही व्यक्ति हैं',
   'campaigns.reason.other': 'किसी और कारण से छूटे',

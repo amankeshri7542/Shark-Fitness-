@@ -39,3 +39,5 @@ export * from './pt.js';
 export * from './member-community.js';
 export * from './wearables.js';
 export * from './royalty.js';
+// S11: personal-data rules (DPDP): request kinds and timers, retention categories, children, health tables.
+export * from './privacy.js';

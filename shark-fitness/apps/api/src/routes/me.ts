@@ -15,6 +15,7 @@ import { conflict, forbidden, notFound } from '../lib/errors.js';
 import { issueRealtimeTicket } from '../lib/realtime-ticket.js';
 import { impersonationBanner } from '../services/platform.js';
 import { submitPrivacyRequest } from '../services/privacy.js';
+import { consentVerdictFor, recordConsentEvent } from '../services/privacy-rights.js';
 
 export const meRoutes = new Hono();
 
@@ -138,6 +139,16 @@ const ConsentInput = z.object({
 meRoutes.put('/consents', validate('json', ConsentInput), (c) => {
   const ctx = ctxOf(c);
   const { purpose, granted } = c.req.valid('json');
+  // S11: a child (under 18, DPDP Act 2023 s. 2(f)) needs a verified guardian
+  // on record for anything optional (s. 9(1)), and is never opted into
+  // marketing or public visibility (s. 9(3)). Withdrawing is always allowed.
+  const verdict = consentVerdictFor(ctx.tenantId, ctx.userId, purpose, granted);
+  if (verdict === 'never_for_children') {
+    throw forbidden('This is not available to members under 18.');
+  }
+  if (verdict === 'needs_guardian') {
+    throw forbidden('Members under 18 need a parent or guardian’s consent, recorded at the desk, before this can be switched on.');
+  }
   return transact(() => {
     const existing = db
       .select()
@@ -154,9 +165,12 @@ meRoutes.put('/consents', validate('json', ConsentInput), (c) => {
     // Agreeing records the version agreed to; withdrawing keeps the version
     // that was withdrawn.
     const version = granted ? currentVersion(purpose) : (existing?.version ?? currentVersion(purpose));
+    // S11: the ledger keeps every change with the notice in force and the channel.
+    const channel = ctx.impersonatorId ? 'console' : 'app';
+    const { noticeVersion } = recordConsentEvent(ctx, { subjectUserId: ctx.userId, purpose, granted, consentVersion: version, channel });
     if (existing) {
       db.update(schema.consents)
-        .set({ granted, version, updatedAt: now(), ip: ctx.ip })
+        .set({ granted, version, updatedAt: now(), ip: ctx.ip, channel, noticeVersion })
         .where(eq(schema.consents.id, existing.id))
         .run();
     } else {
@@ -170,6 +184,8 @@ meRoutes.put('/consents', validate('json', ConsentInput), (c) => {
           version,
           updatedAt: now(),
           ip: ctx.ip,
+          channel,
+          noticeVersion,
         })
         .run();
     }
@@ -315,12 +331,14 @@ meRoutes.post('/data-export', (c) => {
   });
   return c.json({
     ok: true,
-    status: 'recorded_manual',
+    // S11: the package is prepared by the gym and downloaded by the member in
+    // the privacy centre; nothing is emailed.
+    status: 'recorded_in_app',
     requestId: request.requestId,
     requestState: request.state,
     message:
-      `Your request is recorded in the audit trail. This release does not generate or send the file automatically; ` +
-      `${privacyContact} must prepare it and contact you.`,
+      `Your request is recorded. ${privacyContact} prepares your data; when it is ready you will be told in the app ` +
+      `and can download it from your privacy centre.`,
   });
 });
 
