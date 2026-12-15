@@ -202,6 +202,8 @@ function idFor(path: string, param: string): string {
     case 'postId':
     case 'targetId':
       return pick('posts');
+    case 'pollId':
+      return pick('polls');
     case 'targetType':
       return 'post';
     case 'challengeId':

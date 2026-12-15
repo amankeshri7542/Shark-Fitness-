@@ -1,5 +1,5 @@
 import { and, asc, eq, gt, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
-import { formatMoney, insideQuietHours } from '@shark/domain';
+import { formatMoney, insideQuietHours, insideWindow, minutesUntilNotQuiet, preferenceAllows, type PreferenceCategory, type QuietWindow } from '@shark/domain';
 import { db, schema } from '../db/client.js';
 import { runtimeConfig } from '../lib/config.js';
 import { branchTimeZone } from '../lib/branch-time.js';
@@ -8,6 +8,7 @@ import { id } from '../lib/ids.js';
 import { log } from '../lib/observability.js';
 import { MINUTE, addDays, isoDate, localClockOnDay, localMinutes, now } from '../lib/time.js';
 import { pushConfigured, sendPush, type PushMessage } from './push.js';
+import { preferencesOf } from './notification-preferences.js';
 
 /**
  * Member notifications: the in-app inbox plus, where the member has turned it
@@ -44,6 +45,15 @@ const CATEGORY_PURPOSE: Record<PushCategory, string> = {
   booking: PUSH_CONSENT_PURPOSE,
   message: PUSH_CONSENT_PURPOSE,
   payment: PUSH_CONSENT_PURPOSE,
+};
+
+/** S08: which of the member's preference categories a push category falls
+ *  under. Payment pushes are transactional and cannot be switched off. */
+const CATEGORY_PREFERENCE: Record<PushCategory, PreferenceCategory | null> = {
+  class_reminder: 'operational',
+  booking: 'operational',
+  message: 'operational',
+  payment: null,
 };
 
 const CATEGORY_DELIVERY: Record<PushCategory, { ttlSec: number; urgency: 'normal' | 'high' }> = {
@@ -360,7 +370,19 @@ async function deliverOne(delivery: Delivery, atMs: number, result: PushRunResul
     return;
   }
 
-  const quiet = quietHoursFor(delivery.tenantId, delivery.branchId ?? homeBranchOf(delivery.tenantId, delivery.userId), atMs);
+  const preferences = preferencesOf(delivery.tenantId, delivery.userId);
+  const preferenceCategory = CATEGORY_PREFERENCE[category] ?? null;
+  if (preferences && preferenceCategory && !preferenceAllows(preferences.matrix, preferenceCategory, 'push')) {
+    finish(delivery, atMs, { state: 'suppressed', reason: 'opted_out' });
+    result.suppressed += 1;
+    return;
+  }
+
+  const branchId = delivery.branchId ?? homeBranchOf(delivery.tenantId, delivery.userId);
+  // The branch's quiet hours first, then the member's own, which only add to
+  // them: a push held to 08:00 by the branch is checked again then, and waits
+  // on if the member's own window runs later.
+  const quiet = quietHoursFor(delivery.tenantId, branchId, atMs) ?? ownQuietHoursFor(delivery.tenantId, branchId, preferences?.quiet ?? null, atMs);
   if (quiet) {
     if (delivery.expiresAt !== null && quiet.endsAt >= delivery.expiresAt) {
       finish(delivery, atMs, { state: 'suppressed', reason: 'quiet_hours_until_expiry' });
@@ -453,4 +475,13 @@ export function quietHoursFor(tenantId: string, branchId: string | null, atMs: n
   const clock = `${String(Math.floor(toMin / 60)).padStart(2, '0')}:${String(toMin % 60).padStart(2, '0')}`;
   const endsAt = localClockOnDay(endDay, clock, tz);
   return { endsAt: endsAt > atMs ? endsAt : atMs + 60 * MINUTE };
+}
+
+/** Inside the member's own quiet hours (S08): when they end. Otherwise null. */
+export function ownQuietHoursFor(tenantId: string, branchId: string | null, own: QuietWindow | null, atMs: number): { endsAt: number } | null {
+  if (!own) return null;
+  const current = localMinutes(atMs, branchTimeZone(tenantId, branchId));
+  if (!insideWindow(own.fromMin, own.toMin, current)) return null;
+  const wait = minutesUntilNotQuiet(current, null, own) ?? 1440;
+  return { endsAt: atMs - (atMs % MINUTE) + Math.max(wait, 1) * MINUTE };
 }

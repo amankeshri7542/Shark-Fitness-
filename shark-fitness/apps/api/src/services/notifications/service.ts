@@ -6,12 +6,17 @@ import {
   insideWindow,
   leadConsentAllows,
   maskDestination,
+  minutesUntilNotQuiet,
   notificationRetryDelayMs,
+  preferenceAllows,
+  preferenceCategory,
+  quietForMember,
   quietHoursApply,
   renderTemplate,
   templateVariables,
   type NotificationChannel,
   type NotificationPurpose,
+  type QuietWindow,
 } from '@shark/domain';
 import { db, schema } from '../../db/client.js';
 import { id } from '../../lib/ids.js';
@@ -20,6 +25,8 @@ import { MINUTE, localMinutes, now } from '../../lib/time.js';
 import { toE164 } from '../otp-delivery.js';
 import { notificationDrivers, type DriverChannel } from './drivers.js';
 import { recordMeteredSend } from '../usage-meters.js';
+import { branchTimeZone } from '../../lib/branch-time.js';
+import { preferencesOf } from '../notification-preferences.js';
 
 /**
  * NotificationService — the one way the product reaches a member outside the
@@ -153,13 +160,16 @@ function quietWindow(tenantId: string, branchId: string | null): { fromMin: numb
   };
 }
 
-/** The first whole minute after `atMs` outside the branch's quiet window. */
-function quietEndsAt(atMs: number, window: { fromMin: number; toMin: number; timeZone: string }): number {
-  const current = localMinutes(atMs, window.timeZone);
-  const until = (window.toMin - current + 1440) % 1440 || 1440;
-  let candidate = atMs - (atMs % MINUTE) + until * MINUTE;
+/**
+ * The first whole minute after `atMs` outside both the branch's quiet window
+ * and the member's own (S08: theirs can only add quiet time). When the two
+ * cover the whole day, the message waits a day and is checked again then.
+ */
+function quietEndsAt(atMs: number, timeZone: string, branch: QuietWindow | null, member: QuietWindow | null): number {
+  const wait = minutesUntilNotQuiet(localMinutes(atMs, timeZone), branch, member) ?? 1440;
+  let candidate = atMs - (atMs % MINUTE) + Math.max(wait, 1) * MINUTE;
   // A clock change inside the window: walk forward until really outside.
-  for (let i = 0; i < 180 && insideWindow(window.fromMin, window.toMin, localMinutes(candidate, window.timeZone)); i++) {
+  for (let i = 0; i < 180 && quietForMember(localMinutes(candidate, timeZone), branch, member); i++) {
     candidate += MINUTE;
   }
   return candidate;
@@ -181,7 +191,10 @@ type Check =
   | { kind: 'fail'; code: ExclusionCode; reason: string }
   | { kind: 'defer'; code: 'quiet_hours'; dueAt: number; reason: string };
 
-type CheckInput = Pick<DeliveryRow, 'tenantId' | 'userId' | 'memberId' | 'leadId' | 'branchId' | 'channel' | 'purpose' | 'bodyTemplate' | 'variables'>;
+type CheckInput = Pick<DeliveryRow, 'tenantId' | 'userId' | 'memberId' | 'leadId' | 'branchId' | 'channel' | 'purpose' | 'bodyTemplate' | 'variables'> & {
+  /** Where the message came from; `community` is its own preference category. */
+  source?: string;
+};
 
 /**
  * A lead (S06): no account, so their own consent rows (`lead_consents`), their
@@ -236,6 +249,19 @@ function check(row: CheckInput, atMs: number, stage: 'enqueue' | 'send'): Check 
     };
   }
 
+  // S08: the member's own switches per category and channel. They only ever
+  // narrow what consent allows; transactional and in-app messages have none.
+  const preferences = lead ? null : preferencesOf(row.tenantId, row.userId);
+  if (preferences && !preferenceAllows(preferences.matrix, preferenceCategory(purpose, row.source ?? '', channel), channel)) {
+    return {
+      kind: 'suppress',
+      code: 'opted_out',
+      reason: stage === 'send'
+        ? 'Switched off in the member’s notification settings (changed after this was queued; not sent).'
+        : 'Switched off in the member’s notification settings.',
+    };
+  }
+
   if (channel !== 'in_app' && !notificationDrivers()[channel as DriverChannel].available) {
     return { kind: 'suppress', code: 'channel_unavailable', reason: `${channelLabel(channel)} is not set up on this server.` };
   }
@@ -252,9 +278,19 @@ function check(row: CheckInput, atMs: number, stage: 'enqueue' | 'send'): Check 
   }
 
   if (quietHoursApply(purpose, channel)) {
-    const window = quietWindow(row.tenantId, row.branchId ?? recipient.branchId);
-    if (window && insideWindow(window.fromMin, window.toMin, localMinutes(atMs, window.timeZone))) {
-      return { kind: 'defer', code: 'quiet_hours', dueAt: quietEndsAt(atMs, window), reason: 'Held for quiet hours at the branch.' };
+    const branchId = row.branchId ?? recipient.branchId;
+    const window = quietWindow(row.tenantId, branchId);
+    const own = preferences?.quiet ?? null;
+    const timeZone = window?.timeZone ?? branchTimeZone(row.tenantId, branchId);
+    const minutes = localMinutes(atMs, timeZone);
+    if (quietForMember(minutes, window, own)) {
+      const branchQuiet = window !== null && insideWindow(window.fromMin, window.toMin, minutes);
+      return {
+        kind: 'defer',
+        code: 'quiet_hours',
+        dueAt: quietEndsAt(atMs, timeZone, window, own),
+        reason: branchQuiet ? 'Held for quiet hours at the branch.' : 'Held for the member’s own quiet hours.',
+      };
     }
   }
 
@@ -304,7 +340,7 @@ function deliverInApp(row: DeliveryRow, text: string, atMs: number): string {
  * send path uses, so the preview cannot promise what the send will refuse.
  */
 export function evaluateRecipient(
-  input: Pick<NotifyInput, 'tenantId' | 'userId' | 'memberId' | 'leadId' | 'branchId' | 'channel' | 'purpose' | 'body' | 'variables'>,
+  input: Pick<NotifyInput, 'tenantId' | 'userId' | 'memberId' | 'leadId' | 'branchId' | 'channel' | 'purpose' | 'body' | 'variables'> & { source?: string },
   atMs = now(),
 ): { outcome: 'send' | 'defer' | 'exclude'; code: ExclusionCode | null; reason: string } {
   const verdict = check(
@@ -318,6 +354,7 @@ export function evaluateRecipient(
       purpose: input.purpose,
       bodyTemplate: input.body,
       variables: input.variables ?? {},
+      ...(input.source ? { source: input.source } : {}),
     },
     atMs,
     'enqueue',

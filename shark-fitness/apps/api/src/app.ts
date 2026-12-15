@@ -29,6 +29,10 @@ import { trainingRoutes as memberTrainingRoutes } from './routes/member/training
 import { progressRoutes } from './routes/member/progress.js';
 import { habitsRoutes } from './routes/member/habits.js';
 import { engagementRoutes } from './routes/member/engagement.js';
+import { memberCommunityBoardRoutes } from './routes/member/community-board.js';
+import { memberWearableRoutes } from './routes/member/wearables.js';
+import { mePrivacyRoutes } from './routes/me-privacy.js';
+import { notificationPreferenceRoutes } from './routes/notification-preferences.js';
 import { adminEngagementRoutes } from './routes/admin/engagement.js';
 import { commissionRoutes } from './routes/admin/commission.js';
 import { privacyRoutes } from './routes/admin/privacy.js';
@@ -76,6 +80,7 @@ import { integrationRoutes } from './routes/admin/integrations.js';
 import { attachmentRoutes } from './routes/attachments.js';
 import { inboxRoutes } from './routes/admin/inbox.js';
 import { communityRoutes } from './routes/admin/community.js';
+import { adminCommunityBoardRoutes } from './routes/admin/community-board.js';
 import { taskRoutes } from './routes/admin/tasks.js';
 import { coachingRoutes } from './routes/admin/coaching.js';
 import { broadcastRoutes } from './routes/admin/broadcasts.js';
@@ -150,7 +155,12 @@ app.use('/v1/*', csrfProtection);
  * The refusal is a 413 however the body is read (middleware/body-limit.ts).
  */
 export const DEFAULT_BODY_LIMIT_BYTES = 1024 * 1024;
-const UPLOAD_PATHS = [/^\/v1\/member\/media\/uploads\/?$/, /^\/v1\/member\/messages\/[^/]+\/attachments\/?$/];
+const UPLOAD_PATHS = [
+  /^\/v1\/member\/media\/uploads\/?$/,
+  /^\/v1\/member\/messages\/[^/]+\/attachments\/?$/,
+  // S08: a wearable export carries its own 20 MB limit (routes/member/wearables.ts).
+  /^\/v1\/member\/progress\/wearables\/imports\/?$/,
+];
 const defaultBodyLimit = streamedBodyLimit({ maxSize: DEFAULT_BODY_LIMIT_BYTES, message: 'That request is too large.' });
 app.use('/v1/*', (c, next) => (UPLOAD_PATHS.some((path) => path.test(c.req.path)) ? next() : defaultBodyLimit(c, next)));
 
@@ -199,6 +209,9 @@ app.route('/v1/calendar', calendarFeedRoutes);
 
 app.use('/v1/me/*', sessionFirst, protectedApiIpLimit, requireHeldSession, authenticatedTenantLimit, authenticatedApiLimit);
 app.route('/v1/me/push-subscriptions', pushSubscriptionRoutes);
+// S08: the member's privacy centre and notification preferences (core, no module guard).
+app.route('/v1/me/privacy', mePrivacyRoutes);
+app.route('/v1/me/notification-preferences', notificationPreferenceRoutes);
 app.route('/v1/me', meRoutes);
 
 /* Message attachments: members and staff, each re-checked per file (P07). */
@@ -215,8 +228,12 @@ app.route('/v1/member/schedule', memberScheduleRoutes);
 app.route('/v1/member/training/diet-plan', memberDietPlanRoutes);
 app.route('/v1/member/training', memberTrainingRoutes);
 app.route('/v1/member/progress/photos', photoRoutes);
+// S08: wearable exports (training licence, like the rest of /progress).
+app.route('/v1/member/progress/wearables', memberWearableRoutes);
 app.route('/v1/member/progress', progressRoutes);
 app.route('/v1/member/habits', habitsRoutes);
+// S08: announcements, polls, opt-in leaderboards and the PR board (engagement licence).
+app.route('/v1/member/engagement', memberCommunityBoardRoutes);
 app.route('/v1/member/engagement', engagementRoutes);
 app.route('/v1/member/messages', messagesRoutes);
 app.route('/v1/member/billing/membership', memberMembershipRoutes);
@@ -267,6 +284,8 @@ app.route('/v1/admin/privacy', privacyRoutes);
 app.route('/v1/admin/security', securityRoutes);
 app.route('/v1/admin/integrations', integrationRoutes);
 app.route('/v1/admin/inbox', inboxRoutes);
+// S08: announcements with read counts, and polls (engagement licence).
+app.route('/v1/admin/community', adminCommunityBoardRoutes);
 app.route('/v1/admin/community', communityRoutes);
 app.route('/v1/admin/tasks', taskRoutes);
 app.route('/v1/admin/coaching', coachingRoutes);
