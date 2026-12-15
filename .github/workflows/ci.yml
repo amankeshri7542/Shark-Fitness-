@@ -353,6 +353,33 @@ jobs:
 
           SHARK_BASE_URL=http://localhost:8787 node scripts/admin-browser-smoke.mjs
 
+  # S11: known advisories in the production dependency tree. Its own job
+  # because it needs the registry, which verify-ci.sh (run offline too) does
+  # not; a high or critical advisory fails unless docs/security/
+  # audit-allowlist.json accepts it with a reason and a review date.
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: shark-fitness
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Fail on high or critical advisories not on the allowlist
+        run: node scripts/audit-gate.mjs
+
   # Playwright against the production single-origin build: a temporary,
   # seeded SQLite database and the API serving both apps (e2e/README.md).
   # ENGINEERING-STANDARDS §5 and §8: the top task of each role at 1440, 768 and
