@@ -1,0 +1,38 @@
+import type { PassKey } from './en-pass';
+
+/** The entry pass in Hindi (S08). A draft by the build; a native speaker reviews it. */
+export const passHi: Partial<Record<PassKey, string>> = {
+  'pass.eyebrow': 'एंट्री',
+  'pass.checkedIn': 'अंदर हैं',
+  'pass.grace': 'छूट की अवधि',
+  'pass.valid': 'मान्य',
+  'pass.noCode': 'एंट्री कोड नहीं',
+  'pass.insideFor': 'अंदर का समय',
+  'pass.minutes': 'मिनट',
+  'pass.floorNow': 'अभी फ़्लोर पर',
+  'pass.checkingOut': 'चेक-आउट हो रहा है…',
+  'pass.checkOutFailed': 'चेक-आउट नहीं हो सका। फिर कोशिश करें, या जाते समय रिसेप्शन को बता दें।',
+  'pass.membership': 'सदस्यता',
+  'pass.noPlan': 'कोई चालू प्लान नहीं',
+  'pass.floor': 'फ़्लोर',
+  'pass.visits': 'हाल की विज़िट',
+  'pass.noVisits': 'अभी कोई विज़िट दर्ज नहीं। आपकी पहली विज़िट यहाँ दिखेगी।',
+  'pass.fresh': 'नया कोड आ रहा है…',
+  'pass.qr': '{name} का एंट्री कोड। स्कैन के लिए रिसेप्शन पर दिखाएँ।',
+  'pass.changesIn': 'कोड बदलेगा',
+  'pass.seconds': 'सेकंड',
+  'pass.rotates':
+    'कोड हर {seconds} सेकंड में बदलता है और एक ही बार चलता है, इसलिए स्क्रीनशॉट से कोई अंदर नहीं आ सकता। स्कैनर न पढ़ पाए तो स्क्रीन की रोशनी बढ़ाएँ।',
+  'pass.offline': 'आप ऑफ़लाइन हैं',
+  'pass.noFresh': 'नया कोड नहीं मिल सका',
+  'pass.byNumber': 'रिसेप्शन इस नंबर से आपको चेक-इन कर सकता है।',
+  'pass.byName': 'रिसेप्शन आपके नाम या फ़ोन नंबर से आपको चेक-इन कर सकता है।',
+  'pass.offlineBody': 'एंट्री कोड के लिए इंटरनेट चाहिए। ऑनलाइन होते ही यह वापस आ जाएगा।',
+  'pass.refreshBody': 'एंट्री कोड नया नहीं हो सका। थोड़ी देर में फिर कोशिश करें।',
+  'pass.memberNo': 'सदस्य नंबर',
+  'pass.openBilling': 'बिलिंग खोलें',
+  'pass.reception': 'आने पर रिसेप्शन इसमें मदद कर सकता है।',
+  'pass.branch': 'आप किस ब्रांच में चेक-इन कर रहे हैं',
+  'pass.home': '(होम ब्रांच)',
+  'pass.close': 'एंट्री पास बंद करें',
+};

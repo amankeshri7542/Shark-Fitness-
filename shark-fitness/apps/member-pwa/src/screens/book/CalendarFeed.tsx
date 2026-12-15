@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { API_ORIGIN, api } from '../../lib/api';
-import { useT } from '../../lib/i18n';
+import { useBookT } from './copy';
 import { Button, Label, Panel, Skeleton } from '../../ui/primitives';
 
 interface FeedView {
@@ -24,7 +24,7 @@ export function calendarUrl(path: string): string {
  * the server stores only its hash. Making a new one stops the old one.
  */
 export function CalendarFeedPanel() {
-  const t = useT();
+  const t = useBookT();
   const client = useQueryClient();
   const [shown, setShown] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);

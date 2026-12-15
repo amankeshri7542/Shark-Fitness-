@@ -4,7 +4,8 @@ import { formatDate, formatMoney, formatTime } from '../lib/format';
 import { api, idempotencyKey } from '../lib/api';
 import { ApiError } from '../lib/api';
 import { useMemberTimeZone } from '../lib/store';
-import { useT, type MessageKey, type T } from '../lib/i18n';
+import { useT } from '../lib/i18n';
+import { useBookT, type BookKey, type BookT } from './book/copy';
 import { CalendarFeedPanel } from './book/CalendarFeed';
 import { SpotSheet, type ClassSpots } from './book/SpotPicker';
 import { ScreenBody, Stack, Surface } from '../ui/shell';
@@ -89,7 +90,7 @@ interface SchedulePayload {
 }
 
 /** Refusals the member app names itself (S07); the server's sentence is the detail. */
-const REFUSAL_KEYS: Record<string, MessageKey> = {
+const REFUSAL_KEYS: Record<string, BookKey> = {
   BOOKING_BLOCKED: 'book.refusal.blocked',
   BOOKING_CAP_REACHED: 'book.refusal.capReached',
   PLAN_BOOKING_WINDOW: 'book.refusal.planWindow',
@@ -97,7 +98,7 @@ const REFUSAL_KEYS: Record<string, MessageKey> = {
   SPOT_UNKNOWN: 'book.refusal.spotUnknown',
 };
 
-export function refusalTitle(t: T, code: string | undefined): string | null {
+export function refusalTitle(t: BookT, code: string | undefined): string | null {
   const key = code ? REFUSAL_KEYS[code] : undefined;
   return key ? t(key) : null;
 }
@@ -107,7 +108,7 @@ interface ActionError {
   body: string;
 }
 
-function failure(t: T, error: unknown, fallback = 'That did not go through. Try again.'): ActionError {
+function failure(t: BookT, error: unknown, fallback = t('book.failed')): ActionError {
   if (!(error instanceof ApiError)) return { title: null, body: fallback };
   const code = typeof error.details.code === 'string' ? error.details.code : error.code;
   return { title: refusalTitle(t, code), body: error.message };
@@ -122,7 +123,8 @@ interface Pending {
 const rupees = (minor: number): string => formatMoney(minor, 'INR', { dropZeroDecimals: true });
 
 export default function BookScreen() {
-  const t = useT();
+  const t = useBookT();
+  const common = useT();
   const queryClient = useQueryClient();
   const [date, setDate] = useState<string | null>(null);
   const [category, setCategory] = useState('all');
@@ -246,7 +248,7 @@ export default function BookScreen() {
     },
     onError: (e) => {
       setAnswering(null);
-      setActionError(failure(t, e, 'That did not go through. The seat is still held until the time shown. Try again.'));
+      setActionError(failure(t, e, t('book.offerFailed')));
       refresh();
     },
   });
@@ -258,8 +260,9 @@ export default function BookScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load the timetable"
-            body="Any bookings you already hold are unaffected."
+            title={t('book.error.title')}
+            body={t('book.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
           />
         </Stack>
@@ -276,10 +279,10 @@ export default function BookScreen() {
       <Surface>
         <Stack>
           <div className="flex items-baseline gap-3">
-            <Display size="lg">Book</Display>
+            <Display size="lg">{t('book.title')}</Display>
             <span className="flex-1" />
             <span className="font-utility text-[11px] uppercase tracking-[0.12em] text-foam-45">
-              {data.credits.class} credit{data.credits.class === 1 ? '' : 's'}
+              {t('book.credits', { count: data.credits.class })}
             </span>
           </div>
 
@@ -304,9 +307,9 @@ export default function BookScreen() {
 
           {!data.membership.entitled ? (
             <Panel tone="warn" className="p-3.5">
-              <Label className="text-flare">Bookings paused</Label>
+              <Label className="text-flare">{t('book.paused.title')}</Label>
               <p className="mt-1.5 text-[13px] leading-relaxed text-foam-80">
-                {data.membership.reason ?? 'Your membership does not cover bookings right now.'}
+                {data.membership.reason ?? t('book.paused.body')}
               </p>
             </Panel>
           ) : null}
@@ -323,7 +326,7 @@ export default function BookScreen() {
                     onClick={() => setDate(day.date)}
                     aria-pressed={active}
                     // The three stacked spans read as "Sat 24 8"; say what the 8 is.
-                    aria-label={`${day.weekday} ${day.dayNo}, ${day.sessionCount} ${day.sessionCount === 1 ? 'class' : 'classes'}`}
+                    aria-label={t('book.day', { weekday: day.weekday, day: day.dayNo, count: day.sessionCount })}
                     className={cx(
                       'min-h-[58px] w-[58px] flex-none px-1 py-2 transition-colors',
                       i > 0 && 'border-l border-line',
@@ -376,12 +379,12 @@ export default function BookScreen() {
 
           {data.items.length === 0 ? (
             <EmptyState
-              title="Nothing on this day"
-              body="No classes are scheduled here yet. Try another day, or clear the filter to see everything."
+              title={t('book.empty.title')}
+              body={t('book.empty.body')}
               action={
                 category !== 'all' ? (
                   <Button variant="outline" size="sm" onClick={() => setCategory('all')}>
-                    Clear filter
+                    {t('book.empty.clear')}
                   </Button>
                 ) : undefined
               }
@@ -477,7 +480,7 @@ function SessionRow({ session, busy, onBook, onCancel, onWaitlist, onLeaveWaitli
   onLeaveWaitlist: () => void;
   onAnswerOffer: () => void;
 }) {
-  const t = useT();
+  const t = useBookT();
   const { eligibility: e } = session;
   const cancelled = session.state === 'cancelled';
   const mine = Boolean(session.myBooking && session.myBooking.state !== 'cancelled');
@@ -493,7 +496,7 @@ function SessionRow({ session, busy, onBook, onCancel, onWaitlist, onLeaveWaitli
         <div className="flex-none border-r border-line pr-3 text-center">
           <Metric value={session.localTime} size="sm" />
           <div className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.08em] text-foam-35">
-            {session.durationMin} min
+            {t('book.row.minutes', { count: session.durationMin })}
           </div>
         </div>
 
@@ -502,14 +505,14 @@ function SessionRow({ session, busy, onBook, onCancel, onWaitlist, onLeaveWaitli
             <span className="truncate font-utility text-[16px] font-semibold">{session.name}</span>
             {session.substituteFor ? (
               <Chip tone="warn" glyph={false}>
-                Cover
+                {t('book.row.cover')}
               </Chip>
             ) : null}
           </div>
           <div className="mt-0.5 truncate text-[12px] text-foam-50">
             {session.trainerName} · {session.roomName}
-            {session.seatsLeft > 0 && !cancelled ? ` · ${session.seatsLeft} left` : ''}
-            {session.waitlistCount > 0 ? ` · ${session.waitlistCount} waiting` : ''}
+            {session.seatsLeft > 0 && !cancelled ? ` · ${t('book.row.left', { count: session.seatsLeft })}` : ''}
+            {session.waitlistCount > 0 ? ` · ${t('book.row.waiting', { count: session.waitlistCount })}` : ''}
           </div>
 
           {mySpot ? (
@@ -528,53 +531,53 @@ function SessionRow({ session, busy, onBook, onCancel, onWaitlist, onLeaveWaitli
             )}
           >
             {cancelled
-              ? (session.cancelledReason ?? 'This class was cancelled.')
+              ? (session.cancelledReason ?? t('book.row.cancelled'))
               : session.myWaitlist?.state === 'offered'
-                ? 'A seat is held for you. Take it or let it go.'
+                ? t('book.row.held')
                 : e.reason}
           </p>
           {!cancelled && !mine && e.creditsRequired > 0 && (e.action === 'book' || e.action === 'waitlist') ? (
             <p className="mt-1 text-[11px] leading-snug text-foam-65">
-              Uses {e.creditsRequired} class {e.creditsRequired === 1 ? 'credit' : 'credits'} · you have {e.creditsHeld}
+              {t('book.row.uses', { count: e.creditsRequired, held: e.creditsHeld })}
             </p>
           ) : null}
         </div>
 
         <div className="flex-none">
           {cancelled ? (
-            <Chip tone="bad">Cancelled</Chip>
+            <Chip tone="bad">{t('book.row.cancelledChip')}</Chip>
           ) : session.myWaitlist?.state === 'offered' ? (
             <Button variant="cta" size="sm" onClick={onAnswerOffer} disabled={busy}>
-              Seat held
+              {t('book.row.seatHeld')}
             </Button>
           ) : session.myWaitlist ? (
             <div className="flex flex-col items-end gap-1.5">
               <Chip tone="warn" glyph={false}>
-                #{session.myWaitlist.position} waiting
+                {t('book.row.position', { position: session.myWaitlist.position })}
               </Chip>
               <Button variant="ghost" size="sm" onClick={onLeaveWaitlist} disabled={busy}>
-                Leave
+                {t('book.row.leave')}
               </Button>
             </div>
           ) : e.action === 'cancel' ? (
             <Button variant="outline" size="sm" onClick={onCancel} disabled={busy}>
-              Cancel
+              {t('book.row.cancel')}
             </Button>
           ) : e.action === 'waitlist' ? (
             <Button variant="outline" size="sm" onClick={onWaitlist} disabled={busy}>
-              Waitlist
+              {t('book.row.waitlist')}
             </Button>
           ) : e.action === 'pay' ? (
             <Button variant="outline" size="sm" onClick={onBook} disabled={busy}>
-              {e.dropInPriceMinor ? rupees(e.dropInPriceMinor) : 'Pay'}
+              {e.dropInPriceMinor ? rupees(e.dropInPriceMinor) : t('book.row.pay')}
             </Button>
           ) : e.action === 'book' ? (
             <Button variant="cta" size="sm" onClick={onBook} disabled={busy}>
-              Book
+              {t('book.row.book')}
             </Button>
           ) : (
             <Chip tone="neutral" glyph={false}>
-              {e.action === 'closed' ? 'Closed' : 'Unavailable'}
+              {e.action === 'closed' ? t('book.row.closed') : t('book.row.unavailable')}
             </Chip>
           )}
         </div>
@@ -590,34 +593,39 @@ function DropInSheet({ session, busy, onConfirm, onClose }: {
   onClose: () => void;
 }) {
   const timeZone = useMemberTimeZone();
+  const t = useBookT();
   const price = session.eligibility.dropInPriceMinor ?? 0;
   const deadline = session.eligibility.cancelDeadlineAt
-    ? `${formatDate(session.eligibility.cancelDeadlineAt, timeZone, 'dayOfWeek')}, ${formatTime(session.eligibility.cancelDeadlineAt, timeZone, '12h')}`
+    ? t('book.dropIn.deadlineAt', {
+        day: formatDate(session.eligibility.cancelDeadlineAt, timeZone, 'dayOfWeek'),
+        time: formatTime(session.eligibility.cancelDeadlineAt, timeZone, '12h'),
+      })
     : null;
   return (
-    <Sheet label="Book with a drop-in fee" onClose={onClose}>
+    <Sheet label={t('book.dropIn.sheet')} onClose={onClose}>
       <Display size="sm" as="h2">
-        Book with a drop-in fee?
+        {t('book.dropIn.title')}
       </Display>
       <p className="mt-2.5 text-[14px] leading-relaxed text-pretty text-foam-80">
-        {session.name} · {session.localTime} · {session.trainerName}. {session.eligibility.reason}
+        {t('book.session', { name: session.name, time: session.localTime, trainer: session.trainerName })}{' '}
+        {session.eligibility.reason}
       </p>
       <Panel className="mt-3 p-3">
-        <Label>Drop-in fee</Label>
+        <Label>{t('book.dropIn.fee')}</Label>
         <div className="mt-1">
           <Metric value={rupees(price)} size="md" />
         </div>
         <p className="mt-2 text-[12px] leading-relaxed text-foam-65">
-          Pay it at reception when you arrive; it is not charged online.
-          {deadline ? ` If you cannot make it, cancel before ${deadline}.` : ''}
+          {t('book.dropIn.atDesk')}
+          {deadline ? ` ${t('book.dropIn.deadline', { deadline })}` : ''}
         </p>
       </Panel>
       <div className="mt-3.5 flex gap-2.5">
         <Button variant="cta" size="lg" className="flex-1" onClick={onConfirm} disabled={busy}>
-          {busy ? 'Booking…' : `Book · ${rupees(price)}`}
+          {busy ? t('book.dropIn.booking') : t('book.dropIn.book', { price: rupees(price) })}
         </Button>
         <Button variant="outline" size="lg" onClick={onClose}>
-          Not now
+          {t('book.notNow')}
         </Button>
       </div>
     </Sheet>
@@ -631,27 +639,27 @@ function WaitlistSheet({ session, offerWindowMin, busy, onConfirm, onClose }: {
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const t = useBookT();
   return (
-    <Sheet label="Join the waitlist" onClose={onClose}>
+    <Sheet label={t('book.waitlist.sheet')} onClose={onClose}>
       <Display size="sm" as="h2">
-        Join the waitlist?
+        {t('book.waitlist.title')}
       </Display>
       <p className="mt-2.5 text-[14px] leading-relaxed text-pretty text-foam-80">
-        {session.name} · {session.localTime} · {session.trainerName}. You would be number{' '}
-        {session.waitlistCount + 1} in line.
+        {t('book.session', { name: session.name, time: session.localTime, trainer: session.trainerName })}{' '}
+        {t('book.waitlist.position', { position: session.waitlistCount + 1 })}
       </p>
       <Panel className="mt-3 p-3">
         <p className="text-[12px] leading-relaxed text-foam-65">
-          No credit is taken now. If a seat opens, it is held for you for up to {offerWindowMin} minutes and we let you
-          know. Take it in that time or it passes to the next person.
+          {t('book.waitlist.body', { minutes: offerWindowMin })}
         </p>
       </Panel>
       <div className="mt-3.5 flex gap-2.5">
         <Button variant="cta" size="lg" className="flex-1" onClick={onConfirm} disabled={busy}>
-          {busy ? 'Joining…' : 'Join waitlist'}
+          {busy ? t('book.waitlist.joining') : t('book.waitlist.join')}
         </Button>
         <Button variant="outline" size="lg" onClick={onClose}>
-          Not now
+          {t('book.notNow')}
         </Button>
       </div>
     </Sheet>
@@ -678,10 +686,10 @@ export function formatCountdown(seconds: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function offerCost(offer: SeatOffer): string {
-  if (offer.dropInPriceMinor !== null) return `Drop-in fee ${rupees(offer.dropInPriceMinor)}, paid at reception`;
-  if (offer.creditsRequired > 0) return `Uses ${offer.creditsRequired} class ${offer.creditsRequired === 1 ? 'credit' : 'credits'}`;
-  return 'Included in your membership';
+function offerCost(t: BookT, offer: SeatOffer): string {
+  if (offer.dropInPriceMinor !== null) return t('book.offer.dropIn', { price: rupees(offer.dropInPriceMinor) });
+  if (offer.creditsRequired > 0) return t('book.offer.credits', { count: offer.creditsRequired });
+  return t('book.offer.included');
 }
 
 function OfferCard({ offer, clockOffset, busy, onAnswer, onLapsed }: {
@@ -691,6 +699,7 @@ function OfferCard({ offer, clockOffset, busy, onAnswer, onLapsed }: {
   onAnswer: () => void;
   onLapsed: () => void;
 }) {
+  const t = useBookT();
   const left = useSecondsLeft(offer.offerExpiresAt, clockOffset);
   useEffect(() => {
     if (left === 0) onLapsed();
@@ -701,21 +710,21 @@ function OfferCard({ offer, clockOffset, busy, onAnswer, onLapsed }: {
     // Not a live region: the countdown changes every second and a screen
     // reader would read it out every second.
     <Panel tone="accent" className="p-3.5">
-      <Label className="text-sonar">A seat is held for you</Label>
+      <Label className="text-sonar">{t('book.offer.held')}</Label>
       <p className="mt-1.5 text-[14px] leading-relaxed text-foam">
-        {offer.name} · {offer.dateLabel} · {offer.localTime}
+        {t('book.offer.when', { name: offer.name, date: offer.dateLabel, time: offer.localTime })}
       </p>
-      <p className="mt-1 text-[12px] text-foam-65">{offerCost(offer)}</p>
+      <p className="mt-1 text-[12px] text-foam-65">{offerCost(t, offer)}</p>
       <div className="mt-2.5 flex items-center gap-3">
-        <span className="font-display text-[22px] tabular-nums leading-none" aria-label={`${Math.ceil(left / 60)} minutes left to answer`}>
+        <span className="font-display text-[22px] tabular-nums leading-none" aria-label={t('book.offer.minutesLeft', { count: Math.ceil(left / 60) })}>
           {left > 0 ? formatCountdown(left) : '0:00'}
         </span>
         <span className="text-[11px] leading-snug text-foam-50">
-          {left > 0 ? 'left to answer. After that it goes to the next person.' : 'This offer has run out.'}
+          {left > 0 ? t('book.offer.left') : t('book.offer.over')}
         </span>
         <span className="flex-1" />
         <Button variant="cta" size="sm" onClick={onAnswer} disabled={busy || left === 0}>
-          Answer
+          {t('book.offer.answer')}
         </Button>
       </div>
     </Panel>
@@ -731,30 +740,30 @@ export function OfferSheet({ offer, clockOffset, accepting, declining, onAccept,
   onDecline: () => void;
   onClose: () => void;
 }) {
+  const t = useBookT();
   const left = useSecondsLeft(offer.offerExpiresAt, clockOffset);
   const busy = accepting || declining;
   return (
-    <Sheet label="A seat is held for you" onClose={onClose}>
+    <Sheet label={t('book.offer.held')} onClose={onClose}>
       <Display size="sm" as="h2">
-        Take the seat?
+        {t('book.offer.title')}
       </Display>
       <p className="mt-2.5 text-[14px] leading-relaxed text-pretty text-foam-80">
-        {offer.name} with {offer.trainerName} · {offer.dateLabel} at {offer.localTime}.
+        {t('book.offer.with', { name: offer.name, trainer: offer.trainerName, date: offer.dateLabel, time: offer.localTime })}
       </p>
       <Panel className="mt-3 p-3">
-        <Label>Held for you for</Label>
+        <Label>{t('book.offer.heldFor')}</Label>
         <div className="mt-1 font-display text-[28px] tabular-nums leading-none">{left > 0 ? formatCountdown(left) : '0:00'}</div>
         <p className="mt-2 text-[12px] leading-relaxed text-foam-65">
-          {offerCost(offer)}. Nothing is taken unless you take the seat. If you let it go, it passes to the next person in
-          line.
+          {t('book.offer.terms', { cost: offerCost(t, offer) })}
         </p>
       </Panel>
       <div className="mt-3.5 flex gap-2.5">
         <Button variant="cta" size="lg" className="flex-1" onClick={onAccept} disabled={busy || left === 0}>
-          {accepting ? 'Taking the seat…' : 'Take the seat'}
+          {accepting ? t('book.offer.taking') : t('book.offer.take')}
         </Button>
         <Button variant="outline" size="lg" onClick={onDecline} disabled={busy}>
-          {declining ? 'Letting it go…' : 'Let it go'}
+          {declining ? t('book.offer.letting') : t('book.offer.letGo')}
         </Button>
       </div>
     </Sheet>
