@@ -18,3 +18,4 @@ export * from './pt.js';
 export * from './community.js';
 export * from './data-exchange.js';
 export * from './franchise.js';
+export * from './privacy.js';

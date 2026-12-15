@@ -281,6 +281,20 @@
       "when": 1797335577276,
       "tag": "0039_s10_franchise",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1797340212308,
+      "tag": "0040_s11_reserved_for_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1797340213657,
+      "tag": "0041_s11_privacy",
+      "breakpoints": true
     }
   ]
 }

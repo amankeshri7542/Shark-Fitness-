@@ -241,6 +241,10 @@ export const consents = sqliteTable(
     version: text('version').notNull(),
     updatedAt: integer('updated_at').notNull(),
     ip: text('ip'),
+    /** S11: how the latest change was made (app | console | desk | guardian | system); null before S11. */
+    channel: text('channel'),
+    /** S11: the privacy notice version in force at the latest change; null when none was published. */
+    noticeVersion: integer('notice_version'),
   },
   (t) => ({ uq: uniqueIndex('consents_user_purpose_uq').on(t.userId, t.purpose) }),
 );
@@ -323,6 +327,16 @@ export const privacyRequests = sqliteTable(
     correctionField: text('correction_field'),
     /** What it should say instead. Erased with the person (privacy.ts). */
     correctionValue: text('correction_value'),
+    /** S11 nomination (DPDP Act s. 14): who the person named. Erased with the person. */
+    nomineeName: text('nominee_name'),
+    nomineeContact: text('nominee_contact'),
+    nomineeRelationship: text('nominee_relationship'),
+    /** S11: when staff checked the identity of whoever asked, how, and what they saw.
+     *  Who checked is on the audit row (`privacy.identity_verified`). A request
+     *  the person filed while signed in is verified by that sign-in. */
+    identityVerifiedAt: integer('identity_verified_at'),
+    identityMethod: text('identity_method'),
+    identityNote: text('identity_note'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },
