@@ -8,7 +8,7 @@ import { moduleLabel, useT, type T } from '../lib/i18n';
 import { isNotLicensed } from '../lib/membership-changes';
 import { useOnline } from '../lib/realtime';
 import { useBranchTimeZone, usePermission } from '../lib/store';
-import { ErrorState, Label, PermissionState, Skeleton } from '../ui/console';
+import { EmptyState, ErrorState, Label, PermissionState, Skeleton } from '../ui/console';
 import { Page } from '../ui/shell';
 import { count, money, presetRange } from './analytics/shared';
 
@@ -82,6 +82,9 @@ export default function AnalyticsMobileScreen() {
         {...(error instanceof ApiError ? { requestId: error.requestId } : {})}
       />
     );
+  } else if (monthQuery.data.meta.scope.branchIds.length === 0) {
+    // A role with the permission but no branch to read: nothing to sum, not a column of zeros.
+    body = <EmptyState title={t('analytics.empty.title')} body={t('analytics.empty.body')} />;
   } else {
     const currency = monthQuery.data.meta.currency;
     const children = monthQuery.data.children;

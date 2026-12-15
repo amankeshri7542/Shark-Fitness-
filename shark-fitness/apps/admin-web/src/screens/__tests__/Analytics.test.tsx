@@ -519,6 +519,23 @@ describe('phone summary', () => {
     expect(link.getAttribute('href')).toContain('branchId=br_a');
   });
 
+  it('shows it is loading, then draws', async () => {
+    const pending: Array<(value: unknown) => void> = [];
+    apiMock.mockImplementation(() => new Promise((r) => pending.push(r)));
+    renderScreen('/analytics/today', screens);
+    expect(await screen.findByLabelText('Loading analytics')).toBeInTheDocument();
+    // Today and the month so far are two reads; both answer.
+    for (const answer of pending) answer(overviewAt([GYM, NORTH]));
+    expect(await screen.findByRole('region', { name: 'Today' })).toBeInTheDocument();
+  });
+
+  it('is empty, not a column of zeros, when the reader has no branch in scope', async () => {
+    serve({ 'GET /admin/reports/analytics/overview': () => ({ ...overviewAt([GYM, NORTH]), meta: { ...meta([GYM, NORTH]), scope: { ...meta([GYM, NORTH]).scope, branchIds: [] } }, children: [] }) });
+    renderScreen('/analytics/today', screens);
+    expect(await screen.findByText('Nothing in this period')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Today' })).toBeNull();
+  });
+
   it('has the same closed, error and not-licensed states', async () => {
     signInAs('reception');
     const closed = renderScreen('/analytics/today', screens);
