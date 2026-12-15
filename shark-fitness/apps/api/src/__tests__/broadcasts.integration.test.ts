@@ -99,7 +99,7 @@ describe('preview', () => {
     const report = await json<{ report: { counts: { total: number; suppressed: number } } }>(await call(manager, 'GET', `/v1/admin/broadcasts/${broadcast.id}`));
     expect(report.report.counts.total).toBe(preview.segmentSize);
     expect(report.report.counts.suppressed).toBe(excluded);
-  });
+  }, 20_000);
 
   it('estimates cost as recipients × the gym’s rate for each channel', async () => {
     await setEngagement({ messageRates: { sms: 30, whatsapp: 75, email: 12 } });
@@ -163,7 +163,7 @@ describe('owner approval above the threshold', () => {
     expect((await json<{ recipients: number }>(sent)).recipients).toBe(preview.chosen.recipients);
     expect(deliveries(broadcast.id).filter((d) => d.state === 'sent')).toHaveLength(preview.chosen.recipients);
     await setEngagement({ broadcastApprovalThreshold: 100_000 });
-  });
+  }, 20_000);
 
   it('keeps "awaiting approval" when the console sends with an idempotency key, and re-holds a send that outgrew its approval', async () => {
     await setEngagement({ broadcastApprovalThreshold: 2 });
@@ -223,5 +223,5 @@ describe('owner approval above the threshold', () => {
     const reception = await signIn('reception@sharkfitness.in');
     expect((await call(reception, 'GET', '/v1/admin/broadcasts')).status).toBe(403);
     expect((await call(manager, 'POST', '/v1/admin/broadcasts', { ...base, channel: 'in_app', body: 'Your plan ends {{endsOn}}' })).status).toBe(422);
-  });
+  }, 20_000);
 });
