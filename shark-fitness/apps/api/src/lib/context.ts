@@ -5,7 +5,9 @@ import { forbidden } from './errors.js';
 export interface RequestContext {
   requestId: string;
   sessionId: string;
-  authMethod: 'cookie' | 'bearer' | 'reader';
+  /** `api_key`: a public API request (S09). Such a context never reaches a
+   *  session route; its reach is the key's scopes, checked by the public API. */
+  authMethod: 'cookie' | 'bearer' | 'reader' | 'api_key';
   tenantId: string;
   userId: string;
   memberId: string | null;

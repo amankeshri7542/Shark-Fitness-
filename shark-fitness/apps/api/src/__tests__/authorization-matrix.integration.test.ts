@@ -261,6 +261,8 @@ function idFor(path: string, param: string): string {
       return pick('booking_blocks');
     case 'entryId':
       return pick('staff_clock_entries');
+    case 'apiKeyId':
+      return pick('api_keys');
     case 'id':
       if (area.startsWith('privacy/holds')) return pick('legal_holds');
       if (area.startsWith('privacy/requests')) return pick('privacy_requests');

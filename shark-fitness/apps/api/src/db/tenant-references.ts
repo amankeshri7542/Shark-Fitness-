@@ -31,6 +31,7 @@ export const TENANT_REFERENCES: Readonly<Record<string, Readonly<Record<string, 
   account_recoveries: { user_id: 'users', issued_by_user_id: 'users' },
   adaptive_decisions: { member_id: 'members', assignment_id: 'assignments', program_item_id: 'program_items', reviewed_by_id: PEOPLE },
   announcement_reads: { post_id: 'posts', member_id: 'members' },
+  api_keys: { branch_id: 'branches', created_by_user_id: 'users', revoked_by_user_id: 'users' },
   appointments: {
     branch_id: 'branches',
     member_id: 'members',

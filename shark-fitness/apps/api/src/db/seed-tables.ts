@@ -5,6 +5,8 @@ export const SEED_WIPE_TABLES = [
   'notification_deliveries', 'campaigns', 'broadcasts', 'tasks', 'conversation_notes', 'message_attachments',
   'community_mutes', 'community_bans',
   'webhook_attempts', 'webhook_deliveries', 'webhook_endpoints', 'mfa_recovery_codes', 'user_mfa',
+  // S09: API keys name a branch and the users who made and revoked them.
+  'api_keys',
   'account_recoveries', 'payment_receipts', 'invoice_tax_documents',
   'membership_changes', 'membership_pauses', 'credit_notes',
   'settlement_entries', 'autopay_debits', 'autopay_mandates',

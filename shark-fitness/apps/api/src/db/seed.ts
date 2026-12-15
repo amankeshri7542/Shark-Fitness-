@@ -4228,6 +4228,34 @@ console.log('  automations, templates and consent');
 }
 
 /* ============================================================================
+   API keys (S09). One SAMPLE key, already revoked, so the console's list and
+   the audit trail have a row to show. Its hash is of a SAMPLE phrase, not of a
+   key that was ever issued: nothing in the seed opens the public API, which
+   stays off for a gym until its owner makes a key.
+   ========================================================================= */
+
+db.insert(schema.apiKeys)
+  .values({
+    id: 'apk_sample_revoked',
+    tenantId,
+    name: 'SAMPLE old CRM sync (revoked)',
+    prefix: 'shk_test_SAMPLE0',
+    secretHash: hashToken('SAMPLE revoked key: never issued, never valid'),
+    scopes: ['members:read'],
+    branchId: null,
+    createdByUserId: owner.userId,
+    createdAt: NOW - 60 * DAY,
+    updatedAt: NOW - 30 * DAY,
+    lastUsedAt: NOW - 31 * DAY,
+    lastUsedIp: '203.0.113.10',
+    expiresAt: null,
+    revokedAt: NOW - 30 * DAY,
+    revokedByUserId: owner.userId,
+  })
+  .run();
+console.log('  api keys     1 SAMPLE revoked key (no usable key)');
+
+/* ============================================================================
    The platform operator, and a second gym
 
    Two things the product could not be tested against before Phase 13.

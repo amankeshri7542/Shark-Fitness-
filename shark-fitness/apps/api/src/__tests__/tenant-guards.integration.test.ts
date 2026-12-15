@@ -41,7 +41,7 @@ function tableColumns(): Map<string, string[]> {
 describe('tenant guards in the live database', () => {
   const tables = tenantTables();
 
-  it('covers the 150 tenant-owned tables the schema has', () => {
+  it('covers the 151 tenant-owned tables the schema has', () => {
     // `tenants`, `job_runs` and `achievements` are the only tables without a tenant.
     // S05 added devices, device_enrollments, device_punches, guest_visits, staff_clock_entries.
     // S06 added renewal_contacts (pipeline, renewals, referrals) and campaigns.
@@ -49,7 +49,7 @@ describe('tenant guards in the live database', () => {
     // trainer_availability, trainer_availability_exceptions, diet_plans, trainer_notes (PT, trainer console).
     // S08 added announcement_reads, polls, poll_options, poll_votes, pr_high_fives, wearable_imports and
     // notification_preferences (member community, wearables, notification settings).
-    expect(tables.length).toBe(150);
+    expect(tables.length).toBe(151);
   });
 
   it('has a unique (tenant_id, key) index on every tenant-owned table', () => {
