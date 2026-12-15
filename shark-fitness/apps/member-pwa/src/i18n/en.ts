@@ -48,6 +48,8 @@ const messages = {
   'more.title': 'More',
   'more.billing.title': 'Billing',
   'more.billing.hint': 'Membership, invoices and receipts',
+  'more.pt.title': 'Personal training',
+  'more.pt.hint': 'Trainers, open times and your sessions',
   'more.library.title': 'Library',
   'more.library.hint': 'Exercise demos and how-tos',
   'more.messages.title': 'Messages',

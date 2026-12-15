@@ -272,6 +272,8 @@ export const MEMBER_ROUTE_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/billing': 'billing',
   '/messages': 'messaging',
   '/book': 'classes',
+  // S07: personal training (trainers, open times, my sessions).
+  '/pt': 'pt',
 };
 
 export function moduleForMemberRoute(path: string): ModuleKey {

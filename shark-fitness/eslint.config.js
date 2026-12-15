@@ -100,6 +100,10 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/marketing/Campaigns.tsx',
   'apps/admin-web/src/screens/automations/DltFields.tsx',
   'apps/admin-web/src/screens/reports/Sales.tsx',
+  // S07 personal training: the member's PT screen and diet plan, the console's PT desk.
+  'apps/member-pwa/src/screens/Pt.tsx',
+  'apps/member-pwa/src/screens/pt/PtLink.tsx',
+  'apps/member-pwa/src/screens/pt/DietPlanCard.tsx',
 ];
 
 export default tseslint.config(

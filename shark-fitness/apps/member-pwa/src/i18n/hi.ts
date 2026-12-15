@@ -40,6 +40,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'more.title': 'और',
   'more.billing.title': 'बिलिंग',
   'more.billing.hint': 'सदस्यता, इनवॉइस और रसीदें',
+  'more.pt.title': 'पर्सनल ट्रेनिंग',
+  'more.pt.hint': 'ट्रेनर, खाली समय और आपके सेशन',
   'more.library.title': 'लाइब्रेरी',
   'more.library.hint': 'एक्सरसाइज़ के डेमो और तरीके',
   'more.messages.title': 'संदेश',

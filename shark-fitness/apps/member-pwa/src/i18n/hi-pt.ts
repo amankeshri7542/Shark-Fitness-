@@ -1,0 +1,92 @@
+import type { PtMessageKey } from './en-pt';
+
+/**
+ * Personal training in Hindi (S07, K-66). A draft written by the build, not
+ * by a Hindi copywriter: it must be reviewed by a native speaker before Hindi
+ * is marked ready. Plain register only, like hi.ts.
+ */
+export const ptHi: Partial<Record<PtMessageKey, string>> = {
+  'pt.title': 'पर्सनल ट्रेनिंग',
+  'pt.loading': 'पर्सनल ट्रेनिंग लोड हो रही है',
+  'pt.error.title': 'पर्सनल ट्रेनिंग लोड नहीं हो सकी',
+  'pt.error.body': 'आपके पहले से बुक सेशन पर इसका कोई असर नहीं है।',
+  'pt.retry': 'फिर से कोशिश करें',
+  'pt.offline.title': 'आप ऑफ़लाइन हैं',
+  'pt.offline.body': 'खाली समय देखने और बुक करने के लिए इंटरनेट चाहिए। आपके बुक सेशन सुरक्षित हैं।',
+  'pt.timeZone': 'समय ब्रांच के समय ({zone}) में हैं।',
+
+  'pt.credits.label': 'पीटी क्रेडिट',
+  'pt.credits.usable': '{count, plural, one {इस्तेमाल के लिए # क्रेडिट} other {इस्तेमाल के लिए # क्रेडिट}}',
+  'pt.credits.any': 'किसी भी ट्रेनर के लिए {count}',
+  'pt.credits.trainer': 'सिर्फ़ {name} के लिए {count}',
+  'pt.credits.otherTrainer': 'किसी दूसरे ट्रेनर के लिए {count}',
+  'pt.credits.none': 'आपके पास कोई पीटी क्रेडिट नहीं है। सेशन बुक करने से पहले पीटी पैक चाहिए: फ़्रंट डेस्क से पूछें।',
+  'pt.credits.boundElsewhere': 'आपके पीटी क्रेडिट किसी दूसरे ट्रेनर के लिए हैं, {name} के लिए नहीं। वह ट्रेनर चुनें, या {name} के पैक के बारे में फ़्रंट डेस्क से पूछें।',
+
+  'pt.trainers.label': 'ट्रेनर चुनें',
+  'pt.trainers.empty.title': 'अभी बुक करने के लिए कोई ट्रेनर नहीं',
+  'pt.trainers.empty.body': 'आपकी ब्रांच के किसी ट्रेनर ने अभी खाली समय नहीं दिया है। फ़्रंट डेस्क से पूछें।',
+  'pt.days.label': 'दिन चुनें',
+  'pt.day.option': '{date}, {count, plural, =0 {कोई खाली समय नहीं} one {# खाली समय} other {# खाली समय}}',
+  'pt.slots.label': '{name} के साथ खाली समय',
+  'pt.slots.loading': 'खाली समय लोड हो रहे हैं',
+  'pt.slots.error': 'खाली समय लोड नहीं हो सके।',
+  'pt.slots.empty': 'इस दिन {name} के साथ कोई खाली समय नहीं है। कोई दूसरा दिन देखें।',
+  'pt.slot.bookLabel': '{name} के साथ {time} बुक करें',
+
+  'pt.confirm.sheet': 'पीटी सेशन बुक करें',
+  'pt.confirm.title': 'यह सेशन बुक करें?',
+  'pt.confirm.body': '{date} को {time} बजे, {name} के साथ।',
+  'pt.confirm.credit': 'इसके लिए अभी एक पीटी क्रेडिट रखा जाएगा।',
+  'pt.confirm.cancelRule': 'रद्द करने पर क्रेडिट वापस मिलता है, जब तक कि यह आपके जिम की देर से रद्द करने की समय-सीमा के अंदर न हो।',
+  'pt.confirm.note': 'ट्रेनर के लिए नोट (ज़रूरी नहीं)',
+  'pt.confirm.book': 'सेशन बुक करें',
+  'pt.confirm.booking': 'बुक हो रहा है…',
+  'pt.confirm.notNow': 'अभी नहीं',
+  'pt.booked': 'बुक हो गया: {date} को {time} बजे, {name} के साथ।',
+
+  'pt.refusal.noCredit': 'इस्तेमाल के लिए कोई पीटी क्रेडिट नहीं',
+  'pt.refusal.boundToOther': 'आपके क्रेडिट किसी दूसरे ट्रेनर के लिए हैं',
+  'pt.refusal.expiresBefore': 'आपके क्रेडिट इस सेशन से पहले ख़त्म हो जाते हैं',
+  'pt.refusal.slotTaken': 'यह समय अब खाली नहीं है',
+  'pt.refusal.doubleBooked': 'उस समय आपका पहले से एक सेशन है',
+  'pt.refusal.branch': 'इस ब्रांच में बुक नहीं हो सकता',
+  'pt.refusal.generic': 'बुकिंग नहीं हो सकी',
+  'pt.refusal.offline': 'आप ऑफ़लाइन हैं। कुछ भी बुक नहीं हुआ।',
+
+  'pt.upcoming.title': 'आपके सेशन',
+  'pt.upcoming.empty': 'कोई पीटी सेशन बुक नहीं है।',
+  'pt.past.title': 'पिछले सेशन',
+  'pt.session.with': '{name} के साथ',
+  'pt.session.state': '{state, select, booked {बुक} attended {हुआ} no_show {छूट गया} cancelled {रद्द} late_cancelled {देर से रद्द} other {हो गया}}',
+  'pt.session.log': 'सेशन नोट: {notes}',
+  'pt.session.cancel': 'रद्द करें',
+  'pt.session.cancelLabel': '{date} को {time} बजे का सेशन रद्द करें',
+
+  'pt.cancel.sheet': 'पीटी सेशन रद्द करें',
+  'pt.cancel.title': 'यह सेशन रद्द करें?',
+  'pt.cancel.reason': 'कारण (ज़रूरी नहीं)',
+  'pt.cancel.confirm': 'सेशन रद्द करें',
+  'pt.cancel.cancelling': 'रद्द हो रहा है…',
+  'pt.cancel.keep': 'रहने दें',
+  'pt.cancelled.refunded': 'रद्द हो गया। क्रेडिट वापस मिल गया।',
+  'pt.cancelled.forfeited': 'देर से रद्द करने की समय-सीमा के अंदर रद्द हुआ, इसलिए क्रेडिट इस्तेमाल हो गया।',
+  'pt.cancel.failed': 'सेशन रद्द नहीं हुआ।',
+
+  'pt.link.title': 'पर्सनल ट्रेनिंग',
+  'pt.link.hint': 'किसी ट्रेनर के साथ सेशन बुक करें',
+
+  'pt.diet.title': 'आपके कोच का डाइट प्लान',
+  'pt.diet.by': '{name} से · संस्करण {version}',
+  'pt.diet.energy': 'ऊर्जा',
+  'pt.diet.protein': 'प्रोटीन',
+  'pt.diet.carbs': 'कार्ब्स',
+  'pt.diet.fat': 'फ़ैट',
+  'pt.diet.water': 'पानी',
+  'pt.diet.kcal': '{value} किलो कैलोरी',
+  'pt.diet.grams': '{value} ग्राम',
+  'pt.diet.ml': '{value} मि.ली.',
+  'pt.diet.meals': 'भोजन',
+  'pt.diet.notes': 'कोच के नोट',
+  'pt.diet.readOnly': 'यह प्लान आपके कोच तय करते हैं। बदलवाने के लिए उनसे कहें।',
+};

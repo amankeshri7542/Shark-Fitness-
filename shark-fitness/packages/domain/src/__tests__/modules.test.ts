@@ -123,6 +123,7 @@ describe('path lookups', () => {
     expect(moduleForMemberPath('/home')).toBe('core');
     expect(moduleForMemberRoute('/messages/conv_1')).toBe('messaging');
     expect(moduleForMemberRoute('/profile')).toBe('member_app');
+    expect(moduleForMemberRoute('/pt')).toBe('pt');
   });
 });
 

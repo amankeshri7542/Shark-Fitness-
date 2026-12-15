@@ -29,6 +29,7 @@ const WorkoutScreen = lazyRouteComponent(() => import('./screens/Workout'));
 const SummaryScreen = lazyRouteComponent(() => import('./screens/Summary'));
 const ExerciseScreen = lazyRouteComponent(() => import('./screens/Exercise'));
 const BookScreen = lazyRouteComponent(() => import('./screens/Book'));
+const PtScreen = lazyRouteComponent(() => import('./screens/Pt'));
 const ProgressScreen = lazyRouteComponent(() => import('./screens/Progress'));
 const HabitsScreen = lazyRouteComponent(() => import('./screens/Habits'));
 const PackScreen = lazyRouteComponent(() => import('./screens/Pack'));
@@ -138,6 +139,8 @@ const challengeRoute = createRoute({
   component: ChallengeScreen,
 });
 const bookRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/book', component: BookScreen });
+// S07: personal training (the pt licence gates it, lib/modules.ts).
+const ptRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/pt', component: PtScreen });
 const habitsRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/habits', component: HabitsScreen });
 const messagesRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/messages', component: MessagesScreen });
 const newMessageRoute = createRoute({ getParentRoute: () => tabsRoute, path: '/messages/new', component: NewMessageScreen });
@@ -196,6 +199,7 @@ const routeTree = rootRoute.addChildren([
     packRoute,
     challengeRoute,
     bookRoute,
+    ptRoute,
     habitsRoute,
     messagesRoute,
     newMessageRoute,
