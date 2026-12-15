@@ -19,14 +19,22 @@ const BRANCH = 'br_kor';
 const BRANCH_ZONE = 'Asia/Kolkata';
 const DAY = 24 * 60 * 60 * 1000;
 
-/** A start two to two and a half days ahead, on a minute that is not a multiple of five. */
+/**
+ * Two starts two to two and a half days ahead, on minutes that are not a
+ * multiple of five, on the same branch day. The second starts after the first
+ * one's 30 minutes are over: a booking that overlaps it would be refused as a
+ * clash before the app ever offers the waitlist.
+ */
 function startTimes(): [number, number] {
   let first = Date.now() + 2 * DAY + Math.floor(Math.random() * 12 * 60) * 60_000;
   first -= first % 60_000;
-  while (new Date(first).getUTCMinutes() % 5 === 0) first += 60_000;
-  let second = first + 7 * 60_000;
-  while (new Date(second).getUTCMinutes() % 5 === 0) second += 60_000;
-  return [first, second];
+  for (;;) {
+    while (new Date(first).getUTCMinutes() % 5 === 0) first += 60_000;
+    let second = first + 45 * 60_000;
+    while (new Date(second).getUTCMinutes() % 5 === 0) second += 60_000;
+    if (dayOfMonth(second) === dayOfMonth(first)) return [first, second];
+    first -= 2 * 60 * 60_000;
+  }
 }
 
 const clock = (ms: number): string =>
