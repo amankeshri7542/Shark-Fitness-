@@ -9,6 +9,8 @@ vi.mock('@tanstack/react-router', async () => ({ Link: (await import('./communit
 
 import { useLocale } from '../../lib/i18n';
 import PrivacyScreen from '../Privacy';
+import { GuardianSection } from '../PrivacyRights';
+import { communityTranslator } from '../../lib/i18n-community';
 import { refusal, renderScreen, signIn } from './communityHarness';
 
 /* S11 (DPDP Act 2023) parts of the member's privacy centre: the notice, a
@@ -297,5 +299,23 @@ describe('health notes', () => {
     renderScreen(<PrivacyScreen />);
     expect(await screen.findByText('Could not load your health notes.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+});
+
+describe('the guardian section on its own', () => {
+  const t = communityTranslator('en');
+
+  it('shows nothing for an adult', () => {
+    const { container } = renderScreen(<GuardianSection t={t} guardian={{ isChild: false, consentRecorded: false, guardianName: null }} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('names the guardian on record for a child, and says when none is recorded', () => {
+    const { unmount } = renderScreen(<GuardianSection t={t} guardian={{ isChild: true, consentRecorded: true, guardianName: 'SAMPLE Parent' }} />);
+    expect(screen.getByRole('region', { name: t('privacyCentre.guardian.title') })).toBeInTheDocument();
+    expect(screen.getByText(t('privacyCentre.guardian.recorded', { name: 'SAMPLE Parent' }))).toBeInTheDocument();
+    unmount();
+    renderScreen(<GuardianSection t={t} guardian={{ isChild: true, consentRecorded: false, guardianName: null }} />);
+    expect(screen.getByText(t('privacyCentre.guardian.missing'))).toBeInTheDocument();
   });
 });
