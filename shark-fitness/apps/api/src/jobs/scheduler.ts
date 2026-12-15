@@ -52,8 +52,25 @@ type JobSummary = Record<string, string | number | boolean | null>;
    scope. The scoped compiler then adds the gym's predicate to every query and
    refuses an insert for another gym, so a bug in a sweep can at worst act on
    the gym it is running for. One gym failing is reported and counted
-   (`gymsFailed`) and does not stop the others, as close-stale-check-ins
-   already did per branch. Numeric summary fields are added up across gyms. */
+   (`gymsFailed`, `firstGymError`) and does not stop the others, as
+   close-stale-check-ins already did per branch; the run is then recorded as
+   failed once every gym has been swept (`GymSweepError`), so a gym that fails
+   every tick still shows in job history and alerts. Numeric summary fields are
+   added up across gyms. */
+
+/** A run in which at least one gym's sweep failed; the other gyms' work stands. */
+export class GymSweepError extends Error {
+  override name = 'GymSweepError';
+  constructor(job: string, readonly summary: JobSummary) {
+    super(`${job}: ${String(summary.gymsFailed)} of ${Number(summary.gymsSwept) + Number(summary.gymsFailed)} gyms failed (first: ${String(summary.firstGymError ?? 'unknown')})`);
+  }
+}
+
+function gymSweepFailure(job: string, value: unknown): GymSweepError | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const summary = value as JobSummary;
+  return typeof summary.gymsFailed === 'number' && summary.gymsFailed > 0 ? new GymSweepError(job, summary) : null;
+}
 
 function gymIds(): string[] {
   // The tenants table itself is not tenant-owned; this read runs in the job's system scope.
@@ -77,6 +94,7 @@ export function eachGym(job: string, sweep: (tenantId: string) => JobSummary): J
       total.gymsSwept = Number(total.gymsSwept) + 1;
     } catch (error) {
       total.gymsFailed = Number(total.gymsFailed) + 1;
+      total.firstGymError ??= safeErrorMessage(error).slice(0, 200);
       reportException(error, { job, tenantId });
     }
   }
@@ -91,6 +109,7 @@ export async function eachGymAsync(job: string, sweep: (tenantId: string) => Pro
       total.gymsSwept = Number(total.gymsSwept) + 1;
     } catch (error) {
       total.gymsFailed = Number(total.gymsFailed) + 1;
+      total.firstGymError ??= safeErrorMessage(error).slice(0, 200);
       reportException(error, { job, tenantId });
     }
   }
@@ -480,6 +499,8 @@ export function executeJob(job: Job, clock: () => number = now): void | Promise<
 
   const fail = (error: unknown): never => {
     const finishedAt = clock();
+    // A partly failed per-gym run keeps the summary of what it did.
+    const partial = error instanceof GymSweepError ? safeSummary(error.summary) : {};
     const errorCategory = categoryFor(error);
     const errorMessage = safeErrorMessage(error);
     db.update(schema.jobRuns)
@@ -489,7 +510,7 @@ export function executeJob(job: Job, clock: () => number = now): void | Promise<
         durationMs: Math.max(0, finishedAt - startedAt),
         error: errorMessage,
         errorCategory,
-        summary: {},
+        summary: partial,
       })
       .where(eq(schema.jobRuns.id, runId))
       .run();
@@ -508,6 +529,8 @@ export function executeJob(job: Job, clock: () => number = now): void | Promise<
   // Recording success can itself fail (a full disk, a constraint); that is a
   // failed run too, and must land in job_runs as one.
   const settle = (value: unknown): void => {
+    const gymFailure = gymSweepFailure(job.name, value);
+    if (gymFailure) fail(gymFailure);
     try {
       succeed(value);
     } catch (error) {

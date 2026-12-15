@@ -193,8 +193,8 @@ describe('scheduled jobs under the server policy (deny)', () => {
     );
     expect(last?.error ?? '').not.toContain('TENANT_SCOPE');
     expect(last?.status).toBe('succeeded');
-    // S11 (K-12): a per-gym job reports a gym that failed instead of failing
-    // the run, so a scope error in one gym would hide behind `succeeded`.
+    // S11 (K-12): a per-gym job sweeps every gym even when one fails, then
+    // records the run as failed; the summary must also show no failed gym.
     expect(Number((last?.summary as Record<string, unknown> | undefined)?.gymsFailed ?? 0)).toBe(0);
     // A job sweeps every gym's due rows; on the full suite's database a few
     // take longer than vitest's 5 s default on a loaded box.
