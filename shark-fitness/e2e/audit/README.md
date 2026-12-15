@@ -31,7 +31,7 @@ sign-in. Nothing real is contacted. Do not run it while `pnpm e2e` is running: t
 | States | `states.audit.ts` | Loaded (with layout shift), loading, empty, error (500), no permission (403) and offline, forced by intercepting each screen's own data requests | `states-{member,admin}.json` |
 | ARIA | `aria.audit.ts` | Page structure of every route; accessibility-tree snapshot of key screens | `structure.json`, `../aria/*.yml` |
 | Keyboard | `keyboard.audit.ts` | Step-by-step keyboard-only walkthroughs: the console's scenario 17, and member check-in, booking and workout with reduced motion | `keyboard-scenario-17.json`, `keyboard-scenario-18.json` |
-| Lighthouse | `lighthouse.audit.ts` | Lighthouse 13 on the website pages, member Home/Pass/Book/Workout, console sign-in and Command Center | `lighthouse.json` |
+| Lighthouse | `lighthouse.audit.ts` | Lighthouse 13 on the website pages, member Home/Pass/Book/Workout, console sign-in and Command Center. Each page gets its own Chromium with the saved session (cookies and localStorage) in its profile; a page Lighthouse did not end on (a redirect to sign-in) is recorded as not measured | `lighthouse.json` |
 | Report | `report.mjs` | Nothing: turns the data into Markdown and a findings draft | `../axe-summary.md`, `../automated-checks.md`, `../coverage.md`, `../findings-draft.json` |
 
 Every spec writes its data file after each route, so an interrupted run still leaves what it measured, and
