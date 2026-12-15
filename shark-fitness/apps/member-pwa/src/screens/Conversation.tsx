@@ -4,6 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, OfflineError, api, mediaUrl, uploadFile } from '../lib/api';
 import { discard, enqueue, retryAll, useOutbox, type OutboxEntry } from '../lib/outbox';
 import { ScreenBody } from '../ui/shell';
+import { screenCatalogue } from '../lib/i18n-screen';
+import { useT } from '../lib/i18n';
+import type { Translator } from '@shark/i18n';
+import type { MessagesKey } from '../i18n/en-messages';
+import { messagesEn } from '../i18n/en-messages';
+import { messagesHi } from '../i18n/hi-messages';
 import { Button, Chip, Display, ErrorState, Label, Panel, Skeleton, cx } from '../ui/primitives';
 
 /**
@@ -73,7 +79,9 @@ interface Payload {
 }
 
 /** Outbox entries for this thread that the server has not confirmed yet. */
-function queuedFrom(entries: OutboxEntry[], conversationId: string): Message[] {
+const useMessagesT = screenCatalogue(messagesEn, { hi: messagesHi });
+
+function queuedFrom(entries: OutboxEntry[], conversationId: string, t: Translator<MessagesKey>): Message[] {
   return entries
     .filter((e) => e.kind === 'message-send' && e.path === `/member/messages/${conversationId}` && e.status !== 'synced')
     .sort((a, b) => a.createdAt - b.createdAt)
@@ -81,13 +89,13 @@ function queuedFrom(entries: OutboxEntry[], conversationId: string): Message[] {
       const body = (e.body ?? {}) as { body?: string; attachmentNames?: string[] };
       return {
         id: e.clientId,
-        senderName: 'You',
+        senderName: t('messages.thread.you'),
         senderInitials: 'YOU',
         senderRole: 'member',
         fromMe: true,
         body: body.body ?? '',
         createdAt: new Date(e.createdAt).toISOString(),
-        relativeTime: 'just now',
+        relativeTime: t('messages.thread.justNow'),
         state: e.status === 'failed' || e.status === 'conflict' ? 'failed' : 'queued',
         attachments: (body.attachmentNames ?? []).map((name) => ({ name, failed: false })),
         clientId: e.clientId,
@@ -99,6 +107,8 @@ function queuedFrom(entries: OutboxEntry[], conversationId: string): Message[] {
 export default function ConversationScreen() {
   const { conversationId } = useParams({ from: '/tabs/messages/$conversationId' });
   const queryClient = useQueryClient();
+  const t = useMessagesT();
+  const common = useT();
   const [draft, setDraft] = useState('');
   const [sendError, setSendError] = useState<string | null>(null);
   const [pendingFiles, setPendingFiles] = useState<Attachment[]>([]);
@@ -130,8 +140,8 @@ export default function ConversationScreen() {
   // A queued message the server has since confirmed must not appear twice.
   const queued = useMemo(() => {
     const confirmed = new Set((data?.items ?? []).map((m) => m.clientId).filter(Boolean));
-    return queuedFrom(entries, conversationId).filter((m) => !confirmed.has(m.clientId));
-  }, [entries, data, conversationId]);
+    return queuedFrom(entries, conversationId, t).filter((m) => !confirmed.has(m.clientId));
+  }, [entries, data, conversationId, t]);
 
   // The outbox deletes an entry once the server confirms it: when this
   // thread's backlog shrinks, read the thread again to show the real message.
@@ -158,10 +168,10 @@ export default function ConversationScreen() {
     } catch (error) {
       setUploadError(
         error instanceof OfflineError
-          ? 'You are offline. Photos and files need a connection to attach.'
+          ? t('messages.thread.uploadOffline')
           : error instanceof ApiError
             ? error.message
-            : 'That file did not upload. Try again.',
+            : t('messages.thread.uploadFailed'),
       );
     } finally {
       setUploading(false);
@@ -198,7 +208,7 @@ export default function ConversationScreen() {
         void queryClient.invalidateQueries({ queryKey: ['conversation', conversationId] });
         void queryClient.invalidateQueries({ queryKey: ['messages'] });
       })
-      .catch(() => setSendError('That message is saved on this device but could not be queued. Try sending again.'));
+      .catch(() => setSendError(t('messages.thread.queueFailed')));
   };
 
   if (isLoading) {
@@ -219,8 +229,9 @@ export default function ConversationScreen() {
       <ScreenBody>
         <div className="p-4">
           <ErrorState
-            title="Could not open this thread"
-            body="Nothing you sent has been lost. Try again in a moment."
+            title={t('messages.thread.error.title')}
+            body={t('messages.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
             requestId={error instanceof ApiError ? error.requestId : undefined}
           />
@@ -242,7 +253,7 @@ export default function ConversationScreen() {
           </Display>
           <p className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">
             {conversation.counterpartRole.replace(/_/g, ' ')}
-            {conversation.responseWindow ? ` · replies ${conversation.responseWindow}` : ''}
+            {conversation.responseWindow ? ` · ${t('messages.replies', { window: conversation.responseWindow })}` : ''}
           </p>
         </div>
         {conversation.ticket ? <Chip tone="warn">{conversation.ticket.reference}</Chip> : null}
@@ -252,7 +263,7 @@ export default function ConversationScreen() {
         <div className="flex flex-col gap-3 p-4">
           {conversation.safetyNotice ? (
             <Panel tone="warn" className="p-4">
-              <Label>Someone is reading this</Label>
+              <Label>{t('messages.thread.safety')}</Label>
               <p className="mt-1.5 text-[13px] leading-relaxed text-foam-65">{conversation.safetyNotice}</p>
             </Panel>
           ) : null}
@@ -266,7 +277,7 @@ export default function ConversationScreen() {
           {thread.length === 0 ? (
             <Panel className="p-5">
               <p className="text-[13px] leading-relaxed text-foam-65">
-                Nothing here yet. Write the first message below.
+                {t('messages.thread.empty')}
               </p>
             </Panel>
           ) : (
@@ -294,19 +305,19 @@ export default function ConversationScreen() {
 
                 <span className="font-utility text-[9px] uppercase tracking-[0.1em] text-foam-35">
                   {message.state === 'queued'
-                    ? 'Queued — sends when you are back online'
+                    ? t('messages.thread.queued')
                     : message.state === 'failed'
-                      ? 'Not sent'
+                      ? t('messages.thread.notSent')
                       : message.relativeTime}
-                  {message.fromMe && message.state === 'read' ? ' · read' : ''}
+                  {message.fromMe && message.state === 'read' ? ` · ${t('messages.thread.read')}` : ''}
                 </span>
                 {message.state === 'failed' ? (
                   <span className="flex gap-2">
                     <Button size="sm" variant="outline" onClick={() => void retryAll()}>
-                      Try again
+                      {common('common.retry')}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => void discard(message.clientId ?? message.id)}>
-                      Discard
+                      {t('messages.thread.discard')}
                     </Button>
                   </span>
                 ) : null}
@@ -326,13 +337,13 @@ export default function ConversationScreen() {
           </p>
         ) : null}
         {pendingFiles.length > 0 ? (
-          <ul aria-label="Files to send" className="mb-2 flex flex-wrap gap-2">
+          <ul aria-label={t('messages.thread.files')} className="mb-2 flex flex-wrap gap-2">
             {pendingFiles.map((f) => (
               <li key={f.id ?? f.name} className="flex items-center gap-1.5 border border-line-strong px-2 py-1 text-[12px]">
                 <span className="max-w-[180px] truncate">{f.name}</span>
                 <button
                   type="button"
-                  aria-label={`Remove ${f.name}`}
+                  aria-label={t('messages.thread.removeFile', { name: f.name })}
                   className="min-h-8 min-w-8 text-foam-50 hover:text-chum"
                   onClick={() => setPendingFiles((files) => files.filter((x) => x !== f))}
                 >
@@ -358,7 +369,7 @@ export default function ConversationScreen() {
               />
               <label
                 htmlFor="attach-file"
-                aria-label="Attach a photo or PDF"
+                aria-label={t('messages.thread.attach')}
                 className={cx(
                   'grid min-h-11 min-w-11 cursor-pointer place-items-center border border-line-strong text-[18px] text-foam-65 hover:border-sonar hover:text-sonar',
                   (uploading || pendingFiles.length >= 5) && 'pointer-events-none opacity-40',
@@ -369,7 +380,7 @@ export default function ConversationScreen() {
             </>
           ) : null}
           <label className="flex-1">
-            <span className="sr-only">Message</span>
+            <span className="sr-only">{t('messages.thread.message')}</span>
             <textarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -380,12 +391,12 @@ export default function ConversationScreen() {
                 }
               }}
               rows={2}
-              placeholder="Write a message"
+              placeholder={t('messages.thread.placeholder')}
               className="sf-field w-full resize-none"
             />
           </label>
           <Button variant="cta" disabled={draft.trim().length === 0} onClick={send}>
-            Send
+            {t('messages.thread.send')}
           </Button>
         </div>
       </div>
@@ -395,11 +406,12 @@ export default function ConversationScreen() {
 
 /** A sent file: photos show inline, documents are a download link. */
 function AttachmentView({ attachment }: { attachment: Attachment }) {
+  const t = useMessagesT();
   // An attachment with no url never reached storage; saying so beats
   // rendering a dead link (UX-M12 "failed attachment").
   if (attachment.failed || !attachment.url) {
     return (
-      <p className="mt-1.5 text-[12px] text-foam-50">{attachment.failed ? `${attachment.name} — did not upload` : attachment.name}</p>
+      <p className="mt-1.5 text-[12px] text-foam-50">{attachment.failed ? t('messages.thread.fileFailed', { name: attachment.name }) : attachment.name}</p>
     );
   }
   if (attachment.mimeType?.startsWith('image/')) {

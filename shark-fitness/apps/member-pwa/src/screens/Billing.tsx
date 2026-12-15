@@ -10,6 +10,7 @@ import { Button, Chip, Display, EmptyState, ErrorState, Label, Metric, Panel, Se
 import { CheckoutPanel } from './billing/CheckoutPanel';
 import { PlanSheet } from './billing/PlanSheet';
 import { CreditsPanel } from './billing/CreditsPanel';
+import { useBillingT } from './billing/copy';
 
 interface BillingPayload {
   /** Absent or unavailable: no payment provider, members pay at reception. */
@@ -101,6 +102,8 @@ function MembershipChanges() {
 
 export default function BillingScreen() {
   const checkout = useCheckout();
+  const t = useBillingT();
+  const common = useT();
   // Arriving from the website with `?plan=<productId>` opens the plan sheet
   // with that plan chosen; the sheet still shows price, GST and terms first.
   // (router.tsx validates it; read here so the screen also works on its own.)
@@ -134,8 +137,9 @@ export default function BillingScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load billing"
-            body="The connection did not answer. Nothing has changed."
+            title={t('billing.error.title')}
+            body={t('billing.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
           />
         </Stack>
@@ -157,20 +161,20 @@ export default function BillingScreen() {
 
         <Panel tone={outstanding > 0 ? 'warn' : 'plain'}>
           <div className="p-4">
-            <Label>Outstanding balance</Label>
+            <Label>{t('billing.outstanding')}</Label>
             <div className="mt-1.5">
               <Metric value={data.outstandingLabel} size="lg" tone={outstanding > 0 ? 'warn' : 'good'} />
             </div>
             {data.onlinePayment?.testMode ? (
               <p className="mt-2.5 flex items-center gap-2 text-[12px] text-foam-65">
-                <Chip tone="warn">Test mode</Chip>
-                Online payments use Razorpay test mode. No real money moves.
+                <Chip tone="warn">{t('billing.testMode')}</Chip>
+                {t('billing.testModeBody')}
               </p>
             ) : null}
           </div>
         </Panel>
 
-        <SectionRule>Your plan</SectionRule>
+        <SectionRule>{t('billing.plan.title')}</SectionRule>
         {data.membership ? (
           <Panel>
             <div className="flex flex-col gap-2 p-4">
@@ -178,38 +182,38 @@ export default function BillingScreen() {
                 <Display size="sm" as="h2">
                   {data.membership.productName}
                 </Display>
-                <Chip tone={MEMBERSHIP_TONE[data.membership.state] ?? 'neutral'}>{data.membership.state.replace(/_/g, ' ')}</Chip>
+                <Chip tone={MEMBERSHIP_TONE[data.membership.state] ?? 'neutral'}>{t('billing.plan.state', { state: data.membership.state })}</Chip>
               </div>
               <div className="flex items-center justify-between text-[13px] text-foam-65">
                 <span>{data.membership.priceLabel}</span>
-                <span>{data.membership.endsOn ? `Term ends ${data.membership.endsOn}` : 'No fixed end date'}</span>
+                <span>{data.membership.endsOn ? t('billing.plan.ends', { date: data.membership.endsOn }) : t('billing.plan.noEnd')}</span>
               </div>
               {data.membership.state === 'pending_payment' ? (
                 <p className="text-[12px] leading-relaxed text-flare">
                   {online
-                    ? 'This plan is not active yet. It starts as soon as its invoice below is paid, here or at reception.'
-                    : 'This plan is not active yet. Pay at reception; it activates after staff record the full payment.'}
+                    ? t('billing.plan.pendingOnline')
+                    : t('billing.plan.pendingDesk')}
                 </p>
               ) : null}
               <p className="text-[12px] text-foam-45">
                 {online
-                  ? 'Renew here once this term has ended, or at reception. Automatic renewal and collection are not available.'
-                  : 'Renew at reception. Automatic renewal and collection are not available.'}
+                  ? t('billing.plan.renewOnline')
+                  : t('billing.plan.renewDesk')}
               </p>
               {canChoosePlan ? (
                 <Button variant="cta" size="md" className="mt-1 self-start" disabled={checkout.busy} onClick={() => setChoosingPlan(true)}>
-                  Renew
+                  {t('billing.plan.renew')}
                 </Button>
               ) : null}
             </div>
           </Panel>
         ) : (
           <EmptyState
-            title="No plan yet"
-            body={online ? 'Choose a plan and pay for it here, or speak with the front desk.' : 'Speak with the front desk to get started with a membership.'}
+            title={t('billing.plan.none.title')}
+            body={online ? t('billing.plan.none.online') : t('billing.plan.none.desk')}
             action={canChoosePlan ? (
               <Button variant="cta" size="md" disabled={checkout.busy} onClick={() => setChoosingPlan(true)}>
-                Choose a plan
+                {t('billing.plan.choose')}
               </Button>
             ) : undefined}
           />
@@ -218,9 +222,9 @@ export default function BillingScreen() {
         {/* Only a running membership can be paused or moved: not before the first payment, not after it ends. */}
         {data.membership && CHANGEABLE.has(data.membership.state) ? <MembershipChanges /> : null}
 
-        <SectionRule>Invoices</SectionRule>
+        <SectionRule>{t('billing.invoices.title')}</SectionRule>
         {data.invoices.length === 0 ? (
-          <EmptyState title="Nothing billed yet" body="Invoices will appear here once you have a plan or make a purchase." />
+          <EmptyState title={t('billing.invoices.empty.title')} body={t('billing.invoices.empty.body')} />
         ) : (
           <Seam direction="col">
             {data.invoices.map((inv) => (
@@ -229,11 +233,11 @@ export default function BillingScreen() {
                   <div>
                     <div className="font-utility text-[10px] uppercase tracking-[0.1em] text-foam-45">{inv.number}</div>
                     <div className="mt-0.5 text-[13px]">
-                      {inv.issuedOn} · due {inv.dueOn}
+                      {t('billing.invoice.dates', { issued: inv.issuedOn, due: inv.dueOn })}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <Chip tone={STATE_TONE[inv.state] ?? 'neutral'}>{inv.state.replace(/_/g, ' ')}</Chip>
+                    <Chip tone={STATE_TONE[inv.state] ?? 'neutral'}>{t('billing.invoice.state', { state: inv.state })}</Chip>
                     <span className="font-display text-[14px]">{inv.totalLabel}</span>
                   </div>
                 </div>
@@ -243,22 +247,22 @@ export default function BillingScreen() {
                       variant="cta"
                       size="md"
                       disabled={checkout.busy}
-                      aria-label={`Pay ${inv.dueLabel} now for invoice ${inv.number}`}
-                      onClick={() => void checkout.pay({ kind: 'invoice', invoiceId: inv.id, label: `invoice ${inv.number}` })}
+                      aria-label={t('billing.invoice.payNowLabel', { amount: inv.dueLabel, number: inv.number })}
+                      onClick={() => void checkout.pay({ kind: 'invoice', invoiceId: inv.id, label: t('billing.invoice.target', { number: inv.number }) })}
                     >
-                      Pay {inv.dueLabel} now
+                      {t('billing.invoice.payNow', { amount: inv.dueLabel })}
                     </Button>
-                    <span className="text-[12px] text-foam-65">or at reception</span>
+                    <span className="text-[12px] text-foam-65">{t('billing.invoice.orDesk')}</span>
                   </div>
                 ) : inv.payable ? (
                   <p className="mt-2.5 text-[13px] text-foam-65">
-                    Pay {inv.dueLabel} at reception. Online payment is unavailable.
+                    {t('billing.invoice.payDesk', { amount: inv.dueLabel })}
                   </p>
                 ) : null}
                 <div className="mt-2.5 flex flex-wrap gap-4 text-[13px]">
-                  <span className="text-foam-45">{inv.document?.title ?? 'Invoice'}</span>
-                  <a className="underline" href={`${API_ORIGIN}/v1/member/billing/invoices/${inv.id}/tax-invoice`} download>Download</a>
-                  <a className="underline" href={`${API_ORIGIN}/v1/member/billing/invoices/${inv.id}/tax-invoice?format=html`} target="_blank" rel="noreferrer">Print / PDF</a>
+                  <span className="text-foam-45">{inv.document?.title ?? t('billing.invoice.document')}</span>
+                  <a className="underline" href={`${API_ORIGIN}/v1/member/billing/invoices/${inv.id}/tax-invoice`} download>{t('billing.download')}</a>
+                  <a className="underline" href={`${API_ORIGIN}/v1/member/billing/invoices/${inv.id}/tax-invoice?format=html`} target="_blank" rel="noreferrer">{t('billing.print')}</a>
                 </div>
               </SeamCell>
             ))}
@@ -268,12 +272,12 @@ export default function BillingScreen() {
           <CreditsPanel credits={data.credits} online={online} busy={checkout.busy} pay={(target) => void checkout.pay(target)} />
         ) : null}
         {data.receipts?.length ? <>
-          <SectionRule>Payment records</SectionRule>
+          <SectionRule>{t('billing.receipts.title')}</SectionRule>
           <Panel><div className="divide-y divide-line">{data.receipts.map((receipt) => <div key={receipt.id} className="space-y-2 p-4 text-[13px]">
             <p>{receipt.amountLabel} · {receipt.method} · {receipt.settledAt.slice(0, 10)}</p>
             <p className="break-all text-foam-45">{receipt.id}</p>
-            <div className="flex flex-wrap gap-4"><a className="underline" href={`${API_ORIGIN}/v1/member/billing/payments/${receipt.id}/receipt`} download>Download record</a>
-              <a className="underline" href={`${API_ORIGIN}/v1/member/billing/payments/${receipt.id}/receipt?format=html`} target="_blank" rel="noreferrer">Print / PDF</a></div>
+            <div className="flex flex-wrap gap-4"><a className="underline" href={`${API_ORIGIN}/v1/member/billing/payments/${receipt.id}/receipt`} download>{t('billing.receipts.download')}</a>
+              <a className="underline" href={`${API_ORIGIN}/v1/member/billing/payments/${receipt.id}/receipt?format=html`} target="_blank" rel="noreferrer">{t('billing.print')}</a></div>
           </div>)}</div></Panel>
         </> : null}
       </Stack>

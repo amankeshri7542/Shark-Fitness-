@@ -43,3 +43,13 @@ export function screenCatalogue<K extends string>(
   const useScreenT = (): Translator<K> => translator(useLocale((state) => state.locale));
   return Object.assign(useScreenT, { translator });
 }
+
+/**
+ * A message with **bold** runs, for the few sentences that name a button the
+ * member has to find ("Tap **Share**"). The marker is the catalogue's, so a
+ * translation can put the bold words where its own grammar puts them; a
+ * message with no marker comes back as it is.
+ */
+export function withBold(text: string): Array<string | { bold: string }> {
+  return text.split('**').map((part, i) => (i % 2 === 1 ? { bold: part } : part)).filter((part) => part !== '');
+}

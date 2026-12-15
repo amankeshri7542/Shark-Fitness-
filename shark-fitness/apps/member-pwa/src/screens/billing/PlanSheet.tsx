@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { Sheet } from '../../ui/Sheet';
 import { Button, cx, Display, ErrorState, Label, Skeleton } from '../../ui/primitives';
+import { useT } from '../../lib/i18n';
+import { useBillingT } from './copy';
 
 export interface PlanOption {
   productId: string;
@@ -26,7 +28,12 @@ export interface PlanOptions {
   plans: PlanOption[];
 }
 
-const term = (days: number | null) => (days === null ? 'No fixed end date' : days % 30 === 0 && days >= 30 ? `${days / 30} month${days === 30 ? '' : 's'}` : `${days} days`);
+const term = (t: ReturnType<typeof useBillingT>, days: number | null) =>
+  days === null
+    ? t('billing.plans.noEnd')
+    : days % 30 === 0 && days >= 30
+      ? t('billing.plans.months', { count: days / 30 })
+      : t('billing.plans.days', { count: days });
 
 /**
  * Choose (or renew) a plan and see exactly what will be charged before any
@@ -48,8 +55,10 @@ export function PlanSheet({
     queryFn: () => api<PlanOptions>('/member/billing/plans'),
   });
   const [chosen, setChosen] = useState<string | null>(null);
+  const t = useBillingT();
+  const common = useT();
   const selected = data?.plans.find((plan) => plan.productId === (chosen ?? preferredProductId ?? data.previousProductId)) ?? data?.plans.find((plan) => plan.productId === data.previousProductId) ?? data?.plans[0] ?? null;
-  const title = data?.mode === 'renew' ? 'Renew your plan' : 'Choose a plan';
+  const title = data?.mode === 'renew' ? t('billing.plans.renew') : t('billing.plans.choose');
 
   return (
     <Sheet label={title} onClose={onClose}>
@@ -61,16 +70,21 @@ export function PlanSheet({
         </div>
       ) : error || !data ? (
         <div className="mt-3">
-          <ErrorState title="Could not load plans" body="Nothing has changed. Try again, or ask at reception." onRetry={() => void refetch()} />
+          <ErrorState
+            title={t('billing.plans.error.title')}
+            body={t('billing.plans.error.body')}
+            retryLabel={common('common.retry')}
+            onRetry={() => void refetch()}
+          />
         </div>
       ) : data.mode === 'unavailable' ? (
         <p className="mt-2.5 text-[14px] leading-relaxed text-foam-80">{data.unavailableReason}</p>
       ) : data.plans.length === 0 ? (
-        <p className="mt-2.5 text-[14px] leading-relaxed text-foam-80">No plans can be bought in the app right now. Reception can set one up for you.</p>
+        <p className="mt-2.5 text-[14px] leading-relaxed text-foam-80">{t('billing.plans.none')}</p>
       ) : (
         <>
           <fieldset className="mt-3">
-            <legend className="sr-only">Plans</legend>
+            <legend className="sr-only">{t('billing.plans.legend')}</legend>
             <div className="flex flex-col border border-line">
               {data.plans.map((plan) => {
                 const active = selected?.productId === plan.productId;
@@ -89,7 +103,7 @@ export function PlanSheet({
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block font-utility text-[15px] font-semibold">{plan.name}</span>
-                      <span className="block text-[12px] text-foam-65">{term(plan.durationDays)}</span>
+                      <span className="block text-[12px] text-foam-65">{term(t, plan.durationDays)}</span>
                     </span>
                     <span className="font-display text-[16px] tabular-nums">{plan.totalLabel}</span>
                   </label>
@@ -99,32 +113,32 @@ export function PlanSheet({
           </fieldset>
           {selected ? (
             <div className="mt-3 border border-line p-3 text-[13px] leading-relaxed">
-              <Label>What you pay</Label>
+              <Label>{t('billing.plans.youPay')}</Label>
               <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
                 <dt className="text-foam-65">{selected.name}</dt>
                 <dd>{selected.priceLabel}</dd>
-                <dt className="text-foam-65">GST</dt>
+                <dt className="text-foam-65">{t('billing.plans.gst')}</dt>
                 <dd>{selected.taxLabel}</dd>
-                <dt className="font-semibold">Total today</dt>
+                <dt className="font-semibold">{t('billing.plans.total')}</dt>
                 <dd className="font-semibold">{selected.totalLabel}</dd>
               </dl>
               <p className="mt-2 text-foam-80">
-                The plan starts today and becomes active once the payment is confirmed. It does not renew or charge you automatically.
+                {t('billing.plans.terms')}
               </p>
-              {selected.cancellation ? <p className="mt-1.5 text-foam-65">Cancellation: {selected.cancellation}</p> : null}
+              {selected.cancellation ? <p className="mt-1.5 text-foam-65">{t('billing.plans.cancellation', { terms: selected.cancellation })}</p> : null}
             </div>
           ) : null}
           <div className="mt-3.5 flex gap-2.5">
             <Button variant="cta" size="lg" className="flex-1" disabled={!selected} onClick={() => selected && onConfirm(selected)}>
-              {selected ? `Pay ${selected.totalLabel}` : 'Pay'}
+              {selected ? t('billing.plans.pay', { amount: selected.totalLabel }) : t('billing.plans.payNoAmount')}
             </Button>
-            <Button variant="outline" size="lg" onClick={onClose}>Not now</Button>
+            <Button variant="outline" size="lg" onClick={onClose}>{t('billing.plans.notNow')}</Button>
           </div>
         </>
       )}
       {data?.mode === 'unavailable' || data?.plans.length === 0 || error ? (
         <div className="mt-3.5">
-          <Button variant="outline" size="lg" full onClick={onClose}>Close</Button>
+          <Button variant="outline" size="lg" full onClick={onClose}>{common('common.close')}</Button>
         </div>
       ) : null}
     </Sheet>

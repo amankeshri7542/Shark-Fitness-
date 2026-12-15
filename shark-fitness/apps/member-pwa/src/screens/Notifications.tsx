@@ -2,6 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ApiError, api } from '../lib/api';
 import { ScreenBody, Stack } from '../ui/shell';
+import { screenCatalogue } from '../lib/i18n-screen';
+import { useT } from '../lib/i18n';
+import { messagesEn } from '../i18n/en-messages';
+import { messagesHi } from '../i18n/hi-messages';
 import {
   Button,
   Chip,
@@ -54,18 +58,12 @@ const KIND_TONE: Record<string, Tone> = {
   membership_expiring: 'warn',
 };
 
-const KIND_LABEL: Record<string, string> = {
-  waitlist_offer: 'Seat offered',
-  session_cancelled: 'Class cancelled',
-  session_changed: 'Class changed',
-  payment_failed: 'Payment',
-  payment_succeeded: 'Payment',
-  invoice_due: 'Billing',
-  membership_expiring: 'Membership',
-};
+const useNotificationsT = screenCatalogue(messagesEn, { hi: messagesHi });
 
 export default function NotificationsScreen() {
   const queryClient = useQueryClient();
+  const t = useNotificationsT();
+  const common = useT();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['notifications'],
@@ -99,8 +97,9 @@ export default function NotificationsScreen() {
       <ScreenBody>
         <Stack>
           <ErrorState
-            title="Could not load notifications"
-            body="Nothing has been missed — they are still on the server. Try again in a moment."
+            title={t('notifications.error.title')}
+            body={t('notifications.error.body')}
+            retryLabel={common('common.retry')}
             onRetry={() => void refetch()}
             requestId={error instanceof ApiError ? error.requestId : undefined}
           />
@@ -114,8 +113,8 @@ export default function NotificationsScreen() {
       <ScreenBody>
         <Stack>
           <EmptyState
-            title="Nothing to read"
-            body="Class changes, waitlist offers and anything to do with your membership will show up here."
+            title={t('notifications.empty.title')}
+            body={t('notifications.empty.body')}
           />
         </Stack>
       </ScreenBody>
@@ -129,12 +128,12 @@ export default function NotificationsScreen() {
           action={
             data.unread > 0 ? (
               <Button variant="ghost" size="sm" disabled={markRead.isPending} onClick={() => markRead.mutate(undefined)}>
-                Mark all read
+                {t('notifications.markAll')}
               </Button>
             ) : null
           }
         >
-          {data.unread > 0 ? `${data.unread} unread` : 'All read'}
+          {data.unread > 0 ? t('notifications.unread', { count: data.unread }) : t('notifications.allRead')}
         </SectionRule>
 
         {data.items.map((item) => {
@@ -149,7 +148,7 @@ export default function NotificationsScreen() {
               onClick={unread && !item.link ? () => markRead.mutate([item.id]) : undefined}
             >
               <div className="flex items-center gap-2">
-                <Chip tone={KIND_TONE[item.kind] ?? 'neutral'}>{KIND_LABEL[item.kind] ?? 'Update'}</Chip>
+                <Chip tone={KIND_TONE[item.kind] ?? 'neutral'}>{t('notifications.kind', { kind: item.kind })}</Chip>
                 <span className="flex-1" />
                 <Label>{item.relativeTime}</Label>
               </div>
