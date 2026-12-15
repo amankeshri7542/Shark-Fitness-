@@ -98,7 +98,8 @@ describe('member privacy requests are truthful', () => {
 
       const response = await app.request('/v1/me/deletion-request', { method: 'POST', headers, body: '{}' });
       expect(response.status).toBe(409);
-      expect(((await response.json()) as { error: { message: string } }).error.message).toMatch(/only owner/);
+      expect(response.headers.get('content-type')).toMatch(/^application\/problem\+json/);
+      expect(((await response.json()) as { detail: string }).detail).toMatch(/only owner/);
 
       expect(db.select({ state: schema.users.accountState }).from(schema.users).where(eq(schema.users.id, owner.id)).get()!.state).toBe('active');
       expect((await app.request('/v1/me', { headers })).status).toBe(200);

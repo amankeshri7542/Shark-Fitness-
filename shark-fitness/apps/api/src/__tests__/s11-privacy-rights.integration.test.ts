@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PROBLEM_CONTENT_TYPE, ProblemDetails } from '@shark/contracts';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db, schema } from '../db/client.js';
 import { hashToken } from '../lib/crypto.js';
@@ -24,8 +25,8 @@ import { call, signIn, staffIdFor, type TestSession } from './helpers/session.js
    trying to opt in to what a child may not, a trainer reading someone else's
    client, staff without the permission.
 
-   Errors are checked by status and, where it matters, by `code`, read from
-   either the problem+json body or the older `error` member.
+   Errors are checked by status and, where it matters, by the problem+json
+   `code` (ADR 0009); the older `error` member must agree while it is sent.
    ========================================================================= */
 
 const TENANT = 'ten_shark';
@@ -39,9 +40,11 @@ const users: string[] = [];
 const memberIds: string[] = [];
 let settingsExisted = false;
 
+/** The problem+json `code` (ADR 0009); the legacy `error` member, while it is still sent (K-130), must agree. */
 function codeOf(body: unknown): string | undefined {
   const value = body as { code?: string; error?: { code?: string } };
-  return value.error?.code ?? value.code;
+  if (value.error) expect(value.error.code).toBe(value.code);
+  return value.code;
 }
 
 async function memberWithLogin(name: string, extra: { dob?: string | null } = {}) {
@@ -690,5 +693,27 @@ describe('retention: owner-set periods, a dry run first, holds and open requests
     const runs = (await (await call(reefOwner, 'GET', '/v1/admin/privacy/retention/runs')).json()) as { runs: Array<{ runId: string }> };
     const ours = ((await preview.json()) as { runId: string }).runId;
     expect(runs.runs.some((r) => r.runId === ours)).toBe(false);
+  });
+});
+
+/* ——— Error shape ——————————————————————————————————————————————— */
+
+describe('privacy refusals are application/problem+json (ADR 0009)', () => {
+  it('answers a signed-in caller’s refusals on the privacy routes as problems with a code', async () => {
+    const member = await memberWithLogin('Problem');
+    const checks: Array<[string, Response, number, string]> = [
+      ['settings out of range', await call(owner, 'PUT', '/v1/admin/privacy/settings', { slaDays: { export: 0 } }), 422, 'VALIDATION_FAILED'],
+      ['a trainer on the console privacy settings', await call(trainer, 'GET', '/v1/admin/privacy/settings'), 403, 'FORBIDDEN'],
+      ['another gym’s request', await call(reefOwner, 'POST', '/v1/admin/privacy/requests/prq_nowhere/review', { decision: 'accept', note: 'SAMPLE probe' }), 404, 'NOT_FOUND'],
+      ['a malformed download token', await call(member.session, 'GET', '/v1/me/privacy/downloads/pdg_nowhere?token=short'), 422, 'VALIDATION_FAILED'],
+      ['a health note that is not theirs', await call(member.session, 'DELETE', '/v1/me/privacy/health-notes/hn_nowhere'), 404, 'NOT_FOUND'],
+    ];
+    for (const [label, response, status, code] of checks) {
+      expect(response.status, label).toBe(status);
+      expect(response.headers.get('content-type')?.startsWith(PROBLEM_CONTENT_TYPE), label).toBe(true);
+      const body = ProblemDetails.parse(await response.json());
+      expect(body.status, label).toBe(status);
+      expect(codeOf(body), label).toBe(code);
+    }
   });
 });

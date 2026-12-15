@@ -430,6 +430,8 @@ type OwnerColumn = 'member_id' | 'user_id' | 'subject_member_id';
 const MEMBER_OWNED: Array<[RegExp, string, string, OwnerColumn]> = [
   [/\/me\/push-subscriptions\/:subscriptionId$/, 'subscriptionId', 'push_subscriptions', 'user_id'],
   [/\/me\/privacy\/requests\/:id\/export$/, 'id', 'privacy_requests', 'subject_member_id'],
+  [/\/me\/privacy\/requests\/:id\/download-link$/, 'id', 'privacy_requests', 'subject_member_id'],
+  [/\/me\/privacy\/health-notes\/:id$/, 'id', 'health_notes', 'member_id'],
   [/\/me\/sessions\/:id$/, 'id', 'sessions', 'user_id'],
   [/\/schedule\/booking\/:id$/, 'id', 'bookings', 'member_id'],
   [/\/schedule\/waitlist\/:id/, 'id', 'waitlist_entries', 'member_id'],
@@ -461,6 +463,7 @@ const NOT_MEMBER_OWNED: Array<[RegExp, string]> = [
   [/\/billing\/checkout-intent\/:intentId\/confirm$/, 'retired: refuses every caller with 412 before any lookup'],
   [/\/billing\/plans\/:productId\/checkout$/, 'a plan on sale to every member'],
   [/\/media\/:assetId/, 'the gym\'s video library, gated by the member\'s products, not owned by a member'],
+  [/\/me\/privacy\/downloads\/:grantId$/, 'a one-time link: its token is the credential and the grant is bound to its user; another member, another gym or staff get 404 (s11-privacy-rights tests)'],
 ];
 
 describe('[S11-API1] BOLA within one gym: a member naming another member\'s record', () => {
@@ -476,6 +479,14 @@ describe('[S11-API1] BOLA within one gym: a member naming another member\'s reco
       .where(and(eq(schema.users.tenantId, SHARK), eq(schema.users.email, 'aman@sharkfitness.in'))).get()!;
     amanMemberId = row.memberId;
     amanUserId = row.userId;
+    // The S11 privacy rows are not in the seed: give another member one of each
+    // (in this file's own copy) so the sweep below really tries those routes.
+    const other = sqlite.prepare("select m.id as memberId, m.user_id as userId from members m join users u on u.id = m.user_id where u.tenant_id = ? and u.email = 'nikita.bhat@example.com'").get(SHARK) as { memberId: string; userId: string };
+    const at = Date.now();
+    sqlite.prepare('insert or ignore into health_notes (id, tenant_id, member_id, kind, body_ciphertext, author, created_by_user_id, created_at) values (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run('hn_s11_bola_probe', SHARK, other.memberId, 'injury', 'not-a-real-ciphertext', 'member', other.userId, at);
+    sqlite.prepare("insert or ignore into privacy_requests (id, tenant_id, subject_user_id, subject_member_id, kind, requested_by_user_id, submitted_at, created_at, updated_at) values (?, ?, ?, ?, 'export', ?, ?, ?, ?)")
+      .run('prq_s11_bola_probe', SHARK, other.userId, other.memberId, other.userId, at, at, at);
   });
 
   it('classifies every member route that takes an id', () => {
@@ -508,6 +519,7 @@ describe('[S11-API1] BOLA within one gym: a member naming another member\'s reco
     expect(leaks).toEqual([]);
     // The seed and the fixture give another member's row for most of them.
     expect(tried.length).toBeGreaterThanOrEqual(8);
+    expect(tried).toEqual(expect.arrayContaining(['POST /v1/me/privacy/requests/:id/download-link', 'DELETE /v1/me/privacy/health-notes/:id']));
   });
 });
 
@@ -524,6 +536,9 @@ describe('[S11-API3] mass assignment: privileged and unknown fields on every wri
 
   it('finds the validated write routes', () => {
     expect(jsonRoutes().length).toBeGreaterThan(250);
+    // The S11 privacy write routes (member privacy centre and the console) are in the sweep.
+    const privacy = jsonRoutes().map(({ route }) => key(route)).filter((name) => name.includes('/privacy/'));
+    expect(privacy).toEqual(expect.arrayContaining(['POST /v1/me/privacy/requests', 'POST /v1/me/privacy/health-notes', 'PUT /v1/admin/privacy/settings', 'POST /v1/admin/privacy/incidents']));
   });
 
   // A sweep of the whole route table: hundreds of requests, several seconds.
