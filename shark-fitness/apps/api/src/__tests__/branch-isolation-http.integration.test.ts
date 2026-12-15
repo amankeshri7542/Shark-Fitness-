@@ -478,7 +478,9 @@ describe('branch isolation — lists, searches, reports and boards omit branch Y
       '/v1/admin/facility/work-orders', '/v1/admin/facility/tasks', '/v1/admin/store/orders', '/v1/admin/tasks', '/v1/admin/inbox',
     ]));
     expect(positive.size).toBeGreaterThan(15);
-  });
+    // A step-up sign-in plus a sweep of every list route, which grows each
+    // phase: about 2 s alone, but over 5 s on a loaded runner.
+  }, 20_000);
 
   for (const key of ['regional', 'manager', 'reception', 'trainer'] as const) {
     it(`shows ${key} no branch-Y row on any list route`, async () => {
