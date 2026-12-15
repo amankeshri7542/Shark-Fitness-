@@ -490,7 +490,7 @@ const AREAS: Array<[string, RegExp]> = [
   ['store', /^\/v1\/admin\/store/],
   ['facility', /^\/v1\/admin\/(facility|support|tasks)/],
   ['staff', /^\/v1\/admin\/staff/],
-  ['reports', /^\/v1\/admin\/(reports|dashboard|search)/],
+  ['reports', /^\/v1\/admin\/(reports|dashboard|search|franchise)/], // S10: franchise ownership list
   ['privacy', /^\/v1\/admin\/privacy|^\/v1\/me\/(consents|sessions|privacy|notification-preferences)/],
   ['settings', /^\/v1\/admin\/(settings|automations|integrations|security|data)|^\/v1\/me(\/branches|\/push-subscriptions)?$/],
 ];

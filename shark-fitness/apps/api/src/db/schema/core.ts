@@ -101,6 +101,12 @@ export const branches = sqliteTable(
      * regions on their staff row.
      */
     regionId: text('region_id'),
+    /**
+     * `company_owned` | `franchise` (S10). Every branch is company-owned until
+     * the owner says otherwise; a franchise branch's franchisee is in
+     * `branch_franchisees` and its royalty rules in `royalty_rules`.
+     */
+    ownershipType: text('ownership_type').notNull().default('company_owned'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },

@@ -179,6 +179,9 @@ export const ADMIN_MOUNT_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/facility': 'facility',
   '/support': 'facility',
   '/reports': 'reports',
+  // S10: branch ownership, franchisee details and royalty rules; the royalty
+  // and settlement statements themselves sit under '/reports'.
+  '/franchise': 'reports',
   '/automations': 'messaging',
   '/inbox': 'messaging',
   '/broadcasts': 'messaging',

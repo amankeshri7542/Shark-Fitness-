@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { COHORT_MAX_MONTHS, monthOfDay, monthSpan } from '@shark/domain';
+import { checkReportTable, COHORT_MAX_MONTHS, monthOfDay, monthSpan } from '@shark/domain';
 import { insertGym } from '../db/bootstrap.js';
 import { db, schema } from '../db/client.js';
 import { withTenant } from '../db/tenant-scope.js';
@@ -544,22 +544,22 @@ describe('S10 analytics: staff, dues and store', () => {
 describe('S10 analytics: the table model behind every export', () => {
   it('turns each report into typed rows whose child rows add up to the total', () => {
     const { table } = run(() => analyticsTable(owner(), 'revenue', MARCH));
-    expect(table.columns.find((c) => c.key === 'cgst_minor')!.kind).toBe('money_minor');
+    expect(table.columns.find((c) => c.key === 'cgst_minor')!.type).toBe('money');
     expect(table.currency).toBe('INR');
     expect(table.rows).toHaveLength(3);
-    const at = (key: string) => table.columns.findIndex((c) => c.key === key);
-    expect(table.rows[0]![at('billed_minor')]).toBe(20069);
-    expect((table.rows[1]![at('billed_minor')] as number) + (table.rows[2]![at('billed_minor')] as number)).toBe(20069);
+    expect(table.rows[0]!.billed_minor).toBe(20069);
+    expect((table.rows[1]!.billed_minor as number) + (table.rows[2]!.billed_minor as number)).toBe(20069);
     for (const kind of ['overview', 'members', 'cohorts', 'peak_hours', 'class_utilisation', 'pt_utilisation', 'leads', 'staff', 'dues', 'store'] as const) {
       const built = run(() => analyticsTable(owner(), kind, MARCH)).table;
-      expect(built.rows.every((row) => row.length === built.columns.length)).toBe(true);
+      // Every row has a cell for every column and for nothing else, and the table passes the writers' checks.
+      expect(built.rows.every((row) => Object.keys(row).join() === built.columns.map((c) => c.key).join())).toBe(true);
+      expect(() => checkReportTable(built)).not.toThrow();
     }
   });
 
   it('leaves withheld money empty in an export, not 0', () => {
     const { table } = run(() => analyticsTable(manager(), 'store', MARCH));
-    const gross = table.columns.findIndex((c) => c.key === 'gross_minor');
-    expect(table.rows[0]![gross]).toBeNull();
-    expect(table.notes.some((n) => n.includes('withheld'))).toBe(true);
+    expect(table.rows[0]!.gross_minor).toBeNull();
+    expect(table.notes!.some((n) => n.includes('withheld'))).toBe(true);
   });
 });

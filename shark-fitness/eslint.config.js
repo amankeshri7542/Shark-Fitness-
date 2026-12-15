@@ -124,6 +124,12 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/AnalyticsMobile.tsx',
   'apps/admin-web/src/screens/analytics/Views.tsx',
   'apps/admin-web/src/screens/analytics/shared.tsx',
+  // S10: branch ownership, royalty rules, royalty and settlement reports, downloads.
+  'apps/admin-web/src/screens/settings/Franchise.tsx',
+  'apps/admin-web/src/screens/settings/RoyaltyRules.tsx',
+  'apps/admin-web/src/screens/reports/Royalty.tsx',
+  'apps/admin-web/src/screens/reports/Settlement.tsx',
+  'apps/admin-web/src/screens/reports/DownloadButtons.tsx',
   // S08 member app v2 (EN/HI): every member screen.
   'apps/member-pwa/src/screens/Home.tsx',
   'apps/member-pwa/src/screens/Profile.tsx',

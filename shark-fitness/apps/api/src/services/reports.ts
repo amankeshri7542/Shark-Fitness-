@@ -1209,7 +1209,7 @@ export function exportReport(ctx: RequestContext, input: ExportInput): ReportExp
   };
 }
 
-function buildExport(
+export function buildExport(
   ctx: RequestContext,
   kind: ReportKind,
   range: ReportRange,

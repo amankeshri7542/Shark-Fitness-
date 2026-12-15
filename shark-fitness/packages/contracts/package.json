@@ -11,7 +11,8 @@
     "./api-keys": "./src/schemas/api-keys.ts",
     "./public-api": "./src/schemas/public-api.ts",
     "./data-exchange": "./src/schemas/data-exchange.ts",
-    "./analytics": "./src/schemas/analytics.ts"
+    "./analytics": "./src/schemas/analytics.ts",
+    "./franchise": "./src/schemas/franchise.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

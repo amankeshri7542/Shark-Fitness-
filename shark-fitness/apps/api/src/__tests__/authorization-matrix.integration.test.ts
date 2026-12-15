@@ -164,7 +164,7 @@ const QUERIES: Record<string, string> = {
 };
 
 /** Path parameters that are not record ids: a cross-tenant 404 does not apply. */
-const NOT_A_RECORD = new Set(['targetType']);
+const NOT_A_RECORD = new Set(['targetType', 'month']);
 
 /** One real Shark Fitness record per path parameter, by route area. */
 function sharkId(table: string, where = '1 = 1'): string | null {
@@ -284,6 +284,13 @@ function idFor(path: string, param: string): string {
       return pick('sync_connections');
     case 'conflictId':
       return pick('sync_conflicts');
+    // S10 franchise: no royalty rule is seeded (the owner sets every rate), so
+    // rule routes are proved cross-tenant in s10-franchise and in
+    // security-route-enumeration (which builds one); a month is a period.
+    case 'ruleId':
+      return pick('royalty_rules');
+    case 'month':
+      return '2026-11';
     case 'id':
       if (area.startsWith('privacy/holds')) return pick('legal_holds');
       if (area.startsWith('privacy/requests')) return pick('privacy_requests');

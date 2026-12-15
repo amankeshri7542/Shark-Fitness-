@@ -13,7 +13,7 @@ threshold would usually be invented, a definition uses an event that really happ
 | Piece | Where |
 |---|---|
 | Rules | `packages/domain/src/analytics.ts`: coverage of a day (`coversDay`), the kind of sale (`joinKindOf`: new, renewed, won back), churn (`churnedAfter`), months and cohort curves (`cohortCurve`), the weekday-hour heatmap and its busiest slot. Tested in `packages/domain/src/__tests__/analytics.test.ts` |
-| Report table model | `packages/domain/src/report-table.ts`: every export is first a `ReportTable` (typed columns, rows of final cells); `tableToCsv` writes it through the one safe CSV writer (formula-like text is neutralised). The shape is below |
+| Report table model | `packages/domain/src/report-table.ts`: every export is first a `ReportTable` (typed columns, rows of final cells); `reportTableToCsv` writes it through the one safe CSV writer (formula-like text is neutralised). One model for analytics and part B's royalty, settlement and legacy downloads since the merge; the shape is below |
 | Reads | `apps/api/src/services/analytics.ts`, mounted at `/v1/admin/reports/analytics` (`routes/admin/analytics.ts`): `scopes`, `overview`, `revenue`, `members`, `members/list`, `cohorts`, `peak-hours`, `utilisation`, `leads`, `staff`, `dues`, `store`. Each takes `from`, `to` and an optional `regionId` (or `none`) or `branchId`; query strings are strict |
 | Export | `POST /v1/admin/reports/analytics/export` (`services/analytics-export.ts`): one CSV per report kind, needs `report.export`, `report.financial` for the money-only kinds, and a fresh sign-in; audited; the reports' export rate limit |
 | Console | Analytics (`screens/Analytics.tsx`, `screens/analytics/Views.tsx`, `shared.tsx`): tabs per report, a scope picker and breadcrumb (gym, region, branch), period presets, a drill from any figure to the members behind it, charts with a table of the same figures, export. English and a Hindi draft (`i18n/en-analytics.ts`, `hi-analytics.ts`) |
@@ -76,28 +76,39 @@ second; year-to-date reads over 1.1 million visits still take seconds (K-112).
 
 ## Report table model
 
-The interface the CSV export uses now, and an XLSX writer is meant to take unchanged
-(`packages/domain/src/report-table.ts`):
+One model for every export since the merge with part B (`packages/domain/src/report-table.ts`). Part B's shape won
+(records keyed by column, `type` with `money`), because its consumers (the XLSX writer and its byte-level tests, the
+royalty, settlement and legacy-report tables) needed no change, while analytics needed one adapter (`reportRows`) and
+a rename. The checks are the union of both branches':
 
 ```ts
-export type ReportColumnKind = 'text' | 'integer' | 'money_minor' | 'basis_points' | 'date' | 'month';
-export interface ReportColumn { key: string; label: string; kind: ReportColumnKind }
+export type ReportColumnType = 'text' | 'integer' | 'money' | 'basis_points' | 'date' | 'month';
+export interface ReportColumn { key: string; label: string; type: ReportColumnType }
 export type ReportCell = string | number | null;
 export interface ReportTable {
   title: string;
   columns: ReportColumn[];
-  rows: ReportCell[][];
-  currency: string | null; // ISO 4217 for every money_minor column; null when there is none
-  notes: string[];         // scope and definitions, for formats with room for them
+  rows: Array<Record<string, ReportCell>>; // a cell for every column key and nothing else
+  currency?: string | null;                // ISO 4217; required when any column is money
+  notes?: string[];                        // scope and definitions: the XLSX "About" sheet
 }
-export function assertReportTable(table: ReportTable): void;
-export function tableToCsv(table: ReportTable, options?: ToCsvOptions): string;
+export const REPORT_EXPORT_MAX_ROWS = 100_000;
+export class ReportTableError extends Error { code: 'too_many_rows' | 'bad_cell' | 'bad_columns' }
+export function checkReportTable(table: ReportTable, maxRows?: number): void;
+export function reportRows(columns: ReportColumn[], cells: ReportCell[][]): ReportTable['rows'];
+export function reportTableToCsv(table: ReportTable, maxRows?: number, options?: ToCsvOptions): string;
 ```
 
 `key` is snake_case and is the CSV header; `label` is the English heading. Cells are final values: integers, money in
 minor units, rates in basis points, `YYYY-MM-DD` dates, `YYYY-MM` months, text, or null for absent or withheld (never 0
-in its place). A writer must not round, convert or re-total. `assertReportTable` refuses a row of the wrong width, a
-non-integer number, a malformed date or month, or money columns without a currency.
+in its place). A writer must not round, convert or re-total. `checkReportTable` refuses no columns, a key that is not
+snake_case or is repeated, money columns without a currency, more rows than `REPORT_EXPORT_MAX_ROWS` (a 422 that says
+to narrow the question, never a cut file), a row with a cell missing or a cell for no column, a non-integer or
+non-finite number, a number in a text column or text in a number column, and a malformed date or month.
+`reportRows` builds records from cells in column order (how every analytics report lists its figures) and refuses a
+row of the wrong width. The analytics CSVs are byte-identical to before the merge (`analytics.test.ts`,
+`s10-analytics-*` tests). The legacy revenue table now names its currency (from its own `currency` column, or the
+gym's when the period has no invoices), as every table with money must.
 
 ## How it was verified
 
@@ -136,13 +147,19 @@ non-integer number, a malformed date or month, or money columns without a curren
 The S09 data-import Playwright spec that KNOWN-ISSUES called unrun (K-105) ran in CI on PR #45 on 15 Dec and passed
 (125 of 125 browser tests, twice). K-105 is closed. Lighthouse scores are still not recorded (K-73 stays open).
 
-## For the merge with part B
+## The merge with part B
 
-Files both branches are likely to touch: `packages/domain/src/report-table.ts` (both branches added one, with
-different shapes: here `kind` with `money_minor`, `currency` and `notes`; there `type` with `money`), the migrations
-(`0038_s10_analytics.sql` here against part B's `0038_s10_reserved_for_analytics.sql`; both `meta/0038_snapshot.json`;
-part B's `0039_snapshot.json` is built on its placeholder 0038 and must be regenerated after this 0038), the journal,
-`packages/domain/src/index.ts`, `modules.ts` and `permissions.ts`, `packages/contracts/package.json` exports,
-`apps/api/src/app.ts`, `route-coverage.json`, `authorization-matrix.integration.test.ts`, `services/reports.ts`,
-`src/router.tsx`, `src/i18n/en.ts` and `hi.ts`, `eslint.config.js` (`I18N_CONVERTED`, `TENANT_SCOPE_BOUNDARY`) and
-`docs/KNOWN-ISSUES.md` (K-110 to K-119 here, K-120 on there).
+Merged in `chore: merge S10 franchise and royalty into the analytics branch`:
+
+- **Migrations.** Part B's placeholder `0038_s10_reserved_for_analytics.sql` is dropped; this branch's
+  `0038_s10_analytics` (SQL, snapshot, journal) stays. `0039_s10_franchise`'s snapshot and journal entry were
+  regenerated with drizzle-kit 0.30.2 on top of the real 0038. The generated DDL matched part B's hand-written 0039
+  statement for statement (both tables, every column, both indexes, the `branches.ownership_type` column), so the
+  hand-written file is kept under the same name, with its triggers and the tenant guards created last on purpose.
+- **Report tables.** One model, described above.
+- **Tenant guards.** Analytics adds indexes only; part B adds `branch_franchisees` and `royalty_rules`, so the
+  tenant-owned table count is 160.
+- **Unions.** i18n catalogues, `app.ts` mounts (analytics before part B's `/v1/admin/reports` router, so an analytics
+  read is not counted by the reports' limits twice), `eslint.config.js`, contracts exports and `KNOWN-ISSUES.md`
+  (K-110 to K-115 here, K-120 to K-127 from part B, K-105 closed, K-15 as part B updated it).
+- **Route coverage** regenerated from a full API test run of the merged code.

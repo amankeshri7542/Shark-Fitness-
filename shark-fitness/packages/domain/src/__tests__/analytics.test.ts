@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   addMonths,
-  assertReportTable,
   busiestSlot,
   churnedAfter,
   cohortCurve,
@@ -12,9 +11,12 @@ import {
   marginBp,
   monthSpan,
   monthsInRange,
-  tableToCsv,
   weekdayOfDay,
   type CoverageTerm,
+  checkReportTable,
+  reportRows,
+  reportTableToCsv,
+  ReportTableError,
   type ReportTable,
 } from '../index.js';
 
@@ -146,24 +148,33 @@ describe('report table', () => {
     currency: 'INR',
     notes: [],
     columns: [
-      { key: 'branch', label: 'Branch', kind: 'text' },
-      { key: 'billed_minor', label: 'Billed', kind: 'money_minor' },
-      { key: 'rate_bp', label: 'Rate', kind: 'basis_points' },
-      { key: 'on', label: 'Date', kind: 'date' },
+      { key: 'branch', label: 'Branch', type: 'text' },
+      { key: 'billed_minor', label: 'Billed', type: 'money' },
+      { key: 'rate_bp', label: 'Rate', type: 'basis_points' },
+      { key: 'on', label: 'Date', type: 'date' },
     ],
     rows: [
-      ['=HYPERLINK("x")', 118000, null, '2026-12-01'],
-      ['Rao, Priya', -500, 2500, null],
+      { branch: '=HYPERLINK("x")', billed_minor: 118000, rate_bp: null, on: '2026-12-01' },
+      { branch: 'Rao, Priya', billed_minor: -500, rate_bp: 2500, on: null },
     ],
   };
   it('serialises through the safe CSV writer', () => {
-    expect(tableToCsv(table)).toBe('branch,billed_minor,rate_bp,on\n"\'=HYPERLINK(""x"")",118000,,2026-12-01\n"Rao, Priya",-500,2500,\n');
+    expect(reportTableToCsv(table)).toBe('branch,billed_minor,rate_bp,on\n"\'=HYPERLINK(""x"")",118000,,2026-12-01\n"Rao, Priya",-500,2500,\n');
+  });
+  it('builds rows from cells in column order, and refuses a row that does not fit', () => {
+    expect(reportRows(table.columns, [['=HYPERLINK("x")', 118000, null, '2026-12-01'], ['Rao, Priya', -500, 2500, null]])).toEqual(table.rows);
+    expect(() => reportRows(table.columns, [['x', 1, 2]])).toThrow(/3 cells for 4 columns/);
+    expect(() => reportRows(table.columns, [['x', 1, 2, null, 'extra']])).toThrow(/5 cells for 4 columns/);
   });
   it('refuses rows that do not fit their columns', () => {
-    expect(() => assertReportTable({ ...table, rows: [['x', 1, 2]] })).toThrow(/3 cells for 4 columns/);
-    expect(() => assertReportTable({ ...table, rows: [['x', 1.5, 2, null]] })).toThrow(/whole number/);
-    expect(() => assertReportTable({ ...table, rows: [['x', 1, 2, '1 Dec']] })).toThrow(/expected a date/);
-    expect(() => assertReportTable({ ...table, currency: null })).toThrow(/no currency/);
-    expect(() => assertReportTable({ ...table, columns: [...table.columns.slice(0, 3), { key: 'Bad Key', label: 'x', kind: 'date' }] })).toThrow(/snake_case/);
+    const { on: _on, ...short } = table.rows[0]!;
+    expect(() => checkReportTable({ ...table, rows: [short] })).toThrow(/no cell for column on/);
+    expect(() => checkReportTable({ ...table, rows: [{ ...table.rows[0]!, stray: 1 }] })).toThrow(/not a column/);
+    expect(() => checkReportTable({ ...table, rows: [{ branch: 'x', billed_minor: 1.5, rate_bp: 2, on: null }] })).toThrow(/whole number/);
+    expect(() => checkReportTable({ ...table, rows: [{ branch: 'x', billed_minor: 1, rate_bp: 2, on: '1 Dec' }] })).toThrow(/YYYY-MM-DD date/);
+    expect(() => checkReportTable({ ...table, rows: [{ branch: 'x', billed_minor: undefined as unknown as number, rate_bp: 2, on: null }] })).toThrow(/whole number/);
+    expect(() => checkReportTable({ ...table, currency: null })).toThrow(/no currency/);
+    expect(() => checkReportTable({ ...table, columns: [...table.columns.slice(0, 3), { key: 'Bad Key', label: 'x', type: 'date' }] })).toThrow(/snake_case/);
+    expect(() => checkReportTable({ ...table, currency: null })).toThrow(ReportTableError);
   });
 });

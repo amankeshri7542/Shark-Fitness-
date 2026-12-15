@@ -1,6 +1,6 @@
 {
-  "totalRoutes": 623,
-  "coveredRoutes": 621,
+  "totalRoutes": 633,
+  "coveredRoutes": 631,
   "exceptionRoutes": 0,
   "coveragePercent": 99.68,
   "uncovered": [

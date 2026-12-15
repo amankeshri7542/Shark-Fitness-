@@ -1,6 +1,7 @@
 import type { AnalyticsChildRef, AnalyticsExport, AnalyticsExportKind, AnalyticsMeta, LeadFunnelRow } from '@shark/contracts/analytics';
-import { AGEING_BUCKETS, tableToCsv, type ReportCell, type ReportColumn, type ReportTable } from '@shark/domain';
+import { AGEING_BUCKETS, reportRows, reportTableToCsv, ReportTableError, type ReportCell, type ReportColumn, type ReportTable } from '@shark/domain';
 import { audit } from '../lib/audit.js';
+import { invalid } from '../lib/errors.js';
 import { requirePermission, type RequestContext } from '../lib/context.js';
 import { requireFreshAuth } from '../lib/step-up.js';
 import {
@@ -20,8 +21,8 @@ import {
 /* ============================================================================
    Analytics exports (S10). Every analytics report is turned into a
    `ReportTable` (packages/domain/src/report-table.ts) and only then written
-   out; CSV is `tableToCsv`. An XLSX writer plugs in at the same place: it
-   takes the same table and uses each column's `kind`.
+   out; CSV is `reportTableToCsv`. The XLSX writer (`@shark/domain/xlsx`)
+   takes the same table and uses each column's `type`.
 
    The first row of a table is the scope's total, the rows after it are the
    level below (regions, or branches), so a spreadsheet sum of the child rows
@@ -29,7 +30,9 @@ import {
    the caller may not see is an empty cell, never 0.
    ========================================================================= */
 
-const col = (key: string, label: string, kind: ReportColumn['kind'] = 'integer'): ReportColumn => ({ key, label, kind });
+const col = (key: string, label: string, type: ReportColumn['type'] = 'integer'): ReportColumn => ({ key, label, type });
+/** A table whose rows are listed as cells in column order, as every analytics report lists them. */
+const tableOf = (table: Omit<ReportTable, 'rows'> & { rows: ReportCell[][] }): ReportTable => ({ ...table, rows: reportRows(table.columns, table.rows) });
 const scopeColumns: ReportColumn[] = [col('level', 'Level', 'text'), col('scope', 'Scope', 'text')];
 const scopeCells = (meta: AnalyticsMeta): ReportCell[] => [meta.scope.level, meta.scope.name + (meta.scope.partial ? ' (your branches only)' : '')];
 const childCells = (child: AnalyticsChildRef): ReportCell[] => [child.level, child.name + (child.partial ? ' (your branches only)' : '')];
@@ -51,35 +54,35 @@ export function analyticsTable(ctx: RequestContext, kind: AnalyticsExportKind, i
       const r = overviewAnalytics(ctx, input);
       const columns = [
         ...scopeColumns,
-        col('billed_minor', 'Billed', 'money_minor'), col('collected_minor', 'Collected (net of refunds)', 'money_minor'), col('tax_minor', 'GST billed', 'money_minor'),
+        col('billed_minor', 'Billed', 'money'), col('collected_minor', 'Collected (net of refunds)', 'money'), col('tax_minor', 'GST billed', 'money'),
         col('new_members', 'New members'), col('renewals', 'Renewals'), col('won_back', 'Won back'), col('churned', 'Churned'),
         col('visits', 'Visits'), col('leads', 'Leads'), col('leads_won', 'Leads won'),
-        col('overdue_90_minor', 'Overdue 90+ days today', 'money_minor'), col('store_net_minor', 'Store net sales', 'money_minor'),
+        col('overdue_90_minor', 'Overdue 90+ days today', 'money'), col('store_net_minor', 'Store net sales', 'money'),
       ];
       const cells = (f: typeof r.figures): ReportCell[] => [f.billedMinor, f.collectedMinor, f.taxMinor, f.newMembers, f.renewals, f.wonBack, f.churned, f.visits, f.leads, f.leadsWon, f.overdue90Minor, f.storeNetMinor];
       return {
         meta: r.meta,
-        table: { title: 'Analytics overview', columns, currency: r.meta.currency, notes: notesOf(r.meta), rows: [[...scopeCells(r.meta), ...cells(r.figures)], ...r.children.map((c) => [...childCells(c), ...cells(c.figures)])] },
+        table: tableOf({ title: 'Analytics overview', columns, currency: r.meta.currency, notes: notesOf(r.meta), rows: [[...scopeCells(r.meta), ...cells(r.figures)], ...r.children.map((c) => [...childCells(c), ...cells(c.figures)])] }),
       };
     }
     case 'revenue': {
       const r = revenueAnalytics(ctx, input);
       const columns = [
         ...scopeColumns,
-        col('invoices', 'Invoices'), col('taxable_minor', 'Taxable value', 'money_minor'), col('cgst_minor', 'CGST', 'money_minor'), col('sgst_minor', 'SGST', 'money_minor'), col('igst_minor', 'IGST', 'money_minor'),
-        col('tax_minor', 'GST total', 'money_minor'), col('billed_minor', 'Billed incl. GST', 'money_minor'), col('discount_minor', 'Discounts', 'money_minor'),
-        col('payments', 'Payments'), col('collected_gross_minor', 'Collected', 'money_minor'), col('refunded_minor', 'Refunded', 'money_minor'), col('collected_net_minor', 'Collected net', 'money_minor'),
+        col('invoices', 'Invoices'), col('taxable_minor', 'Taxable value', 'money'), col('cgst_minor', 'CGST', 'money'), col('sgst_minor', 'SGST', 'money'), col('igst_minor', 'IGST', 'money'),
+        col('tax_minor', 'GST total', 'money'), col('billed_minor', 'Billed incl. GST', 'money'), col('discount_minor', 'Discounts', 'money'),
+        col('payments', 'Payments'), col('collected_gross_minor', 'Collected', 'money'), col('refunded_minor', 'Refunded', 'money'), col('collected_net_minor', 'Collected net', 'money'),
       ];
       const cells = (b: typeof r.billed, c: typeof r.collected): ReportCell[] => [b.invoices, b.taxableMinor, b.cgstMinor, b.sgstMinor, b.igstMinor, b.taxMinor, b.totalMinor, b.discountMinor, c.payments, c.grossMinor, c.refundedMinor, c.netMinor];
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Revenue: billed and collected, with GST',
           columns,
           currency: r.meta.currency,
           notes: notesOf(r.meta, ['Billed: invoices raised in the period, not voided. Collected: payments that succeeded in the period, less refunds made in it.']),
           rows: [[...scopeCells(r.meta), ...cells(r.billed, r.collected)], ...r.byChild.map((c) => [...childCells(c), ...cells(c.billed, c.collected)])],
-        },
+        }),
       };
     }
     case 'members': {
@@ -88,26 +91,26 @@ export function analyticsTable(ctx: RequestContext, kind: AnalyticsExportKind, i
       const cells = (f: typeof r.totals): ReportCell[] => [f.newMembers, f.renewals, f.wonBack, f.churned, f.activeAtStart, f.activeAtEnd, f.churnRateBp];
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Members: new, renewed, won back, churned',
           columns,
           currency: null,
           notes: notesOf(r.meta, ['Churned: the term ended in the period and no other term covered a day after it by the end of the period.']),
           rows: [[...scopeCells(r.meta), ...cells(r.totals)], ...r.byChild.map((c) => [...childCells(c), ...cells(c)])],
-        },
+        }),
       };
     }
     case 'cohorts': {
       const r = cohortAnalytics(ctx, input);
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Retention by join month',
           columns: [col('cohort', 'Join month', 'month'), col('joined', 'Joined'), col('month_offset', 'Months since joining'), col('month', 'Month', 'month'), col('measured_on', 'Measured on', 'date'), col('retained', 'Still a member'), col('retained_bp', 'Retained', 'basis_points')],
           currency: null,
           notes: notesOf(r.meta, ['Retained: held a term that covered the month\'s last day (or today, for the current month).']),
           rows: r.cohorts.flatMap((c) => c.points.map((p) => [c.cohort, c.joined, p.offset, p.month, p.measuredOn, p.retained, p.retainedBp])),
-        },
+        }),
       };
     }
     case 'peak_hours': {
@@ -115,13 +118,13 @@ export function analyticsTable(ctx: RequestContext, kind: AnalyticsExportKind, i
       const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Visits by weekday and hour',
           columns: [col('weekday', 'Weekday', 'text'), ...Array.from({ length: 24 }, (_, h) => col(`h${String(h).padStart(2, '0')}`, `${String(h).padStart(2, '0')}:00`)), col('total', 'Total')],
           currency: null,
           notes: notesOf(r.meta, ['Hours are each branch\'s local time. Granted check-ins, guests included.']),
           rows: r.heatmap.map((row, d) => [days[d]!, ...row, row.reduce((a, b) => a + b, 0)]),
-        },
+        }),
       };
     }
     case 'class_utilisation': {
@@ -130,7 +133,7 @@ export function analyticsTable(ctx: RequestContext, kind: AnalyticsExportKind, i
       const cells = (c: typeof r.classes): ReportCell[] => [c.sessions, c.capacity, c.booked, c.attended, c.noShows, c.utilisationBp, c.attendanceBp];
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Class utilisation',
           columns,
           currency: null,
@@ -140,7 +143,7 @@ export function analyticsTable(ctx: RequestContext, kind: AnalyticsExportKind, i
             ...r.byChild.map((c) => [c.level, c.name, ...cells(c.classes)]),
             ...r.byClassType.map((c) => ['class_type', c.name, ...cells(c)]),
           ],
-        },
+        }),
       };
     }
     case 'pt_utilisation': {
@@ -149,13 +152,13 @@ export function analyticsTable(ctx: RequestContext, kind: AnalyticsExportKind, i
       const cells = (p: typeof r.pt): ReportCell[] => [p.offeredSlots, p.booked, p.attended, p.noShows, p.utilisationBp];
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Personal training utilisation',
           columns,
           currency: null,
           notes: notesOf(r.meta, ['PT bookings over the slots trainers\' availability offered. Can pass 100 % when bookings were made outside availability.']),
           rows: [['total', r.meta.scope.name, ...cells(r.pt)], ...r.byChild.map((c) => [c.level, c.name, ...cells(c.pt)]), ...r.byTrainer.map((t) => ['trainer', t.name, ...cells(t)])],
-        },
+        }),
       };
     }
     case 'leads': {
@@ -164,62 +167,72 @@ export function analyticsTable(ctx: RequestContext, kind: AnalyticsExportKind, i
       const cells = (f: LeadFunnelRow): ReportCell[] => [f.leads, ...f.reached, f.won, f.lost, f.conversionBp];
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Lead funnel',
           columns,
           currency: null,
           notes: notesOf(r.meta, ['Leads created in the period, followed to where they are now.']),
           rows: [['total', r.meta.scope.name, ...cells(r.totals)], ...r.byChild.map((c) => [c.level, c.name, ...cells(c)]), ...r.bySource.map((s) => ['source', s.source, ...cells(s)])],
-        },
+        }),
       };
     }
     case 'staff': {
       const r = staffAnalytics(ctx, input);
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Staff performance',
           columns: [
-            col('name', 'Name', 'text'), col('role', 'Role', 'text'), col('sales', 'Plans sold'), col('renewals', 'Renewals'), col('payments_recorded', 'Payments recorded'), col('collected_minor', 'Collected', 'money_minor'),
-            col('store_sales', 'Store sales'), col('store_sales_minor', 'Store sales value', 'money_minor'), col('leads_won', 'Leads won'), col('classes_led', 'Classes led'), col('pt_sessions_attended', 'PT sessions'), col('check_in_overrides', 'Check-in overrides'),
+            col('name', 'Name', 'text'), col('role', 'Role', 'text'), col('sales', 'Plans sold'), col('renewals', 'Renewals'), col('payments_recorded', 'Payments recorded'), col('collected_minor', 'Collected', 'money'),
+            col('store_sales', 'Store sales'), col('store_sales_minor', 'Store sales value', 'money'), col('leads_won', 'Leads won'), col('classes_led', 'Classes led'), col('pt_sessions_attended', 'PT sessions'), col('check_in_overrides', 'Check-in overrides'),
           ],
           currency: r.meta.currency,
           notes: notesOf(r.meta, r.notRecorded),
           rows: r.rows.map((s) => [s.name, s.role, s.sales, s.renewals, s.paymentsRecorded, s.collectedMinor, s.storeSales, s.storeSalesMinor, s.leadsWon, s.classesLed, s.ptSessionsAttended, s.checkInOverrides]),
-        },
+        }),
       };
     }
     case 'dues': {
       const r = duesAnalytics(ctx, input);
       const keys = AGEING_BUCKETS.map((b) => b.key as keyof typeof r.total.buckets);
-      const columns = [...scopeColumns, ...keys.flatMap((k) => [col(`${k}_count`, `${k} invoices`), col(`${k}_minor`, `${k} amount`, 'money_minor')]), col('total_count', 'Invoices'), col('total_minor', 'Total unpaid', 'money_minor')];
+      const columns = [...scopeColumns, ...keys.flatMap((k) => [col(`${k}_count`, `${k} invoices`), col(`${k}_minor`, `${k} amount`, 'money')]), col('total_count', 'Invoices'), col('total_minor', 'Total unpaid', 'money')];
       const cells = (d: typeof r.total): ReportCell[] => [...keys.flatMap((k) => [d.buckets[k].count, d.buckets[k].amountMinor]), d.total.count, d.total.amountMinor];
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Dues ageing',
           columns,
           currency: r.meta.currency,
           notes: notesOf(r.meta, ['Unpaid invoice balances by days past due, as of today at each branch. Not bound to the period.']),
           rows: [[...scopeCells(r.meta), ...cells(r.total)], ...r.byChild.map((c) => [...childCells(c), ...cells(c)])],
-        },
+        }),
       };
     }
     case 'store': {
       const r = storeAnalytics(ctx, input);
-      const columns = [col('dimension', 'Dimension', 'text'), col('name', 'Name', 'text'), col('orders', 'Orders'), col('units', 'Units'), col('returns', 'Returns'), col('gross_minor', 'Gross', 'money_minor'), col('returned_minor', 'Returned', 'money_minor'), col('net_minor', 'Net', 'money_minor'), col('tax_minor', 'GST', 'money_minor'), col('cost_minor', 'Cost', 'money_minor'), col('margin_bp', 'Margin', 'basis_points')];
+      const columns = [col('dimension', 'Dimension', 'text'), col('name', 'Name', 'text'), col('orders', 'Orders'), col('units', 'Units'), col('returns', 'Returns'), col('gross_minor', 'Gross', 'money'), col('returned_minor', 'Returned', 'money'), col('net_minor', 'Net', 'money'), col('tax_minor', 'GST', 'money'), col('cost_minor', 'Cost', 'money'), col('margin_bp', 'Margin', 'basis_points')];
       const cells = (s: typeof r.totals): ReportCell[] => [s.orders, s.units, s.returns, s.grossMinor, s.returnedMinor, s.netMinor, s.taxMinor, s.costMinor, s.marginBp];
       return {
         meta: r.meta,
-        table: {
+        table: tableOf({
           title: 'Store sales',
           columns,
           currency: r.meta.currency,
           notes: notesOf(r.meta, ['Net of returns made in the period. Margin is on sales excluding GST.']),
           rows: [['total', r.meta.scope.name, ...cells(r.totals)], ...r.byChild.map((c) => [c.level, c.name, ...cells(c)]), ...r.byProduct.map((p) => ['product', p.name, ...cells(p)])],
-        },
+        }),
       };
     }
+  }
+}
+
+/** The CSV, or a 422 that says to narrow the question when the table is over the export row cap (never a cut file). */
+function csvOf(table: ReportTable): string {
+  try {
+    return reportTableToCsv(table);
+  } catch (error) {
+    if (error instanceof ReportTableError && error.code === 'too_many_rows') throw invalid(error.message);
+    throw error;
   }
 }
 
@@ -232,7 +245,7 @@ export function exportAnalytics(ctx: RequestContext, input: AnalyticsInput & { k
   if (FINANCIAL_EXPORTS.has(input.kind)) requirePermission(ctx, 'report.financial');
   requireFreshAuth(ctx, 'report.export');
   const { table, meta } = analyticsTable(ctx, input.kind, input);
-  const csv = tableToCsv(table);
+  const csv = csvOf(table);
   audit(ctx, {
     action: 'report.export',
     entityType: 'report',

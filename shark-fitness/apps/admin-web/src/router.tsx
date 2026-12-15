@@ -276,7 +276,7 @@ const automationsRoute = createRoute({
   }),
 });
 // S06: 'sales' is the lead funnel and lead sources (screens/reports/Sales.tsx).
-const REPORT_TABS = ['revenue', 'membership', 'attendance', 'trainer', 'retention', 'sales'] as const;
+const REPORT_TABS = ['revenue', 'membership', 'attendance', 'trainer', 'retention', 'sales', 'royalty', 'settlement'] as const;
 
 export interface ReportsSearch {
   tab: (typeof REPORT_TABS)[number];
@@ -361,7 +361,7 @@ const supportRoute = createRoute({
     ...(typeof search.ticket === 'string' && search.ticket.length > 0 ? { ticket: search.ticket } : {}),
   }),
 });
-const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'billing', 'desk', 'frontDesk', 'setup'] as const;
+const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'billing', 'desk', 'frontDesk', 'franchise', 'setup'] as const;
 type SettingsSearch = { tab: (typeof SETTINGS_TABS)[number] };
 
 const settingsRoute = createRoute({

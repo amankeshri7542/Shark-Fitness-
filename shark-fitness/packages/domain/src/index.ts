@@ -14,7 +14,7 @@ export * from './safety.js';
 export * from './retention.js';
 export * from './support.js';
 export * from './reports.js';
-// S10: owner analytics rules and the report table model every export goes through.
+// S10: owner analytics rules and the report table model every export (CSV, XLSX) goes through.
 export * from './analytics.js';
 export * from './report-table.js';
 export * from './csv.js';
@@ -38,3 +38,4 @@ export * from './ics.js';
 export * from './pt.js';
 export * from './member-community.js';
 export * from './wearables.js';
+export * from './royalty.js';

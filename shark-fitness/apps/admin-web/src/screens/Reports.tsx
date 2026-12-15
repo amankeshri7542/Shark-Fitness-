@@ -34,6 +34,9 @@ import Attendance from './reports/Attendance';
 import Trainer from './reports/Trainer';
 import Retention from './reports/Retention';
 import SalesReport from './reports/Sales';
+import RoyaltyReportPanel from './reports/Royalty';
+import SettlementReportPanel from './reports/Settlement';
+import DownloadButtons from './reports/DownloadButtons';
 import { useT } from '../lib/i18n';
 
 /* ============================================================================
@@ -54,8 +57,13 @@ import { useT } from '../lib/i18n';
    report is something people send each other.
    ========================================================================= */
 
-/** S06: 'sales' (lead funnel and sources) is read by its own component and endpoints. */
-type Tab = ReportKind | 'sales';
+/**
+ * S06: 'sales' (lead funnel and sources) is read by its own component and
+ * endpoints. S10: 'royalty' and 'settlement' too; both are monthly, so they
+ * read the months the period's two days fall in.
+ */
+type Tab = ReportKind | 'sales' | 'royalty' | 'settlement';
+const OWN_PANEL_TABS: ReadonlySet<Tab> = new Set(['sales', 'royalty', 'settlement']);
 
 const TABS: Array<{ key: ReportKind; label: string }> = [
   { key: 'revenue', label: 'Revenue' },
@@ -106,6 +114,9 @@ export default function ReportsScreen() {
   const navigate = useNavigate({ from: '/reports' });
   const canView = usePermission('report.view');
   const canExport = usePermission('report.export');
+  const canSeeRoyalty = usePermission('royalty.view');
+  const canSeeOwnRoyalty = usePermission('royalty.statement.own');
+  const canSeeBilling = usePermission('billing.view');
   const timeZone = useBranchTimeZone();
   const online = useOnline();
   const branches = useAdmin((s) => s.branches);
@@ -138,7 +149,7 @@ export default function ReportsScreen() {
   const report = useQuery({
     queryKey: ['reports', tab, from, to, branchId],
     queryFn: () => api<unknown>(`/admin/reports/${tab}?${query}`),
-    enabled: canView && tab !== 'sales',
+    enabled: canView && !OWN_PANEL_TABS.has(tab),
     // A report is a settled figure, not a ticker. Refetching it under the
     // reader while they are reading it is how two people end up quoting two
     // numbers from the same screen.
@@ -146,7 +157,9 @@ export default function ReportsScreen() {
   });
 
   // Checked once, before anything dereferences it.
-  const shapeError = report.data === undefined || tab === 'sales' ? null : reportShapeError(tab, report.data);
+  const shapeError = report.data === undefined || OWN_PANEL_TABS.has(tab) ? null : reportShapeError(tab as ReportKind, report.data);
+  const fromMonth = from.slice(0, 7);
+  const toMonth = to.slice(0, 7);
 
   const runExport = useMutation({
     mutationFn: () =>
@@ -172,21 +185,39 @@ export default function ReportsScreen() {
   return (
     <Page
       title="Reports"
-      kicker={tab === 'sales' ? t('reports.tabs.sales') : TABS.find((t) => t.key === tab)?.label}
+      kicker={OWN_PANEL_TABS.has(tab) ? t(`reports.tabs.${tab as 'sales' | 'royalty' | 'settlement'}`) : TABS.find((t) => t.key === tab)?.label}
       actions={
-        tab === 'sales' ? undefined : <Button
-          variant="outline"
-          disabled={!canExport || !online || !report.data}
-          pending={runExport.isPending}
-          pendingLabel="Preparing…"
-          onClick={() => runExport.mutate()}
-        >
-          {canExport ? 'Export CSV' : 'Export not permitted'}
-        </Button>
+        OWN_PANEL_TABS.has(tab) ? undefined : (
+          <span className="inline-flex items-start gap-2">
+            <Button
+              variant="outline"
+              disabled={!canExport || !online || !report.data}
+              pending={runExport.isPending}
+              pendingLabel="Preparing…"
+              onClick={() => runExport.mutate()}
+            >
+              {canExport ? 'Export CSV' : 'Export not permitted'}
+            </Button>
+            {canExport ? (
+              // S10: the same report as a workbook, from the same table model.
+              <DownloadButtons
+                request={{ kind: tab as ReportKind, from, to, ...(branchId ? { branchId } : {}) }}
+                canExport
+                disabled={!online || !report.data}
+                formats={['xlsx']}
+              />
+            ) : null}
+          </span>
+        )
       }
     >
       <Tabs
-        items={[...TABS.map((t) => ({ key: t.key, label: t.label })), { key: 'sales', label: t('reports.tabs.sales') }]}
+        items={[
+          ...TABS.map((t) => ({ key: t.key, label: t.label })),
+          { key: 'sales', label: t('reports.tabs.sales') },
+          ...(canSeeRoyalty || canSeeOwnRoyalty ? [{ key: 'royalty', label: t('reports.tabs.royalty') }] : []),
+          ...(canSeeBilling ? [{ key: 'settlement', label: t('reports.tabs.settlement') }] : []),
+        ]}
         active={tab}
         label="Reports"
         onChange={(key) => setSearch({ tab: key as Tab })}
@@ -233,6 +264,10 @@ export default function ReportsScreen() {
 
       {tab === 'sales' ? (
         <SalesReport from={from} to={to} branchId={branchId} online={online} />
+      ) : tab === 'royalty' ? (
+        <RoyaltyReportPanel fromMonth={fromMonth} toMonth={toMonth} branchId={branchId} online={online} />
+      ) : tab === 'settlement' ? (
+        <SettlementReportPanel fromMonth={fromMonth} toMonth={toMonth} branchId={branchId} online={online} />
       ) : !online && !report.data ? (
         <ErrorState
           title="No connection"
