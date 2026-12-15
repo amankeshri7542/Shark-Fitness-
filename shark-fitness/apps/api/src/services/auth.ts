@@ -8,6 +8,7 @@ import { hashPassword, hashToken, verifyPassword } from '../lib/crypto.js';
 import { id, initialsOf, normalizeEmail, normalizePhone, otpCode, token } from '../lib/ids.js';
 import { DAY, HOUR, MINUTE, now } from '../lib/time.js';
 import { AppError, invalid, rateLimited, unauthenticated } from '../lib/errors.js';
+import { log } from '../lib/observability.js';
 import type { RequestContext } from '../lib/context.js';
 import { takeDestinationSend, takeIpSend } from '../lib/otp-limits.js';
 import { deliveryFailed, otpSenders, toE164, type OtpChannel } from './otp-delivery.js';
@@ -370,6 +371,14 @@ function passwordSignIn(tenantId: string, args: { email: string; password: strin
   const ok = verifyPassword(args.password, stored);
 
   if (!user || !ok || !user.passwordHash) {
+    // S11, ASVS 7.2.1: every refused password is logged with the account it
+    // named, by id and never by email, so guessing against one account shows
+    // in the logs. The answer stays the same for all three reasons.
+    log('warn', 'auth_password_refused', {
+      tenantId,
+      userId: user?.id ?? null,
+      reason: !user ? 'unknown_account' : !user.passwordHash ? 'no_password' : 'wrong_password',
+    });
     throw new AppError('UNAUTHENTICATED', 'That email and password do not match.');
   }
 

@@ -86,6 +86,27 @@ describe('S11 structured request logs', () => {
     expect(text).not.toContain('walk_in');
   });
 
+  it('a refused password is logged with the account it named, by id, and the reason (ASVS 7.2.1)', async () => {
+    captured.length = 0;
+    const refuse = (email: string) => app.request('/v1/auth/password', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'http://localhost:5173' },
+      body: JSON.stringify({ tenantSlug: 'shark', email, password: 'definitely-wrong-password' }),
+    });
+    expect((await refuse('owner@sharkfitness.in')).status).toBe(401);
+    expect((await refuse('nobody-s11@sharkfitness.in')).status).toBe(401);
+    const refused = lines().filter((line) => line.event === 'auth_password_refused');
+    expect(refused).toHaveLength(2);
+    expect(refused[0]).toMatchObject({ level: 'warn', tenantId: 'ten_shark', reason: 'wrong_password' });
+    expect(String(refused[0]?.userId)).toMatch(/^usr_/);
+    expect(refused[1]).toMatchObject({ tenantId: 'ten_shark', userId: null, reason: 'unknown_account' });
+    for (const line of refused) expect(String(line.requestId)).toMatch(/^req_/);
+    const text = captured.join('\n');
+    expect(text).not.toContain('owner@sharkfitness.in');
+    expect(text).not.toContain('nobody-s11@sharkfitness.in');
+    expect(text).not.toContain('definitely-wrong-password');
+  });
+
   it('the start line masks any path segment that could be an id, a token or an address', () => {
     expect(pathShape('/v1/admin/members/mem_0abc12/notes')).toBe('/v1/admin/members/:x/notes');
     expect(pathShape('/v1/public/shark/leads')).toBe('/v1/public/shark/leads');
