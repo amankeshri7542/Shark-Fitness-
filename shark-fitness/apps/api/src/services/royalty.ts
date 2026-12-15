@@ -768,4 +768,3 @@ export function reportDownload(ctx: RequestContext, input: ReportDownloadInput):
     bytes,
   };
 }
-
