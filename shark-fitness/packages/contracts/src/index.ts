@@ -34,3 +34,5 @@ export * from './schemas/class-rules.js';
 export type * from './schemas/pt.js';
 // S08 member community: types only, for the same reason ('@shark/contracts/community' has the schemas).
 export type * from './schemas/community.js';
+// S09 data exchange: types only, for the same reason ('@shark/contracts/data-exchange' has the schemas).
+export type * from './schemas/data-exchange.js';

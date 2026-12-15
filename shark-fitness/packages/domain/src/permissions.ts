@@ -92,6 +92,21 @@ export const PERMISSIONS = [
   'report.financial',
   'report.export',
   'automation.manage',
+  /** Import members, memberships and visits from a CSV, and save column
+   *  mappings (S09). It can create and change many records at once, so only
+   *  the owner holds it by default, and committing needs a step-up. */
+  'data.import',
+  /** Export members, memberships and visits with their external ids, for a
+   *  migration or a round trip (S09). The whole gym's contact list leaves the
+   *  building, so owner only by default, behind a step-up. */
+  'data.export',
+  /** Connect other gym software through a sync adapter, run a sync and
+   *  resolve its conflicts (S09). Owner only by default. */
+  'data.sync',
+  /** Export the GST sales register (invoices, credit notes, payments and
+   *  refunds) for the gym's accounts (S09). The owner and the accountant. The
+   *  ledger names it uses are owner settings (`settings.manage`). */
+  'accounting.export',
   'settings.manage',
   'audit.view',
   'platform.admin',
@@ -173,6 +188,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'member.view',
     'billing.view', 'billing.record_payment', 'billing.refund', 'billing.write_off',
     'report.view', 'report.financial', 'report.export',
+    'accounting.export',
     'inventory.view',
     'audit.view',
     'task.view',
@@ -199,6 +215,9 @@ export interface NavModule {
   /** Shown only to these roles, whatever else their permissions open (S07:
    *  the trainer's Today is a trainer's own day, not a manager's module). */
   onlyRoles?: Role[];
+  /** Also shown to a role holding any of these (S09: Data has one tab per
+   *  permission, and the accountant opens it for the accounting export). */
+  orPermissions?: Permission[];
 }
 
 export const ADMIN_NAV: NavModule[] = [
@@ -226,6 +245,8 @@ export const ADMIN_NAV: NavModule[] = [
   { key: 'marketing', label: 'Marketing', to: '/marketing', permission: 'broadcast.send' },
   { key: 'automations', label: 'Automations', to: '/automations', permission: 'automation.manage' },
   { key: 'reports', label: 'Reports', to: '/reports', permission: 'report.view' },
+  // S09: CSV import and export, sync with other software, the accounting export.
+  { key: 'data', label: 'Data', to: '/data', permission: 'data.export', orPermissions: ['data.import', 'data.sync', 'accounting.export'] },
   { key: 'support', label: 'Support', to: '/support', permission: 'support.manage' },
   { key: 'settings', label: 'Settings', to: '/settings', permission: 'settings.manage' },
   { key: 'platform', label: 'Platform', to: '/platform', permission: 'platform.admin' },
@@ -268,5 +289,7 @@ export function modulesFor(role: Role): NavModule[] {
   if (PLATFORM_ROLES.includes(role)) {
     return [{ key: 'platform', label: 'Platform', to: '/platform', permission: 'platform.impersonate' }];
   }
-  return ADMIN_NAV.filter((m) => can(role, m.permission) && (!m.onlyRoles || m.onlyRoles.includes(role)));
+  return ADMIN_NAV.filter(
+    (m) => (can(role, m.permission) || (m.orPermissions ?? []).some((p) => can(role, p))) && (!m.onlyRoles || m.onlyRoles.includes(role)),
+  );
 }

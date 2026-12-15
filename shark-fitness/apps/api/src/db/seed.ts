@@ -2544,6 +2544,96 @@ db.insert(schema.pollOptions)
   )
   .run();
 
+/* S09 data exchange: SAMPLE rows only. A saved import mapping, one committed
+   member import, a connection to the mock "other gym software" (schedule
+   off, as every new connection starts), its first run and one open conflict
+   on Rohit's surname, so the Data screens have something to show. */
+db.insert(schema.dataImportMappings)
+  .values({
+    id: 'dim_sample_s09',
+    tenantId,
+    entity: 'members',
+    name: 'SAMPLE legacy app members',
+    externalSource: 'sample-legacy',
+    mapping: { externalId: 'Member ID', firstName: 'First name', lastName: 'Last name', email: 'Email', phone: 'Mobile' },
+    planMap: {},
+    stateMap: {},
+    createdByUserId: owner.userId,
+    createdAt: NOW - 3 * DAY,
+    updatedAt: NOW - 3 * DAY,
+  })
+  .run();
+db.insert(schema.dataImportRuns)
+  .values({
+    id: 'dir_sample_s09',
+    tenantId,
+    entity: 'members',
+    branchId: 'br_kor',
+    externalSource: 'sample-legacy',
+    actorUserId: owner.userId,
+    fileSha256: '0'.repeat(64),
+    rowCount: 0,
+    created: 0,
+    updated: 0,
+    unchanged: 0,
+    rejected: 0,
+    skipped: 0,
+    rows: [],
+    createdAt: NOW - 3 * DAY,
+  })
+  .run();
+db.insert(schema.syncConnections)
+  .values({
+    id: 'syc_sample_s09',
+    tenantId,
+    adapter: 'mock_gym_software',
+    label: 'SAMPLE other gym software',
+    externalSource: 'sample-mock',
+    branchId: 'br_kor',
+    state: 'active',
+    scheduleEnabled: false,
+    planMap: {},
+    lastSyncedAt: NOW - 2 * DAY,
+    createdByUserId: owner.userId,
+    createdAt: NOW - 2 * DAY,
+    updatedAt: NOW - 2 * DAY,
+  })
+  .run();
+db.insert(schema.syncRuns)
+  .values({
+    id: 'syr_sample_s09',
+    tenantId,
+    connectionId: 'syc_sample_s09',
+    trigger: 'manual',
+    state: 'succeeded',
+    actorUserId: owner.userId,
+    counts: { conflicts: 1 },
+    problems: [],
+    error: null,
+    startedAt: NOW - 2 * DAY,
+    finishedAt: NOW - 2 * DAY + 2_000,
+  })
+  .run();
+db.insert(schema.syncConflicts)
+  .values({
+    id: 'syx_sample_s09',
+    tenantId,
+    connectionId: 'syc_sample_s09',
+    entity: 'members',
+    externalId: 'SAMPLE-1001',
+    localId: graceMember.memberId,
+    reason: 'first_link',
+    fields: [{ field: 'lastName', base: null, ours: 'Bhaskar', theirs: 'Bhasker' }],
+    theirs: { externalId: 'SAMPLE-1001', firstName: 'Rohit', lastName: 'Bhasker' },
+    state: 'open',
+    resolution: null,
+    resolvedByUserId: null,
+    resolvedAt: null,
+    runId: 'syr_sample_s09',
+    createdAt: NOW - 2 * DAY,
+  })
+  .run();
+
 const coachConversationId = id('cnv');
 db.insert(schema.conversations)
   .values({

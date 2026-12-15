@@ -25,6 +25,8 @@ type Parents = string | readonly string[];
 const PEOPLE = ['users', 'staff'] as const;
 const NOTIFICATION = ['notifications', 'notification_deliveries'] as const;
 const PAYMENT = ['payments', 'pos_payments'] as const;
+/** What a synced record is on our side (S09). */
+const SYNCED = ['members', 'memberships', 'check_ins'] as const;
 
 export const TENANT_REFERENCES: Readonly<Record<string, Readonly<Record<string, Parents>>>> = {
   access_tokens: { member_id: 'members' },
@@ -115,6 +117,8 @@ export const TENANT_REFERENCES: Readonly<Record<string, Readonly<Record<string, 
   credit_packs: { branch_id: 'branches', member_id: 'members', product_id: 'products', invoice_id: 'invoices', trainer_id: 'staff' },
   credits: { member_id: 'members', lot_id: 'credits', pack_id: 'credit_packs' },
   daily_metrics: { member_id: 'members' },
+  data_import_mappings: { created_by_user_id: 'users' },
+  data_import_runs: { branch_id: 'branches', actor_user_id: 'users' },
   device_enrollments: { device_id: 'devices', member_id: 'members', created_by_id: PEOPLE },
   device_punches: { device_id: 'devices', branch_id: 'branches', member_id: 'members', check_in_id: 'check_ins' },
   devices: { branch_id: 'branches', created_by_id: PEOPLE },
@@ -239,6 +243,7 @@ export const TENANT_REFERENCES: Readonly<Record<string, Readonly<Record<string, 
   retail_products: { group_id: 'retail_product_groups', supplier_id: 'suppliers' },
   renewal_contacts: { branch_id: 'branches', member_id: 'members', membership_id: 'memberships', actor_id: PEOPLE },
   rooms: { branch_id: 'branches' },
+  schedule_feeds: { staff_id: 'staff', branch_id: 'branches', created_by_user_id: 'users' },
   sessions: { user_id: 'users', impersonator_id: 'users' },
   settlement_entries: { check_in_id: 'check_ins', member_id: 'members', owing_branch_id: 'branches', owed_branch_id: 'branches' },
   shifts: { branch_id: 'branches', staff_id: 'staff', covered_by_staff_id: 'staff' },
@@ -249,6 +254,10 @@ export const TENANT_REFERENCES: Readonly<Record<string, Readonly<Record<string, 
   stock_transfer_lines: { transfer_id: 'stock_transfers', product_id: 'retail_products' },
   stock_transfers: { from_branch_id: 'branches', to_branch_id: 'branches' },
   streaks: { member_id: 'members' },
+  sync_conflicts: { connection_id: 'sync_connections', local_id: SYNCED, resolved_by_user_id: 'users', run_id: 'sync_runs' },
+  sync_connections: { branch_id: 'branches', created_by_user_id: 'users' },
+  sync_records: { connection_id: 'sync_connections', local_id: SYNCED },
+  sync_runs: { connection_id: 'sync_connections', actor_user_id: 'users' },
   tasks: {
     branch_id: 'branches',
     member_id: 'members',
@@ -313,6 +322,11 @@ export const NOT_TENANT_REFERENCES: Readonly<Record<string, string>> = {
   'member_achievements.achievement_id': 'achievements is a global catalogue with no tenant',
   'device_enrollments.device_user_id': 'the member’s user number on the device (vendor side), not a row',
   'device_punches.device_user_id': 'the user number a device reported (vendor side), not a row',
+  'members.external_id': 'the record’s id in the software it was imported or synced from (S09), not a row',
+  'memberships.external_id': 'the record’s id in the software it was imported or synced from (S09), not a row',
+  'check_ins.external_id': 'the record’s id in the software it was imported or synced from (S09), not a row',
+  'sync_records.external_id': 'the record’s id in the other software (S09), not a row',
+  'sync_conflicts.external_id': 'the record’s id in the other software (S09), not a row',
   'members.corporate_sponsor_id': 'no corporate-account table exists yet; nothing writes it',
   'message_templates.dlt_entity_id': 'the gym’s DLT Principal Entity ID (operator registry), not a row',
   'message_templates.dlt_template_id': 'the DLT Content Template ID (operator registry), not a row',
