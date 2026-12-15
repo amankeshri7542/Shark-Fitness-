@@ -158,14 +158,40 @@ export interface AnalyticsInput {
 /* ——— Local time ——————————————————————————————————————————————— */
 
 const offsets = new Map<string, number>();
+/** Per zone and UTC day: the offset when it is the same all day, null when the day holds a change. */
+const dayOffsets = new Map<string, number | null>();
 
-/** The zone's UTC offset (ms) at a quarter hour, from the shared zoned formatters, cached. */
+/** The zone's UTC offset (ms) at an instant, from the shared zoned formatters. */
+function exactOffset(ms: number, timeZone: string): number {
+  return Date.parse(`${isoDate(ms, timeZone)}T00:00:00Z`) + localMinutes(ms, timeZone) * 60_000 - ms;
+}
+
+/**
+ * The zone's UTC offset (ms) at a quarter hour, cached.
+ *
+ * A year of visits is tens of thousands of quarter hours per branch, and two
+ * zoned formats for each cost seconds at 50 000 members (PERFORMANCE-BASELINE,
+ * S10). An offset changes at most once in a day (a daylight-saving change), so
+ * a UTC day whose first and last quarter hours share an offset has it
+ * throughout; only a day that holds a change is resolved quarter hour by
+ * quarter hour.
+ */
 function offsetAt(bucket: number, timeZone: string): number {
+  const ms = bucket * BUCKET_MS;
+  const dayStart = ms - (((ms % DAY) + DAY) % DAY);
+  const dayKey = `${timeZone}|${dayStart}`;
+  let steady = dayOffsets.get(dayKey);
+  if (steady === undefined) {
+    const first = exactOffset(dayStart, timeZone);
+    steady = first === exactOffset(dayStart + DAY - BUCKET_MS, timeZone) ? first : null;
+    if (dayOffsets.size > 50_000) dayOffsets.clear();
+    dayOffsets.set(dayKey, steady);
+  }
+  if (steady !== null) return steady;
   const key = `${timeZone}|${bucket}`;
   const cached = offsets.get(key);
   if (cached !== undefined) return cached;
-  const ms = bucket * BUCKET_MS;
-  const offset = Date.parse(`${isoDate(ms, timeZone)}T00:00:00Z`) + localMinutes(ms, timeZone) * 60_000 - ms;
+  const offset = exactOffset(ms, timeZone);
   if (offsets.size > 250_000) offsets.clear();
   offsets.set(key, offset);
   return offset;
@@ -430,7 +456,19 @@ function moneyByBranch(r: Resolved): MoneyByBranch {
       .from(schema.invoiceLines)
       .innerJoin(schema.invoices, eq(schema.invoices.id, schema.invoiceLines.invoiceId))
       .leftJoin(schema.invoiceTaxDocuments, eq(schema.invoiceTaxDocuments.invoiceId, schema.invoices.id))
-      .where(and(invoiceWhere, eq(schema.invoices.currency, r.currency)))
+      .where(
+        and(
+          eq(schema.invoices.currency, r.currency),
+          // Reach the lines through the period's invoices. Without table statistics
+          // SQLite takes the tenant's equality on the lines as selective and reads
+          // every line the gym ever billed; naming the invoice ids lets it use
+          // (tenant_id, invoice_id) instead (PERFORMANCE-BASELINE, S10). The period
+          // and branch filter sits in the subquery only: repeated on the outer
+          // invoices, a single-branch read drove from them and walked the whole id
+          // list once per invoice.
+          inArray(schema.invoiceLines.invoiceId, db.select({ id: schema.invoices.id }).from(schema.invoices).where(invoiceWhere)),
+        ),
+      )
       .groupBy(schema.invoices.branchId, bucketOf(schema.invoices.createdAt), interState)
       .all();
     for (const row of lineRows) {
@@ -865,20 +903,28 @@ function visitsByBranch(r: Resolved, heatmap: number[][] | null): Map<string, nu
   const zoneOf = new Map(r.branches.map((b) => [b.id, b.timeZone]));
   const out = new Map<string, number>();
   for (const w of r.windows) {
-    for (const row of db
-      .select({ branchId: schema.checkIns.branchId, bucket: bucketOf(schema.checkIns.enteredAt), visits: sql<number>`count(*)` })
-      .from(schema.checkIns)
-      .where(
-        and(
-          eq(schema.checkIns.tenantId, r.ctx.tenantId),
-          inArray(schema.checkIns.branchId, w.branchIds),
-          eq(schema.checkIns.decision, 'granted'),
-          gte(schema.checkIns.enteredAt, w.from),
-          lt(schema.checkIns.enteredAt, w.to),
-        ),
-      )
-      .groupBy(schema.checkIns.branchId, bucketOf(schema.checkIns.enteredAt))
-      .all()) {
+    const where = and(
+      eq(schema.checkIns.tenantId, r.ctx.tenantId),
+      inArray(schema.checkIns.branchId, w.branchIds),
+      eq(schema.checkIns.decision, 'granted'),
+      gte(schema.checkIns.enteredAt, w.from),
+      lt(schema.checkIns.enteredAt, w.to),
+    );
+    // The window already holds each branch's own days; quarter hours are only needed to place visits on the heatmap.
+    const rows = heatmap
+      ? db
+          .select({ branchId: schema.checkIns.branchId, bucket: bucketOf(schema.checkIns.enteredAt), visits: sql<number>`count(*)` })
+          .from(schema.checkIns)
+          .where(where)
+          .groupBy(schema.checkIns.branchId, bucketOf(schema.checkIns.enteredAt))
+          .all()
+      : db
+          .select({ branchId: schema.checkIns.branchId, bucket: sql<number>`0`, visits: sql<number>`count(*)` })
+          .from(schema.checkIns)
+          .where(where)
+          .groupBy(schema.checkIns.branchId)
+          .all();
+    for (const row of rows) {
       out.set(row.branchId, (out.get(row.branchId) ?? 0) + row.visits);
       if (heatmap) {
         const slot = localSlot(row.bucket, zoneOf.get(row.branchId)!);
@@ -938,13 +984,16 @@ export function peakHoursAnalytics(ctx: Ctx, input: AnalyticsInput): AnalyticsPe
   const heatmap = emptyHeatmap();
   const visits = visitsByBranch(r, heatmap);
   const sum = (ids: string[]) => ids.reduce((n, id) => n + (visits.get(id) ?? 0), 0);
+  const total = uniqueMembers(r, r.branchIds);
+  // A group holding every branch in scope (a gym with one region) is the total: not counted twice.
+  const unique = (ids: string[]) => (ids.length === r.branchIds.length && r.branchIds.every((id) => ids.includes(id)) ? total : uniqueMembers(r, ids));
   return {
     meta: metaOf(r, []),
     visits: sum(r.branchIds),
-    uniqueMembers: uniqueMembers(r, r.branchIds),
+    uniqueMembers: total,
     heatmap,
     busiest: busiestSlot(heatmap),
-    byChild: r.groups.map((g) => ({ ...g.ref, visits: sum(g.branchIds), uniqueMembers: uniqueMembers(r, g.branchIds) })),
+    byChild: r.groups.map((g) => ({ ...g.ref, visits: sum(g.branchIds), uniqueMembers: unique(g.branchIds) })),
   };
 }
 
@@ -995,7 +1044,13 @@ function classesByBranch(r: Resolved): { byBranch: Map<string, ClassUtilisation>
       })
       .from(schema.bookings)
       .innerJoin(schema.classSessions, eq(schema.classSessions.id, schema.bookings.sessionId))
-      .where(and(sessionWhere, inArray(schema.bookings.state, BOOKED_SEAT_STATES)))
+      .where(
+        and(
+          inArray(schema.bookings.state, BOOKED_SEAT_STATES),
+          // Reach the bookings through the period's sessions (filtered in the subquery only); see the invoice lines in moneyByBranch.
+          inArray(schema.bookings.sessionId, db.select({ id: schema.classSessions.id }).from(schema.classSessions).where(sessionWhere)),
+        ),
+      )
       .groupBy(schema.classSessions.branchId, schema.classSessions.classTypeId)
       .all()) {
       for (const c of [cell(byBranch, row.branchId), cell(byType, row.classTypeId)]) {
@@ -1486,7 +1541,8 @@ function storeByBranch(r: Resolved): { byBranch: Map<string, StoreAcc>; byProduc
       })
       .from(schema.posOrderLines)
       .innerJoin(schema.posOrders, eq(schema.posOrders.id, schema.posOrderLines.orderId))
-      .where(orderWhere)
+      // Reach the lines through the period's orders (filtered in the subquery only); see the invoice lines in moneyByBranch.
+      .where(and(inArray(schema.posOrderLines.orderId, db.select({ id: schema.posOrders.id }).from(schema.posOrders).where(orderWhere))))
       .groupBy(schema.posOrders.branchId, schema.posOrders.kind, schema.posOrderLines.productId)
       .all()) {
       const isReturn = row.kind === 'return';

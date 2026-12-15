@@ -13,6 +13,7 @@ import {
   cohortAnalytics,
   duesAnalytics,
   leadsAnalytics,
+  localSlot,
   memberListAnalytics,
   membersAnalytics,
   overviewAnalytics,
@@ -447,6 +448,25 @@ describe('S10 analytics: attendance and peak hours', () => {
     expect(cells).toEqual([[0, 6, 1], [0, 7, 2], [0, 18, 1], [1, 23, 1], [6, 0, 1]]);
     expect(r.busiest).toEqual({ weekday: 0, hour: 7, visits: 2 });
     expect(r.byChild.map((c) => [c.name, c.visits, c.uniqueMembers])).toEqual([['Fixture North', 5, 3], ['No region', 1, 1]]);
+  });
+
+  // The offset is cached per UTC day when the day holds no change (the 50k-member
+  // timing found the per-quarter-hour formats costly); a day with a change is
+  // still resolved quarter hour by quarter hour.
+  it.each([
+    ['Europe/London', '2026-03-29T00:45:00Z', '2026-03-29', 0],
+    ['Europe/London', '2026-03-29T01:00:00Z', '2026-03-29', 2],
+    ['Europe/London', '2026-10-25T00:45:00Z', '2026-10-25', 1],
+    ['Europe/London', '2026-10-25T01:00:00Z', '2026-10-25', 1],
+    ['America/New_York', '2026-03-08T06:45:00Z', '2026-03-08', 1],
+    ['America/New_York', '2026-03-08T07:00:00Z', '2026-03-08', 3],
+    ['Asia/Kathmandu', '2026-03-01T18:15:00Z', '2026-03-02', 0],
+    ['Australia/Lord_Howe', '2026-04-04T14:45:00Z', '2026-04-05', 1],
+    ['Australia/Lord_Howe', '2026-04-04T15:00:00Z', '2026-04-05', 1],
+  ] as const)('places a quarter hour in %s at %s on its local day and hour across a clock change', (zone, instant, day, hour) => {
+    const bucket = Date.parse(instant) / (15 * 60_000);
+    expect(localSlot(bucket, zone)).toMatchObject({ date: day, hour });
+    expect(localSlot(bucket, zone).date).toBe(isoDate(Date.parse(instant), zone));
   });
 });
 

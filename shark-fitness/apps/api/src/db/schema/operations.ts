@@ -32,8 +32,10 @@ export const invoices = sqliteTable(
     numberUq: uniqueIndex('invoices_number_uq').on(t.tenantId, t.number),
     byMember: index('invoices_member_idx').on(t.memberId, t.state),
     byState: index('invoices_tenant_state_idx').on(t.tenantId, t.state, t.dueOn),
-    /** Billed in a period, per branch (S10 analytics). */
-    byBranchCreated: index('invoices_branch_created_idx').on(t.branchId, t.createdAt),
+    /** Billed in a period, per branch (S10 analytics). Tenant-led: the tenant scope adds tenant_id = ? to every read, and an index that does not lead with it loses (S10 PERFORMANCE-BASELINE). */
+    byBranchCreated: index('invoices_branch_created_idx').on(t.tenantId, t.branchId, t.createdAt),
+    /** Unpaid balances by branch, for dues ageing (S06, S10). Only the few unpaid invoices are in it. */
+    unpaid: index('invoices_unpaid_idx').on(t.tenantId, t.branchId, t.dueOn).where(sql`voided = 0 and total_minor > paid_minor`),
   }),
 );
 
@@ -75,6 +77,8 @@ export const creditNotes = sqliteTable(
     numberUq: uniqueIndex('credit_notes_number_uq').on(t.tenantId, t.number),
     byMember: index('credit_notes_member_idx').on(t.tenantId, t.memberId),
     byInvoice: index('credit_notes_invoice_idx').on(t.tenantId, t.invoiceId),
+    /** Credit notes issued in a period, per branch (S10 analytics). */
+    byBranchIssued: index('credit_notes_tenant_branch_issued_idx').on(t.tenantId, t.branchId, t.issuedOn),
   }),
 );
 
@@ -94,7 +98,11 @@ export const invoiceLines = sqliteTable(
     totalMinor: integer('total_minor').notNull(),
     productId: text('product_id'),
   },
-  (t) => ({ byInvoice: index('invoice_lines_idx').on(t.invoiceId) }),
+  (t) => ({
+    byInvoice: index('invoice_lines_idx').on(t.invoiceId),
+    /** A period's lines, reached through its invoices (S10 analytics). */
+    byTenantInvoice: index('invoice_lines_tenant_invoice_idx').on(t.tenantId, t.invoiceId),
+  }),
 );
 
 export const payments = sqliteTable(
@@ -298,6 +306,10 @@ export const checkIns = sqliteTable(
     externalUq: uniqueIndex('checkins_external_uq').on(t.tenantId, t.externalSource, t.externalId),
     byMember: index('checkins_member_idx').on(t.memberId, t.enteredAt),
     openSessions: index('checkins_open_idx').on(t.branchId, t.exitedAt),
+    /** Visits in a period, per branch: counts, quarter hours and unique members read from the index alone (S10 analytics). */
+    byTenantBranchTime: index('check_ins_tenant_branch_time_idx').on(t.tenantId, t.branchId, t.enteredAt, t.decision, t.memberId),
+    /** Desk overrides in a period, by who granted them (S10 staff analytics). Only overridden visits are in it. */
+    overrides: index('check_ins_override_idx').on(t.tenantId, t.branchId, t.enteredAt).where(sql`override_by_id is not null`),
   }),
 );
 
@@ -474,6 +486,8 @@ export const classSessions = sqliteTable(
   (t) => ({
     byBranchTime: index('sessions_branch_time_idx').on(t.branchId, t.startsAt),
     byTrainer: index('sessions_trainer_idx').on(t.trainerId, t.startsAt),
+    /** Sessions in a period, per branch (S10 analytics). */
+    byTenantBranchTime: index('class_sessions_tenant_branch_time_idx').on(t.tenantId, t.branchId, t.startsAt),
   }),
 );
 
@@ -507,6 +521,8 @@ export const bookings = sqliteTable(
      *  created in the migration, since Drizzle's builder has no WHERE clause. */
     bySession: index('bookings_session_idx').on(t.sessionId, t.state),
     byMember: index('bookings_member_idx').on(t.memberId, t.bookedAt),
+    /** A period's seats, reached through its sessions (S10 analytics). */
+    byTenantSession: index('bookings_tenant_session_idx').on(t.tenantId, t.sessionId, t.state),
   }),
 );
 
@@ -571,8 +587,8 @@ export const appointments = sqliteTable(
   (t) => ({
     byTrainer: index('appointments_trainer_idx').on(t.trainerId, t.startsAt),
     byMember: index('appointments_member_idx').on(t.tenantId, t.memberId, t.startsAt),
-    /** PT booked in a period, per branch (S10 analytics). */
-    byBranchTime: index('appointments_branch_time_idx').on(t.branchId, t.startsAt),
+    /** PT booked in a period, per branch (S10 analytics). Tenant-led: the tenant scope adds tenant_id = ? to every read, and an index that does not lead with it loses (S10 PERFORMANCE-BASELINE). */
+    byBranchTime: index('appointments_branch_time_idx').on(t.tenantId, t.branchId, t.startsAt),
     idemUq: uniqueIndex('appointments_idem_uq').on(t.tenantId, t.idempotencyKey),
   }),
 );
@@ -792,7 +808,11 @@ export const posOrders = sqliteTable(
     invoiceId: text('invoice_id'),
     createdAt: integer('created_at').notNull(),
   },
-  (t) => ({ byBranch: index('pos_branch_idx').on(t.branchId, t.createdAt) }),
+  (t) => ({
+    byBranch: index('pos_branch_idx').on(t.branchId, t.createdAt),
+    /** Store sales in a period, per branch (S10 analytics). */
+    byTenantBranch: index('pos_orders_tenant_branch_created_idx').on(t.tenantId, t.branchId, t.createdAt),
+  }),
 );
 
 export const posOrderLines = sqliteTable(
@@ -815,7 +835,11 @@ export const posOrderLines = sqliteTable(
     quantityReturned: integer('quantity_returned').notNull().default(0),
     totalMinor: integer('total_minor').notNull(),
   },
-  (t) => ({ byOrder: index('pos_lines_idx').on(t.orderId) }),
+  (t) => ({
+    byOrder: index('pos_lines_idx').on(t.orderId),
+    /** A period's lines, reached through its orders (S10 analytics). */
+    byTenantOrder: index('pos_order_lines_tenant_order_idx').on(t.tenantId, t.orderId),
+  }),
 );
 
 /** One row per tender. A sale settled half in cash and half on a card is two

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "71cdea99-58f6-42e7-95fa-55959f17e11c",
+  "id": "98353e23-08e1-45ed-984c-b73fe949c16c",
   "prevId": "ee990915-eefd-4f04-9719-49739b60fe5e",
   "tables": {
     "audit_log": {
@@ -2856,6 +2856,14 @@
             "at"
           ],
           "isUnique": false
+        },
+        "lead_activities_tenant_lead_idx": {
+          "name": "lead_activities_tenant_lead_idx",
+          "columns": [
+            "tenant_id",
+            "lead_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {},
@@ -3242,6 +3250,7 @@
         "leads_branch_created_idx": {
           "name": "leads_branch_created_idx",
           "columns": [
+            "tenant_id",
             "branch_id",
             "created_at"
           ],
@@ -4334,6 +4343,20 @@
             "created_at"
           ],
           "isUnique": false
+        },
+        "memberships_tenant_member_idx": {
+          "name": "memberships_tenant_member_idx",
+          "columns": [
+            "tenant_id",
+            "member_id",
+            "state",
+            "started_on",
+            "ends_on",
+            "cancel_effective_on",
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {},
@@ -5127,6 +5150,7 @@
         "appointments_branch_time_idx": {
           "name": "appointments_branch_time_idx",
           "columns": [
+            "tenant_id",
             "branch_id",
             "starts_at"
           ],
@@ -5404,6 +5428,15 @@
             "booked_at"
           ],
           "isUnique": false
+        },
+        "bookings_tenant_session_idx": {
+          "name": "bookings_tenant_session_idx",
+          "columns": [
+            "tenant_id",
+            "session_id",
+            "state"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {},
@@ -5630,6 +5663,27 @@
             "exited_at"
           ],
           "isUnique": false
+        },
+        "check_ins_tenant_branch_time_idx": {
+          "name": "check_ins_tenant_branch_time_idx",
+          "columns": [
+            "tenant_id",
+            "branch_id",
+            "entered_at",
+            "decision",
+            "member_id"
+          ],
+          "isUnique": false
+        },
+        "check_ins_override_idx": {
+          "name": "check_ins_override_idx",
+          "columns": [
+            "tenant_id",
+            "branch_id",
+            "entered_at"
+          ],
+          "isUnique": false,
+          "where": "override_by_id is not null"
         }
       },
       "foreignKeys": {},
@@ -6209,6 +6263,15 @@
             "starts_at"
           ],
           "isUnique": false
+        },
+        "class_sessions_tenant_branch_time_idx": {
+          "name": "class_sessions_tenant_branch_time_idx",
+          "columns": [
+            "tenant_id",
+            "branch_id",
+            "starts_at"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {},
@@ -6489,6 +6552,15 @@
           "columns": [
             "tenant_id",
             "invoice_id"
+          ],
+          "isUnique": false
+        },
+        "credit_notes_tenant_branch_issued_idx": {
+          "name": "credit_notes_tenant_branch_issued_idx",
+          "columns": [
+            "tenant_id",
+            "branch_id",
+            "issued_on"
           ],
           "isUnique": false
         }
@@ -7256,6 +7328,14 @@
             "invoice_id"
           ],
           "isUnique": false
+        },
+        "invoice_lines_tenant_invoice_idx": {
+          "name": "invoice_lines_tenant_invoice_idx",
+          "columns": [
+            "tenant_id",
+            "invoice_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {},
@@ -7449,10 +7529,21 @@
         "invoices_branch_created_idx": {
           "name": "invoices_branch_created_idx",
           "columns": [
+            "tenant_id",
             "branch_id",
             "created_at"
           ],
           "isUnique": false
+        },
+        "invoices_unpaid_idx": {
+          "name": "invoices_unpaid_idx",
+          "columns": [
+            "tenant_id",
+            "branch_id",
+            "due_on"
+          ],
+          "isUnique": false,
+          "where": "voided = 0 and total_minor > paid_minor"
         }
       },
       "foreignKeys": {},
@@ -7746,6 +7837,14 @@
             "order_id"
           ],
           "isUnique": false
+        },
+        "pos_order_lines_tenant_order_idx": {
+          "name": "pos_order_lines_tenant_order_idx",
+          "columns": [
+            "tenant_id",
+            "order_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {},
@@ -7890,6 +7989,15 @@
         "pos_branch_idx": {
           "name": "pos_branch_idx",
           "columns": [
+            "branch_id",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "pos_orders_tenant_branch_created_idx": {
+          "name": "pos_orders_tenant_branch_created_idx",
+          "columns": [
+            "tenant_id",
             "branch_id",
             "created_at"
           ],
