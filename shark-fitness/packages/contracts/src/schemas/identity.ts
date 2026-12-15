@@ -40,6 +40,15 @@ export const Branch = z.object({
 });
 export type Branch = z.infer<typeof Branch>;
 
+/**
+ * The languages a person may save as their own (S08). Mirrors
+ * `@shark/i18n` LOCALES (apps/member-pwa/src/lib/__tests__/locale-preference.test.ts
+ * fails if the two drift). Hindi is still a draft translation; saving it is an
+ * explicit choice by the person, never inferred.
+ */
+export const SavedLocale = z.enum(['en', 'hi']);
+export type SavedLocale = z.infer<typeof SavedLocale>;
+
 export const Viewer = z.object({
   userId: Id,
   tenantId: Id,
@@ -66,6 +75,12 @@ export const Viewer = z.object({
     theme: z.enum(['dark', 'light', 'system']),
     haptics: z.boolean(),
     reducedMotion: z.boolean(),
+    /**
+     * The language this person chose in the app (S08). Null: never chosen, so
+     * the device's own choice or the browser's languages decide. Optional for
+     * clients and fixtures built before S08.
+     */
+    locale: SavedLocale.nullable().optional(),
   }),
 });
 export type Viewer = z.infer<typeof Viewer>;
