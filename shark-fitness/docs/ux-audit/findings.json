@@ -7,7 +7,8 @@
     "title": "ARIA attributes must conform to valid values (axe aria-valid-attr-value) on 18 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: Tabs point aria-controls at a panel only when one exists (Tabs panelled + TabPanel); ui/__tests__/states.test.tsx.",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "4.1.2"
@@ -27,7 +28,8 @@
     "title": "Small labels below 4.5:1 contrast (axe color-contrast) on 49 route(s)",
     "severity": "major",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: console-only muted text tokens raised to 4.5:1 on every surface in both themes (apps/admin-web/src/styles.css); __tests__/contrast.test.ts.",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "1.4.3"
@@ -47,7 +49,8 @@
     "title": "Scrollable region must have keyboard access (axe scrollable-region-focusable) on 4 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: TableScroll and the leads board become named, focusable regions when they overflow; states.test.tsx.",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "2.1.1",
@@ -68,7 +71,8 @@
     "title": "All touch targets must be 24px large, or leave sufficient space (axe target-size) on 1 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: member tag filters are 24 px tall with 6 px between them.",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "2.5.8"
@@ -88,7 +92,8 @@
     "title": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements (axe definition-list) on 1 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: store insight cells are dt/dd pairs in div groups inside the dl.",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "1.3.1"
@@ -108,7 +113,8 @@
     "title": "Interactive targets under 24 px without spacing on 1 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: same change as UX-ADM-004; re-measure in CI.",
     "prdRef": "ENGINEERING-STANDARDS §8 target size",
     "wcag": [
       "2.5.8"
@@ -128,7 +134,8 @@
     "title": "Sideways scrolling or content past the edge at 320 px on 1 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: sr-only text was widening the page; scroll containers and the page box are now positioned so it stays inside. Re-measure in CI.",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
     "wcag": [
       "1.4.10"
@@ -148,7 +155,8 @@
     "title": "Content past the edge at 200 % zoom on 1 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: same cause and fix as UX-ADM-007; re-measure in CI.",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
     "wcag": [
       "1.4.4"
@@ -168,7 +176,8 @@
     "title": "Error state: a failed request shows no error message on 5 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: ErrorState is role=alert with retry. Platform tabs: the audit owner cannot open them (permission state). Settings branches and the store till read only /branches, which the harness does not fail; both screens show ErrorState on failure.",
     "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
     "wcag": [
       "4.1.3"
@@ -187,7 +196,8 @@
     "title": "Permission state: a 403 answer is not explained as a permission problem on 21 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: ErrorState turns a 403 into PermissionState (what is blocked, who can change it, retry) on every screen that passes error; about 100 call sites.",
     "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
     "wcag": [],
     "recommendation": "Give the permission state what the standard asks for (plain words, the next action, retry where it applies). Routes: billing, command-center, floor, inbox, lead-detail, leads and 15 more.",
@@ -204,7 +214,8 @@
     "title": "Keyboard only, step 17.2: Skip to content",
     "severity": "major",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: skip link is the first Tab stop and moves focus to main; shell-a11y and role-walk tests.",
     "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
     "wcag": [
       "2.1.1"
@@ -223,7 +234,8 @@
     "title": "Keyboard only, step 17.6: Book a member onto a class from Schedule",
     "severity": "major",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: Schedule books by name or member number via the directory search; a refusal shows under the field as role=alert; Schedule.test.tsx.",
     "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
     "wcag": [
       "2.1.1"
@@ -242,7 +254,8 @@
     "title": "Touch targets under 44 px on 49 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: on coarse pointers console buttons, tabs, fields and links are at least 44 px (styles.css). Re-measure in CI.",
     "prdRef": "ENGINEERING-STANDARDS §8 (target size: we use 44 px); PRD 03 spacing and density",
     "wcag": [],
     "recommendation": "Raise these to 44 × 44 px on touch viewports. Routes: account, automations, automations-runs, automations-templates, billing, coaching and 43 more.",
@@ -260,7 +273,8 @@
     "title": "Text clipped or overflowing with the text-spacing override on 8 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "wontfix",
+    "note": "S12: wraps the Command Center alert and the member email. The other six are deliberate one-line ellipses in dense lists, with the full text on the detail screen.",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
     "wcag": [
       "1.4.12"
@@ -280,7 +294,8 @@
     "title": "Empty state: almost nothing on screen when every list is empty on 1 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "wontfix",
+    "note": "S12: audit capture artefact. The empty-state shot is the session boot splash (\"SHARK Loading\"), taken before the app finished starting. The Tasks empty state has a title, an explanation and New task (Tasks.test.tsx). The splash now says Loading in a status region.",
     "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
     "wcag": [],
     "recommendation": "Give the empty state what the standard asks for (plain words, the next action, retry where it applies). Routes: tasks.",
@@ -297,7 +312,8 @@
     "title": "Page structure: 0 main landmarks (expected 1) on 49 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: the content pane is the one main landmark; sign-in has its own main.",
     "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
     "wcag": [
       "1.3.1",
@@ -317,7 +333,8 @@
     "title": "Page structure: no skip link as the first link on 49 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: see UX-ADM-011.",
     "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
     "wcag": [
       "2.4.1"
@@ -336,7 +353,8 @@
     "title": "At 360 px the module rail is an icon-only strip and the status strip wraps to three rows",
     "severity": "minor",
     "effort": "L",
-    "status": "open",
+    "status": "needs-owner",
+    "note": "S12 partial: rail marks keep their names on phones. A bottom navigation with each role's top modules, and a one-row strip, are a design call for the owner (K-155).",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (bottom nav on phones; core tasks within 3 taps); PRD-v3 §2 front desk and trainer on mobile",
     "wcag": [],
     "recommendation": "On a phone the console shows nine unlabelled module marks across the top (more off-screen, scrolled sideways) and about 270 px of branch, search, tasks, density, theme and account controls before any content. Give phone widths a labelled bottom navigation for the role's top modules and fold the strip into one row with a menu (S05 front desk, S07 trainer view, S12 polish).",
@@ -353,7 +371,8 @@
     "title": "Lighthouse scores under the floor on 2 screen(s)",
     "severity": "polish",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: contrast, main landmark, heading order, label-in-name and meta description fixed. Lighthouse cannot run here: re-score in CI. The sign-in /me 401 console error is K-151.",
     "prdRef": "PRD-v3 §11 performance (Lighthouse mobile ≥ 90 on key screens)",
     "wcag": [],
     "recommendation": "Lab scores under the floor: accessibility 89 on sign-in (floor 100); accessibility 93 on command-center (floor 100). Performance floor is 90 on key member screens (PRD-v3 §11); accessibility floor is 100. The failed audits are in the raw Lighthouse reports; most accessibility points come from the contrast and landmark findings above.",
@@ -370,7 +389,8 @@
     "title": "Small labels below 4.5:1 contrast (axe color-contrast) on 20 route(s)",
     "severity": "major",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: member styles.css raises the small-label ink (foam-50/45/35) to rgba 0.52 dark and 0.66 light, and flare and kelp in light, to at least 4.5:1 on every surface and wash (computed, not re-run in axe); the Progress week label is 9 px foam-50.",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "1.4.3"
@@ -390,7 +410,8 @@
     "title": "ARIA progressbar nodes must have an accessible name (axe aria-progressbar-name) on 11 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: Bar takes a label and is then a named progressbar with value now/min/max; without one it is aria-hidden. Named on Pack (referral) and Workout (rest, sets).",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "1.1.1"
@@ -410,7 +431,8 @@
     "title": "All touch targets must be 24px large, or leave sufficient space (axe target-size) on 1 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: the Progress body map regions are pointer-only and aria-hidden; the same choice is a 44 px Muscle select beside it (the equivalent control).",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "2.5.8"
@@ -430,7 +452,8 @@
     "title": "Scrollable region must have keyboard access (axe scrollable-region-focusable) on 1 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: the Summary scroll region is a tab stop (ScreenBody scrollFocusable).",
     "prdRef": "ENGINEERING-STANDARDS §8 accessibility (axe clean in e2e)",
     "wcag": [
       "2.1.1",
@@ -451,7 +474,8 @@
     "title": "Interactive targets under 24 px without spacing on 1 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: as UX-MEM-003; the small body-map regions are no longer controls, the select is.",
     "prdRef": "ENGINEERING-STANDARDS §8 target size",
     "wcag": [
       "2.5.8"
@@ -471,7 +495,8 @@
     "title": "Error state: a failed request shows no error message on 2 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "wontfix",
+    "note": "S12: measurement artefact. Help makes no request, so it has no failed state; Profile shows its \"could not load\" panels with a retry, beyond the 600 characters of body text the report reads (e2e/audit/lib/report.mjs judgeState).",
     "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
     "wcag": [
       "4.1.3"
@@ -490,7 +515,8 @@
     "title": "Keyboard only, step 18.0: Skip to content / first stop",
     "severity": "major",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: a Skip to content link is the first tab stop on every screen and moves focus to the one main region.",
     "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
     "wcag": [
       "2.1.1"
@@ -509,7 +535,8 @@
     "title": "Keyboard only, step 18.3: Book a class",
     "severity": "major",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: a booking is said in a status region that stays mounted (\"Booked: <class> at <time>.\"); Book buttons are plain tab stops after the day strip. The audit did not reach one because the selected day held only booked or closed classes in its data.",
     "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
     "wcag": [
       "2.1.1"
@@ -528,7 +555,8 @@
     "title": "Keyboard only, step 18.6: Finish the session",
     "severity": "major",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: Workout uses the shared Sheet: focus moves in, Tab is kept inside, Escape closes and focus returns to Finish; the scrim is no longer a tab stop and Close is 44 px.",
     "prdRef": "ENGINEERING-STANDARDS §8 keyboard operable; PRD 01 scenario 17",
     "wcag": [
       "2.1.1"
@@ -547,7 +575,8 @@
     "title": "Touch targets under 44 px on 13 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: Button sm, filter chips, billing links, the credit-history toggle and feed actions are 44 px; links no longer wrap buttons. The hidden file input in Conversation is an artefact: its 44 px label is the target, now with a focus ring.",
     "prdRef": "ENGINEERING-STANDARDS §8 (target size: we use 44 px); PRD 03 spacing and density",
     "wcag": [],
     "recommendation": "Raise these to 44 × 44 px on touch viewports. Routes: billing, book, conversation, exercise, habits, home and 7 more.",
@@ -565,7 +594,8 @@
     "title": "Text clipped or overflowing with the text-spacing override on 16 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: the header branch name sits under the wordmark and wraps; class, trainer, room and seat lines, plan days, thread titles and leaderboard names wrap instead of truncating. Device names on Profile still truncate on purpose.",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
     "wcag": [
       "1.4.12"
@@ -585,7 +615,8 @@
     "title": "Permission state: a 403 answer is not explained as a permission problem on 12 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: ErrorState and LoadFailure take the error; a 403 (other than module-not-licensed) says access is not available and the front desk can say why, with no retry.",
     "prdRef": "ENGINEERING-STANDARDS §8 every screen has loading, empty, error, no-permission and not-licensed states; PRD 03 mandatory states",
     "wcag": [],
     "recommendation": "A member rarely meets a 403 (a suspended account, a staff-only resource), but when one arrives the screen shows a generic failure. Say that access is not available and what to do (contact the front desk). Give the permission state what the standard asks for (plain words, the next action, retry where it applies). Routes: billing, conversation, exercise, habits, help, home and 6 more.",
@@ -602,7 +633,8 @@
     "title": "Page structure: 0 h1 headings (expected 1) on 5 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: Billing, Library, Messages, Notifications and Profile name themselves with one visually hidden h1.",
     "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
     "wcag": [
       "1.3.1",
@@ -622,7 +654,8 @@
     "title": "Page structure: 0 main landmarks (expected 1) on 2 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: Pass and Sign in render one main region.",
     "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
     "wcag": [
       "1.3.1",
@@ -642,7 +675,8 @@
     "title": "Page structure: no skip link as the first link on 21 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: as UX-MEM-007, a skip link on every screen.",
     "prdRef": "ENGINEERING-STANDARDS §8 screen-reader names and keyboard paths",
     "wcag": [
       "2.4.1"
@@ -661,7 +695,8 @@
     "title": "Lighthouse scores under the floor on 3 screen(s)",
     "severity": "minor",
     "effort": "M",
-    "status": "open",
+    "status": "needs-owner",
+    "note": "S12: pending CI. The entry chunk fell from 67.5 to about 34 KiB gzipped and the opening screen asks for its data at boot; contrast, names and landmarks behind the 97s are fixed. Expected: accessibility 100, performance near 90 on Book and Workout. Only the CI lighthouse job can measure it, and it measures the sign-in redirect for member screens (K-160).",
     "prdRef": "PRD-v3 §11 performance (Lighthouse mobile ≥ 90 on key screens)",
     "wcag": [],
     "recommendation": "Lab scores under the floor: accessibility 97 on book (floor 100); accessibility 97 on home (floor 100); accessibility 97 on workout (floor 100); performance 83 on book (floor 90); performance 83 on workout (floor 90). Performance floor is 90 on key member screens (PRD-v3 §11); accessibility floor is 100. The failed audits are in the raw Lighthouse reports; most accessibility points come from the contrast and landmark findings above.",
@@ -678,7 +713,8 @@
     "title": "The header truncates the branch name at 360 px",
     "severity": "polish",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: the branch name is on its own line under the wordmark, whole at 360 px; a calm live state is the dot alone under 390 px.",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px); PRD 03 app header",
     "wcag": [],
     "recommendation": "\"KORAMANGALA DEPOT\" is cut to \"KORAMAN…\" beside the wordmark, live status, bell and profile. The branch a member is checking in to matters at the door: drop the tracking on the label, shorten \"Live\" to the dot alone at this width, or move the branch under the wordmark.",
@@ -696,7 +732,8 @@
     "title": "Sideways scrolling or content past the edge at 320 px on 15 route(s)",
     "severity": "major",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: header wraps and tightens below 360 px; built-site.test.ts. Re-measure in CI.",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
     "wcag": [
       "1.4.10"
@@ -716,7 +753,8 @@
     "title": "Touch targets under 44 px on 15 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: wordmark, footer links, breadcrumbs and branch card titles are 44 px. Links inside sentences are exempt (WCAG 2.5.8 inline), and so is the off-screen honeypot.",
     "prdRef": "ENGINEERING-STANDARDS §8 (target size: we use 44 px); PRD 03 spacing and density",
     "wcag": [],
     "recommendation": "Raise these to 44 × 44 px on touch viewports. Routes: about, classes, coaches, contact, faq, free-trial and 9 more.",
@@ -734,7 +772,8 @@
     "title": "Content past the edge at 200 % zoom on 15 route(s) (all inside the collapsed mobile menu: confirm by hand)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: the closed mobile menu is display:none until opened.",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
     "wcag": [
       "1.4.4"
@@ -754,7 +793,8 @@
     "title": "Text clipped or overflowing with the text-spacing override on 15 route(s)",
     "severity": "minor",
     "effort": "S",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: the header row wraps under text-spacing overrides (UX-WEB-001 fix).",
     "prdRef": "ENGINEERING-STANDARDS §8 mobile-first (360 px) and WCAG 2.2 AA",
     "wcag": [
       "1.4.12"
@@ -774,7 +814,8 @@
     "title": "Lighthouse scores under the floor on 1 screen(s)",
     "severity": "polish",
     "effort": "M",
-    "status": "open",
+    "status": "fixed",
+    "note": "S12: branch cards on /locations are h2 under the h1; heading order is tested on every built page.",
     "prdRef": "PRD-v3 §11 performance (Lighthouse mobile ≥ 90 on key screens)",
     "wcag": [],
     "recommendation": "Lab scores under the floor: accessibility 98 on locations (floor 100). Performance floor is 90 on key member screens (PRD-v3 §11); accessibility floor is 100. The failed audits are in the raw Lighthouse reports; most accessibility points come from the contrast and landmark findings above.",

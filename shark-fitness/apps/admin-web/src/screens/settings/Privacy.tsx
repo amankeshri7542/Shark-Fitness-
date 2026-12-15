@@ -73,13 +73,14 @@ function DataProcessingSection({ canManage }: { canManage: boolean }) {
   });
 
   if (!canManage) return null;
-  if (profile.isLoading) return <Skeleton className="h-64" />;
+  if (profile.isLoading) return <Skeleton className="h-64" label="Loading privacy settings" />;
   if (profile.error || !profile.data) {
     return (
       <ErrorState
         title="Settings could not be read"
         body={profile.error instanceof ApiError ? profile.error.message : 'The server did not answer.'}
         onRetry={() => void profile.refetch()}
+        error={profile.error}
       />
     );
   }
@@ -240,13 +241,14 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
     setActionError(err instanceof ApiError ? err.message : 'That did not go through. Nothing has changed.');
 
   if (!canManage) return null;
-  if (list.isLoading) return <Skeleton className="h-40" />;
+  if (list.isLoading) return <Skeleton className="h-40" label="Loading requests" />;
   if (list.error || !list.data) {
     return (
       <ErrorState
         title="The request queue could not be read"
         body={list.error instanceof ApiError ? list.error.message : 'The server did not answer.'}
         onRetry={() => void list.refetch()}
+        error={list.error}
       />
     );
   }
@@ -382,7 +384,7 @@ function RequestDetailPane({
     onError,
   });
 
-  if (detail.isLoading) return <Skeleton className="h-40" />;
+  if (detail.isLoading) return <Skeleton className="h-40" label="Loading the request" />;
   // A failed read used to render nothing, so "Open" looked like it did nothing.
   if (detail.error || !detail.data) {
     return (
@@ -391,6 +393,7 @@ function RequestDetailPane({
           title="This request could not be read"
           body={detail.error instanceof ApiError ? detail.error.message : 'The server did not answer.'}
           onRetry={() => void detail.refetch()}
+          error={detail.error}
         />
       </div>
     );

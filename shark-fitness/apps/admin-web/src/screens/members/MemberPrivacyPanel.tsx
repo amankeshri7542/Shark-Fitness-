@@ -119,7 +119,7 @@ export function MemberPrivacyPanel({ memberId }: { memberId: string }) {
       </div>
     );
   } else if (status.error || !status.data) {
-    body = <ErrorState title={t('memberPrivacy.error.title')} body={messageOf(status.error, t('memberPrivacy.error.body'))} onRetry={() => void status.refetch()} />;
+    body = <ErrorState title={t('memberPrivacy.error.title')} body={messageOf(status.error, t('memberPrivacy.error.body'))} onRetry={() => void status.refetch()} error={status.error} />;
   } else {
     const view = status.data;
     const guardianValid =
@@ -273,7 +273,7 @@ function HealthNotes({ memberId }: { memberId: string }) {
           {t('memberPrivacy.health.notYours')}
         </p>
       ) : notes.error || !notes.data ? (
-        <ErrorState title={t('memberPrivacy.health.error')} body={messageOf(notes.error, t('memberPrivacy.error.body'))} onRetry={() => void notes.refetch()} />
+        <ErrorState title={t('memberPrivacy.health.error')} body={messageOf(notes.error, t('memberPrivacy.error.body'))} onRetry={() => void notes.refetch()} error={notes.error} />
       ) : (
         <>
           {notes.data.notes.length === 0 ? (

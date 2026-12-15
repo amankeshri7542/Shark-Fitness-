@@ -168,6 +168,7 @@ export default function InboxScreen() {
                 title="Could not load conversations"
                 body="This is not an empty inbox — members may be waiting. Try again."
                 onRetry={() => void list.refetch()}
+                error={list.error}
               />
             ) : list.data.items.length === 0 ? (
               <EmptyState
@@ -293,6 +294,7 @@ function Thread({ conversationId, online, onClosed }: { conversationId: string; 
         title="Could not open this conversation"
         body={thread.error instanceof ApiError && thread.error.status === 404 ? 'It is not in your inbox, or it was moved.' : 'Try again in a moment.'}
         onRetry={() => void thread.refetch()}
+        error={thread.error}
       />
     );
   }

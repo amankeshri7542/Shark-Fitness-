@@ -53,7 +53,7 @@ function RenewalDialog({ memberId, onClose }: { memberId: string; onClose: () =>
     ]} />
     {products.error ? <p role="alert">Could not load alternative plans. <button className="underline" onClick={() => void products.refetch()}>Retry plans</button></p> : null}
     {quote.isFetching ? <p>Loading current terms…</p> : null}
-    {quote.error ? <ErrorState title="Renewal unavailable" body={quote.error.message} onRetry={refresh} /> : null}
+    {quote.error ? <ErrorState title="Renewal unavailable" body={quote.error.message} onRetry={refresh} error={quote.error} /> : null}
     {quote.data && !quote.error ? <>
       <p><strong>{quote.data.productName}</strong><br />{quote.data.startedOn} through {quote.data.endsOn ?? 'no fixed end date'}</p>
       <p>Price {quote.data.priceLabel} + recorded tax {quote.data.taxLabel} = <strong>{quote.data.totalLabel}</strong></p>
@@ -65,7 +65,7 @@ function RenewalDialog({ memberId, onClose }: { memberId: string; onClose: () =>
       {quote.data.requiresApproval ? <Checkbox label="I verified eligibility approval for this plan" checked={approved} onChange={(event) => setApproved(event.target.checked)} /> : null}
       <Checkbox label="I reviewed the dates, terms, new price and existing debt with the member" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
     </> : null}
-    {submit.error ? <ErrorState title="Renewal was not confirmed" body={submit.error.message} onRetry={refresh} /> : null}
+    {submit.error ? <ErrorState title="Renewal was not confirmed" body={submit.error.message} onRetry={refresh} error={submit.error} /> : null}
   </div></Modal>;
 }
 

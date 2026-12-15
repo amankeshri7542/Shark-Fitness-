@@ -41,6 +41,8 @@ type Section = 'queue' | 'feedback' | 'retention';
 type Flag = 'all' | 'mine' | 'unassigned' | 'breached' | 'escalated';
 
 interface SurfaceFailure {
+  /** The failed query's error, so a refusal reads as one (ui/console ErrorState). */
+  error?: unknown;
   title: string;
   body: string;
   failed: boolean;
@@ -106,18 +108,21 @@ export default function SupportScreen() {
       title: 'Could not load the queue',
       body: 'The API did not answer. This is not an empty desk — there may well be tickets waiting that could not be read.',
       failed: tickets.isError,
+      error: tickets.error,
       retry: () => void tickets.refetch(),
     },
     feedback: {
       title: 'Could not load feedback',
       body: 'The API did not answer. Nothing here is a zero score — the responses could not be read at all.',
       failed: feedback.isError,
+      error: feedback.error,
       retry: () => void feedback.refetch(),
     },
     retention: {
       title: 'Could not work out who is at risk',
       body: 'The API did not answer. An empty list would mean nobody is at risk, which is not what happened.',
       failed: retention.isError,
+      error: retention.error,
       retry: () => void retention.refetch(),
     },
   };
@@ -160,7 +165,7 @@ export default function SupportScreen() {
         </div>
       }
     >
-      <Tabs
+      <Tabs panelled
         label="Support sections"
         items={sections}
         active={section}
@@ -183,7 +188,7 @@ export default function SupportScreen() {
         className="flex min-h-0 flex-col"
       >
         {failure.failed ? (
-          <ErrorState title={failure.title} body={failure.body} onRetry={failure.retry} />
+          <ErrorState title={failure.title} body={failure.body} onRetry={failure.retry} error={failure.error} />
         ) : (
           <>
             {section === 'queue' ? (

@@ -145,7 +145,7 @@ export default function ProfileScreen() {
 
   if (!viewer) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('shell.profile.link')}>
         <Stack>
           <Skeleton className="h-24" />
           <Skeleton className="h-40" />
@@ -157,7 +157,7 @@ export default function ProfileScreen() {
   const prefs = viewer.preferences;
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('shell.profile.link')}>
       <Stack>
         {message ? (
           <Panel tone="good" className="p-4">
@@ -187,7 +187,7 @@ export default function ProfileScreen() {
             <Display size="sm" as="h2" className="break-words">
               {viewer.name}
             </Display>
-            <p className="mt-1 truncate text-[12px] text-foam-50">{viewer.email ?? t('profile.noEmail')}</p>
+            <p className="mt-1 break-all text-[12px] text-foam-50">{viewer.email ?? t('profile.noEmail')}</p>
           </div>
           <Chip tone={viewer.accountState === 'active' ? 'good' : 'warn'}>{t('profile.accountState', { state: viewer.accountState })}</Chip>
         </Panel>
@@ -273,7 +273,7 @@ export default function ProfileScreen() {
           ) : !consents.data ? (
             // Saved permissions (kept for offline use) stay on screen when a
             // refresh fails; only with none is the failure shown.
-            <ErrorState
+            <ErrorState error={consents.error}
               title={t('profile.data.error.title')}
               body={t('profile.data.error.body')}
               onRetry={() => void consents.refetch()}
@@ -302,7 +302,7 @@ export default function ProfileScreen() {
           {sessions.isLoading ? (
             <Skeleton className="h-24" />
           ) : sessions.error || !sessions.data ? (
-            <ErrorState
+            <ErrorState error={sessions.error}
               title={t('profile.devices.error.title')}
               body={t('profile.devices.error.body')}
               onRetry={() => void sessions.refetch()}

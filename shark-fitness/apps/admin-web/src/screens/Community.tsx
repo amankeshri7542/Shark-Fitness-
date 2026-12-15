@@ -157,7 +157,7 @@ export default function CommunityScreen() {
         </div>
       }
     >
-      <Tabs
+      <Tabs panelled
         label="Community sections"
         items={[
           { key: 'reports', label: 'Reports', ...(openReports ? { hint: String(openReports) } : {}) },
@@ -189,7 +189,7 @@ export default function CommunityScreen() {
             {reports.isPending ? (
               <Skeleton className="h-40" />
             ) : reports.isError ? (
-              <ErrorState title="Could not load reports" body="This is not an empty queue — reports could not be read." onRetry={() => void reports.refetch()} />
+              <ErrorState title="Could not load reports" body="This is not an empty queue — reports could not be read." onRetry={() => void reports.refetch()} error={reports.error} />
             ) : reports.data.items.length === 0 ? (
               <EmptyState
                 title={reportState === 'open' ? 'Nothing reported' : 'No decisions yet'}
@@ -284,7 +284,7 @@ export default function CommunityScreen() {
             {approvals.isPending ? (
               <Skeleton className="h-32" />
             ) : approvals.isError ? (
-              <ErrorState title="Could not load the approval queue" body="Posts may be waiting that could not be read." onRetry={() => void approvals.refetch()} />
+              <ErrorState title="Could not load the approval queue" body="Posts may be waiting that could not be read." onRetry={() => void approvals.refetch()} error={approvals.error} />
             ) : approvals.data.items.length === 0 ? (
               <EmptyState title="Nothing waiting" body={approvals.data.approvalMode ? 'New member posts will wait here for a decision.' : 'Approval mode is off, so posts go straight to the feed.'} />
             ) : (
@@ -318,7 +318,7 @@ export default function CommunityScreen() {
           bans.isPending ? (
             <Skeleton className="h-32" />
           ) : bans.isError ? (
-            <ErrorState title="Could not load blocked members" body="Try again." onRetry={() => void bans.refetch()} />
+            <ErrorState title="Could not load blocked members" body="Try again." onRetry={() => void bans.refetch()} error={bans.error} />
           ) : bans.data.items.length === 0 ? (
             <EmptyState title="Nobody is blocked" body="Members you block from posting can still read the feed and use the rest of the app." />
           ) : (

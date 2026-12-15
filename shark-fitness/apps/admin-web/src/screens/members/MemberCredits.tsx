@@ -69,7 +69,7 @@ export function MemberCredits({ memberId }: { memberId: string }) {
             <Skeleton className="h-24 w-full" />
           </>
         ) : credits.error ? (
-          <ErrorState title="Could not load credits" body={credits.error.message} onRetry={() => void credits.refetch()} />
+          <ErrorState title="Could not load credits" body={credits.error.message} onRetry={() => void credits.refetch()} error={credits.error} />
         ) : credits.data ? (
           <>
             <div className="flex flex-wrap gap-6">

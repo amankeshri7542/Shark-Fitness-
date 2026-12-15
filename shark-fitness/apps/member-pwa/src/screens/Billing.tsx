@@ -122,7 +122,7 @@ export default function BillingScreen() {
 
   if (isLoading) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.billing.title')}>
         <Stack>
           <Skeleton className="h-28" />
           <Skeleton className="h-16" />
@@ -134,9 +134,9 @@ export default function BillingScreen() {
 
   if (error || !data) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.billing.title')}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('billing.error.title')}
             body={t('billing.error.body')}
             retryLabel={common('common.retry')}
@@ -153,7 +153,7 @@ export default function BillingScreen() {
   const canChoosePlan = online && (membershipState === null || membershipState === 'expired' || membershipState === 'cancelled');
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('more.billing.title')}>
       <Stack>
         {checkout.state.phase !== 'idle' ? (
           <CheckoutPanel state={checkout.state} onRetry={(target) => void checkout.pay(target)} onClose={checkout.reset} />
@@ -261,8 +261,8 @@ export default function BillingScreen() {
                 ) : null}
                 <div className="mt-2.5 flex flex-wrap gap-4 text-[13px]">
                   <span className="text-foam-45">{inv.document?.title ?? t('billing.invoice.document')}</span>
-                  <a className="underline" href={`${API_ORIGIN}/v1/member/billing/invoices/${inv.id}/tax-invoice`} download>{t('billing.download')}</a>
-                  <a className="underline" href={`${API_ORIGIN}/v1/member/billing/invoices/${inv.id}/tax-invoice?format=html`} target="_blank" rel="noreferrer">{t('billing.print')}</a>
+                  <a className="inline-flex min-h-11 items-center underline" href={`${API_ORIGIN}/v1/member/billing/invoices/${inv.id}/tax-invoice`} download>{t('billing.download')}</a>
+                  <a className="inline-flex min-h-11 items-center underline" href={`${API_ORIGIN}/v1/member/billing/invoices/${inv.id}/tax-invoice?format=html`} target="_blank" rel="noreferrer">{t('billing.print')}</a>
                 </div>
               </SeamCell>
             ))}
@@ -276,8 +276,8 @@ export default function BillingScreen() {
           <Panel><div className="divide-y divide-line">{data.receipts.map((receipt) => <div key={receipt.id} className="space-y-2 p-4 text-[13px]">
             <p>{receipt.amountLabel} · {receipt.method} · {receipt.settledAt.slice(0, 10)}</p>
             <p className="break-all text-foam-45">{receipt.id}</p>
-            <div className="flex flex-wrap gap-4"><a className="underline" href={`${API_ORIGIN}/v1/member/billing/payments/${receipt.id}/receipt`} download>{t('billing.receipts.download')}</a>
-              <a className="underline" href={`${API_ORIGIN}/v1/member/billing/payments/${receipt.id}/receipt?format=html`} target="_blank" rel="noreferrer">{t('billing.print')}</a></div>
+            <div className="flex flex-wrap gap-4"><a className="inline-flex min-h-11 items-center underline" href={`${API_ORIGIN}/v1/member/billing/payments/${receipt.id}/receipt`} download>{t('billing.receipts.download')}</a>
+              <a className="inline-flex min-h-11 items-center underline" href={`${API_ORIGIN}/v1/member/billing/payments/${receipt.id}/receipt?format=html`} target="_blank" rel="noreferrer">{t('billing.print')}</a></div>
           </div>)}</div></Panel>
         </> : null}
       </Stack>

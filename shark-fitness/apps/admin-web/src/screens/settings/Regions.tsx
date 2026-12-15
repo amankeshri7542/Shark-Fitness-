@@ -121,6 +121,7 @@ export default function Regions({ canManage }: { canManage: boolean }) {
           void regions.refetch();
           void branches.refetch();
         }}
+        error={regions.error}
       />
     );
   }

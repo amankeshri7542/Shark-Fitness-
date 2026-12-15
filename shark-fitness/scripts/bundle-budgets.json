@@ -1,11 +1,11 @@
 {
-  "$comment": "Gzipped bundle budgets (scripts/bundle-budgets.mjs). Engineering numbers, not product targets: each is the S11 measurement on 15 Dec 2026 (production build, Vite 6.4.6) plus about 10% headroom, rounded up. Raising one is a reviewed change; say why in the commit.",
+  "$comment": "Gzipped bundle budgets (scripts/bundle-budgets.mjs). Engineering numbers, not product targets: each is a measurement (admin-web: S11, 15 Dec 2026; member-pwa: S12, 15 Dec 2026, after Zod left its entry chunk) on a production build (Vite 6.4.6) plus about 10% headroom, rounded up. Raising one is a reviewed change; say why in the commit.",
   "measured": {
     "admin-web": { "initialKiB": 250.9, "allScriptsKiB": 551.4, "largestLazyKiB": 46.3 },
-    "member-pwa": { "initialKiB": 165.1, "allScriptsKiB": 310.1, "largestLazyKiB": 13.3 }
+    "member-pwa": { "initialKiB": 133.0, "allScriptsKiB": 282.5, "largestLazyKiB": 13.1 }
   },
   "apps": {
     "admin-web": { "dist": "apps/admin-web/dist", "base": "/admin/", "budget": { "initialKiB": 276, "allScriptsKiB": 607, "largestLazyKiB": 51 } },
-    "member-pwa": { "dist": "apps/member-pwa/dist", "base": "/app/", "budget": { "initialKiB": 182, "allScriptsKiB": 342, "largestLazyKiB": 15 } }
+    "member-pwa": { "dist": "apps/member-pwa/dist", "base": "/app/", "budget": { "initialKiB": 147, "allScriptsKiB": 311, "largestLazyKiB": 15 } }
   }
 }

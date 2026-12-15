@@ -185,13 +185,14 @@ export default function CommissionSurface() {
     );
   }
 
-  if (report.isLoading || rules.isLoading) return <Skeleton className="h-64" />;
+  if (report.isLoading || rules.isLoading) return <Skeleton className="h-64" label="Loading commission" />;
   if (report.error || !report.data) {
     return (
       <ErrorState
         title="Commission could not be read"
         body={report.error instanceof ApiError ? report.error.message : 'The server did not answer.'}
         onRetry={() => void report.refetch()}
+        error={report.error}
       />
     );
   }

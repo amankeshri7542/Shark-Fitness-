@@ -77,7 +77,7 @@ function Boot() {
             className="h-1 w-10"
             style={{ background: 'repeating-linear-gradient(90deg, var(--sf-sonar) 0 2px, transparent 2px 6px)' }}
           />
-          <span className="sr-only">Loading</span>
+          <span role="status" className="sr-only">Loading</span>
         </div>
       </div>
     );

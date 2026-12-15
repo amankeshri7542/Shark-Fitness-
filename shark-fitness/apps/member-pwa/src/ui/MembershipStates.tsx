@@ -47,6 +47,7 @@ export function LoadFailure({ error, title, onRetry }: { error: unknown; title: 
   const requestId = requestIdOf(error);
   return (
     <ErrorState
+      error={error}
       title={title}
       body={isOffline(error) ? t('membership.offline.body') : t('membership.error.body')}
       onRetry={onRetry}

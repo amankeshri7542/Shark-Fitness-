@@ -69,7 +69,7 @@ function RulesPanel() {
   if (settings.isError) {
     return (
       <Panel title="Sign-in rules">
-        <ErrorState title="Could not load security settings" body={messageOf(settings.error)} onRetry={() => void settings.refetch()} />
+        <ErrorState title="Could not load security settings" body={messageOf(settings.error)} onRetry={() => void settings.refetch()} error={settings.error} />
       </Panel>
     );
   }
@@ -148,7 +148,7 @@ function StaffPanel() {
           <Skeleton className="h-9 w-full" />
         </div>
       ) : staff.isError ? (
-        <ErrorState title="Could not load staff" body={messageOf(staff.error)} onRetry={() => void staff.refetch()} />
+        <ErrorState title="Could not load staff" body={messageOf(staff.error)} onRetry={() => void staff.refetch()} error={staff.error} />
       ) : staff.data.items.length === 0 ? (
         <EmptyState title="No staff yet" body="People you add in Staff appear here with their sign-in status." />
       ) : (

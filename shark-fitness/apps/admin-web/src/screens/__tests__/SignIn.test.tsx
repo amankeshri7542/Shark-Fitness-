@@ -99,3 +99,14 @@ it('returns to the page a session expired on, and only to a console path', async
   fireEvent.click(screen.getAllByRole('button', { name: 'Sign in' })[1]!);
   await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ href: '/' }));
 });
+
+it('is one main landmark with one h1, and announces a failed sign-in (S12, Lighthouse)', async () => {
+  render(<SignIn />);
+  expect(screen.getAllByRole('main')).toHaveLength(1);
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  fireEvent.change(screen.getByLabelText('Gym code'), { target: { value: 'fresh-gym' } });
+  fireEvent.change(screen.getByLabelText('Work email'), { target: { value: 'owner@fresh.test' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'fresh-password' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('That did not work. Try again.');
+});

@@ -92,6 +92,12 @@ describe('BulkActions', () => {
     expect(await within(drawer).findByText('Could not load trainers.')).toBeInTheDocument();
     expect(within(drawer).queryByText('No active trainers work at this branch.')).toBeNull();
     expect(within(drawer).queryByRole('button', { name: 'Remove coach' })).toBeNull();
+
+    // K-24: it can be tried again without closing the drawer.
+    apiMock.mockReset();
+    apiMock.mockResolvedValue({ items: [] });
+    await user.click(within(drawer).getByRole('button', { name: 'Try again' }));
+    expect(await within(drawer).findByText('No active trainers work at this branch.')).toBeInTheDocument();
   });
 
   it('removes a tag already on the selection', async () => {

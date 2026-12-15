@@ -112,7 +112,7 @@ export default function TasksScreen() {
         </div>
       }
     >
-      <Tabs label="Task lists" items={tabs} active={view} onChange={(key) => setSearch({ view: key as View })} />
+      <Tabs panelled label="Task lists" items={tabs} active={view} onChange={(key) => setSearch({ view: key as View })} />
       {!online ? (
         <Panel tone="warn" className="p-3">
           <p className="text-[13px] text-foam-80">Offline. What is on screen is the last list this machine saw; changes will not save.</p>
@@ -126,7 +126,7 @@ export default function TasksScreen() {
             ))}
           </div>
         ) : tasks.isError ? (
-          <ErrorState title="Could not load tasks" body="This is not an empty list — the tasks could not be read." onRetry={() => void tasks.refetch()} />
+          <ErrorState title="Could not load tasks" body="This is not an empty list — the tasks could not be read." onRetry={() => void tasks.refetch()} error={tasks.error} />
         ) : tasks.data.items.length === 0 ? (
           <EmptyState
             title={view === 'done' ? 'Nothing finished yet' : view === 'mine' ? 'Nothing assigned to you' : 'No open tasks'}
@@ -231,6 +231,7 @@ function TaskDrawer({ taskId, canManage, online, onClose, fmt }: {
           title="Could not open this task"
           body={detail.error instanceof ApiError && detail.error.status === 404 ? 'It is not in your branches, or it is assigned to someone else.' : 'Try again.'}
           onRetry={() => void detail.refetch()}
+          error={detail.error}
         />
       ) : (
         <div className="flex flex-col gap-4">

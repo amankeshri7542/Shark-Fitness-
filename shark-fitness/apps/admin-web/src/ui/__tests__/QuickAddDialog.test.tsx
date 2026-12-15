@@ -63,7 +63,7 @@ describe('Quick add', () => {
     );
     expect(await screen.findByText('Kabir Rao is SF-40301.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Create activation link' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Open member' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open member' })).toBeInTheDocument();
   });
 
   it('points at the existing member when the phone is already used', async () => {

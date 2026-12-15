@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Viewer } from '@shark/contracts';
 
@@ -146,13 +146,20 @@ describe('Progress', () => {
     expect(screen.getByText('Squat 100 kg')).toBeInTheDocument();
     expect(screen.getByText('Behind')).toBeInTheDocument();
     expect(screen.getByText('At this pace you reach it in March.')).toBeInTheDocument();
-    // Chest is selected by default; tapping another region shows its reading.
+    // Chest is selected by default; picking another muscle shows its reading.
     expect(await screen.findByText('Recovering. Light pressing is fine.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Quads, 92% recovered' }));
+    const picker = screen.getByRole('combobox', { name: 'Muscle' });
+    expect(picker).toHaveValue('chest');
+    fireEvent.change(picker, { target: { value: 'quads' } });
     expect(screen.getByText('Ready.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Quads, 92% recovered' })).toHaveAttribute('aria-pressed', 'true');
-    // A region with nothing logged cannot be selected.
-    expect(screen.getByRole('button', { name: 'lats' })).toBeDisabled();
+    expect(picker).toHaveDisplayValue('Quads, 92% recovered');
+    // A region with nothing logged cannot be picked.
+    expect(within(picker).queryByRole('option', { name: /lats/i })).toBeNull();
+    // The figures are a drawing (pointer only): tapping a region picks it too,
+    // and they hold no undersized controls (UX-MEM-003).
+    fireEvent.click(document.querySelector('[data-muscle="chest"]')!);
+    expect(picker).toHaveValue('chest');
+    expect(screen.queryByRole('button', { name: /recovered/ })).toBeNull();
   });
 
   it('too little logged: says so instead of drawing a trend', async () => {
@@ -220,7 +227,8 @@ describe('Progress', () => {
     expect(screen.getByText('आगे')).toBeInTheDocument();
     expect(screen.getAllByText('पीछे')).toHaveLength(2); // the back of the body map, and the goal that is behind
     expect(screen.getByText('शरीर की बनावट · 2026-11-20')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Quads, 92% रिकवर' })).toBeInTheDocument();
+    const picker = await screen.findByRole('combobox', { name: 'मांसपेशी' });
+    expect(within(picker).getByRole('option', { name: 'Quads, 92% रिकवर' })).toBeInTheDocument();
     expect(screen.getByText(/डैश वाले हफ़्तों में जिम बंद था/)).toBeInTheDocument();
     expect(await screen.findByText('प्रगति की फ़ोटो')).toBeInTheDocument();
     // Goal titles, notes and exercise names come from the API in English (K-70).

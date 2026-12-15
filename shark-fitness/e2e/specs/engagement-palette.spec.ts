@@ -53,6 +53,6 @@ test('the command palette searches and acts, by keyboard @admin', async ({ page 
   await dialog.getByLabel('Phone').fill(`98${String(Date.now()).slice(-8)}`);
   await dialog.getByRole('button', { name: 'Add member' }).click();
   await expect(page.getByRole('dialog', { name: 'Member added' })).toContainText('Esha Walkin is SF-');
-  await page.getByRole('button', { name: 'Open member' }).click();
+  await page.getByRole('link', { name: 'Open member' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Esha Walkin' })).toBeVisible();
 });

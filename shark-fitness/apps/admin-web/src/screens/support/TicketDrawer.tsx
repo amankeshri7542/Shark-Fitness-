@@ -169,6 +169,7 @@ export default function TicketDrawer({
             title="Could not load this ticket"
             body="The API did not answer. Nothing has changed on the ticket — close this and try again."
             onRetry={() => void detail.refetch()}
+            error={detail.error}
           />
         ) : detail.isPending || !ticket ? (
           <Skeleton className="m-3 h-64" />

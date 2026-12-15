@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { openingData } from '../lib/opening-data';
 import { useCopy, useViewer } from '../lib/store';
 import { useOnline } from '../lib/realtime';
 import { useRouteLicensed } from '../lib/modules';
@@ -33,6 +34,7 @@ import {
   SonarSweep,
   cx,
 } from '../ui/primitives';
+import { MAIN_ID } from '../ui/shell';
 
 /**
  * Entry pass (UX-M03, PF-ATT-001/002/005).
@@ -134,7 +136,7 @@ export default function PassScreen() {
 
   const { data, isLoading, isFetching, error, refetch, dataUpdatedAt } = useQuery({
     queryKey: ['pass', branchId ?? 'default'],
-    queryFn: () => api<PassPayload>(`/member/pass${branchId ? `?branchId=${encodeURIComponent(branchId)}` : ''}`),
+    queryFn: () => openingData<PassPayload>(`/member/pass${branchId ? `?branchId=${encodeURIComponent(branchId)}` : ''}`),
     staleTime: 15_000,
     refetchInterval: online ? REFRESH_MS : false,
     refetchOnWindowFocus: true,
@@ -485,7 +487,9 @@ function FullScreen({ onClose, title, children }: { onClose: () => void; title: 
         <h1 className="flex-1 text-center font-utility text-[11px] font-semibold uppercase tracking-[0.18em]">{title}</h1>
         <span className="h-11 w-11" aria-hidden="true" />
       </header>
-      <div className="sf-column">{children}</div>
+      <main id={MAIN_ID} tabIndex={-1} className="sf-column">
+        {children}
+      </main>
     </div>
   );
 }

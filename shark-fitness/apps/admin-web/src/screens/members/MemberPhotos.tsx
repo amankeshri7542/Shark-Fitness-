@@ -27,7 +27,7 @@ export function MemberPhotos({ memberId }: { memberId: string }) {
         {photos.isLoading ? (
           <Skeleton className="h-28 w-full" />
         ) : photos.error ? (
-          <ErrorState title="Could not load photos" body={photos.error.message} onRetry={() => void photos.refetch()} />
+          <ErrorState title="Could not load photos" body={photos.error.message} onRetry={() => void photos.refetch()} error={photos.error} />
         ) : photos.data?.access === 'not_assigned' ? (
           <p className="text-foam-65">{photos.data.message}</p>
         ) : photos.data && photos.data.items.length === 0 ? (

@@ -89,7 +89,7 @@ export function WeeklyCheckIn() {
   if (query.isPending) return <Skeleton className="h-40" />;
   if (query.isError) {
     return (
-      <ErrorState
+      <ErrorState error={query.error}
         title={t('checkIn.error.title')}
         body={query.error instanceof OfflineError ? t('checkIn.error.offline') : t('checkIn.error.body')}
         retryLabel={common('common.retry')}

@@ -130,6 +130,7 @@ export function ReadFailure({ error, title, onRetry }: { error: unknown; title: 
       body={error instanceof ApiError ? error.message : t('membershipActions.error.body')}
       {...(error instanceof ApiError ? { requestId: error.requestId } : {})}
       onRetry={onRetry}
+      error={error}
     />
   );
 }

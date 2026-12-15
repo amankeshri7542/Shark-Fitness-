@@ -115,7 +115,7 @@ describe('Home', () => {
     expect(screen.getByText('Payment overdue')).toBeInTheDocument();
     // An amount owed always shows its paise (@shark/domain/format).
     expect(screen.getByText('₹2,950.00')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Pay now' }).closest('a')).toHaveAttribute('href', '/billing');
+    expect(screen.getByRole('link', { name: 'Pay now' })).toHaveAttribute('href', '/billing');
     // Next class, today's session, stats, the coach's note and the challenge.
     expect(screen.getByText('Engine Room')).toBeInTheDocument();
     expect(screen.getByText('Rehan · Floor · seat 4 of 12')).toBeInTheDocument();
@@ -246,6 +246,6 @@ describe('Home for a gym that has not bought every module (S03)', () => {
     expect(await screen.findByText('Engine Room')).toBeInTheDocument();
     expect(screen.getByText('November attendance')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Message coach' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Pay now' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Pay now' })).toBeInTheDocument();
   });
 });

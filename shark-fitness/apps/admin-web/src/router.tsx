@@ -6,7 +6,7 @@ import {
   lazyRouteComponent,
   redirect,
 } from '@tanstack/react-router';
-import { CommandPalette, Rail, StatusStrip, useTaskSummary } from './ui/shell';
+import { CONSOLE_MAIN_ID, CommandPalette, Rail, SkipLink, StatusStrip, useTaskSummary } from './ui/shell';
 import { SupportBanner } from './ui/SupportBanner';
 import { LicenceGate } from './ui/NotLicensed';
 import { useAdmin } from './lib/store';
@@ -69,7 +69,7 @@ function RoutePending() {
         className="h-1 w-10"
         style={{ background: 'repeating-linear-gradient(90deg, var(--sf-sonar) 0 2px, transparent 2px 6px)' }}
       />
-      <span className="sr-only">Loading</span>
+      <span role="status" className="sr-only">Loading</span>
     </div>
   );
 }
@@ -80,17 +80,21 @@ function ConsoleLayout() {
     // The support banner sits above the console grid rather than inside it, so
     // it cannot be scrolled away and does not compete with the rail for space.
     <div className="flex h-dvh flex-col overflow-hidden">
+      {/* The first Tab stop (S12, WCAG 2.4.1): past the rail and the strip to
+          the screen itself. */}
+      <SkipLink />
       <SupportBanner />
       <div className="bridge min-h-0 flex-1">
         <Rail />
         <StatusStrip alertCount={tasks?.toActOn ?? 0} myTasks={tasks ? { open: tasks.mine, overdue: tasks.mineOverdue } : null} />
-        <div className="bridge-main col-start-2 min-h-0 overflow-hidden">
+        {/* The content pane is the page's one `main` landmark (S12). */}
+        <main id={CONSOLE_MAIN_ID} tabIndex={-1} className="bridge-main relative col-start-2 min-h-0 overflow-hidden">
           {/* An area outside the gym's plan (S03) shows "not included" here,
               inside the shell, so the rail still leads somewhere. */}
           <LicenceGate>
             <Outlet />
           </LicenceGate>
-        </div>
+        </main>
         <CommandPalette />
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { createClientErrorReporter, type ClientErrorReporter } from '@shark/contracts';
+import { createClientErrorReporter, type ClientErrorReporter } from '@shark/contracts/browser';
 import { API_ORIGIN, ApiError, OfflineError } from './api';
 
 function sessionStore(): Storage | null {

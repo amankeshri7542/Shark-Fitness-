@@ -85,6 +85,7 @@ export default function Franchise() {
         body={messageOf(branches.error, t('franchise.error.body'))}
         onRetry={() => void branches.refetch()}
         {...(branches.error instanceof ApiError ? { requestId: branches.error.requestId } : {})}
+        error={branches.error}
       />
     );
   }

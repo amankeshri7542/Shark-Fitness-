@@ -1,7 +1,7 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
-import { PermissionState, Tabs } from '../ui/console';
+import { PermissionState, TabPanel, Tabs } from '../ui/console';
 import Tenants from './platform/Tenants';
 import Health from './platform/Health';
 
@@ -49,13 +49,18 @@ export default function PlatformScreen() {
     <Page title="Platform" kicker={visible.find((t) => t.key === active)?.label}>
       {visible.length > 1 ? (
         <Tabs
+          panelled
           label="Platform"
           active={active}
           items={visible.map((t) => ({ key: t.key, label: t.label }))}
           onChange={(key) => void navigate({ search: () => ({ tab: key as PlatformTab }), replace: true })}
         />
       ) : null}
-      {active === 'tenants' ? <Tenants canAdminister={canAdminister} /> : <Health />}
+      {visible.length > 1 ? (
+        <TabPanel id={active}>{active === 'tenants' ? <Tenants canAdminister={canAdminister} /> : <Health />}</TabPanel>
+      ) : (
+        <Tenants canAdminister={canAdminister} />
+      )}
     </Page>
   );
 }

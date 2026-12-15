@@ -92,7 +92,7 @@ export default function LibraryScreen() {
 
   if (isLoading) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.library.title')}>
         <Stack>
           <Skeleton className="h-16" />
           <Skeleton className="h-11" />
@@ -106,9 +106,9 @@ export default function LibraryScreen() {
 
   if (error || !data) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.library.title')}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('library.error.title')}
             body={t('library.error.body')}
             retryLabel={common('common.retry')}
@@ -121,7 +121,7 @@ export default function LibraryScreen() {
   }
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('more.library.title')}>
       <Stack>
         {/* Said once, plainly, rather than on every card. */}
         {!data.streaming.enabled && data.streaming.message ? (
@@ -158,8 +158,8 @@ export default function LibraryScreen() {
               aria-pressed={category === c.value}
               className={
                 category === c.value
-                  ? 'min-h-9 border border-sonar bg-wash-sonar px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-sonar'
-                  : 'min-h-9 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
+                  ? 'min-h-11 border border-sonar bg-wash-sonar px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-sonar'
+                  : 'min-h-11 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
               }
             >
               {c.label} <span className="text-foam-35">{c.count}</span>
@@ -171,8 +171,8 @@ export default function LibraryScreen() {
             aria-pressed={favouritesOnly}
             className={
               favouritesOnly
-                ? 'min-h-9 border border-sonar bg-wash-sonar px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-sonar'
-                : 'min-h-9 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
+                ? 'min-h-11 border border-sonar bg-wash-sonar px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-sonar'
+                : 'min-h-11 border border-line px-2.5 font-utility text-[10px] font-semibold uppercase tracking-[0.12em] text-foam-50'
             }
           >
             {t('library.saved')}

@@ -89,7 +89,11 @@ Gzipped, production build, Vite 6.4.6 (budget = this measurement plus about 10%,
 | App | First load | All scripts | Largest lazy chunk |
 |---|---:|---:|---:|
 | Console | 250.9 KiB (budget 276) | 551.4 KiB (607) | 46.3 KiB, the QR reader (51) |
-| Member app | 165.1 KiB (budget 182) | 310.1 KiB (342) | 13.3 KiB, Workout (15) |
+| Member app (S12) | 133.0 KiB (budget 147) | 282.5 KiB (311) | 13.1 KiB, Workout (15) |
+
+The member app was 165.1 KiB first load (budget 182) and 310.1 KiB in all (342) at S11. In S12 Zod and the contract
+schemas left its entry chunk (the app imports `@shark/contracts/browser` and types only; a test keeps it so), which
+took the entry chunk from 67.5 to about 34 KiB, and its budgets came down with it (PHASE-NOTES-member, S12).
 
 The website keeps its own budgets (`pnpm -F @shark/website budgets`). Lighthouse floors are checked in CI only
 (`scripts/lighthouse-floors.json`, K-73).

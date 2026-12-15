@@ -175,6 +175,7 @@ export default function LeadDetailScreen() {
           title="Could not load this lead"
           body="The API did not answer. Nothing has changed."
           onRetry={() => void refetch()}
+          error={error}
         />
       </Page>
     );

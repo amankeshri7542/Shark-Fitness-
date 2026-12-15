@@ -7,7 +7,7 @@ import { Page } from '../ui/shell';
 import { MembersBulkActions } from './members/BulkActions';
 import { RosterImport } from './RosterImport';
 import { QuickAddDialog } from '../ui/QuickAddDialog';
-import {
+import { buttonClass,
   Button,
   Chip,
   EmptyState,
@@ -127,6 +127,7 @@ export default function MembersScreen() {
           title="Could not load the directory"
           body="The API did not answer. Nothing has changed."
           onRetry={() => void refetch()}
+          error={error}
         />
       </Page>
     );
@@ -280,8 +281,8 @@ export default function MembersScreen() {
                 Clear filters
               </Button>
             ) : (
-              <Link to="/leads">
-                <Button variant="cta">Open leads</Button>
+              <Link to="/leads" className={buttonClass('cta')}>
+                Open leads
               </Link>
             )
           }
@@ -335,15 +336,17 @@ export default function MembersScreen() {
                     </span>
                   </Link>
                   {m.tags.length > 0 ? (
-                    <div className="mt-1 flex flex-wrap gap-1 pl-[38px]">
-                      {/* A tag is also a filter: one click shows everyone who has it. */}
+                    <div className="mt-1 flex flex-wrap gap-1.5 pl-[38px]">
+                      {/* A tag is also a filter: one click shows everyone who has it.
+                          24 px tall with room between (WCAG 2.5.8, UX-ADM-004). */}
                       {m.tags.map((t) => (
                         <button
                           key={t}
                           type="button"
                           onClick={() => setFilters({ tag: t })}
+                          aria-label={`Show members tagged ${t}`}
                           title={`Show members tagged ${t}`}
-                          className="border border-line px-1.5 font-utility text-[9px] uppercase tracking-[0.1em] text-foam-45 hover:border-sonar hover:text-sonar"
+                          className="inline-flex min-h-6 min-w-6 items-center border border-line px-1.5 font-utility text-[9px] uppercase tracking-[0.1em] text-foam-45 hover:border-sonar hover:text-sonar"
                         >
                           {t}
                         </button>

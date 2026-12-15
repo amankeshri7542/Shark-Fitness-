@@ -60,8 +60,11 @@ test('resolve record ids for detail routes', async ({ browser }) => {
   const staff = await get<Items>(owner, '/admin/staff');
   ids.staff = (staff.items.find((s) => s.role === 'trainer') ?? staff.items[0])!.id;
 
+  // Today's session when there is one. On a rest day (the seed's programme
+  // rests on some weekdays, in the gym's time zone) the plan lists no lifts,
+  // so the exercise is then taken from the member's current week below.
   const plan = JSON.stringify(await get<unknown>(member, '/member/training/plan'));
-  ids.exercise = /"(exr_[a-z0-9_]+)"/.exec(plan)![1]!;
+  const todaysExercise = /"(exr_[a-z0-9_]+)"/.exec(plan)?.[1];
   const engagement = JSON.stringify(await get<unknown>(member, '/member/engagement'));
   ids.challenge = /"(chl_[a-z0-9_]+)"/.exec(engagement)![1]!;
   const messages = await get<Items>(member, '/member/messages');
@@ -80,6 +83,21 @@ test('resolve record ids for detail routes', async ({ browser }) => {
       )
       .get('aman@sharkfitness.in') as { id: string } | undefined;
     ids.workout = row!.id;
+    const exercise =
+      todaysExercise ??
+      (
+        db
+          .prepare(
+            `select pi.exercise_id as id from program_items pi
+             join program_days pd on pd.id = pi.program_day_id
+             join assignments a on a.program_id = pd.program_id and a.current_week = pd.week and a.state = 'active'
+             join members m on m.id = a.member_id join users u on u.id = m.user_id
+             where u.email = ? order by pd.day_index, pi.order_index limit 1`,
+          )
+          .get('aman@sharkfitness.in') as { id: string } | undefined
+      )?.id;
+    expect(exercise, 'an exercise in the demo member’s current week').toBeTruthy();
+    ids.exercise = exercise!;
   } finally {
     db.close();
   }

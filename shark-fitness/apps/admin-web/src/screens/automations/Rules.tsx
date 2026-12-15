@@ -112,6 +112,7 @@ export default function Rules() {
         title="Your automations could not be read"
         body={automations.error instanceof ApiError ? automations.error.message : 'The server did not answer.'}
         onRetry={() => void automations.refetch()}
+        error={automations.error}
       />
     );
   }

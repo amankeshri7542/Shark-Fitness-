@@ -4,13 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import type { MuscleGroup } from '@shark/contracts';
 import { MUSCLE_LABEL, muscleShare, platesPerSide, sessionVolumeKg } from '@shark/domain';
 import { formatNumber } from '../lib/format';
-import { api } from '../lib/api';
+import { openingData } from '../lib/opening-data';
 import { enqueue, useOutboxCount } from '../lib/outbox';
 import { useOnline } from '../lib/realtime';
 import { haptic, useUnits } from '../lib/preferences';
 import { QK } from '../lib/query-keys';
 import { type ActiveSet, useCopy, useWorkout } from '../lib/store';
 import { ScreenBody } from '../ui/shell';
+/* The shared sheet: it takes focus, keeps Tab inside and gives focus back
+   (UX-MEM-009; the old local copy left focus behind the scrim). */
+import { Sheet } from '../ui/Sheet';
 import { FreestylePicker, type LibraryExercise } from './workout/FreestylePicker';
 import { useWorkoutT, type WorkoutT } from './workout/copy';
 import { useT } from '../lib/i18n';
@@ -346,7 +349,7 @@ export default function WorkoutScreen() {
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: QK.plan,
-    queryFn: () => api<PlanPayload>('/member/training/plan'),
+    queryFn: () => openingData<PlanPayload>('/member/training/plan'),
     // A resumed session already has everything it needs cached locally, so a
     // failed plan fetch must never block logging.
     retry: resuming ? false : 1,
@@ -772,7 +775,7 @@ export default function WorkoutScreen() {
       <Shell>
         <ScreenBody>
           <div className="flex flex-col gap-3.5 p-4">
-            <ErrorState
+            <ErrorState error={error}
               title={offline ? t('workout.error.offlineTitle') : t('workout.error.title')}
               body={
                 offline
@@ -1175,6 +1178,7 @@ export default function WorkoutScreen() {
                   value={active.restTotalSec - restRemaining}
                   max={active.restTotalSec}
                   height="h-1"
+                  label={t('workout.restRemaining')}
                 />
               </div>
               <Button variant="outline" onClick={() => useWorkout.getState().skipRest()}>
@@ -1186,7 +1190,13 @@ export default function WorkoutScreen() {
               <Metric value={doneCount} size="lg" />
               <div className="min-w-0 flex-1">
                 <Label>{doneCount === totalCount ? t('workout.allLanded') : t('workout.ofSets', { count: totalCount })}</Label>
-                <Bar className="mt-1.5" value={doneCount} max={totalCount} height="h-1" />
+                <Bar
+                  className="mt-1.5"
+                  value={doneCount}
+                  max={totalCount}
+                  height="h-1"
+                  label={doneCount === totalCount ? t('workout.allLanded') : t('workout.ofSets', { count: totalCount })}
+                />
               </div>
               <Button variant="cta" onClick={() => setFinishing(true)}>
                 {copy('finishSession')}
@@ -1357,44 +1367,6 @@ function Stepper({ label, unit, value, step, onAdjust }: {
         >
           <span aria-hidden="true">+</span>
         </button>
-      </div>
-    </div>
-  );
-}
-
-function Sheet({ title, children, onClose }: {
-  title: string;
-  children: React.ReactNode;
-  onClose: () => void;
-}) {
-  const t = useWorkoutT();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  return (
-    <div className="absolute inset-0 z-20 flex flex-col justify-end bg-scrim" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label={t('workout.close')} className="flex-1 cursor-pointer" onClick={onClose} />
-      <div className="sf-safe-bottom sf-sheet animate-rise border-t border-line-strong bg-overlay">
-        <div className="max-h-[72dvh] overflow-y-auto p-4">
-          <div className="flex items-center gap-2.5">
-            <Eyebrow>{title}</Eyebrow>
-            <span className="h-px flex-1 bg-line" />
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t('workout.close')}
-              className="grid h-9 w-9 flex-none place-items-center border border-line-strong hover:border-sonar hover:text-sonar"
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-          <div className="mt-3.5">{children}</div>
-        </div>
       </div>
     </div>
   );

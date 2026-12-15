@@ -35,6 +35,7 @@ export default function Health() {
         title="Health could not be read"
         body={health.error instanceof ApiError ? health.error.message : 'The server did not answer.'}
         onRetry={() => void health.refetch()}
+        error={health.error}
       />
     );
   }

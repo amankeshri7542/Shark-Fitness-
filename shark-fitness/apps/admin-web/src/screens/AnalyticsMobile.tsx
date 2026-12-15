@@ -80,6 +80,7 @@ export default function AnalyticsMobileScreen() {
           void monthQuery.refetch();
         }}
         {...(error instanceof ApiError ? { requestId: error.requestId } : {})}
+        error={todayQuery.error}
       />
     );
   } else if (monthQuery.data.meta.scope.branchIds.length === 0) {

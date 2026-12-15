@@ -125,6 +125,7 @@ export default function RenewalsScreen() {
         body={active.error instanceof ApiError ? active.error.message : t('crm.renewals.error')}
         onRetry={() => void active.refetch()}
         requestId={active.error instanceof ApiError ? active.error.requestId : undefined}
+        error={active.error}
       />
     );
   } else if (tab === 'lapsed') {

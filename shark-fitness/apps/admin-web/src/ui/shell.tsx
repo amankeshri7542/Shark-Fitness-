@@ -36,6 +36,30 @@ const MARKS: Record<string, string> = {
   pt: 'polygon(50% 0,100% 50%,50% 100%,50% 60%,0 60%,0 40%,50% 40%)',
 };
 
+/** The id of the console's content pane, the target of the skip link. */
+export const CONSOLE_MAIN_ID = 'console-main';
+
+/**
+ * "Skip to content" (S12, WCAG 2.4.1). A plain in-page link would put
+ * `#console-main` into the router's location, so it moves focus itself; the
+ * href stays so the link still reads, and works, as a link.
+ */
+export function SkipLink() {
+  const t = useT();
+  return (
+    <a
+      href={`#${CONSOLE_MAIN_ID}`}
+      className="sf-skip-link"
+      onClick={(event) => {
+        event.preventDefault();
+        document.getElementById(CONSOLE_MAIN_ID)?.focus();
+      }}
+    >
+      {t('shell.skip')}
+    </a>
+  );
+}
+
 export function Rail() {
   const viewer = useViewer();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -218,15 +242,17 @@ export function StatusStrip({ alertCount = 0, myTasks = null }: {
 
       <div className="flex items-center gap-2 border-l border-line pl-3">
         {/* Your account: two-step sign-in and devices, for every role. */}
+        {/* Named by its own words, not an aria-label, so the visible name and
+            role are part of what a voice user can say (WCAG 2.5.3). */}
         <Link
           to="/account"
-          aria-label={viewer?.name ? t('shell.account.linkNamed', { name: viewer.name }) : t('shell.account.link')}
           className="flex min-h-8 items-center gap-2 hover:text-sonar"
         >
-          <span className="grid h-7 w-7 place-items-center border border-line-strong font-utility text-[10px] font-semibold">
+          <span aria-hidden="true" className="grid h-7 w-7 place-items-center border border-line-strong font-utility text-[10px] font-semibold">
             {viewer?.initials ?? '··'}
           </span>
-          <span className="hidden leading-tight lg:block">
+          <span className="sr-only">{viewer?.name ? t('shell.account.linkNamed', { name: viewer.name }) : t('shell.account.link')}</span>
+          <span aria-hidden="true" className="hidden leading-tight lg:block">
             <span className="block text-[12px]">{viewer?.name}</span>
             <span className="block font-utility text-[9px] uppercase tracking-[0.12em] text-foam-35">
               {viewer?.role.replace(/_/g, ' ')}
@@ -313,8 +339,14 @@ export function Page({ title, kicker, actions, children }: {
     // scroller, and nothing on the screen scrolled at all: 96 of 107 invoices
     // were rendered, below the fold, with no way to reach them. Every one of
     // the twenty screens behind `Page` had this.
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="flex flex-none items-end gap-3 border-b border-line px-4 py-3">
+    // `relative` on both boxes: screen-reader-only text is absolutely
+    // positioned, and with no positioned ancestor its containing block is the
+    // page itself, so a hidden "Campaign:" in a board column scrolled 1,000 px
+    // to the right widened the whole document (UX-ADM-007/008: Leads was
+    // 1,072 px wide at 320 px with nothing visibly past the edge). A
+    // positioned scroller keeps such text inside, and clipped by, its box.
+    <div className="relative flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="flex flex-none flex-wrap items-end gap-3 border-b border-line px-4 py-3">
         <div>
           {kicker ? (
             <div className="font-utility text-[10px] font-semibold uppercase tracking-[0.18em] text-sonar">{kicker}</div>
@@ -324,7 +356,7 @@ export function Page({ title, kicker, actions, children }: {
         <span className="flex-1" />
         {actions}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+      <div className="relative min-h-0 flex-1 overflow-auto">{children}</div>
     </div>
   );
 }

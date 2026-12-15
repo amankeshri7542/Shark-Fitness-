@@ -1,5 +1,7 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { formatTime } from '@shark/domain/format';
+import { ApiError, OfflineError } from '../lib/api';
+import { useT } from '../lib/i18n';
 
 /* ============================================================================
    Bridge primitives — the dense, desktop half of the Sonar system.
@@ -103,12 +105,14 @@ export function Panel({ title, action, children, className, tone = 'plain', span
     >
       {title ? (
         <header className="flex flex-none items-center gap-2 border-b border-line px-3.5 py-2.5">
-          <h3
+          {/* An h2: a panel sits directly under the page's h1 (S12, heading
+              order). A heading inside a panel is then an h3. */}
+          <h2
             id={headingId}
             className="font-utility text-[10px] font-semibold uppercase tracking-[0.18em] text-foam-45"
           >
             {title}
-          </h3>
+          </h2>
           <span className="flex-1" />
           {action}
         </header>
@@ -225,17 +229,14 @@ type ButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'disabled
   pendingLabel?: string;
 };
 
-export function Button({
-  children,
-  variant = 'outline',
-  size = 'sm',
-  full,
-  disabled,
-  pending,
-  pendingLabel,
-  className,
-  ...rest
-}: ButtonProps) {
+/**
+ * The classes of a `Button`, for a link that should look like one. A button
+ * inside a link is two controls in one place (one Tab stop that announces as
+ * both, and nested interactive content is invalid HTML; K-29), so a link to
+ * somewhere is a `<Link className={buttonClass('outline')}>`, not a
+ * `<Link><Button/></Link>`.
+ */
+export function buttonClass(variant: ButtonProps['variant'] = 'outline', size: ButtonProps['size'] = 'sm', full?: boolean): string {
   const sizes = {
     sm: 'min-h-9 px-3 text-[11px]',
     md: 'min-h-11 px-4 text-[12px]',
@@ -254,25 +255,36 @@ export function Button({
       'border border-chum bg-transparent text-chum font-utility font-semibold uppercase tracking-[0.12em] hover:bg-wash-chum active:bg-wash-chum',
   }[variant];
 
+  return cx(
+    'inline-flex cursor-pointer items-center justify-center gap-1.5 transition-[filter,border-color,color,background] duration-150 disabled:cursor-not-allowed disabled:opacity-40',
+    // `cta` clips itself to a notch, and a clip-path clips the focus
+    // outline with it — so the one button on the surface that most needs
+    // to be findable by keyboard was the one losing its ring. An inset
+    // shadow is drawn inside the clip and survives.
+    variant === 'cta' ? 'focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--sf-on-accent)]' : '',
+    sizes,
+    variants,
+    full && 'w-full',
+  );
+}
+
+export function Button({
+  children,
+  variant = 'outline',
+  size = 'sm',
+  full,
+  disabled,
+  pending,
+  pendingLabel,
+  className,
+  ...rest
+}: ButtonProps) {
   return (
     <button
       type="button"
       disabled={disabled || pending}
       aria-busy={pending || undefined}
-      className={cx(
-        'inline-flex cursor-pointer items-center justify-center gap-1.5 transition-[filter,border-color,color,background] duration-150 disabled:cursor-not-allowed disabled:opacity-40',
-        // `cta` clips itself to a notch, and a clip-path clips the focus
-        // outline with it — so the one button on the surface that most needs
-        // to be findable by keyboard was the one losing its ring. An inset
-        // shadow is drawn inside the clip and survives.
-        variant === 'cta'
-          ? 'focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--sf-on-accent)]'
-          : '',
-        sizes,
-        variants,
-        full && 'w-full',
-        className,
-      )}
+      className={cx(buttonClass(variant, size, full), className)}
       {...rest}
     >
       {pending && pendingLabel ? pendingLabel : children}
@@ -521,14 +533,22 @@ export function BulkBar({ count, children, onClear }: { count: number; children:
 
 /* — States ————————————————————————————————————————————————— */
 
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx('sf-skeleton', className)} aria-hidden="true" />;
+/** A loading placeholder. Decorative on its own; give it `label` when it stands
+ *  in for a whole screen or section, so a screen reader hears what is loading
+ *  (S12, K-30). */
+export function Skeleton({ className, label }: { className?: string; label?: string }) {
+  if (!label) return <div className={cx('sf-skeleton', className)} aria-hidden="true" />;
+  return (
+    <div role="status" aria-busy="true" className={cx('sf-skeleton', className)}>
+      <span className="sr-only">{label}</span>
+    </div>
+  );
 }
 
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-2.5 p-6">
-      <Display size="sm" as="h3">
+      <Display size="sm" as="h2">
         {title}
       </Display>
       <p className="max-w-[46ch] text-[13px] leading-relaxed text-foam-65">{body}</p>
@@ -537,39 +557,79 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
   );
 }
 
-export function ErrorState({ title, body, onRetry, requestId }: {
+/**
+ * A request that failed. Pass the query's `error` and the state says what
+ * kind of failure it was (S12, UX-ADM-009/010, K-26): a refusal for the
+ * person's role is a permission state, not "the API did not answer"; no
+ * connection says so; a refusal with a reason shows the server's reason; only
+ * a failure with no answer at all keeps the screen's own `body`.
+ */
+export function ErrorState({ title, body, onRetry, requestId, error }: {
   title: string;
   body: string;
   onRetry?: () => void;
   requestId?: string;
+  /** The failed request's error; decides which of the four messages shows. */
+  error?: unknown;
 }) {
+  const t = useT();
+  if (error instanceof ApiError && error.status === 403 && error.code !== 'MODULE_NOT_LICENSED') {
+    return <PermissionState reason={error.message} requestId={error.requestId} {...(onRetry ? { onRetry } : {})} />;
+  }
+  const said =
+    error instanceof OfflineError
+      ? t('state.error.offline')
+      : error instanceof ApiError && error.status < 500 && error.message
+        ? error.message
+        : body;
+  const ref = requestId ?? (error instanceof ApiError ? error.requestId : undefined);
   return (
-    <div className="flex flex-col items-start gap-2.5 bg-wash-chum p-6">
+    <div role="alert" className="flex flex-col items-start gap-2.5 bg-wash-chum p-6">
       <div className="flex items-center gap-2 text-chum">
         <span aria-hidden="true">×</span>
-        <Display size="sm" as="h3">
+        <Display size="sm" as="h2">
           {title}
         </Display>
       </div>
-      <p className="max-w-[46ch] text-[13px] leading-relaxed text-foam-65">{body}</p>
+      <p className="max-w-[46ch] text-[13px] leading-relaxed text-foam-65">{said}</p>
       {onRetry ? (
         <Button variant="outline" onClick={onRetry}>
-          Try again
+          {t('state.error.retry')}
         </Button>
       ) : null}
-      {requestId ? <p className="font-utility text-[10px] tracking-[0.1em] text-foam-35">Ref {requestId}</p> : null}
+      {ref ? <p className="font-utility text-[10px] tracking-[0.1em] text-foam-45">{t('state.error.ref', { ref })}</p> : null}
     </div>
   );
 }
 
-/** Permission denial is a state of its own — never an empty table. */
-export function PermissionState({ what }: { what: string }) {
+/**
+ * Permission denial is a state of its own — never an empty table, and never
+ * "could not load". `what` names the area that was refused ("Billing"). From a
+ * 403 caught by `ErrorState`, `reason` is the server's own sentence ("You do
+ * not have access to this branch.") and stands in its place.
+ */
+export function PermissionState({ what, reason, requestId, onRetry }: {
+  what?: string;
+  reason?: string;
+  requestId?: string;
+  onRetry?: () => void;
+}) {
+  const t = useT();
   return (
-    <div className="flex flex-col items-start gap-2 p-6">
-      <Label>Not available to your role</Label>
+    <div role="status" className="flex flex-col items-start gap-2 p-6">
+      <Display size="sm" as="h2">
+        {t('state.permission.title')}
+      </Display>
       <p className="max-w-[46ch] text-[13px] leading-relaxed text-foam-65">
-        {what} is restricted. An owner or regional manager can change what your role can reach in Settings.
+        {what ? t('state.permission.body', { what }) : reason ? reason : t('state.permission.bodyThis')}
       </p>
+      {!what && reason ? <p className="max-w-[46ch] text-[13px] leading-relaxed text-foam-65">{t('state.permission.who')}</p> : null}
+      {onRetry ? (
+        <Button variant="outline" onClick={onRetry}>
+          {t('state.error.retry')}
+        </Button>
+      ) : null}
+      {requestId ? <p className="font-utility text-[10px] tracking-[0.1em] text-foam-45">{t('state.error.ref', { ref: requestId })}</p> : null}
     </div>
   );
 }
@@ -611,9 +671,43 @@ export function Freshness({
    into a horizontal scrollbar.
    ========================================================================= */
 
-/** The horizontal-scroll boundary. Wide content stops here, never at the page. */
-export function TableScroll({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('min-w-0 overflow-x-auto overflow-y-auto', className)}>{children}</div>;
+/**
+ * The horizontal-scroll boundary. Wide content stops here, never at the page.
+ *
+ * A box that scrolls must be reachable by keyboard, or a table of figures with
+ * no links in it can only be scrolled with a mouse (WCAG 2.1.1; axe
+ * scrollable-region-focusable, UX-ADM-003). While its content overflows it is
+ * a named, focusable region (named by `label`, else by its table's own name);
+ * while everything fits it adds no Tab stop.
+ */
+export function TableScroll({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
+  const t = useT();
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState<string | null>(null);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const overflows = box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+      setScrollable(overflows ? (label ?? box.querySelector('table')?.getAttribute('aria-label') ?? t('state.scroll.region')) : null);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, [label, t]);
+  return (
+    <div
+      ref={ref}
+      // `relative`: absolutely positioned (screen-reader-only) text in a cell
+      // scrolled out of view stays inside this box (see Page in ui/shell.tsx).
+      className={cx('relative min-w-0 overflow-x-auto overflow-y-auto', className)}
+      {...(scrollable ? { tabIndex: 0, role: 'region', 'aria-label': scrollable } : {})}
+    >
+      {children}
+    </div>
+  );
 }
 
 /** `label` names the table for assistive technology. Pass it wherever a screen
@@ -818,11 +912,17 @@ export function Tabs({
   active,
   onChange,
   label,
+  panelled = false,
 }: {
   items: TabItem[];
   active: string;
   onChange: (key: string) => void;
   label: string;
+  /** True when the screen renders its content in a `TabPanel` for the active
+   *  tab. Only then does the active tab point at it (`aria-controls`): a tab
+   *  pointing at an id that is not on the page is invalid ARIA (UX-ADM-001,
+   *  K-30), and only the active tab's panel is ever rendered. */
+  panelled?: boolean;
 }) {
   /* Roving tabIndex.
 
@@ -852,7 +952,7 @@ export function Tabs({
             role="tab"
             id={`tab-${item.key}`}
             aria-selected={isActive}
-            aria-controls={`panel-${item.key}`}
+            aria-controls={panelled && isActive ? `panel-${item.key}` : undefined}
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(item.key)}
             onKeyDown={(e) => {
@@ -872,6 +972,15 @@ export function Tabs({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** The content of the active tab, named by it. Pair with `<Tabs panelled>`. */
+export function TabPanel({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
+  return (
+    <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} className={className}>
+      {children}
     </div>
   );
 }

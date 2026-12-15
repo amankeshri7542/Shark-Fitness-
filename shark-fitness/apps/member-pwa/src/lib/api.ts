@@ -70,6 +70,12 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** Multipart upload (P05 photos). Sent as-is; the browser sets the boundary. */
   form?: FormData;
+  /**
+   * A read started before the session is proven (lib/opening-data.ts): a 401
+   * is left to the caller instead of ending the session, because the boot
+   * check (/me) decides that and says why.
+   */
+  beforeSession?: boolean;
 }
 
 /**
@@ -162,7 +168,7 @@ async function send<T>(path: string, options: RequestOptions, method: string): P
   if (!response.ok) {
     if (response.status === 401) {
       csrf.clear();
-      reportExpiry(path);
+      if (!options.beforeSession) reportExpiry(path);
     }
     reportNotLicensed(response.status, payload);
     throw new ApiError(response.status, payload as ErrorEnvelope);

@@ -124,7 +124,7 @@ function Announcements({ t, online, branchId, timeZone, audienceOptions }: Secti
             <Skeleton className="h-24" />
           </div>
         ) : list.error || !list.data ? (
-          <ErrorState title={t('gymboard.announcements.error')} body={t('gymboard.announcements.errorBody')} onRetry={() => void list.refetch()} />
+          <ErrorState title={t('gymboard.announcements.error')} body={t('gymboard.announcements.errorBody')} onRetry={() => void list.refetch()} error={list.error} />
         ) : list.data.items.length === 0 ? (
           <EmptyState title={t('gymboard.announcements.empty.title')} body={t('gymboard.announcements.empty.body')} />
         ) : (
@@ -267,7 +267,7 @@ function Polls({ t, online, branchId, timeZone, audienceOptions }: SectionProps)
             <Skeleton className="h-24" />
           </div>
         ) : list.error || !list.data ? (
-          <ErrorState title={t('gymboard.polls.error')} body={t('gymboard.polls.errorBody')} onRetry={() => void list.refetch()} />
+          <ErrorState title={t('gymboard.polls.error')} body={t('gymboard.polls.errorBody')} onRetry={() => void list.refetch()} error={list.error} />
         ) : list.data.items.length === 0 ? (
           <EmptyState title={t('gymboard.polls.empty.title')} body={t('gymboard.polls.empty.body')} />
         ) : (

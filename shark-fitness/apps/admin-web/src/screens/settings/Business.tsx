@@ -56,6 +56,7 @@ export default function Business({ canManage }: { canManage: boolean }) {
         title="Settings could not be read"
         body={profile.error instanceof ApiError ? profile.error.message : 'The server did not answer.'}
         onRetry={() => void profile.refetch()}
+        error={profile.error}
       />
     );
   }

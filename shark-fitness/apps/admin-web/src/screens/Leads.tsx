@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
 import { useAdmin, usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
-import { Button, Chip, EmptyState, ErrorState, Field, Panel, PermissionState, Segmented, SelectField, Skeleton } from '../ui/console';
+import { buttonClass, Button, Chip, EmptyState, ErrorState, Field, Panel, PermissionState, Segmented, SelectField, Skeleton } from '../ui/console';
 import { Modal } from '../ui/overlay';
 import { SOURCE_LABEL } from './lead-source';
 import type { LeadStage } from '@shark/contracts';
@@ -159,6 +159,7 @@ export default function LeadsScreen() {
           title="Could not load the pipeline"
           body="The API did not answer. Nothing has changed."
           onRetry={() => void refetch()}
+          error={error}
         />
       </Page>
     );
@@ -251,7 +252,15 @@ export default function LeadsScreen() {
           }
         />
       ) : (
-        <div className="grid min-w-0 grid-flow-col auto-cols-[260px] gap-px overflow-x-auto bg-line">
+        // A named, focusable region: the board scrolls sideways inside its own
+        // box (never the page), and `relative` keeps the cards' screen-reader
+        // text inside it (UX-ADM-007/008).
+        <div
+          role="region"
+          aria-label="Pipeline board"
+          tabIndex={0}
+          className="relative grid min-w-0 grid-flow-col auto-cols-[260px] gap-px overflow-x-auto bg-line"
+        >
           {STAGES.map((stage) => {
             const items = data.items.filter((l) => l.stage === stage);
             return (
@@ -414,11 +423,11 @@ function CreateLeadSheet({ onClose }: { onClose: () => void }) {
         width="w-[min(480px,100%)]"
         footer={
           <>
-            <Link to="/leads/$leadId" params={{ leadId: create.data.duplicateOfId }} onClick={onClose}>
-              <Button variant="outline">View the other lead</Button>
+            <Link to="/leads/$leadId" params={{ leadId: create.data.duplicateOfId }} onClick={onClose} className={buttonClass('outline')}>
+              View the other lead
             </Link>
-            <Link to="/leads/$leadId" params={{ leadId: create.data.id }} onClick={onClose}>
-              <Button variant="cta">View this lead</Button>
+            <Link to="/leads/$leadId" params={{ leadId: create.data.id }} onClick={onClose} className={buttonClass('cta')}>
+              View this lead
             </Link>
           </>
         }

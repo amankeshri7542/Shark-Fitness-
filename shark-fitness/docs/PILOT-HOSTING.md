@@ -316,7 +316,7 @@ These override anything in `shark.env`.
 | Variable | Required | Pilot value | Notes |
 | --- | --- | --- | --- |
 | `SHARK_DOMAIN` | yes | your hostname, e.g. `pilot.example.com` | Read by Compose for Caddy and `SHARK_PUBLIC_ORIGIN`; set by `provision.sh` |
-| `SHARK_MFA_ENCRYPTION_KEY` | yes | 44 characters from `openssl rand -base64 32` | Exactly 32 bytes or startup fails. Encrypts staff two-step sign-in secrets and webhook signing secrets. Set by `provision.sh` (added to an older `shark.env` on the next run); keep a copy with the backup key — without it every staff member must set up two-step sign-in again and webhook secrets must be rotated |
+| `SHARK_MFA_ENCRYPTION_KEY` | yes | 44 characters from `openssl rand -base64 32` | Exactly 32 bytes or startup fails. Encrypts staff two-step sign-in secrets, webhook signing secrets and members' health notes. Set by `provision.sh` (added to an older `shark.env` on the next run); keep a copy with the backup key — without it every staff member must set up two-step sign-in again, webhook secrets must be rotated and health notes cannot be read |
 | `SHARK_PASS_SECRET` | yes | 64 characters from `openssl rand -base64 48` | At least 48 bytes or startup fails. Signs members' rotating entry passes and roster-import confirmations. Set by `provision.sh`; keep a copy in a password manager |
 | `SHARK_ERROR_REPORTING_ENDPOINT` | no | `https://ntfy.sh/shark-pilot-<random>` | HTTPS only. Receives redacted JSON for unexpected errors |
 | `SHARK_BACKUP_PING_URL` | no | `https://hc-ping.com/<uuid>` | Read by `backup.sh` (nightly runs only) |

@@ -23,6 +23,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'tone.navPack.plain': 'समुदाय',
 
   'shell.loading': 'लोड हो रहा है',
+  'shell.skip': 'सामग्री पर जाएँ',
   'shell.nav.label': 'मुख्य',
   'shell.nav.pass': 'पास',
   'shell.status.queued': '{count} कतार में',
@@ -49,6 +50,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'common.ref': 'संदर्भ {id}',
   'permission.title': 'आपके लिए उपलब्ध नहीं',
   'permission.body': '{what} आपकी मेंबरशिप में शामिल नहीं है। रिसेप्शन बता सकता है कि इसके लिए क्या चाहिए।',
+  'permission.denied': 'अभी आपको इसका ऐक्सेस नहीं है। फ़्रंट डेस्क आपको इसकी वजह बता सकता है।',
   'recovery.offline.title': 'आप ऑफ़लाइन हैं',
   'recovery.offline.body': 'इस फ़ोन पर पहली बार खुलने के लिए इस स्क्रीन को कनेक्शन चाहिए। होम, आपका प्लान, क्लास की सूची और वर्कआउट ऑफ़लाइन भी चलते हैं।',
   'recovery.home': 'होम पर जाएँ',

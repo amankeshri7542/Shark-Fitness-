@@ -67,7 +67,7 @@ export function ReconciliationPanel({ onOpenInvoice }: { onOpenInvoice: (invoice
     return (
       <Panel title="Reconciliation" className="border-b border-line">
         <div className="p-3.5">
-          <ErrorState title="Could not load reconciliation" body="The API did not answer. Nothing has changed." onRetry={() => void query.refetch()} />
+          <ErrorState title="Could not load reconciliation" body="The API did not answer. Nothing has changed." onRetry={() => void query.refetch()} error={query.error} />
         </div>
       </Panel>
     );

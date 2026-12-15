@@ -3,6 +3,31 @@
 @import "../../../packages/design-tokens/src/sonar.css";
 @import "../../../packages/design-tokens/src/theme.css";
 
+/* S12, UX-MEM-001 (WCAG 1.4.3). The shared muted ink tokens foam-50, -45 and
+   -35 sit under 4.5:1 for the 10-11 px labels this app sets in them (dark
+   foam-45 3.9:1 at worst, foam-35 2.9:1; light foam-50 3.9:1, foam-35 2.7:1;
+   docs/ux-audit/contrast.md). In the member app all three are text tokens
+   (220 text uses, two status dots), so they are raised here to the lowest
+   alpha that clears 4.5:1 on every surface and accent wash in each theme
+   (dark 0.52: 4.8:1; light 0.66: 5.0:1; light flare and kelp darkened
+   to 4.6:1 at worst). The hierarchy keeps foam, -80 and
+   -65 above them. Scoped to this app so the console keeps its own decision;
+   once packages/design-tokens/src/sonar.css meets AA itself this block can go. */
+:root,
+:root[data-theme="dark"] {
+  --sf-foam-50: rgba(232, 241, 245, 0.52);
+  --sf-foam-45: rgba(232, 241, 245, 0.52);
+  --sf-foam-35: rgba(232, 241, 245, 0.52);
+}
+:root[data-theme="light"] {
+  --sf-foam-50: rgba(11, 26, 34, 0.66);
+  --sf-foam-45: rgba(11, 26, 34, 0.66);
+  --sf-foam-35: rgba(11, 26, 34, 0.66);
+  /* Light flare and kelp were 4.3:1 and 4.4:1 on the hull (header, nav). */
+  --sf-flare: #9a4c0e;
+  --sf-kelp: #0e6e54;
+}
+
 /* Phones are full-bleed: the app owns the whole viewport, edge to edge,
    with safe-area padding where hardware cuts in (notch, home indicator,
    landscape camera housing). Tablets keep the chrome full width and centre
@@ -21,6 +46,34 @@
 }
 
 @layer components {
+  /* The skip link (ui/shell.tsx SkipLink): off screen until it has focus. */
+  .sf-skip-link {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    z-index: 100;
+    transform: translateY(-200%);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px;
+    background: var(--sf-sonar);
+    color: var(--sf-on-accent);
+    font-family: var(--sf-font-utility);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .sf-skip-link:focus {
+    transform: none;
+  }
+  /* A main region focused by the skip link shows no ring of its own; its
+     first control is the next Tab stop. A keyboard-scrollable one does. */
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
+
   .sf-device {
     position: relative;
     display: flex;
@@ -81,4 +134,17 @@
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Hindi (S12): letter-spacing pulls Devanagari conjuncts apart and widens
+   every label it is on, which is what pushed Hindi labels past 360 px. Hindi
+   text gets none; uppercase already does nothing to it. Unlayered, so it
+   wins over the tracking-* utilities. The Hindi copy itself stays a draft. */
+:lang(hi) [class*='tracking-'] {
+  letter-spacing: 0;
+}
+/* Long words (Hindi compounds, an email, a server sentence) break rather
+   than push the screen sideways. */
+:lang(hi) .sf-device {
+  overflow-wrap: anywhere;
 }

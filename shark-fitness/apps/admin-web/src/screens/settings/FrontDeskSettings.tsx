@@ -55,6 +55,7 @@ export default function FrontDeskSettings({ canManage }: { canManage: boolean })
           body={query.error instanceof ApiError ? query.error.message : t('settings.frontDesk.failed')}
           {...(query.error instanceof ApiError ? { requestId: query.error.requestId } : {})}
           onRetry={() => void query.refetch()}
+          error={query.error}
         />
       ) : (
         <Editor settings={query.data} />

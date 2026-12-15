@@ -83,6 +83,36 @@ states on 42 routes: every route announces offline, 37 show an error with retry,
 walkthrough: 7 of 9 steps pass, including finding a member, recording a payment and exporting a report. At 360 px the
 console is usable but not designed for a phone: UX-ADM-018.
 
+## Status after S12: console and website
+
+`findings.json` now carries a `status` and a one-line `note` for each finding (`needs-owner` was added for a call only
+the owner can make). Console and website, 24 findings:
+
+| Status | Count | Findings |
+|---|---|---|
+| fixed | 21 | UX-ADM-001 to -013, -016, -017, -019; UX-WEB-001 to -005 |
+| wontfix | 2 | UX-ADM-014 (the remaining ellipses are deliberate one-line truncation in dense lists, with the full text on the detail screen), UX-ADM-015 (the empty-state capture is the app's boot splash, not the Tasks screen) |
+| needs-owner | 1 | UX-ADM-018 (phone navigation for the console: the rail is now labelled; a bottom navigation per role is a design decision) |
+
+Two causes behind several findings. The console's muted text sat under 4.5:1 (UX-ADM-002). Screen-reader-only text
+had no positioned ancestor, so it widened the page at 320 px and 200 % (UX-ADM-007/-008). "Fixed" means fixed in
+code and covered by component or built-site tests. The harness and Lighthouse need browsers and have not been re-run
+(KNOWN-ISSUES K-156).
+
+## Status after S12: member app
+
+Member app, 17 findings (details in `docs/phases/S12/PHASE-NOTES-member.md`):
+
+| Status | Count | Findings |
+|---|---|---|
+| fixed | 15 | UX-MEM-001 to -005, -007 to -015, -017 |
+| wontfix | 1 | UX-MEM-006 (a measurement artefact: the "could not load" panels exist but fall after the 600 characters the report reads) |
+| needs-owner | 1 | UX-MEM-016 (Lighthouse scores: pending the CI run) |
+
+"Fixed" means fixed in code and covered by component tests; the Hindi overflow spec and the harness need browsers
+and run in CI (KNOWN-ISSUES K-161). Until K-160 was fixed, the CI Lighthouse job scored the member sign-in screen
+in place of Home, Pass, Book and Workout.
+
 ## Measurement artefacts that were filtered
 So the numbers can be trusted, two false signals were removed in the report logic (with unit tests):
 screen-reader-only text (a 1 × 1 px clipped box by design) is not counted as clipped content, and Lighthouse SEO is

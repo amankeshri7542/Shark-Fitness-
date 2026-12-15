@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CorrectionField, PrivacyCentreView, PrivacyRequestView } from '@shark/contracts';
-import { CORRECTION_FIELDS } from '@shark/contracts/community';
+import { CORRECTION_FIELDS } from '@shark/contracts/browser';
 import { formatDate } from '../lib/format';
 import { ApiError, api } from '../lib/api';
 import { useCommunityT, type CommunityMessageKey, type CommunityT } from '../lib/i18n-community';

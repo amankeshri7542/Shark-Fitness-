@@ -79,6 +79,7 @@ export function AgeingPanel({ canView }: { canView: boolean }) {
           body={error instanceof ApiError ? error.message : t('billing.ageing.error.body')}
           {...(error instanceof ApiError ? { requestId: error.requestId } : {})}
           onRetry={() => void query.refetch()}
+          error={query.error}
         />
       </Panel>
     );

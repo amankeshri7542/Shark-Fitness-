@@ -198,7 +198,7 @@ export default function EquipmentScreen() {
 
   if (facility.error || !facility.data) {
     const body = !online || facility.error instanceof OfflineError ? 'This machine is offline. Reconnect to read facility operations.' : facility.error instanceof ApiError ? facility.error.message : 'The API did not answer. Nothing has changed.';
-    return <Page title="Equipment"><ErrorState title="Could not load facility operations" body={body} onRetry={() => void facility.refetch()} /></Page>;
+    return <Page title="Equipment"><ErrorState title="Could not load facility operations" body={body} onRetry={() => void facility.refetch()} error={facility.error} /></Page>;
   }
 
   const data = facility.data;

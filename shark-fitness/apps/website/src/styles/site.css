@@ -272,15 +272,21 @@ p {
 }
 .site-header .wrap {
   display: flex;
+  /* S12 (UX-WEB-001/004): at 320 px, or with a reader's own wider letter and
+     word spacing, the actions wrap under the wordmark instead of pushing the
+     page sideways. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   min-height: 64px;
+  padding-block: 10px;
 }
 .wordmark {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   font-family: var(--sf-font-display);
   font-size: 22px;
@@ -325,6 +331,7 @@ p {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
 }
 .header-actions .btn {
   min-height: 44px;
@@ -341,6 +348,25 @@ p {
 @media (max-width: 380px) {
   .wordmark {
     font-size: 19px;
+  }
+}
+/* The narrowest phones: a smaller wordmark and a tighter trial button keep the
+   header on one row at 320 px (UX-WEB-001). */
+@media (max-width: 359px) {
+  .wordmark {
+    gap: 6px;
+    font-size: 17px;
+  }
+  .wordmark svg {
+    width: 22px;
+    height: 22px;
+  }
+  .header-actions .btn {
+    padding-inline: 10px;
+    letter-spacing: 0.06em;
+  }
+  .header-actions .btn--primary {
+    padding-right: 20px;
   }
 }
 @media (min-width: 1080px) {
@@ -367,6 +393,11 @@ p {
   cursor: pointer;
 }
 .menu summary::-webkit-details-marker {
+  display: none;
+}
+/* A closed menu takes no space at all, so its links cannot push the page
+   sideways at 200 % zoom (UX-WEB-003). */
+.menu:not([open]) .menu-panel {
   display: none;
 }
 .menu-panel {
@@ -483,6 +514,9 @@ p {
 }
 .crumbs a {
   text-decoration: none;
+  /* A 44 px tall target without moving the line (UX-WEB-002): an inline box's
+     vertical padding is hit-testable but takes no line space. */
+  padding-block: 14px;
 }
 
 /* — Plans ——————————————————————————————————————————————————————— */
@@ -875,11 +909,11 @@ fieldset {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: 0;
 }
 .site-footer ul a {
   display: inline-flex;
-  min-height: 32px;
+  min-height: 44px;
   align-items: center;
 }
 .site-footer .legal {
@@ -924,3 +958,16 @@ fieldset {
 .u-row-rule { border-bottom:1px solid var(--sf-line) !important; }
 .u-th-day { text-align:left !important;font-weight:400 !important;padding:8px 0 !important; }
 .u-td-hours { text-align:right !important;padding:8px 0 !important; }
+
+/* Branch card titles are links: a 44 px target on touch (UX-WEB-002). */
+.cell h2 > a,
+.cell h3 > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* A card title keeps the h3 size whatever its level in the outline. */
+.card-title {
+  font-size: clamp(22px, 3.4vw, 28px);
+  line-height: 1;
+}

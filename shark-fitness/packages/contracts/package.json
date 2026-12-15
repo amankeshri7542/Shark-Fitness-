@@ -6,6 +6,7 @@
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./browser": "./src/browser.ts",
     "./pt": "./src/schemas/pt.ts",
     "./community": "./src/schemas/community.ts",
     "./api-keys": "./src/schemas/api-keys.ts",

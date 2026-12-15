@@ -10,7 +10,7 @@ This document describes the production security boundaries: the Phase 1 baseline
 | A console left signed in on a shared desk | Whatever that role can do | Staff idle timeout (gym-set, 15–240 min, default 30) measured on real activity; 12-hour absolute limit; "Your devices" with remote sign-out |
 | A hijacked or unattended session used for a high-impact act | Refunds, write-offs, exports, erasure, role changes, impersonation, integration secrets | Step-up: password (and TOTP) again within the last 5 minutes |
 | Guessing TOTP codes | Second factor | Each code accepted once; 5 wrong codes lock the factor for 15 minutes (audited); per-IP rate limit |
-| Database or backup copy leaked | TOTP seeds, webhook secrets | AES-256-GCM with `SHARK_MFA_ENCRYPTION_KEY`, bound to the owning row; recovery codes stored as SHA-256 hashes |
+| Database or backup copy leaked | TOTP seeds, webhook secrets, health notes | AES-256-GCM with `SHARK_MFA_ENCRYPTION_KEY`, bound to the owning row; recovery codes stored as SHA-256 hashes |
 | Script injection or a compromised third-party script | Every surface | Enforced per-surface CSP with no `'unsafe-inline'`/`'unsafe-eval'`, self-hosted fonts, violation reports |
 | Webhooks used to reach internal services (SSRF) | Cloud metadata, internal network | https only; every resolved address checked and pinned; no redirects; 5 s, 64 KB caps |
 | Forged or replayed webhook deliveries at the gym's receiver | The receiving system | HMAC-SHA256 signature over timestamp and body; event ids for de-duplication |
@@ -192,7 +192,7 @@ Reject anything that fails, and de-duplicate on `webhook-id` (a replay or a retr
 
 ## Key custody
 
-`SHARK_MFA_ENCRYPTION_KEY` (32 random bytes, base64; `openssl rand -base64 32`) is required in production and refused at boot if missing or the wrong length. Store it with the backup encryption key, offline as well as on the server. A restored backup needs the same key to read its TOTP and webhook secrets; without it every member of staff must set up two-step sign-in again (an owner via platform support) and every webhook secret must be rotated. Changing the key on purpose has the same effect; there is no re-encryption tool yet.
+`SHARK_MFA_ENCRYPTION_KEY` (32 random bytes, base64; `openssl rand -base64 32`) is required in production and refused at boot if missing or the wrong length. Store it with the backup encryption key, offline as well as on the server. A restored backup needs the same key to read its TOTP and webhook secrets and members' health notes (S11, purpose `health-note`); without it every member of staff must set up two-step sign-in again (an owner via platform support), every webhook secret must be rotated, and health notes cannot be read at all (`FieldDecryptionError`). Changing the key on purpose has the same effect; there is no re-encryption tool yet. See `docs/release/runbooks/secrets-and-keys.md`.
 
 ## Personal data (S11, DPDP)
 

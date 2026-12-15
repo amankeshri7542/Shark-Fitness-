@@ -68,7 +68,7 @@ export default function MessagesScreen() {
 
   if (isLoading) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.messages.title')}>
         <Stack>
           <Skeleton className="h-14" />
           {Array.from({ length: 4 }, (_, i) => (
@@ -81,9 +81,9 @@ export default function MessagesScreen() {
 
   if (error || !data) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('more.messages.title')}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('messages.error.title')}
             body={t('messages.error.body')}
             retryLabel={common('common.retry')}
@@ -96,7 +96,7 @@ export default function MessagesScreen() {
   }
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('more.messages.title')}>
       <Stack>
         {/* Said once. A member should know when to expect a reply before they
             write, not after. */}
@@ -145,7 +145,7 @@ export default function MessagesScreen() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <Display size="sm" as="h3" className="truncate">
+                    <Display size="sm" as="h3" className="break-words">
                       {conversation.counterpartName}
                     </Display>
                     <span className="flex-1" />

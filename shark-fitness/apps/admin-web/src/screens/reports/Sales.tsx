@@ -129,6 +129,7 @@ export default function SalesReport({ from, to, branchId, online }: { from: stri
           void sources.refetch();
         }}
         {...(error instanceof ApiError ? { requestId: error.requestId } : {})}
+        error={funnel.error}
       />
     );
   }

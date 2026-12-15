@@ -60,6 +60,7 @@ export default function BillingSettings({ canManage }: { canManage: boolean }) {
         body={error instanceof ApiError ? error.message : t('settings.dunning.error.body')}
         {...(error instanceof ApiError ? { requestId: error.requestId } : {})}
         onRetry={() => void query.refetch()}
+        error={query.error}
       />
     );
   }

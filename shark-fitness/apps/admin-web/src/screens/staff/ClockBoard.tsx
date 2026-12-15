@@ -92,6 +92,7 @@ export default function ClockBoard() {
         body={board.error instanceof ApiError ? board.error.message : t('staff.clock.failed')}
         onRetry={() => void board.refetch()}
         requestId={board.error instanceof ApiError ? board.error.requestId : undefined}
+        error={board.error}
       />
     );
   }

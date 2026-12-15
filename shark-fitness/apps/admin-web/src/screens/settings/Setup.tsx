@@ -24,13 +24,14 @@ export default function Setup({ canManage }: { canManage: boolean }) {
   });
 
   if (!canManage) return null;
-  if (setup.isLoading) return <Skeleton className="h-64" />;
+  if (setup.isLoading) return <Skeleton className="h-64" label="Loading setup" />;
   if (setup.error || !setup.data) {
     return (
       <ErrorState
         title="The checklist could not be read"
         body={setup.error instanceof ApiError ? setup.error.message : 'The server did not answer.'}
         onRetry={() => void setup.refetch()}
+        error={setup.error}
       />
     );
   }

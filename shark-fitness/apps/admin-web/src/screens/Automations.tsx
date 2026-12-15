@@ -1,7 +1,7 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
-import { PermissionState, Tabs } from '../ui/console';
+import { PermissionState, TabPanel, Tabs } from '../ui/console';
 import Rules from './automations/Rules';
 import Templates from './automations/Templates';
 import Runs from './automations/Runs';
@@ -45,12 +45,13 @@ export default function AutomationsScreen() {
   return (
     <Page title="Automations" kicker={TABS.find((t) => t.key === tab)?.label}>
       <Tabs
+        panelled
         label="Automations"
         active={tab}
         items={TABS.map((t) => ({ key: t.key, label: t.label }))}
         onChange={(key) => void navigate({ search: () => ({ tab: key as AutomationsTab }), replace: true })}
       />
-      {tab === 'rules' ? <Rules /> : tab === 'templates' ? <Templates /> : <Runs />}
+      <TabPanel id={tab}>{tab === 'rules' ? <Rules /> : tab === 'templates' ? <Templates /> : <Runs />}</TabPanel>
     </Page>
   );
 }

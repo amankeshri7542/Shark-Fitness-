@@ -179,7 +179,7 @@ export function CreditsPanel({ credits, online, busy, pay }: {
       )}
 
       <details className="text-[13px]">
-        <summary className="cursor-pointer underline">{t('billing.credits.history')}</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center underline">{t('billing.credits.history')}</summary>
         <p className="my-2 text-[12px] text-foam-65">{credits.historyNotice}</p>
         {credits.entries.length ? (
           <ul className="flex flex-col gap-2.5">

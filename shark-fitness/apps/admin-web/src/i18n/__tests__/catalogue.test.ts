@@ -38,8 +38,8 @@ describe('console shell messages', () => {
   const t = translatorFor('en');
 
   it('writes the task summary as one sentence, with and without overdue work', () => {
-    expect(t('shell.tasks.link', { open: 4, overdue: 0 })).toBe('My tasks: 4 open');
-    expect(t('shell.tasks.link', { open: 4, overdue: 2 })).toBe('My tasks: 4 open, 2 overdue');
+    expect(t('shell.tasks.link', { open: 4, overdue: 0 })).toBe('My tasks 4: 4 open');
+    expect(t('shell.tasks.link', { open: 4, overdue: 2 })).toBe('My tasks 4 · 2 late: 4 open, 2 overdue');
     expect(t('shell.tasks.chip', { open: 0, overdue: 0 })).toBe('My tasks 0');
     expect(t('shell.tasks.chip', { open: 7, overdue: 1 })).toBe('My tasks 7 · 1 late');
   });
@@ -52,7 +52,7 @@ describe('console shell messages', () => {
 
   it('falls back to English in Hindi until the console is translated', () => {
     expect(translatorFor('hi')('shell.signOut')).toBe('Sign out');
-    expect(translatorFor('hi')('shell.tasks.link', { open: 1, overdue: 0 })).toBe('My tasks: 1 open');
+    expect(translatorFor('hi')('shell.tasks.link', { open: 1, overdue: 0 })).toBe('My tasks 1: 1 open');
   });
 });
 

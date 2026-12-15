@@ -119,6 +119,7 @@ function SettlementReportView() {
             body={query.error instanceof ApiError ? query.error.message : t('billing.settlement.error.body')}
             {...(query.error instanceof ApiError ? { requestId: query.error.requestId } : {})}
             onRetry={() => void query.refetch()}
+            error={query.error}
           />
         )
       ) : (

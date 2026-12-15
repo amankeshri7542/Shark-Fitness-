@@ -207,6 +207,7 @@ export default function Campaigns() {
             title={t('campaigns.error')}
             body={list.error instanceof ApiError ? list.error.message : t('campaigns.errorBody')}
             onRetry={() => void list.refetch()}
+            error={list.error}
           />
         ) : list.data.items.length === 0 ? (
           <EmptyState
@@ -579,6 +580,7 @@ function CampaignDrawer({ campaignId, online, onClose, onEdit }: { campaignId: s
           title={t('campaigns.drawer.error')}
           body={detail.error instanceof ApiError ? detail.error.message : t('campaigns.errorBody')}
           onRetry={() => void detail.refetch()}
+          error={detail.error}
         />
       ) : (
         <div className="flex flex-col gap-4">

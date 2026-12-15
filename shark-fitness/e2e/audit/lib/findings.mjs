@@ -6,7 +6,10 @@
 export const SEVERITIES = ['blocker', 'major', 'minor', 'polish'];
 export const APPS = { ADM: 'admin', MEM: 'member', WEB: 'website' };
 export const EFFORTS = ['S', 'M', 'L'];
-export const STATUSES = ['open', 'fixed', 'wontfix'];
+/** S12: `needs-owner` is a finding only its owner can settle (a design or
+ *  business call for the gym's owner, or a measurement only a CI run can
+ *  take), with the reason in `note`. */
+export const STATUSES = ['open', 'fixed', 'wontfix', 'needs-owner'];
 
 const ID = /^UX-(ADM|MEM|WEB)-(\d{3})$/;
 const WCAG = /^[1-4]\.\d{1,2}\.\d{1,2}$/;
@@ -46,6 +49,7 @@ export function validateFindings(findings, { screenshotExists } = {}) {
     if (!SEVERITIES.includes(f.severity)) errors.push(`${at}: severity must be one of ${SEVERITIES.join('|')}`);
     if (!EFFORTS.includes(f.effort)) errors.push(`${at}: effort must be S, M or L`);
     if (!STATUSES.includes(f.status)) errors.push(`${at}: status must be one of ${STATUSES.join('|')}`);
+    if (f.note !== undefined && !nonEmpty(f.note)) errors.push(`${at}: note, when given, must be text`);
     const ev = f.evidence;
     if (!ev || typeof ev !== 'object') errors.push(`${at}: evidence is required`);
     else {

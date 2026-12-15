@@ -63,7 +63,7 @@ export default function TrainingScreen() {
   if ((exercises.isLoading && !exercises.data) || (programs.isLoading && !programs.data)) return <TrainingSkeleton />;
   if (loadError || !exercises.data || !programs.data) {
     const body = !online || loadError instanceof OfflineError ? 'This machine is offline. Reconnect to read the current catalogue.' : loadError instanceof ApiError ? loadError.message : 'The API did not answer. Nothing has changed.';
-    return <Page title="Training"><ErrorState title="Could not load training" body={body} onRetry={() => { void exercises.refetch(); void programs.refetch(); }} /></Page>;
+    return <Page title="Training"><ErrorState title="Could not load training" body={body} onRetry={() => { void exercises.refetch(); void programs.refetch(); }} error={exercises.error} /></Page>;
   }
 
   return (

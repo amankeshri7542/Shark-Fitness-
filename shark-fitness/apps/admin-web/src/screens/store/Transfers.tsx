@@ -289,6 +289,7 @@ function TransferDrawer({
             title="Could not load this transfer"
             body="The API did not answer. No stock has been dispatched, received or cancelled — close this and try again."
             onRetry={() => void detail.refetch()}
+            error={detail.error}
           />
         ) : detail.isPending || !transfer ? (
           <Skeleton className="m-3 h-48" />

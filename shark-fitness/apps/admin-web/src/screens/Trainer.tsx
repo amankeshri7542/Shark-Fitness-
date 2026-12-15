@@ -66,6 +66,7 @@ export function LoadError({ t, title, error, onRetry }: { t: T; title: string; e
       body={error instanceof ApiError ? error.message : title}
       onRetry={onRetry}
       requestId={error instanceof ApiError ? error.requestId : undefined}
+      error={error}
     />
   );
 }

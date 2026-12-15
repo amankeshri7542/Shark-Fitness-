@@ -143,7 +143,7 @@ export default function HabitsScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('habits.error.title')}
             body={t('habits.error.body')}
             retryLabel={common('common.retry')}

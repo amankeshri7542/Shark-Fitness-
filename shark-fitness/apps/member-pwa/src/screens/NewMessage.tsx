@@ -87,7 +87,7 @@ export default function NewMessageScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('messages.start.error.title')}
             body={error instanceof OfflineError ? t('messages.start.error.offline') : t('messages.start.error.body')}
             retryLabel={common('common.retry')}
@@ -110,7 +110,7 @@ export default function NewMessageScreen() {
             <Label>{t('messages.start.blocked')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">{start.blockedReason}</p>
           </Panel>
-          <Link to="/messages" className="self-start">
+          <Link to="/messages" className="inline-flex min-h-11 items-center self-start">
             <span className="font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-sonar">{t('messages.start.back')}</span>
           </Link>
         </Stack>
