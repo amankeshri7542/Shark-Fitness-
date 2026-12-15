@@ -551,4 +551,3 @@ export function checkVisitTimes(enteredAt: number, exitedAt: number | null): str
 
 /** Entities, for messages. */
 export const ENTITY_NOUN: Record<DataEntity, string> = { members: 'member', memberships: 'membership', attendance: 'visit' };
-
