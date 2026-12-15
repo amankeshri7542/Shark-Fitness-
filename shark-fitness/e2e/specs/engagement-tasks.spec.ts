@@ -13,7 +13,7 @@ test('a manager creates a task, sees it under My tasks and finishes it with an o
   await dialog.getByRole('button', { name: 'Create task' }).click();
   await expect(dialog).toHaveCount(0);
 
-  await expect(page.getByRole('link', { name: /^My tasks:/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^My tasks \d+.*: \d+ open/ })).toBeVisible();
   await page.getByRole('button', { name: new RegExp(title) }).click();
   const drawer = page.getByRole('dialog', { name: title });
   await drawer.getByLabel('What happened').fill('Two packs from the store room.');
