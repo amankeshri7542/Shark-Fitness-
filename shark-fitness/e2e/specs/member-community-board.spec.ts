@@ -44,7 +44,9 @@ test('a member votes on a gym poll, changes the vote and asks for a correction @
     await poll.getByRole('radio', { name: 'Early morning' }).check();
     await poll.getByRole('button', { name: 'Vote' }).click();
     await expect(poll.getByText('Your vote is in.')).toBeVisible();
-    await expect(poll.getByText('Your vote', { exact: true })).toBeVisible();
+    // The badge carries a decorative glyph, so match its words inside the results list, not exactly.
+    const results = poll.getByRole('list');
+    await expect(results.getByRole('listitem').filter({ hasText: 'Early morning' }).getByText('Your vote')).toBeVisible();
     await expect(poll.getByText('1 vote', { exact: true })).toBeVisible();
 
     // Changeable until the poll closes; still one vote.
@@ -53,7 +55,8 @@ test('a member votes on a gym poll, changes the vote and asks for a correction @
     await poll.getByRole('button', { name: 'Vote' }).click();
     await expect(poll.getByText('1 vote', { exact: true })).toBeVisible();
     const lateEvening = poll.getByRole('listitem').filter({ hasText: 'Late evening' });
-    await expect(lateEvening.getByText('Your vote', { exact: true })).toBeVisible();
+    await expect(lateEvening.getByText('Your vote')).toBeVisible();
+    await expect(results.getByRole('listitem').filter({ hasText: 'Early morning' }).getByText('Your vote')).toHaveCount(0);
 
     // Nothing scrolls sideways on the phone.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
