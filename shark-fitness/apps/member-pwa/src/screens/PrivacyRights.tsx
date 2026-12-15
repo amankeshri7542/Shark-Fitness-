@@ -421,16 +421,20 @@ export function HealthNotesSection({ t, online, timeZone, onDone }: { t: Communi
         </ul>
       )}
       <Panel className="flex flex-col gap-2 p-3.5">
-        <label className="flex flex-col gap-1.5">
-          <span className={labelClass}>{t('privacyCentre.health.kind')}</span>
-          <select className="sf-field min-h-11" value={kind} onChange={(event) => setKind(event.target.value as NoteKind)}>
+        {/* An explicit label: a select wrapped in its label gets the chosen option in its
+            accessible name ("Kind Injury"), which screen readers repeat and browsers expose. */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="privacy-health-kind" className={labelClass}>
+            {t('privacyCentre.health.kind')}
+          </label>
+          <select id="privacy-health-kind" className="sf-field min-h-11" value={kind} onChange={(event) => setKind(event.target.value as NoteKind)}>
             {NOTE_KINDS.map((value) => (
               <option key={value} value={value}>
                 {t(kindKey[value])}
               </option>
             ))}
           </select>
-        </label>
+        </div>
         <label htmlFor="privacy-health-note" className={labelClass}>
           {t('privacyCentre.health.note')}
         </label>
