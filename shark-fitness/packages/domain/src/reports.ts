@@ -119,31 +119,4 @@ export function groupByCurrency<T extends { currency: string }>(rows: T[]): Map<
   return out;
 }
 
-/**
- * One CSV field.
- *
- * Quoted whenever it holds a comma, a quote or a newline, with quotes doubled.
- * A member called `Rao, Priya` and a cancellation reason with a line break in
- * it are both ordinary, and either one silently shifts every later column of
- * that row if this is skipped.
- *
- * A leading `=`, `+`, `-` or `@` is prefixed with a single quote. Those are
- * formula characters: a spreadsheet opening the export would otherwise
- * evaluate the cell, which is both wrong and a way to get a recipient's
- * machine to fetch a URL from a file they believe is a list of numbers.
- */
-export function csvField(value: unknown): string {
-  if (value === null || value === undefined) return '';
-  let text = String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
-  return text;
-}
-
-/** A CSV document with a header row. Rows are already ordered by the caller. */
-export function toCsv(headers: string[], rows: Array<Array<unknown>>): string {
-  const lines = [headers.map(csvField).join(',')];
-  for (const row of rows) lines.push(row.map(csvField).join(','));
-  // Trailing newline: POSIX tools treat a file without one as truncated.
-  return `${lines.join('\n')}\n`;
-}
+/* CSV writing moved to csv.ts (S09): one writer for every export. */

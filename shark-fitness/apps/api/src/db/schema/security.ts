@@ -125,3 +125,41 @@ export const webhookAttempts = sqliteTable(
   },
   (t) => ({ byDelivery: index('webhook_attempts_delivery_idx').on(t.deliveryId, t.attempt) }),
 );
+
+/* ============================================================================
+   API keys for the public REST API (S09, migration 0036). The key itself is
+   never stored: `secret_hash` is the SHA-256 of the whole key, looked up by
+   index, so comparing a presented key is one equality on a hash and leaks no
+   timing about the secret. `prefix` (the first 16 characters) is what staff
+   see. A rotation keeps the old hash in `previous_secret_hash` until
+   `previous_expires_at`, or not at all.
+   ========================================================================= */
+export const apiKeys = sqliteTable(
+  'api_keys',
+  {
+    id: text('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    name: text('name').notNull(),
+    prefix: text('prefix').notNull(),
+    secretHash: text('secret_hash').notNull(),
+    previousSecretHash: text('previous_secret_hash'),
+    previousExpiresAt: integer('previous_expires_at'),
+    scopes: text('scopes', { mode: 'json' }).$type<string[]>().notNull(),
+    /** Null: every branch of the gym. */
+    branchId: text('branch_id'),
+    createdByUserId: text('created_by_user_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    /** Throttled: written at most once every five minutes per key. */
+    lastUsedAt: integer('last_used_at'),
+    lastUsedIp: text('last_used_ip'),
+    expiresAt: integer('expires_at'),
+    revokedAt: integer('revoked_at'),
+    revokedByUserId: text('revoked_by_user_id'),
+  },
+  (t) => ({
+    byTenant: index('api_keys_tenant_idx').on(t.tenantId, t.createdAt),
+    secretUq: uniqueIndex('api_keys_secret_hash_uq').on(t.secretHash),
+    previousSecretUq: uniqueIndex('api_keys_previous_secret_hash_uq').on(t.previousSecretHash).where(sql`previous_secret_hash is not null`),
+  }),
+);

@@ -187,6 +187,8 @@ export const ADMIN_MOUNT_MODULES: Readonly<Record<string, ModuleKey>> = {
   '/engagement': 'engagement',
   '/community': 'engagement',
   '/integrations': 'integrations',
+  // S09: CSV import/export, sync adapters and the accounting export.
+  '/data': 'integrations',
 };
 
 /** Staff API mounts that are part of core on purpose. */
@@ -259,6 +261,7 @@ export const NAV_MODULES: Readonly<Record<string, ModuleKey>> = {
   automations: 'messaging',
   reports: 'reports',
   support: 'facility',
+  data: 'integrations',
 };
 
 /** The member app's areas, by route. A route not listed needs only `member_app`. */

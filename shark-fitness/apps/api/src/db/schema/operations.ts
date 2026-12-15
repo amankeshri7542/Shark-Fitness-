@@ -283,9 +283,13 @@ export const checkIns = sqliteTable(
     overrideByName: text('override_by_name'),
     overrideReason: text('override_reason'),
     visitNumber: integer('visit_number'),
+    /** S09: where an imported or synced visit came from, unique per gym and source. */
+    externalSource: text('external_source'),
+    externalId: text('external_id'),
   },
   (t) => ({
     byBranchTime: index('checkins_branch_time_idx').on(t.branchId, t.enteredAt),
+    externalUq: uniqueIndex('checkins_external_uq').on(t.tenantId, t.externalSource, t.externalId),
     byMember: index('checkins_member_idx').on(t.memberId, t.enteredAt),
     openSessions: index('checkins_open_idx').on(t.branchId, t.exitedAt),
   }),

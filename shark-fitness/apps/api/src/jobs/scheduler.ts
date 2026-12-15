@@ -18,6 +18,8 @@ import { extendActiveSeries } from '../services/schedule-series.js';
 import { runDueDunning } from '../services/dunning.js';
 import { runAutopay } from '../services/autopay.js';
 import { syncDevice } from '../services/devices/service.js';
+import { runConnection } from '../services/sync/service.js';
+import { isLicensed } from '../services/licences.js';
 import { systemContext } from '../services/membership-pauses.js';
 import { startDuePauses } from '../services/membership-pauses.js';
 import { reconcilePayments } from '../services/payments/reconciliation.js';
@@ -289,6 +291,31 @@ async function syncAllDevices(): Promise<JobSummary> {
   return { devicesSynced, devicesUnreachable, devicesFailed };
 }
 
+/** Gym software connections whose owner turned the schedule on (S09; off by
+ *  default), each in its own gym's scope. A gym without the integrations
+ *  licence is skipped; one connection failing does not stop the others. */
+async function syncGymSoftware(): Promise<JobSummary> {
+  const due = db
+    .select()
+    .from(schema.syncConnections)
+    .where(and(eq(schema.syncConnections.scheduleEnabled, true), eq(schema.syncConnections.state, 'active')))
+    .all();
+  let connectionsSynced = 0;
+  let connectionsFailed = 0;
+  for (const connection of due) {
+    if (!isLicensed(connection.tenantId, 'integrations')) continue;
+    try {
+      const run = await withTenant(connection.tenantId, () => runConnection(systemContext(connection.tenantId, 'Scheduled sync'), connection, 'schedule'), 'gym software sync');
+      if (run.state === 'succeeded') connectionsSynced += 1;
+      else connectionsFailed += 1;
+    } catch (error) {
+      connectionsFailed += 1;
+      reportException(error, { job: 'sync-gym-software', connectionId: connection.id });
+    }
+  }
+  return { connectionsSynced, connectionsFailed };
+}
+
 const JOBS: Job[] = [
   { name: 'deliver-automation-queue', everyMs: MINUTE, run: deliverQueuedAutomations },
   { name: 'deliver-push-queue', everyMs: MINUTE, run: sweepPushQueue },
@@ -309,6 +336,9 @@ const JOBS: Job[] = [
      brought to the members its branch allows, and its logged punches
      collected. Mock adapters only; a device that does not answer changes nothing. */
   { name: 'sync-devices', everyMs: 15 * MINUTE, run: syncAllDevices },
+  /* Other gym software (S09): only connections whose owner switched the
+     schedule on, which none is by default. Mock adapter only. */
+  { name: 'sync-gym-software', everyMs: HOUR, run: syncGymSoftware },
   { name: 'extend-class-series', everyMs: 6 * HOUR, run: extendSeriesHorizon },
   { name: 'prune-operational-data', everyMs: DAY, run: pruneOperationalRows },
   { name: 'reconcile-payments', everyMs: 6 * HOUR, run: reconcileProviderPayments },

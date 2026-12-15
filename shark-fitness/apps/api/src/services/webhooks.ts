@@ -40,9 +40,22 @@ import { licenceCheckerFor } from './licences.js';
    failed attempts in a row disable the endpoint and tell the owners, because
    a receiver that has been down for a day needs a person, not more retries.
 
-   Signing: `Shark-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of
-   "<t>.<body>">`. For 24 hours after a rotation a second `v1=` carries the
-   old secret's signature, so a receiver can switch secrets without a gap.
+   Retries use full jitter (S09): each wait is a random time between zero
+   and the step above, so receivers that failed together do not all hear
+   back in the same second. The schedule is the upper bound.
+
+   Signing (S09): Standard Webhooks (standardwebhooks.com). `webhook-id` is
+   the event id (the same on every retry and replay, for de-duplication),
+   `webhook-timestamp` is unix seconds, and `webhook-signature` is
+   `v1,<base64 HMAC-SHA256 of "<id>.<timestamp>.<body>">`, keyed with the
+   base64-decoded part of the secret after `whsec_`. For 24 hours after a
+   rotation a second, space-separated `v1,` carries the old secret's
+   signature, so a receiver can switch secrets without a gap.
+
+   Deprecated: the S01-era `Shark-Signature: t=<sec>,v1=<hex HMAC-SHA256 of
+   "<t>.<body>">` (keyed with the whole secret string) and the other
+   `Shark-*` headers are still sent alongside, until S11 (K-91). Test
+   vectors: docs/api/webhook-signature-vectors.json.
    ========================================================================= */
 
 export const RETRY_DELAYS_MS = [MINUTE, 5 * MINUTE, 30 * MINUTE, 2 * HOUR, 6 * HOUR, 12 * HOUR] as const;
@@ -74,12 +87,34 @@ function policy(): SafeHttpPolicy {
 
 /* — Secrets and signatures ——————————————————————————————————————— */
 
+/** `whsec_` and 32 random bytes in standard base64, as Standard Webhooks expects. */
 function newSecret(): string {
-  return `whsec_${randomBytes(32).toString('base64url')}`;
+  return `whsec_${randomBytes(32).toString('base64')}`;
 }
 
+/** Deprecated `Shark-Signature` (K-91): hex HMAC of "<t>.<body>", keyed with the whole secret string. */
 export function sign(secret: string, timestamp: number, body: string): string {
   return createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
+}
+
+/**
+ * The Standard Webhooks key: the bytes the part after `whsec_` encodes.
+ * Secrets made before S09 are base64url; Node's base64 decoder reads both
+ * alphabets, so they keep working without a rotation.
+ */
+export function standardWebhookKey(secret: string): Buffer {
+  const encoded = secret.startsWith('whsec_') ? secret.slice('whsec_'.length) : secret;
+  return Buffer.from(encoded, 'base64');
+}
+
+/** Standard Webhooks v1: base64 HMAC-SHA256 of "<id>.<timestamp>.<body>". */
+export function standardSignature(secret: string, messageId: string, timestamp: number, body: string): string {
+  return createHmac('sha256', standardWebhookKey(secret)).update(`${messageId}.${timestamp}.${body}`).digest('base64');
+}
+
+/** `webhook-signature`: one `v1,<sig>` per live secret, space-separated. */
+export function standardSignatureHeader(secrets: string[], messageId: string, timestamp: number, body: string): string {
+  return secrets.map((secret) => `v1,${standardSignature(secret, messageId, timestamp, body)}`).join(' ');
 }
 
 function secretsFor(endpoint: EndpointRow, at: number): string[] {
@@ -379,11 +414,22 @@ export function fanOut(at = now()): number {
   return queued;
 }
 
-/** When the next attempt is due after `attempts` failures, or null to give up. */
+let jitter: () => number = Math.random;
+
+/** Test seam: a fixed fraction of each step (1 is the schedule's upper bound). */
+export function setWebhookJitterForTest(fraction: (() => number) | null): void {
+  jitter = fraction ?? Math.random;
+}
+
+/**
+ * When the next attempt is due after `attempts` failures, or null to give up.
+ * Full jitter: a uniformly random wait between zero and the schedule's step.
+ */
 export function nextAttemptAfter(delivery: Pick<DeliveryRow, 'createdAt'>, attempts: number, at: number): number | null {
-  const delay = RETRY_DELAYS_MS[attempts - 1];
-  if (delay === undefined) return null;
-  const next = at + delay;
+  const step = RETRY_DELAYS_MS[attempts - 1];
+  if (step === undefined) return null;
+  const fraction = Math.min(1, Math.max(0, jitter()));
+  const next = at + Math.round(step * fraction);
   return next - delivery.createdAt > GIVE_UP_AFTER_MS ? null : next;
 }
 
@@ -443,13 +489,18 @@ function disableEndpoint(endpoint: EndpointRow, at: number): void {
 async function attempt(delivery: DeliveryRow, endpoint: EndpointRow, clock: () => number): Promise<void> {
   const sentAt = clock();
   const timestamp = Math.floor(sentAt / 1000);
+  const secrets = secretsFor(endpoint, sentAt);
   const result = await safePost(
     endpoint.url,
     delivery.body,
     {
       'content-type': 'application/json',
       'user-agent': 'SharkFitness-Webhooks/1',
-      'shark-signature': signatureHeader(secretsFor(endpoint, sentAt), timestamp, delivery.body),
+      'webhook-id': delivery.eventId,
+      'webhook-timestamp': String(timestamp),
+      'webhook-signature': standardSignatureHeader(secrets, delivery.eventId, timestamp, delivery.body),
+      // Deprecated (K-91): kept beside the Standard Webhooks headers until S11.
+      'shark-signature': signatureHeader(secrets, timestamp, delivery.body),
       'shark-event-id': delivery.eventId,
       'shark-event-type': delivery.eventType,
       'shark-delivery-id': delivery.id,

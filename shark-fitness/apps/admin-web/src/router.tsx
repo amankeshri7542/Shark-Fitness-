@@ -52,6 +52,7 @@ const TrainerScreen = lazyRouteComponent(() => import('./screens/Trainer'));
 const TrainerClientScreen = lazyRouteComponent(() => import('./screens/TrainerClient'));
 // S07 (K-67): PT at the desk: book for a member, trainer availability.
 const PtScreen = lazyRouteComponent(() => import('./screens/Pt'));
+const DataScreen = lazyRouteComponent(() => import('./screens/Data'));
 // S05: the self-scan kiosk. Outside the console: it holds no staff session.
 const KioskScreen = lazyRouteComponent(() => import('./screens/Kiosk'));
 
@@ -410,6 +411,16 @@ const ptRoute = createRoute({
     tab: PT_TABS.includes(search.tab as never) ? (search.tab as (typeof PT_TABS)[number]) : 'book',
   }),
 });
+/** S09 data exchange: import, export, sync and conflicts, accounting export. */
+const DATA_TABS = ['import', 'export', 'sync', 'accounting'] as const;
+const dataRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: '/data',
+  component: DataScreen,
+  validateSearch: (search: Record<string, unknown>): { tab: (typeof DATA_TABS)[number] } => ({
+    tab: DATA_TABS.includes(search.tab as never) ? (search.tab as (typeof DATA_TABS)[number]) : 'import',
+  }),
+});
 const communityRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/community', component: CommunityScreen });
 
 /** Your own sign-in: two-step and devices. Every role can open it. */
@@ -450,6 +461,7 @@ const routeTree = rootRoute.addChildren([
     trainerRoute,
     trainerClientRoute,
     ptRoute,
+    dataRoute,
   ]),
 ]);
 

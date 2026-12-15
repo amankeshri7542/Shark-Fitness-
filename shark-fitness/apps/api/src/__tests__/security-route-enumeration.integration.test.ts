@@ -54,11 +54,13 @@ const CSRF_TOKEN_EXEMPT: Array<[RegExp, string]> = [
   [/^\/v1\/public\/:tenantSlug\//, 'public website forms act on no session; demand a known Origin'],
   [/^\/v1\/webhooks\//, 'server-to-server; provider signature over the raw body'],
   [/^\/v1\/csp-reports$/, 'browser-sent violation reports; store nothing, size-capped and limited'],
+  [/^\/v1\/api\//, 'public REST API (S09): an API key in Authorization is its only credential; it never reads a cookie'],
 ];
 /** Mutating routes that also skip the Origin check (no browser sends them). */
 const ORIGIN_EXEMPT: Array<[RegExp, string]> = [
   [/^\/v1\/webhooks\//, 'server-to-server; provider signature over the raw body'],
   [/^\/v1\/csp-reports$/, 'browsers often send Origin: null for reports'],
+  [/^\/v1\/api\//, 'server-to-server with an API key; no ambient credential, and CORS never lets a page send the key'],
 ];
 
 const exempt = (list: Array<[RegExp, string]>, path: string) => list.some(([pattern]) => pattern.test(path));
@@ -202,6 +204,7 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'workOrderId', schema.workOrders],
   [/./, 'conversationId', schema.conversations],
   [/./, 'endpointId', schema.webhookEndpoints],
+  [/./, 'apiKeyId', schema.apiKeys],
   [/./, 'deliveryId', schema.webhookDeliveries],
   [/./, 'leadId', schema.leads],
   [/./, 'referralId', schema.referrals],
@@ -229,6 +232,11 @@ const PARAM_TABLES: Array<[RegExp, string, Table]> = [
   [/./, 'feeId', schema.classFees],
   [/./, 'blockId', schema.bookingBlocks],
   [/\/access\/clock\/entries\/:entryId/, 'entryId', schema.staffClockEntries],
+  // S09 data exchange.
+  [/\/data\/imports\/:importId/, 'importId', schema.dataImportRuns],
+  [/\/data\/mappings\/:mappingId/, 'mappingId', schema.dataImportMappings],
+  [/\/data\/sync\/connections\/:connectionId/, 'connectionId', schema.syncConnections],
+  [/\/data\/sync\/conflicts\/:conflictId/, 'conflictId', schema.syncConflicts],
 ];
 
 /** Parameters that are not record ids of this gym, with the reason. */
@@ -244,6 +252,7 @@ const IDOR_OUT_OF_SCOPE: Array<[RegExp, string]> = [
   [/^\/v1\/platform\//, 'platform operators read across gyms by design; platformOnly refuses every gym role (phase13-platform tests)'],
   [/^\/v1\/public\//, 'the public website addresses a gym by slug, not a record id'],
   [/^\/v1\/calendar\//, 'a calendar feed is addressed by its secret token, not a record id (s07-calendar-feed tests)'],
+  [/^\/v1\/api\//, 'the public API refuses every session with 401; BOLA by API key is tested route by route (s09-public-api tests)'],
 ];
 
 const fixtures: Array<{ table: Table; id: string }> = [];

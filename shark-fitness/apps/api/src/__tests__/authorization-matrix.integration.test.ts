@@ -261,6 +261,17 @@ function idFor(path: string, param: string): string {
       return pick('booking_blocks');
     case 'entryId':
       return pick('staff_clock_entries');
+    case 'apiKeyId':
+      return pick('api_keys');
+    // S09 data exchange: the SAMPLE rows the seed adds.
+    case 'mappingId':
+      return pick('data_import_mappings');
+    case 'importId':
+      return pick('data_import_runs');
+    case 'connectionId':
+      return pick('sync_connections');
+    case 'conflictId':
+      return pick('sync_conflicts');
     case 'id':
       if (area.startsWith('privacy/holds')) return pick('legal_holds');
       if (area.startsWith('privacy/requests')) return pick('privacy_requests');

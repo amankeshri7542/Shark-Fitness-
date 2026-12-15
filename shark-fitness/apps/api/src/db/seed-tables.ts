@@ -2,9 +2,13 @@ import type Database from 'better-sqlite3';
 
 /** All application tables, ordered child-first for a deterministic reseed. */
 export const SEED_WIPE_TABLES = [
+  // S09 data exchange: conflicts, records and runs name a sync connection; all of them name members, staff or branches.
+  'sync_conflicts', 'sync_records', 'sync_runs', 'sync_connections', 'data_import_runs', 'data_import_mappings', 'schedule_feeds',
   'notification_deliveries', 'campaigns', 'broadcasts', 'tasks', 'conversation_notes', 'message_attachments',
   'community_mutes', 'community_bans',
   'webhook_attempts', 'webhook_deliveries', 'webhook_endpoints', 'mfa_recovery_codes', 'user_mfa',
+  // S09: API keys name a branch and the users who made and revoked them.
+  'api_keys',
   'account_recoveries', 'payment_receipts', 'invoice_tax_documents',
   'membership_changes', 'membership_pauses', 'credit_notes',
   'settlement_entries', 'autopay_debits', 'autopay_mandates',

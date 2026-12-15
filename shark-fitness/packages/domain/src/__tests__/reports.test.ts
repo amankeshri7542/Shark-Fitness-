@@ -3,15 +3,14 @@ import {
   arpuMinor,
   cohortOf,
   compare,
-  csvField,
   daysInPeriod,
   groupByCurrency,
   netMinor,
   previousPeriod,
   rateBp,
   shiftDay,
-  toCsv,
 } from '../reports.js';
+import { csvField, toCsv } from '../csv.js';
 
 /* The parts of a report where the honest answer is "I cannot say". Each of
    these has a way of being quietly wrong that nobody notices until somebody

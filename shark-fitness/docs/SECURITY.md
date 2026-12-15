@@ -159,32 +159,36 @@ Served by the API on every response, per surface (`apps/api/src/lib/csp.ts` hold
 Settings → Integrations (owners). An endpoint is an HTTPS URL plus a set of events: `member.created`, `member.updated`, `membership.activated`, `membership.cancelled`, `payment.succeeded`, `payment.failed`, `attendance.checked_in`, `attendance.checked_out`, `class.booked`, `class.cancelled`, `class.waitlist_promoted`, `workout.completed`, `lead.created`, `lead.converted` (and `webhook.test` from the test button).
 
 - **Envelope** (`version` 1): `{ "id", "type", "version", "tenant": { "id", "slug" }, "occurredAt", "data" }`. `data` holds ids, states, amounts and timestamps only — never names, contact details, health or injury data, photos, notes or other free text (enforced by a key filter in `services/integration-events.ts`).
-- **Headers:** `Shark-Signature`, `Shark-Event-Id`, `Shark-Event-Type`, `Shark-Delivery-Id`, `User-Agent: SharkFitness-Webhooks/1`.
-- **Signature:** `Shark-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`. For 24 hours after a secret rotation a second `v1=` carries the old secret's signature.
-- **Delivery:** from the outbox by the `deliver-webhooks` job (every 30 s). Retries after 1 min, 5 min, 30 min, 2 h, 6 h and 12 h; a delivery still failing 24 h after it was created is given up. Fifteen failed attempts in a row turn the endpoint off, notify the owners in the app, write `webhook.endpoint_disabled` and raise a Command Center alert. Each attempt is logged (status, latency, first 1 KB of the answer); any delivery can be replayed with the same event id.
+- **Headers (S09, [Standard Webhooks](https://www.standardwebhooks.com/)):** `webhook-id` (the event id: the same on every retry and replay), `webhook-timestamp` (unix seconds), `webhook-signature`, `User-Agent: SharkFitness-Webhooks/1`.
+- **Signature:** `webhook-signature: v1,<base64 HMAC-SHA256(key, "<webhook-id>.<webhook-timestamp>.<raw body>")>`, where `key` is the base64-decoded part of the secret after `whsec_`. For 24 hours after a secret rotation a second, space-separated `v1,…` carries the old secret's signature. Any Standard Webhooks library verifies it; `docs/api/webhook-signature-vectors.json` has test vectors.
+- **Deprecated headers (K-91):** `Shark-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret string, "<t>.<raw body>")>`, `Shark-Event-Id`, `Shark-Event-Type` and `Shark-Delivery-Id` are still sent beside the standard ones, for one deprecation window: they are removed in S11. There are no production receivers yet, so nothing is known to depend on them; new receivers should verify `webhook-signature` only.
+- **Delivery:** from the outbox by the `deliver-webhooks` job (every 30 s). Retries with full jitter: each wait is random, up to 1 min, 5 min, 30 min, 2 h, 6 h and 12 h; a delivery still failing 24 h after it was created is given up. Fifteen failed attempts in a row turn the endpoint off, notify the owners in the app, write `webhook.endpoint_disabled` and raise a Command Center alert. Each attempt is logged (status, latency, first 1 KB of the answer) and shown in the console's delivery log; any delivery can be replayed with the same event id.
 - **SSRF:** https only in production (http and loopback are allowed only outside production, for tests); the host is resolved and *every* address is checked against private, loopback, link-local (including `169.254.169.254`), carrier-grade NAT, documentation, multicast, reserved and unique-local ranges, and IPv6 forms that carry an IPv4 address (mapped, compatible, translated, 6to4, NAT64) are judged by that address or refused, and the connection is made to the checked address; redirects are not followed; 5-second timeout; at most 64 KB of the answer is read.
-- **Secrets** are `whsec_…`, AES-256-GCM encrypted at rest (its own HKDF purpose), shown once on creation, and shown again or rotated only after a step-up (`webhook.secret_revealed`, `webhook.secret_rotated` audited).
+- **Secrets** are `whsec_` and 32 random bytes in standard base64 (secrets made before S09 are base64url and still verify: the key is the decoded bytes either way), AES-256-GCM encrypted at rest (its own HKDF purpose), shown once on creation, and shown again or rotated only after a step-up (`webhook.secret_revealed`, `webhook.secret_rotated` audited).
 
-Verifying a delivery (Node.js):
+Verifying a delivery (Node.js, no library):
 
 ```js
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-/** rawBody: the request body exactly as received (a string or Buffer), before JSON parsing. */
-export function verifySharkWebhook(rawBody, signatureHeader, secret, toleranceSec = 300) {
-  const parts = signatureHeader.split(',').map((part) => part.split('='));
-  const t = Number(parts.find(([key]) => key === 't')?.[1]);
-  const signatures = parts.filter(([key]) => key === 'v1').map(([, value]) => value);
-  if (!Number.isFinite(t) || Math.abs(Date.now() / 1000 - t) > toleranceSec) return false;
-  const expected = createHmac('sha256', secret).update(`${t}.${rawBody}`).digest();
-  return signatures.some((hex) => {
-    const given = Buffer.from(hex, 'hex');
-    return given.length === expected.length && timingSafeEqual(given, expected);
-  });
+/** rawBody: the request body exactly as received (a string), before JSON parsing. */
+export function verifySharkWebhook(rawBody, headers, secret, toleranceSec = 300) {
+  const id = headers['webhook-id'];
+  const timestamp = Number(headers['webhook-timestamp']);
+  if (!id || !Number.isFinite(timestamp) || Math.abs(Date.now() / 1000 - timestamp) > toleranceSec) return false;
+  const key = Buffer.from(secret.replace(/^whsec_/, ''), 'base64');
+  const expected = createHmac('sha256', key).update(`${id}.${timestamp}.${rawBody}`).digest();
+  return String(headers['webhook-signature'] ?? '')
+    .split(' ')
+    .filter((part) => part.startsWith('v1,'))
+    .some((part) => {
+      const given = Buffer.from(part.slice(3), 'base64');
+      return given.length === expected.length && timingSafeEqual(given, expected);
+    });
 }
 ```
 
-Reject anything that fails, and de-duplicate on `Shark-Event-Id` (a replay or a retry carries the same id).
+Reject anything that fails, and de-duplicate on `webhook-id` (a replay or a retry carries the same id).
 
 ## Key custody
 

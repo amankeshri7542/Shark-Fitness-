@@ -8,6 +8,7 @@ import { Page } from '../ui/shell';
 import { Button, Chip, EmptyState, ErrorState, Panel, Skeleton, Table, TableScroll, TD, TH, THead, TR } from '../ui/console';
 import { ConfirmDialog, Modal } from '../ui/overlay';
 import { MfaEnrolmentFlow, RecoveryCodes } from '../ui/TwoStep';
+import { CalendarLinks } from './exchange/CalendarLinks';
 
 /* ============================================================================
    Your account — two-step sign-in and the devices signed in as you
@@ -46,6 +47,10 @@ export default function AccountScreen() {
         </div>
         <div className="bg-abyss">
           <DevicesPanel />
+        </div>
+        {/* S09: subscribe a calendar app to your schedule or a branch timetable. */}
+        <div className="bg-abyss lg:col-span-2">
+          <CalendarLinks />
         </div>
       </div>
     </Page>

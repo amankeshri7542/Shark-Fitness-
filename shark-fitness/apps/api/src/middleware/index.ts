@@ -173,6 +173,12 @@ const SESSION_ENDED_MESSAGE: Record<string, string> = {
 
 function sessionFrom(c: Context, allowPartial: boolean): RequestContext {
   const bearer = c.req.header('authorization')?.replace(/^Bearer\s+/i, '');
+  // A public API key (S09) is a credential for /v1/api only. Named here so
+  // that a key sent to the console's or the app's routes is refused for what
+  // it is, not looked up as a session token.
+  if (bearer?.startsWith('shk_')) {
+    throw new AppError('UNAUTHENTICATED', 'API keys work only on the public API under /v1/api.');
+  }
   if (bearer && runtimeConfig.isProduction && !runtimeConfig.allowBearerAuth) {
     throw new AppError('UNAUTHENTICATED', 'Use the secure browser session to continue.');
   }
@@ -368,6 +374,12 @@ export interface RateLimitOptions {
    *  shared address's budget is spent only by requests with no session, and
    *  junk from gym Wi-Fi cannot refuse a signed-in person behind it. */
   appliesTo?: 'anonymous' | 'signed-in';
+  /** `refusals` counts only requests the rest of the chain refuses as
+   *  UNAUTHENTICATED, and refuses every request (right or wrong) once the
+   *  budget is spent: a brute-force budget for a credential check that wraps
+   *  it, so a guess that would have been right after the limit is refused too
+   *  (S09 public API). */
+  counts?: 'requests' | 'refusals';
   /** Override only for isolated middleware tests; runtime uses boot config. */
   trustedProxyHops?: number;
 }
@@ -479,6 +491,19 @@ export function rateLimit(max: number, windowMs: number, options: RateLimitOptio
       throw new AppError('RATE_LIMITED', 'Too many attempts. Try again shortly.', {
         retryAfterSec: Math.ceil((bucket.resetAt - nowMs) / 1000),
       });
+    }
+    if (options.counts === 'refusals') {
+      // Hono hands a later handler's error to onError before `next()` returns,
+      // so the refusal is read from `c.error`; a rethrow is caught too.
+      const refused = (error: unknown) => error instanceof AppError && error.code === 'UNAUTHENTICATED';
+      try {
+        await next();
+      } catch (error) {
+        if (bucket && refused(error)) bucket.count += 1;
+        throw error;
+      }
+      if (bucket && refused(c.error)) bucket.count += 1;
+      return;
     }
     if (bucket) {
       bucket.count += 1;

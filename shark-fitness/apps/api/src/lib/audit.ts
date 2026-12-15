@@ -50,7 +50,8 @@ export function audit(ctx: RequestContext, input: AuditInput): void {
       branchId: input.branchId ?? ctx.activeBranchId ?? null,
       actorId: ctx.userId,
       actorName: ctx.impersonatorId ? `${ctx.name} (via support)` : ctx.name,
-      actorRole: ctx.role,
+      // An API key acts for the gym under the owner who made it; the log says it was the key (S09).
+      actorRole: ctx.authMethod === 'api_key' ? 'api_key' : ctx.role,
       action: input.action,
       entityType: input.entityType,
       entityId: input.entityId,

@@ -4,7 +4,8 @@ import { app } from '../app.js';
 import { db, schema } from '../db/client.js';
 import { id } from '../lib/ids.js';
 import { now } from '../lib/time.js';
-import { csvCell, normalizeTag } from '../services/member-bulk.js';
+import { csvField } from '@shark/domain';
+import { normalizeTag } from '../services/member-bulk.js';
 import { signInRequest } from './helpers/mfa.js';
 
 interface BrowserSession {
@@ -289,7 +290,8 @@ describe('members bulk: export', () => {
     expect(lines[0]).toContain('Balance due');
     expect(lines[1]).toContain('Zoë,"Comma, Jr"');
     expect(lines[1]).toContain('vip; corporate');
-    expect(lines[1]).toContain('+91 98450 12345');
+    // S09: phone-shaped cells are neutralized like any other formula-like cell.
+    expect(lines[1]).toContain("'+91 98450 12345");
     expect(lines[2]).toContain(`"'=HYPERLINK(""x"")"`);
 
     const audit = db
@@ -328,16 +330,20 @@ describe('member bulk helpers', () => {
     expect(() => normalizeTag('a'.repeat(33))).toThrow();
   });
 
-  it('escapes CSV cells and defuses formulas without mangling phones', () => {
-    expect(csvCell(null)).toBe('');
-    expect(csvCell('plain')).toBe('plain');
-    expect(csvCell('a,b')).toBe('"a,b"');
-    expect(csvCell('say "hi"')).toBe('"say ""hi"""');
-    expect(csvCell('=1+1')).toBe("'=1+1");
-    expect(csvCell('@SUM(A1)')).toBe("'@SUM(A1)");
-    expect(csvCell('-2+3')).toBe("'-2+3");
-    expect(csvCell('-cmd|calc')).toBe("'-cmd|calc");
-    expect(csvCell('+91 98450 12345')).toBe('+91 98450 12345');
-    expect(csvCell(42)).toBe('42');
+  it('exports through the one CSV writer, which defuses every formula-like cell (S09)', () => {
+    expect(csvField(null)).toBe('');
+    expect(csvField('plain')).toBe('plain');
+    expect(csvField('a,b')).toBe('"a,b"');
+    expect(csvField('say "hi"')).toBe('"say ""hi"""');
+    expect(csvField('=1+1')).toBe("'=1+1");
+    expect(csvField('@SUM(A1)')).toBe("'@SUM(A1)");
+    expect(csvField('-2+3')).toBe("'-2+3");
+    expect(csvField('-cmd|calc')).toBe("'-cmd|calc");
+    // Before S09 the bulk export let phone-shaped values through, and `+1-1`
+    // or `-2-3` are arithmetic a spreadsheet evaluates. No exemption now.
+    expect(csvField('+1-1')).toBe("'+1-1");
+    expect(csvField('-2-3')).toBe("'-2-3");
+    expect(csvField('+91 98450 12345')).toBe("'+91 98450 12345");
+    expect(csvField(42)).toBe('42');
   });
 });
