@@ -295,13 +295,3 @@ export function listRetentionRuns(ctx: RequestContext): { runs: RetentionPreview
     runs: rows.map((row) => ({ runId: row.id, mode: row.mode as Mode, at: new Date(row.at).toISOString(), categories: row.result as CategoryResult[] })),
   };
 }
-
-/** Gyms where the owner has set at least one period: the only ones the daily job touches. */
-export function tenantsWithRetention(): string[] {
-  return db
-    .select({ tenantId: schema.privacySettings.tenantId, retentionDays: schema.privacySettings.retentionDays })
-    .from(schema.privacySettings)
-    .all()
-    .filter((row) => Object.values(row.retentionDays ?? {}).some((value) => value !== null))
-    .map((row) => row.tenantId);
-}

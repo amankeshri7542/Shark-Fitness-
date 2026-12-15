@@ -1,6 +1,7 @@
 import { expireWaitlistOffers as expireOffersAndAdvance } from '../services/waitlist.js';
 import { purgeWithdrawnPhotos } from '../services/progress-photos.js';
-import { runRetention, tenantsWithRetention } from '../services/privacy-retention.js';
+import { runRetention } from '../services/privacy-retention.js';
+import { retentionDaysFor } from '../services/privacy-rights.js';
 import { reconcileMembershipDates } from '../services/membership-dates.js';
 import { and, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
@@ -407,24 +408,18 @@ async function syncGymSoftware(): Promise<JobSummary> {
   return { connectionsSynced, connectionsFailed };
 }
 
-/** Personal-data retention (S11): only gyms whose owner set at least one
- *  period, each in its own scope; every period left unset keeps its data. A
- *  person under a legal hold or with an open request is skipped. */
+/** Personal-data retention (S11): once per gym, inside that gym's own scope
+ *  like the other member-data jobs (`eachGym`, K-12). A gym whose owner has
+ *  set no period is counted and left alone; every period left unset keeps its
+ *  data. A person under a legal hold or with an open request is skipped. A gym
+ *  whose run fails is reported and the run recorded as failed
+ *  (`GymSweepError`) once the other gyms have been swept. */
 function applyPrivacyRetention(): JobSummary {
-  let gyms = 0;
-  let applied = 0;
-  let failed = 0;
-  for (const tenantId of tenantsWithRetention()) {
-    try {
-      const run = withTenant(tenantId, () => runRetention(systemContext(tenantId, 'Retention'), 'applied'), 'privacy retention');
-      gyms += 1;
-      applied += run.categories.reduce((sum, row) => sum + row.applied, 0);
-    } catch (error) {
-      failed += 1;
-      reportException(error, { job: 'apply-privacy-retention', tenantId });
-    }
-  }
-  return { gyms, applied, failed };
+  return eachGym('apply-privacy-retention', (tenantId): JobSummary => {
+    if (!Object.values(retentionDaysFor(tenantId)).some((value) => value !== null)) return { gymsWithoutPeriods: 1 };
+    const run = runRetention(systemContext(tenantId, 'Retention'), 'applied');
+    return { gymsApplied: 1, applied: run.categories.reduce((sum, row) => sum + row.applied, 0) };
+  });
 }
 
 const JOBS: Job[] = [
@@ -721,6 +716,7 @@ export const jobsForTest = {
   releaseExpiredHolds,
   deliverQueuedAutomations,
   pruneOperationalRows,
+  applyPrivacyRetention,
   execute: (name: string, clock?: () => number): void | Promise<void> => {
     const job = JOBS.find((candidate) => candidate.name === name);
     if (!job) throw new Error(`Unknown scheduled job: ${name}`);

@@ -18,7 +18,7 @@ measurement and says so where it is written. SAMPLE data only.
 | Structured logs | `lib/log-context.ts`: request id, tenant and actor on every line written during a request, start and end lines; wider redaction list (`lib/observability.ts`); refused passwords logged by account id (`auth_password_refused`). Test: `s11-structured-logs.integration.test.ts` |
 | Configuration | Production refuses published and placeholder secrets, repetitive secrets and keys, and `SHARK_E2E_FIXTURES` (`lib/config.ts` `weakSecretReason`, `weakKeyReason`). Test: `config.test.ts` |
 | Webhooks | The deprecated `Shark-*` headers are gone (K-91); Standard Webhooks only |
-| Jobs per gym | `jobs/scheduler.ts` `eachGym`, `eachGymAsync`: 12 of 20 jobs (K-12). Test: `s11-jobs-per-gym.integration.test.ts` |
+| Jobs per gym | `jobs/scheduler.ts` `eachGym`, `eachGymAsync`: 12 of 20 jobs on this branch, 13 of 21 after the privacy merge added apply-privacy-retention, built per gym (K-12). Test: `s11-jobs-per-gym.integration.test.ts` |
 | Dependencies | Patch and minor upgrades and overrides; `docs/security/DEPENDENCIES.md`; allowlist `docs/security/audit-allowlist.json`; gate `scripts/audit-gate.mjs` (+ test) |
 | Budgets | `scripts/bundle-budgets.mjs` (+ `.json`, test), `apps/api/scripts/p95-budget.ts` (`pnpm perf:budget`, `apps/api/perf-budgets.json`), `scripts/lighthouse-floors.mjs` (+ `.json`, test) |
 | Load test | `scripts/load-test.mjs` (`pnpm perf:load`); results in `docs/PERFORMANCE-BASELINE.md` |

@@ -23,9 +23,9 @@ const source = new Database(shared, { readonly: true });
 source.exec(`VACUUM INTO '${copy.replace(/'/g, "''")}'`);
 source.close();
 process.env.SHARK_DB = copy;
-const { db, schema } = await import('../db/client.js');
+const { db, schema, sqlite } = await import('../db/client.js');
 const { currentTenantId } = await import('../db/tenant-scope.js');
-const { eachGym, jobsForTest } = await import('../jobs/scheduler.js');
+const { eachGym, GymSweepError, jobsForTest } = await import('../jobs/scheduler.js');
 const { eq } = await import('drizzle-orm');
 process.env.SHARK_DB = shared;
 
@@ -46,6 +46,7 @@ const PER_GYM_JOBS = [
   'roll-up-metrics',
   'extend-class-series',
   'generate-tasks',
+  'apply-privacy-retention',
 ] as const;
 
 function gymCount(): number {
@@ -97,6 +98,51 @@ describe('S11 K-12: member-data jobs run per gym', () => {
     expect(summary).toMatchObject({ gymsSwept: gymCount(), gymsFailed: 0 });
     expect(Number(summary.holdsReleased)).toBeGreaterThanOrEqual(1);
     expect(db.select({ state: schema.bookings.state }).from(schema.bookings).where(eq(schema.bookings.id, booking.id)).get()?.state).toBe('cancelled');
+  });
+
+  it('apply-privacy-retention acts only for a gym with a period set, and records the run under that gym', () => {
+    db.delete(schema.privacySettings).where(eq(schema.privacySettings.tenantId, SHARK)).run();
+    // A period long enough that nothing in the fixture is old enough to act on.
+    db.insert(schema.privacySettings)
+      .values({ id: 'pst_s11_jobs', tenantId: SHARK, slaDays: {}, retentionDays: { privacy_packages: 36_500 }, updatedAt: Date.now() })
+      .run();
+    const before = db.select({ id: schema.retentionRuns.id }).from(schema.retentionRuns).all().length;
+    const summary = jobsForTest.applyPrivacyRetention();
+    const withPeriods = db.select({ tenantId: schema.privacySettings.tenantId, retentionDays: schema.privacySettings.retentionDays }).from(schema.privacySettings).all()
+      .filter((row) => Object.values(row.retentionDays ?? {}).some((value) => value !== null)).length;
+    expect(summary).toMatchObject({ gymsSwept: gymCount(), gymsFailed: 0, gymsApplied: withPeriods, applied: 0 });
+    expect(Number(summary.gymsWithoutPeriods ?? 0)).toBe(gymCount() - withPeriods);
+    const runs = db.select({ tenantId: schema.retentionRuns.tenantId, mode: schema.retentionRuns.mode, runByUserId: schema.retentionRuns.runByUserId }).from(schema.retentionRuns).all();
+    expect(runs.length).toBe(before + withPeriods);
+    expect(runs.filter((run) => run.tenantId === SHARK && run.mode === 'applied' && run.runByUserId === null).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('apply-privacy-retention: one gym failing is reported as a GymSweepError and the other gym’s run stands', () => {
+    db.delete(schema.privacySettings).where(eq(schema.privacySettings.tenantId, REEF)).run();
+    db.insert(schema.privacySettings)
+      .values({ id: 'pst_s11_jobs_reef', tenantId: REEF, slaDays: {}, retentionDays: { privacy_packages: 36_500 }, updatedAt: Date.now() })
+      .run();
+    sqlite.exec(`CREATE TRIGGER s11_fail_reef_retention BEFORE INSERT ON retention_runs WHEN NEW.tenant_id = '${REEF}' BEGIN SELECT RAISE(ABORT, 'retention probe'); END`);
+    try {
+      const sharkBefore = db.select({ id: schema.retentionRuns.id }).from(schema.retentionRuns).where(eq(schema.retentionRuns.tenantId, SHARK)).all().length;
+      // The run is recorded as failed and the error is raised to the scheduler.
+      expect(() => jobsForTest.execute('apply-privacy-retention')).toThrow(GymSweepError);
+      const last = db
+        .select({ status: schema.jobRuns.status, error: schema.jobRuns.error, summary: schema.jobRuns.summary })
+        .from(schema.jobRuns)
+        .where(eq(schema.jobRuns.job, 'apply-privacy-retention'))
+        .orderBy(schema.jobRuns.startedAt)
+        .all()
+        .at(-1);
+      expect(last?.status).toBe('failed');
+      expect(last?.error).toContain('1 of');
+      expect(last?.summary).toMatchObject({ gymsFailed: 1, gymsSwept: gymCount() - 1 });
+      expect(db.select({ id: schema.retentionRuns.id }).from(schema.retentionRuns).where(eq(schema.retentionRuns.tenantId, SHARK)).all().length).toBe(sharkBefore + 1);
+      expect(db.select({ id: schema.retentionRuns.id }).from(schema.retentionRuns).where(eq(schema.retentionRuns.tenantId, REEF)).all()).toHaveLength(0);
+    } finally {
+      sqlite.exec('DROP TRIGGER IF EXISTS s11_fail_reef_retention');
+      db.delete(schema.privacySettings).where(eq(schema.privacySettings.id, 'pst_s11_jobs_reef')).run();
+    }
   });
 
   it.each(PER_GYM_JOBS.map((name) => [name]))('%s sweeps every gym and none fails', async (name) => {
