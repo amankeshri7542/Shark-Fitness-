@@ -15,6 +15,7 @@ import { log, reportException } from '../lib/observability.js';
 import { recordHttpRequest } from '../lib/metrics.js';
 import type { RequestContext } from '../lib/context.js';
 import { bodyLimitRefusal } from './body-limit.js';
+import { pathShape, runWithLogScope } from '../lib/log-context.js';
 import { asSystem, bindRequestTenant, runInRequestScope } from '../db/tenant-scope.js';
 
 declare module 'hono' {
@@ -42,11 +43,16 @@ export const requestId: MiddlewareHandler = async (c, next) => {
   const rid = supplied && /^[A-Za-z0-9._:-]{1,128}$/.test(supplied) ? supplied : id('req');
   c.set('requestId', rid);
   c.header('x-request-id', rid);
-  await next();
+  // Every log line written while this request runs carries its id, and its
+  // tenant and actor once known (S11, lib/log-context.ts).
+  await runWithLogScope({ requestId: rid, context: () => c.get('ctx') as RequestContext | undefined }, () => next());
 };
 
 export const logger: MiddlewareHandler = async (c, next) => {
   const started = performance.now();
+  // The start line: method and a path with ids masked, nothing else. The
+  // matched route template is only known at the end.
+  log('info', 'http_request_start', { method: c.req.method, path: pathShape(c.req.path) });
   try {
     await next();
   } finally {
