@@ -6,7 +6,11 @@ import { PhotoPreparationError, prepareUpload } from '../../lib/photo';
 import { useOnline } from '../../lib/realtime';
 import { useMemberTimeZone } from '../../lib/store';
 import { Sheet } from '../../ui/Sheet';
+import { useProgressT } from './copy';
+import { useT } from '../../lib/i18n';
 import { Button, Chip, Display, EmptyState, ErrorState, Label, Panel, SectionRule, Segmented, Skeleton } from '../../ui/primitives';
+
+type ProgressT = ReturnType<typeof useProgressT>;
 
 /**
  * Progress photos (P05; PF-PROG-004/006; UX-M08).
@@ -36,11 +40,7 @@ export interface PhotosPayload {
   items: PhotoView[];
 }
 
-const POSES = [
-  { value: 'front', label: 'Front' },
-  { value: 'side', label: 'Side' },
-  { value: 'back', label: 'Back' },
-] as const;
+const POSES = ['front', 'side', 'back'] as const;
 
 function dateLabel(iso: string): string {
   return formatCalendarDate(iso);
@@ -48,10 +48,20 @@ function dateLabel(iso: string): string {
 
 const src = (photo: PhotoView): string | undefined => (photo.url ? `${API_ORIGIN}${photo.url}` : undefined);
 
-const failure = (error: unknown, fallback: string): string =>
-  error instanceof OfflineError ? 'You are offline. Nothing changed. Try again when you are connected.' : error instanceof ApiError ? error.message : fallback;
+const failure = (t: ProgressT, error: unknown, fallback: string): string =>
+  error instanceof OfflineError ? t('photos.offlineFailed') : error instanceof ApiError ? error.message : fallback;
+
+const PREPARATION = {
+  choose: 'photos.upload.choose',
+  type: 'photos.upload.type',
+  open: 'photos.upload.open',
+  browser: 'photos.upload.browser',
+  prepare: 'photos.upload.prepare',
+} as const;
 
 export function PhotosSection() {
+  const t = useProgressT();
+  const common = useT();
   const online = useOnline();
   // deleteAfter is an instant, not a calendar date: its day is the one in the
   // member's branch zone (02:00 on 11 Jan in India is 10 Jan in UTC).
@@ -75,30 +85,30 @@ export function PhotosSection() {
     mutationFn: (granted: boolean) => api<{ photos?: { scheduled: number } }>('/me/consents', { method: 'PUT', body: { purpose: 'progress_photos', granted } }),
     onSuccess: (_result, granted) => {
       setWithdrawing(false);
-      setNotice(granted ? null : 'Photo consent withdrawn. Your coach can no longer see your photos.');
+      setNotice(granted ? null : t('photos.withdrawn'));
       refresh();
     },
-    onError: (error) => setNotice(failure(error, 'That did not go through. Nothing changed.')),
+    onError: (error) => setNotice(failure(t, error, t('photos.failed'))),
   });
 
   const visibility = useMutation({
     mutationFn: (input: { id: string; visibility: 'private' | 'coach' }) =>
       api(`/member/progress/photos/${input.id}`, { method: 'PATCH', body: { visibility: input.visibility } }),
     onSuccess: (_r, input) => {
-      setNotice(input.visibility === 'coach' ? 'Shared with your coach.' : 'Private again. Your coach can no longer see it.');
+      setNotice(input.visibility === 'coach' ? t('photos.shared') : t('photos.privateAgain'));
       refresh();
     },
-    onError: (error) => setNotice(failure(error, 'That did not go through. Nothing changed.')),
+    onError: (error) => setNotice(failure(t, error, t('photos.failed'))),
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => api(`/member/progress/photos/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       setDeleting(null);
-      setNotice('Photo deleted. The file is gone.');
+      setNotice(t('photos.deleted'));
       refresh();
     },
-    onError: (error) => setNotice(failure(error, 'The photo was not deleted. Try again.')),
+    onError: (error) => setNotice(failure(t, error, t('photos.notDeleted'))),
   });
 
   const data = photos.data;
@@ -106,10 +116,10 @@ export function PhotosSection() {
 
   return (
     <div>
-      <SectionRule>Progress photos</SectionRule>
+      <SectionRule>{t('photos.title')}</SectionRule>
 
       {photos.isLoading ? (
-        <div className="grid grid-cols-3 gap-1.5" aria-label="Loading photos">
+        <div className="grid grid-cols-3 gap-1.5" aria-label={t('photos.loading')}>
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton key={i} className="aspect-[3/4] w-full" />
           ))}
@@ -117,10 +127,10 @@ export function PhotosSection() {
       ) : photos.error || !data ? (
         !online ? (
           <Panel className="p-3.5">
-            <p className="text-[13px] leading-relaxed text-foam-80">Photos need a connection. They are never kept on this phone. Connect to see them.</p>
+            <p className="text-[13px] leading-relaxed text-foam-80">{t('photos.offline')}</p>
           </Panel>
         ) : (
-          <ErrorState title="Could not load your photos" body="Nothing was changed. Try again." onRetry={() => void photos.refetch()} />
+          <ErrorState title={t('photos.error.title')} body={t('photos.error.body')} retryLabel={common('common.retry')} onRetry={() => void photos.refetch()} />
         )
       ) : !data.consent.current && data.items.length === 0 ? (
         <ConsentCard consent={data.consent} retentionDays={data.retentionDays} busy={consent.isPending} online={online} onAgree={() => consent.mutate(true)} />
@@ -134,7 +144,7 @@ export function PhotosSection() {
           ) : null}
           {scheduled ? (
             <Panel tone="warn" className="p-3" role="status">
-              <p className="text-[13px] leading-relaxed">Photo consent is withdrawn. These photos are hidden from your coach and will be deleted on {formatDate(scheduled, timeZone)}.</p>
+              <p className="text-[13px] leading-relaxed">{t('photos.scheduled', { date: formatDate(scheduled, timeZone) })}</p>
             </Panel>
           ) : null}
           {notice ? (
@@ -146,29 +156,29 @@ export function PhotosSection() {
           <div className="flex flex-wrap gap-2">
             {data.consent.current ? (
               <Button variant="cta" size="md" disabled={!online} onClick={() => setUploading(true)}>
-                Add a photo
+                {t('photos.add')}
               </Button>
             ) : null}
             {data.items.length >= 2 ? (
               <Button variant="outline" size="md" onClick={() => setComparing(true)}>
-                Compare two dates
+                {t('photos.compare')}
               </Button>
             ) : null}
           </div>
-          {!online ? <p className="text-[12px] text-foam-65">You are offline. Photos can be added once you are connected.</p> : null}
+          {!online ? <p className="text-[12px] text-foam-65">{t('photos.offlineAdd')}</p> : null}
 
           {data.items.length === 0 ? (
-            <EmptyState title="No photos yet" body="Add one today and another in a few weeks. Side by side, they show what the scale does not." />
+            <EmptyState title={t('photos.empty.title')} body={t('photos.empty.body')} />
           ) : (
-            <ul className="grid grid-cols-2 gap-2" aria-label="Your progress photos">
+            <ul className="grid grid-cols-2 gap-2" aria-label={t('photos.list')}>
               {data.items.map((photo) => (
                 <li key={photo.id} className="flex flex-col border border-line">
-                  <img src={src(photo)} alt={`Progress photo, ${photo.pose}, ${dateLabel(photo.takenOn)}`} className="aspect-[3/4] w-full bg-abyss object-cover" loading="lazy" />
+                  <img src={src(photo)} alt={t('photos.alt', { pose: t('photos.poseInline', { pose: photo.pose }), date: dateLabel(photo.takenOn) })} className="aspect-[3/4] w-full bg-abyss object-cover" loading="lazy" />
                   <div className="flex flex-col gap-1.5 p-2">
                     <div className="flex items-center justify-between gap-1">
                       <span className="text-[12px]">{dateLabel(photo.takenOn)}</span>
                       <Chip tone={photo.visibility === 'coach' ? 'accent' : 'neutral'} glyph={false}>
-                        {photo.visibility === 'coach' ? 'Coach' : 'Private'}
+                        {photo.visibility === 'coach' ? t('photos.coach') : t('photos.private')}
                       </Chip>
                     </div>
                     <div className="flex gap-1.5">
@@ -177,12 +187,12 @@ export function PhotosSection() {
                         size="sm"
                         disabled={!online || visibility.isPending || Boolean(photo.deleteAfter) || !data.consent.current}
                         onClick={() => visibility.mutate({ id: photo.id, visibility: photo.visibility === 'coach' ? 'private' : 'coach' })}
-                        aria-label={photo.visibility === 'coach' ? `Make the ${dateLabel(photo.takenOn)} photo private` : `Share the ${dateLabel(photo.takenOn)} photo with my coach`}
+                        aria-label={t(photo.visibility === 'coach' ? 'photos.makePrivateLabel' : 'photos.shareLabel', { date: dateLabel(photo.takenOn) })}
                       >
-                        {photo.visibility === 'coach' ? 'Make private' : 'Share with coach'}
+                        {photo.visibility === 'coach' ? t('photos.makePrivate') : t('photos.share')}
                       </Button>
-                      <Button variant="ghost" size="sm" disabled={!online} onClick={() => setDeleting(photo)} aria-label={`Delete the ${dateLabel(photo.takenOn)} photo`}>
-                        Delete
+                      <Button variant="ghost" size="sm" disabled={!online} onClick={() => setDeleting(photo)} aria-label={t('photos.deleteLabel', { date: dateLabel(photo.takenOn) })}>
+                        {t('photos.delete')}
                       </Button>
                     </div>
                   </div>
@@ -193,9 +203,9 @@ export function PhotosSection() {
 
           {data.consent.granted ? (
             <p className="text-[12px] leading-relaxed text-foam-65">
-              Private unless you share a photo with your assigned coach. Nobody else at the gym can see them.{' '}
+              {t('photos.privacy')}{' '}
               <button type="button" className="underline" onClick={() => setWithdrawing(true)} disabled={!online}>
-                Withdraw photo consent
+                {t('photos.withdraw')}
               </button>
             </p>
           ) : null}
@@ -214,38 +224,37 @@ export function PhotosSection() {
       ) : null}
       {comparing && data ? <CompareSheet photos={data.items} onClose={() => setComparing(false)} /> : null}
       {deleting ? (
-        <Sheet label="Delete this photo" onClose={() => (remove.isPending ? undefined : setDeleting(null))}>
+        <Sheet label={t('photos.deleteSheet')} onClose={() => (remove.isPending ? undefined : setDeleting(null))}>
           <Display size="sm" as="h2">
-            Delete this photo?
+            {t('photos.deleteTitle')}
           </Display>
           <p className="mt-2.5 text-[14px] leading-relaxed text-foam-80">
-            The {dateLabel(deleting.takenOn)} photo is deleted for good, from your coach&rsquo;s view too. This cannot be undone.
+            {t('photos.deleteBody', { date: dateLabel(deleting.takenOn) })}
           </p>
           <div className="mt-3.5 flex gap-2.5">
             <Button variant="cta" size="lg" className="flex-1" disabled={remove.isPending} onClick={() => remove.mutate(deleting.id)}>
-              {remove.isPending ? 'Deleting…' : 'Delete photo'}
+              {remove.isPending ? t('photos.deleting') : t('photos.deletePhoto')}
             </Button>
             <Button variant="outline" size="lg" onClick={() => setDeleting(null)}>
-              Keep it
+              {t('photos.keep')}
             </Button>
           </div>
         </Sheet>
       ) : null}
       {withdrawing && data ? (
-        <Sheet label="Withdraw photo consent" onClose={() => (consent.isPending ? undefined : setWithdrawing(false))}>
+        <Sheet label={t('photos.withdrawSheet')} onClose={() => (consent.isPending ? undefined : setWithdrawing(false))}>
           <Display size="sm" as="h2">
-            Withdraw photo consent?
+            {t('photos.withdrawTitle')}
           </Display>
           <p className="mt-2.5 text-[14px] leading-relaxed text-foam-80">
-            Your coach stops seeing your photos straight away. All {data.items.length} {data.items.length === 1 ? 'photo is' : 'photos are'} deleted after{' '}
-            {data.retentionDays} days unless you agree again before then. You can also delete any photo yourself now.
+            {t('photos.withdrawBody', { count: data.items.length, days: data.retentionDays })}
           </p>
           <div className="mt-3.5 flex gap-2.5">
             <Button variant="cta" size="lg" className="flex-1" disabled={consent.isPending} onClick={() => consent.mutate(false)}>
-              {consent.isPending ? 'Withdrawing…' : 'Withdraw consent'}
+              {consent.isPending ? t('photos.withdrawing') : t('photos.withdrawConsent')}
             </Button>
             <Button variant="outline" size="lg" onClick={() => setWithdrawing(false)}>
-              Cancel
+              {t('photos.cancel')}
             </Button>
           </div>
         </Sheet>
@@ -261,17 +270,18 @@ function ConsentCard({ consent, retentionDays, busy, online, onAgree }: {
   online: boolean;
   onAgree: () => void;
 }) {
+  const t = useProgressT();
   return (
     <Panel className="p-3.5">
-      <Label>{consent.granted ? 'The photo consent has changed' : 'Before you add photos'}</Label>
+      <Label>{consent.granted ? t('photos.consent.changed') : t('photos.consent.before')}</Label>
       <p className="mt-2 text-[13px] leading-relaxed text-foam-80">{consent.text}</p>
       <p className="mt-2 text-[12px] leading-relaxed text-foam-65">
-        Retention after withdrawal: {retentionDays} days. Consent version {consent.currentVersion}.
+        {t('photos.consent.retention', { days: retentionDays, version: consent.currentVersion })}
       </p>
       <Button variant="cta" size="md" className="mt-3" disabled={busy || !online} onClick={onAgree}>
-        {busy ? 'Saving…' : 'I agree, store my photos'}
+        {busy ? t('photos.consent.saving') : t('photos.consent.agree')}
       </Button>
-      {!online ? <p className="mt-2 text-[12px] text-foam-65">Connect to agree.</p> : null}
+      {!online ? <p className="mt-2 text-[12px] text-foam-65">{t('photos.consent.connect')}</p> : null}
     </Panel>
   );
 }
@@ -282,6 +292,7 @@ function today(): string {
 }
 
 function UploadSheet({ onClose, onDone }: { onClose: () => void; onDone: (message: string) => void }) {
+  const t = useProgressT();
   const inputId = useId();
   const dateId = useId();
   const [file, setFile] = useState<File | null>(null);
@@ -292,7 +303,7 @@ function UploadSheet({ onClose, onDone }: { onClose: () => void; onDone: (messag
 
   const upload = useMutation({
     mutationFn: async () => {
-      if (!file) throw new PhotoPreparationError('Choose a photo first.');
+      if (!file) throw new PhotoPreparationError('Choose a photo first.', 'choose');
       const prepared = await prepareUpload(file);
       const form = new FormData();
       form.set('file', prepared, 'progress.jpg');
@@ -303,19 +314,19 @@ function UploadSheet({ onClose, onDone }: { onClose: () => void; onDone: (messag
       return api<{ photo: PhotoView }>('/member/media/uploads', { method: 'POST', form });
     },
     onMutate: () => setError(null),
-    onSuccess: () => onDone(share === 'coach' ? 'Photo saved and shared with your coach.' : 'Photo saved. Only you can see it.'),
-    onError: (err) => setError(err instanceof PhotoPreparationError ? err.message : failure(err, 'The photo was not saved. Try again.')),
+    onSuccess: () => onDone(share === 'coach' ? t('photos.upload.savedShared') : t('photos.upload.saved')),
+    onError: (err) => setError(err instanceof PhotoPreparationError ? t(PREPARATION[err.reason]) : failure(t, err, t('photos.upload.failed'))),
   });
 
   return (
-    <Sheet label="Add a progress photo" onClose={() => (upload.isPending ? undefined : onClose())}>
+    <Sheet label={t('photos.upload.sheet')} onClose={() => (upload.isPending ? undefined : onClose())}>
       <Display size="sm" as="h2">
-        Add a progress photo
+        {t('photos.upload.sheet')}
       </Display>
       <div className="mt-3 flex flex-col gap-3">
         <div>
           <label htmlFor={inputId} className="block font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-foam-65">
-            Photo
+            {t('photos.upload.photo')}
           </label>
           <input
             id={inputId}
@@ -324,25 +335,25 @@ function UploadSheet({ onClose, onDone }: { onClose: () => void; onDone: (messag
             className="mt-1.5 block w-full text-[13px]"
             onChange={(event: ChangeEvent<HTMLInputElement>) => setFile(event.target.files?.[0] ?? null)}
           />
-          <p className="mt-1 text-[12px] text-foam-65">Location and camera details are removed before it is sent.</p>
+          <p className="mt-1 text-[12px] text-foam-65">{t('photos.upload.stripped')}</p>
         </div>
         <div>
           <label htmlFor={dateId} className="block font-utility text-[11px] font-semibold uppercase tracking-[0.12em] text-foam-65">
-            Taken on
+            {t('photos.upload.takenOn')}
           </label>
           <input id={dateId} type="date" value={takenOn} max={today()} onChange={(event) => setTakenOn(event.target.value)} className="mt-1.5 min-h-11 w-full border border-line bg-transparent px-3 text-[14px]" />
         </div>
         <div>
-          <Label>Pose</Label>
-          <Segmented className="mt-1.5" options={POSES.map((p) => ({ value: p.value, label: p.label }))} value={pose} onChange={setPose} />
+          <Label>{t('photos.upload.pose')}</Label>
+          <Segmented className="mt-1.5" options={POSES.map((value) => ({ value, label: t('photos.pose', { pose: value }) }))} value={pose} onChange={setPose} />
         </div>
         <div>
-          <Label>Who can see it</Label>
+          <Label>{t('photos.upload.who')}</Label>
           <Segmented
             className="mt-1.5"
             options={[
-              { value: 'private' as const, label: 'Only me' },
-              { value: 'coach' as const, label: 'Me and my coach' },
+              { value: 'private' as const, label: t('photos.upload.onlyMe') },
+              { value: 'coach' as const, label: t('photos.upload.withCoach') },
             ]}
             value={share}
             onChange={setShare}
@@ -356,10 +367,10 @@ function UploadSheet({ onClose, onDone }: { onClose: () => void; onDone: (messag
       </div>
       <div className="mt-3.5 flex gap-2.5">
         <Button variant="cta" size="lg" className="flex-1" disabled={!file || upload.isPending} onClick={() => upload.mutate()}>
-          {upload.isPending ? 'Saving…' : 'Save photo'}
+          {upload.isPending ? t('photos.upload.saving') : t('photos.upload.save')}
         </Button>
         <Button variant="outline" size="lg" disabled={upload.isPending} onClick={onClose}>
-          Cancel
+          {t('photos.cancel')}
         </Button>
       </div>
     </Sheet>
@@ -367,6 +378,7 @@ function UploadSheet({ onClose, onDone }: { onClose: () => void; onDone: (messag
 }
 
 export function CompareSheet({ photos, onClose }: { photos: PhotoView[]; onClose: () => void }) {
+  const t = useProgressT();
   const ordered = useMemo(() => [...photos].sort((a, b) => a.takenOn.localeCompare(b.takenOn)), [photos]);
   const [beforeId, setBeforeId] = useState(ordered[0]?.id ?? '');
   const [afterId, setAfterId] = useState(ordered[ordered.length - 1]?.id ?? '');
@@ -379,24 +391,24 @@ export function CompareSheet({ photos, onClose }: { photos: PhotoView[]; onClose
 
   const option = (photo: PhotoView) => (
     <option key={photo.id} value={photo.id}>
-      {dateLabel(photo.takenOn)} · {photo.pose}
+      {t('photos.compare.option', { date: dateLabel(photo.takenOn), pose: t('photos.poseInline', { pose: photo.pose }) })}
     </option>
   );
 
   return (
-    <Sheet label="Compare two photos" onClose={onClose}>
+    <Sheet label={t('photos.compare.sheet')} onClose={onClose}>
       <Display size="sm" as="h2">
-        Compare
+        {t('photos.compare.title')}
       </Display>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label htmlFor={beforeSelect} className="text-[12px] text-foam-65">
-          Before
+          {t('photos.compare.before')}
           <select id={beforeSelect} value={beforeId} onChange={(event) => setBeforeId(event.target.value)} className="mt-1 min-h-11 w-full border border-line bg-overlay px-2 text-[13px] text-foam">
             {ordered.map(option)}
           </select>
         </label>
         <label htmlFor={afterSelect} className="text-[12px] text-foam-65">
-          After
+          {t('photos.compare.after')}
           <select id={afterSelect} value={afterId} onChange={(event) => setAfterId(event.target.value)} className="mt-1 min-h-11 w-full border border-line bg-overlay px-2 text-[13px] text-foam">
             {ordered.map(option)}
           </select>
@@ -405,21 +417,21 @@ export function CompareSheet({ photos, onClose }: { photos: PhotoView[]; onClose
       {before && after ? (
         <figure className="mt-3">
           <div className="relative aspect-[3/4] w-full overflow-hidden border border-line bg-abyss">
-            <img src={src(after)} alt={`After: ${dateLabel(after.takenOn)}`} className="absolute inset-0 h-full w-full object-cover" />
+            <img src={src(after)} alt={t('photos.compare.afterAlt', { date: dateLabel(after.takenOn) })} className="absolute inset-0 h-full w-full object-cover" />
             <img
               src={src(before)}
-              alt={`Before: ${dateLabel(before.takenOn)}`}
+              alt={t('photos.compare.beforeAlt', { date: dateLabel(before.takenOn) })}
               className="absolute inset-0 h-full w-full object-cover"
               style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
             />
             <span aria-hidden="true" className="absolute inset-y-0 w-px bg-foam" style={{ left: `${position}%` }} />
           </div>
           <figcaption className="mt-2 flex justify-between text-[12px]">
-            <span>Before · {dateLabel(before.takenOn)}</span>
-            <span>After · {dateLabel(after.takenOn)}</span>
+            <span>{t('photos.compare.beforeCaption', { date: dateLabel(before.takenOn) })}</span>
+            <span>{t('photos.compare.afterCaption', { date: dateLabel(after.takenOn) })}</span>
           </figcaption>
           <label htmlFor={slider} className="sr-only">
-            Compare position: percent of the before photo shown
+            {t('photos.compare.slider')}
           </label>
           <input
             id={slider}
@@ -428,13 +440,13 @@ export function CompareSheet({ photos, onClose }: { photos: PhotoView[]; onClose
             max={100}
             value={position}
             onChange={(event) => setPosition(Number(event.target.value))}
-            aria-valuetext={`${position}% before, ${100 - position}% after`}
+            aria-valuetext={t('photos.compare.value', { before: position, after: 100 - position })}
             className="mt-2 w-full accent-sonar"
           />
         </figure>
       ) : null}
       <Button variant="outline" size="lg" className="mt-3 w-full" onClick={onClose}>
-        Done
+        {t('photos.compare.done')}
       </Button>
     </Sheet>
   );
