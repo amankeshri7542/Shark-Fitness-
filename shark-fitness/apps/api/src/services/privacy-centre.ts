@@ -5,6 +5,8 @@ import { audit } from '../lib/audit.js';
 import type { RequestContext } from '../lib/context.js';
 import { forbidden, notFound } from '../lib/errors.js';
 import { submitPrivacyRequest } from './privacy.js';
+import { consentLedger, noticeStatus, ownGuardianStatus, requestTiming, slaDaysFor } from './privacy-rights.js';
+import { now } from '../lib/time.js';
 
 /**
  * The member's own privacy centre (S08, DPDP).
@@ -34,7 +36,8 @@ function privacyContact(tenantId: string): string | null {
   return typeof contact === 'string' && contact.trim() ? contact : null;
 }
 
-function requestView(row: RequestRow): PrivacyRequestView {
+function requestView(row: RequestRow, sla: Record<string, number | null>, atMs: number): PrivacyRequestView {
+  const timing = requestTiming(row.tenantId, row, atMs, sla);
   return {
     id: row.id,
     kind: row.kind as PrivacyRequestView['kind'],
@@ -44,7 +47,10 @@ function requestView(row: RequestRow): PrivacyRequestView {
     outcomeNote: row.outcomeNote,
     correctionField: row.correctionField,
     correctionValue: row.correctionValue,
-    downloadable: row.kind === 'export' && row.artifactId !== null && row.state !== 'refused',
+    downloadable: (row.kind === 'export' || row.kind === 'access') && row.artifactId !== null && row.state !== 'refused',
+    dueAt: timing.dueAt ? new Date(timing.dueAt).toISOString() : null,
+    overdue: timing.overdue,
+    nomineeName: row.nomineeName,
   };
 }
 
@@ -57,9 +63,18 @@ export function privacyCentre(ctx: RequestContext): PrivacyCentreView {
     .limit(REQUEST_LIMIT)
     .all();
 
-  // The consent screen writes one audit row per change (routes/me.ts), with
-  // the entity id `${userId}:${purpose}`; that trail is the history.
-  const history: ConsentHistoryEntry[] = db
+  // S11: the consent ledger is the history from now on; the audit trail fills
+  // in what happened before it existed (one audit row per change, with the
+  // entity id `${userId}:${purpose}`), without repeating ledger entries.
+  const ledger: ConsentHistoryEntry[] = consentLedger(ctx.tenantId, ctx.userId, CONSENT_HISTORY_LIMIT).map((row) => ({
+    purpose: row.purpose,
+    granted: row.granted,
+    at: new Date(row.at).toISOString(),
+    noticeVersion: row.noticeVersion,
+    channel: row.channel,
+  }));
+  const ledgerStart = ledger.length > 0 ? Date.parse(ledger[ledger.length - 1]!.at) : Number.POSITIVE_INFINITY;
+  const earlier: ConsentHistoryEntry[] = db
     .select({ action: schema.auditLog.action, label: schema.auditLog.entityLabel, at: schema.auditLog.at })
     .from(schema.auditLog)
     .where(
@@ -74,9 +89,29 @@ export function privacyCentre(ctx: RequestContext): PrivacyCentreView {
     .orderBy(desc(schema.auditLog.at))
     .limit(CONSENT_HISTORY_LIMIT)
     .all()
+    .filter((row) => row.at < ledgerStart && ledger.length < CONSENT_HISTORY_LIMIT)
     .map((row) => ({ purpose: row.label, granted: row.action === 'consent.granted', at: new Date(row.at).toISOString() }));
+  const history = [...ledger, ...earlier].slice(0, CONSENT_HISTORY_LIMIT);
 
-  return { privacyContact: privacyContact(ctx.tenantId), requests: requests.map(requestView), consentHistory: history };
+  const atMs = now();
+  const sla = slaDaysFor(ctx.tenantId);
+  const notice = noticeStatus(ctx.tenantId, ctx.userId);
+  return {
+    privacyContact: privacyContact(ctx.tenantId),
+    requests: requests.map((row) => requestView(row, sla, atMs)),
+    consentHistory: history,
+    notice: {
+      version: notice.current?.version ?? null,
+      title: notice.current?.title ?? null,
+      body: notice.current?.body ?? null,
+      titleHi: notice.current?.titleHi ?? null,
+      bodyHi: notice.current?.bodyHi ?? null,
+      acceptedVersion: notice.acceptedVersion,
+      acceptedAt: notice.acceptedAt,
+      needsAcceptance: notice.needsAcceptance,
+    },
+    guardian: ownGuardianStatus(ctx.tenantId, ctx.userId),
+  };
 }
 
 export function submitCorrection(ctx: RequestContext, input: CorrectionInput): { request: PrivacyRequestView; created: boolean } {
@@ -103,48 +138,16 @@ export function submitCorrection(ctx: RequestContext, input: CorrectionInput): {
     .where(and(eq(schema.privacyRequests.id, result.requestId), eq(schema.privacyRequests.tenantId, ctx.tenantId)))
     .get();
   if (!row) throw notFound('That request');
-  return { request: requestView(row), created: result.created };
+  return { request: requestView(row, slaDaysFor(ctx.tenantId), now()), created: result.created };
 }
 
-/** The person's own export package, once the gym has built it. */
-export function ownExportPackage(ctx: RequestContext, requestId: string) {
-  if (ctx.impersonatorId) throw forbidden('A support session cannot download the data package of the account it is using.');
-  const request = db
+/** The person's own request, as the privacy centre shows it. */
+export function ownRequestView(ctx: RequestContext, requestId: string): PrivacyRequestView {
+  const row = db
     .select()
     .from(schema.privacyRequests)
-    .where(
-      and(
-        eq(schema.privacyRequests.id, requestId),
-        eq(schema.privacyRequests.tenantId, ctx.tenantId),
-        eq(schema.privacyRequests.subjectUserId, ctx.userId),
-        eq(schema.privacyRequests.kind, 'export'),
-      ),
-    )
+    .where(and(eq(schema.privacyRequests.id, requestId), eq(schema.privacyRequests.tenantId, ctx.tenantId), eq(schema.privacyRequests.subjectUserId, ctx.userId)))
     .get();
-  if (!request || !request.artifactId || request.state === 'refused') throw notFound('A data package for that request');
-  const artifact = db
-    .select()
-    .from(schema.privacyArtifacts)
-    .where(
-      and(
-        eq(schema.privacyArtifacts.id, request.artifactId),
-        eq(schema.privacyArtifacts.tenantId, ctx.tenantId),
-        eq(schema.privacyArtifacts.requestId, request.id),
-      ),
-    )
-    .get();
-  if (!artifact) throw notFound('A data package for that request');
-
-  audit(ctx, {
-    action: 'privacy.export_downloaded',
-    entityType: 'privacy_request',
-    entityId: request.id,
-    entityLabel: ctx.name,
-    after: { artifactId: artifact.id, checksum: artifact.checksum },
-  });
-  return {
-    fileName: `shark-fitness-data-${new Date(artifact.generatedAt).toISOString().slice(0, 10)}.json`,
-    checksum: artifact.checksum,
-    body: JSON.stringify(artifact.payload, null, 2),
-  };
+  if (!row) throw notFound('That request');
+  return requestView(row, slaDaysFor(ctx.tenantId), now());
 }

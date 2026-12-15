@@ -27,8 +27,11 @@ type Member = typeof schema.members.$inferSelect;
 
 /* ——— Minors ————————————————————————————————————————————————— */
 
-export function memberIsMinor(member: Pick<Member, 'dob' | 'tenantId' | 'homeBranchId'>, atMs = now()): boolean {
-  return isMinor(member.dob, isoDate(atMs, branchTimeZone(member.tenantId, member.homeBranchId)));
+export function memberIsMinor(member: Pick<Member, 'dob' | 'tenantId' | 'homeBranchId'> & { minorFlag?: boolean }, atMs = now()): boolean {
+  // S11: a date of birth decides; with none on file, the staff "under 18" flag does (@shark/domain isChild).
+  const day = isoDate(atMs, branchTimeZone(member.tenantId, member.homeBranchId));
+  if (member.dob) return isMinor(member.dob, day);
+  return member.minorFlag === true;
 }
 
 export const MINOR_THREAD_REFUSAL =

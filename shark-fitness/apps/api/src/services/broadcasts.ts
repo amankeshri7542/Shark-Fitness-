@@ -109,6 +109,7 @@ const EMPTY_EXCLUDED: Record<Exclusion, number> = {
   channel_unavailable: 0,
   no_destination: 0,
   missing_variable: 0,
+  minor: 0,
 };
 
 function previewChannel(

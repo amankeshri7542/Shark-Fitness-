@@ -1,5 +1,6 @@
 import { expireWaitlistOffers as expireOffersAndAdvance } from '../services/waitlist.js';
 import { purgeWithdrawnPhotos } from '../services/progress-photos.js';
+import { runRetention, tenantsWithRetention } from '../services/privacy-retention.js';
 import { reconcileMembershipDates } from '../services/membership-dates.js';
 import { and, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { channels } from '@shark/contracts';
@@ -316,6 +317,26 @@ async function syncGymSoftware(): Promise<JobSummary> {
   return { connectionsSynced, connectionsFailed };
 }
 
+/** Personal-data retention (S11): only gyms whose owner set at least one
+ *  period, each in its own scope; every period left unset keeps its data. A
+ *  person under a legal hold or with an open request is skipped. */
+function applyPrivacyRetention(): JobSummary {
+  let gyms = 0;
+  let applied = 0;
+  let failed = 0;
+  for (const tenantId of tenantsWithRetention()) {
+    try {
+      const run = withTenant(tenantId, () => runRetention(systemContext(tenantId, 'Retention'), 'applied'), 'privacy retention');
+      gyms += 1;
+      applied += run.categories.reduce((sum, row) => sum + row.applied, 0);
+    } catch (error) {
+      failed += 1;
+      reportException(error, { job: 'apply-privacy-retention', tenantId });
+    }
+  }
+  return { gyms, applied, failed };
+}
+
 const JOBS: Job[] = [
   { name: 'deliver-automation-queue', everyMs: MINUTE, run: deliverQueuedAutomations },
   { name: 'deliver-push-queue', everyMs: MINUTE, run: sweepPushQueue },
@@ -347,6 +368,7 @@ const JOBS: Job[] = [
      itself; a slow receiver delays the next tick rather than doubling up. */
   { name: 'deliver-webhooks', everyMs: 30_000, run: () => runWebhookDispatch() },
   { name: 'purge-withdrawn-photos', everyMs: HOUR, run: () => purgeWithdrawnPhotos() },
+  { name: 'apply-privacy-retention', everyMs: DAY, run: applyPrivacyRetention },
   /* Member notifications on push, email, SMS and WhatsApp (P07). Consent and
      quiet hours are checked again at send time inside the service. */
   { name: 'deliver-notifications', everyMs: MINUTE, run: deliverNotifications },
