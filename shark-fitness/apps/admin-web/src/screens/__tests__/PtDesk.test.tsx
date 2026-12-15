@@ -14,6 +14,8 @@ import { useLocale } from '../../lib/i18n';
 import PtScreen from '../Pt';
 import TrainerScreen from '../Trainer';
 import { clockToMinutes, minutesToClock } from '../pt/Availability';
+import { deskRefusal } from '../pt/BookForMember';
+import { translatorFor } from '../../lib/i18n';
 import { refuse, renderScreen, setOnline, signInAs } from '../../test/harness';
 
 /* The console's PT desk (S07, K-67) at a phone's width: booking PT for a
@@ -239,6 +241,26 @@ describe('Book PT for a member', () => {
     renderScreen('/pt', screens);
     const trainer = await screen.findByLabelText('Trainer');
     expect(within(trainer).getAllByRole('option')).toHaveLength(1);
+  });
+});
+
+describe('desk refusals', () => {
+  const t = translatorFor('en');
+  const refused = (code: string, status = 409) => new ApiError(status, { error: { code: 'CONFLICT', message: `SAMPLE ${code}`, requestId: 'r', details: { code } } } as never);
+
+  it('names every booking refusal and keeps the server’s sentence', () => {
+    expect(deskRefusal(t, refused('PT_CREDIT_BOUND_TO_OTHER_TRAINER', 402))).toEqual({ title: 'The member’s PT credits are for another trainer.', body: 'SAMPLE PT_CREDIT_BOUND_TO_OTHER_TRAINER' });
+    expect(deskRefusal(t, refused('PT_CREDIT_EXPIRES_BEFORE_SESSION', 402)).title).toBe('The member’s PT credits expire before this session.');
+    expect(deskRefusal(t, refused('PT_TRAINER_DOUBLE_BOOKED')).title).toBe('That time is no longer open.');
+    expect(deskRefusal(t, refused('PT_SLOT_UNAVAILABLE')).title).toBe('That time is no longer open.');
+    expect(deskRefusal(t, refused('PT_MEMBER_DOUBLE_BOOKED')).title).toBe('The member already has a PT session at that time.');
+    expect(deskRefusal(t, refused('PT_BRANCH_NOT_MEMBERS', 422)).title).toBe('This booking is not possible at this branch.');
+    expect(deskRefusal(t, refused('PT_TRAINER_NOT_AT_BRANCH', 422)).title).toBe('This booking is not possible at this branch.');
+  });
+
+  it('falls back to a plain sentence for anything else, with no detail it cannot vouch for', () => {
+    expect(deskRefusal(t, refused('SOMETHING_NEW')).title).toBe('The booking did not go through.');
+    expect(deskRefusal(t, new Error('network'))).toEqual({ title: 'The booking did not go through.', body: null });
   });
 });
 

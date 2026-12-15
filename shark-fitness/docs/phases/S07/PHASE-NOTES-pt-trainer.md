@@ -183,7 +183,7 @@ Booking refusals (staff and member alike):
 - **Tests.** Member: `screens/__tests__/Pt.test.tsx` (23: every state, credits per trainer, the branch's clock, the
   booking body and key, each refusal, cancel refunded and forfeited, a refused cancel, Hindi) and `PtExtras.test.tsx`
   (5: the diet plan card, the link and its licence). The catalogue test covers the PT catalogue in both languages.
-  Console: `screens/__tests__/PtDesk.test.tsx` (17: no permission, loading, empty, error, not licensed, offline, booking
+  Console: `screens/__tests__/PtDesk.test.tsx` (19: each refusal name, no permission, loading, empty, error, not licensed, offline, booking
   with its key, a refusal, cancel, a trainer's own list, availability list, remove, add with an overlap, extra times,
   read only, Today's day navigation and cancel, Hindi) at 360 px. Domain: the rail and module maps for `pt`.
   e2e: `e2e/specs/pt-booking.spec.ts` (below).
