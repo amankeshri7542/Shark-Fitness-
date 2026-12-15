@@ -65,6 +65,7 @@ function panelState(t: T, query: { isLoading: boolean; error: unknown; data?: un
         body={query.error instanceof Error ? query.error.message : ''}
         requestId={query.error instanceof ApiError ? query.error.requestId : undefined}
         onRetry={() => void query.refetch()}
+        error={query.error}
       />
     );
   }

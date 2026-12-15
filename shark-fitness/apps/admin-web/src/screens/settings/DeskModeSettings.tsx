@@ -59,6 +59,7 @@ export default function DeskModeSettings({ canManage }: { canManage: boolean }) 
           body={t('settings.desk.error.body')}
           {...(query.error instanceof ApiError ? { requestId: query.error.requestId } : {})}
           onRetry={() => void query.refetch()}
+          error={query.error}
         />
       ) : (
         <DeskEditor settings={query.data} />

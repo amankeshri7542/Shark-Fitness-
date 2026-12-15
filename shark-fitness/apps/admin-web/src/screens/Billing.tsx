@@ -165,7 +165,7 @@ export default function BillingScreen() {
   if (invoices.error || !invoices.data || summary.error || !summary.data) {
     return (
       <Page title="Billing">
-        <ErrorState title="Could not load billing" body="The API did not answer. Nothing has changed." onRetry={() => { void invoices.refetch(); void summary.refetch(); }} />
+        <ErrorState title="Could not load billing" body="The API did not answer. Nothing has changed." onRetry={() => { void invoices.refetch(); void summary.refetch(); }} error={invoices.error ?? summary.error} />
       </Page>
     );
   }
@@ -348,7 +348,7 @@ function InvoiceDetailPanel({
           <Skeleton className="m-4 h-64" />
         ) : error || !data ? (
           <div className="p-4">
-            <ErrorState title="Could not load this invoice" body="The API did not answer." onRetry={() => void refetch()} />
+            <ErrorState title="Could not load this invoice" body="The API did not answer." onRetry={() => void refetch()} error={error} />
           </div>
         ) : (
           <>

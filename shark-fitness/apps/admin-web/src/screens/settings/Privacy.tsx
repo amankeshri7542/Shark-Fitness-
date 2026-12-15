@@ -80,6 +80,7 @@ function DataProcessingSection({ canManage }: { canManage: boolean }) {
         title="Settings could not be read"
         body={profile.error instanceof ApiError ? profile.error.message : 'The server did not answer.'}
         onRetry={() => void profile.refetch()}
+        error={profile.error}
       />
     );
   }
@@ -247,6 +248,7 @@ function RequestQueue({ canManage }: { canManage: boolean }) {
         title="The request queue could not be read"
         body={list.error instanceof ApiError ? list.error.message : 'The server did not answer.'}
         onRetry={() => void list.refetch()}
+        error={list.error}
       />
     );
   }
@@ -391,6 +393,7 @@ function RequestDetailPane({
           title="This request could not be read"
           body={detail.error instanceof ApiError ? detail.error.message : 'The server did not answer.'}
           onRetry={() => void detail.refetch()}
+          error={detail.error}
         />
       </div>
     );

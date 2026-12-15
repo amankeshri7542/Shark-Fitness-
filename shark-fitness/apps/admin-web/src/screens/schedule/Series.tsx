@@ -163,6 +163,7 @@ export default function SeriesSurface({ createRequested = false, onCreateHandled
         body={list.error instanceof ApiError ? list.error.message : 'The server did not answer.'}
         onRetry={() => void list.refetch()}
         requestId={list.error instanceof ApiError ? list.error.requestId : undefined}
+        error={list.error}
       />
     );
   }
@@ -213,6 +214,7 @@ export default function SeriesSurface({ createRequested = false, onCreateHandled
           body={resources.error instanceof ApiError ? resources.error.message : 'The server did not answer.'}
           onRetry={() => void resources.refetch()}
           requestId={resources.error instanceof ApiError ? resources.error.requestId : undefined}
+          error={resources.error}
         />
       ) : null}
 
@@ -571,6 +573,7 @@ function SeriesDetailPanel({
         title="That recurring class could not be read"
         body={detail.error instanceof ApiError ? detail.error.message : 'The server did not answer.'}
         onRetry={() => void detail.refetch()}
+        error={detail.error}
       />
     );
   }

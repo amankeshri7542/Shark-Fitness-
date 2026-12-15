@@ -64,6 +64,7 @@ function LoadFailure({ error, title, onRetry }: { error: unknown; title: string;
       body={error instanceof ApiError ? error.message : t('settings.billingPolicies.error.body')}
       {...(error instanceof ApiError ? { requestId: error.requestId } : {})}
       onRetry={onRetry}
+      error={error}
     />
   );
 }

@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 import { useT } from '../lib/i18n';
 import { usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
-import { Chip, PermissionState, Tabs } from '../ui/console';
+import { Chip, PermissionState, TabPanel, Tabs } from '../ui/console';
 import Business from './settings/Business';
 import Branches from './settings/Branches';
 import Regions from './settings/Regions';
@@ -101,6 +101,7 @@ export default function SettingsScreen() {
       }
     >
       <Tabs
+        panelled
         label="Settings"
         active={tab}
         items={TABS.map((item) => ({
@@ -111,27 +112,29 @@ export default function SettingsScreen() {
         onChange={(key) => void navigate({ search: () => ({ tab: key as SettingsTab }), replace: true })}
       />
 
-      {tab === 'business' ? <Business canManage={canManage} /> : null}
-      {tab === 'branches' ? <Branches canManage={canManage} /> : null}
-      {tab === 'regions' ? <Regions canManage={canManage} /> : null}
-      {tab === 'privacy' ? <Privacy canManage={canManage} /> : null}
-      {tab === 'security' ? <Security canManage={canManage} /> : null}
-      {tab === 'integrations' ? <Integrations canManage={canManage} canManageKeys={canManageKeys} /> : null}
-      {tab === 'billing' ? (
-        <>
-          <BillingSettings canManage={canManage} />
-          <BillingPolicies canManage={canManage} />
-        </>
-      ) : null}
-      {tab === 'desk' ? <DeskModeSettings canManage={canManage} /> : null}
-      {tab === 'frontDesk' ? (
-        <>
-          <FrontDeskSettings canManage={canManage} />
-          <Devices canManage={canManage} />
-        </>
-      ) : null}
-      {tab === 'franchise' ? <Franchise /> : null}
-      {tab === 'setup' ? <Setup canManage={canManage} /> : null}
+      <TabPanel id={tab}>
+        {tab === 'business' ? <Business canManage={canManage} /> : null}
+        {tab === 'branches' ? <Branches canManage={canManage} /> : null}
+        {tab === 'regions' ? <Regions canManage={canManage} /> : null}
+        {tab === 'privacy' ? <Privacy canManage={canManage} /> : null}
+        {tab === 'security' ? <Security canManage={canManage} /> : null}
+        {tab === 'integrations' ? <Integrations canManage={canManage} canManageKeys={canManageKeys} /> : null}
+        {tab === 'billing' ? (
+          <>
+            <BillingSettings canManage={canManage} />
+            <BillingPolicies canManage={canManage} />
+          </>
+        ) : null}
+        {tab === 'desk' ? <DeskModeSettings canManage={canManage} /> : null}
+        {tab === 'frontDesk' ? (
+          <>
+            <FrontDeskSettings canManage={canManage} />
+            <Devices canManage={canManage} />
+          </>
+        ) : null}
+        {tab === 'franchise' ? <Franchise /> : null}
+        {tab === 'setup' ? <Setup canManage={canManage} /> : null}
+      </TabPanel>
     </Page>
   );
 }

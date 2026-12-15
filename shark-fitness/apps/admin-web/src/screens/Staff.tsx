@@ -84,7 +84,7 @@ function Directory() {
 
   if (!canView) return <Page title="Staff"><PermissionState what="The staff directory" /></Page>;
   if (query.isLoading) return <Page title="Staff" kicker="Loading"><div className="grid grid-cols-1 gap-px bg-line p-4 md:grid-cols-3">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-28" />)}</div></Page>;
-  if (query.error || !query.data) return <Page title="Staff"><ErrorState title="Could not load the directory" body={!online || query.error instanceof OfflineError ? 'This machine is offline. Reconnect to read staff.' : query.error instanceof ApiError ? query.error.message : 'The API did not answer. Nothing has changed.'} onRetry={() => void query.refetch()} /></Page>;
+  if (query.error || !query.data) return <Page title="Staff"><ErrorState title="Could not load the directory" body={!online || query.error instanceof OfflineError ? 'This machine is offline. Reconnect to read staff.' : query.error instanceof ApiError ? query.error.message : 'The API did not answer. Nothing has changed.'} onRetry={() => void query.refetch()} error={query.error} /></Page>;
 
   const data = query.data;
   const resetPage = (): void => setPage(1);

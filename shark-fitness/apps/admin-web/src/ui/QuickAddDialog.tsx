@@ -5,7 +5,7 @@ import { ApiError, OfflineError, api, idempotencyKey } from '../lib/api';
 import { useApiErrorText } from '../lib/api-errors';
 import { useAdmin, usePermission } from '../lib/store';
 import { AccountActivation } from './AccountActivation';
-import { Button, Field, SelectField } from './console';
+import { buttonClass, Button, Field, SelectField } from './console';
 import { Modal } from './overlay';
 
 /**
@@ -92,8 +92,8 @@ export function QuickAddDialog({ open, onClose }: { open: boolean; onClose: () =
             <Button variant="ghost" onClick={onClose}>
               Done
             </Button>
-            <Link to="/members/$memberId" params={{ memberId: created.member.id }} onClick={onClose}>
-              <Button variant="cta">Open member</Button>
+            <Link to="/members/$memberId" params={{ memberId: created.member.id }} onClick={onClose} className={buttonClass('cta')}>
+              Open member
             </Link>
           </div>
         </div>

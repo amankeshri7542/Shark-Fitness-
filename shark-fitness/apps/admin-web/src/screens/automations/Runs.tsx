@@ -95,6 +95,7 @@ export default function Runs() {
           title="The history could not be read"
           body={runs.error instanceof ApiError ? runs.error.message : 'The server did not answer.'}
           onRetry={() => void runs.refetch()}
+          error={runs.error}
         />
       ) : runs.data.items.length === 0 ? (
         <EmptyState

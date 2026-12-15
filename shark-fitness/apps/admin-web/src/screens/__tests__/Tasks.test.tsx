@@ -153,7 +153,7 @@ describe('Status strip', () => {
         <RouterProvider router={router as never} />
       </QueryClientProvider>,
     );
-    expect(await screen.findByRole('link', { name: 'My tasks: 3 open, 1 overdue' })).toHaveTextContent('My tasks 3 · 1 late');
+    expect(await screen.findByRole('link', { name: 'My tasks 3 · 1 late: 3 open, 1 overdue' })).toHaveTextContent('My tasks 3 · 1 late');
     expect(screen.getByText('2 to act on')).toBeInTheDocument();
   });
 });

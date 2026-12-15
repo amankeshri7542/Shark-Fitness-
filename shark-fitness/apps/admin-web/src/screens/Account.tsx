@@ -89,7 +89,7 @@ function TwoStepPanel() {
             <Skeleton className="h-16 w-full" />
           </>
         ) : status.isError ? (
-          <ErrorState title="Could not load" body={messageOf(status.error)} onRetry={() => void status.refetch()} />
+          <ErrorState title="Could not load" body={messageOf(status.error)} onRetry={() => void status.refetch()} error={status.error} />
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -205,7 +205,7 @@ function DevicesPanel() {
           <Skeleton className="h-9 w-full" />
         </div>
       ) : sessions.isError ? (
-        <ErrorState title="Could not load your devices" body={messageOf(sessions.error)} onRetry={() => void sessions.refetch()} />
+        <ErrorState title="Could not load your devices" body={messageOf(sessions.error)} onRetry={() => void sessions.refetch()} error={sessions.error} />
       ) : (
         <>
           <TableScroll>

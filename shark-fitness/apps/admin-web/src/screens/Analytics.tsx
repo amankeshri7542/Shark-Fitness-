@@ -233,7 +233,7 @@ export default function AnalyticsScreen() {
         </div>
       }
     >
-      <Tabs items={views.map((v) => ({ key: v, label: tabLabel(t, v) }))} active={view} label={t('analytics.tabs.label')} onChange={(key) => setSearch({ view: key as AnalyticsView })} />
+      <Tabs panelled items={views.map((v) => ({ key: v, label: tabLabel(t, v) }))} active={view} label={t('analytics.tabs.label')} onChange={(key) => setSearch({ view: key as AnalyticsView })} />
 
       <Toolbar>
         <Label>{t('analytics.period')}</Label>
@@ -422,6 +422,7 @@ function Body({
         body={error instanceof OfflineError || !online ? t('analytics.offline') : error instanceof ApiError ? error.message : t('analytics.errorBody')}
         onRetry={() => void report.refetch()}
         {...(error instanceof ApiError ? { requestId: error.requestId } : {})}
+        error={report.error}
       />
     );
   }

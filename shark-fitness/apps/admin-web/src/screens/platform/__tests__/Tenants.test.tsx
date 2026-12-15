@@ -102,13 +102,14 @@ describe('Tenants', () => {
     expect(screen.getByText('0 gyms')).toBeInTheDocument();
   });
 
-  it('shows a failed read as an error, and retries', async () => {
+  it('shows a refusal as a permission state with the server reason, and retries', async () => {
     const user = userEvent.setup();
     apiMock.mockImplementationOnce(() =>
       refuse(new ApiError(403, { error: { code: 'FORBIDDEN', message: 'Platform tools are not available inside a support session.', requestId: 'req_1' } })),
     );
     renderPanel(<Tenants canAdminister />);
-    expect(await screen.findByRole('heading', { name: 'The customer list could not be read' })).toBeInTheDocument();
+    // A 403 is a refusal, not a failed read (S12, UX-ADM-010).
+    expect(await screen.findByRole('heading', { name: 'Not available to your role' })).toBeInTheDocument();
     expect(screen.getByText('Platform tools are not available inside a support session.')).toBeInTheDocument();
     answer();
     await user.click(screen.getByRole('button', { name: 'Try again' }));

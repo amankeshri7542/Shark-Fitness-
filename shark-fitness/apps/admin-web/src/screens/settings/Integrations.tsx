@@ -196,6 +196,7 @@ function ApiKeys({ canManage, query }: { canManage: boolean; query: UseQueryResu
             body={messageOf(t, query.error)}
             {...(query.error instanceof ApiError ? { requestId: query.error.requestId } : {})}
             onRetry={() => void query.refetch()}
+            error={query.error}
           />
         ) : query.data.items.length === 0 ? (
           <EmptyState
@@ -515,7 +516,7 @@ function Webhooks({ canManage, query }: { canManage: boolean; query: UseQueryRes
             <Skeleton className="h-24 w-full" />
           </div>
         ) : query.isError ? (
-          <ErrorState title={t('integrations.webhooks.error')} body={messageOf(t, query.error)} onRetry={() => void query.refetch()} />
+          <ErrorState title={t('integrations.webhooks.error')} body={messageOf(t, query.error)} onRetry={() => void query.refetch()} error={query.error} />
         ) : query.data.items.length === 0 ? (
           <EmptyState
             title={t('integrations.webhooks.empty.title')}
@@ -911,7 +912,7 @@ function DeliveryLog({ endpointId }: { endpointId: string }) {
   const time = (iso: string) => formatDateTime(iso, timeZone, 'short');
 
   if (deliveries.isPending) return <Skeleton className="m-4 h-20" />;
-  if (deliveries.isError) return <ErrorState title={t('integrations.log.error')} body={messageOf(t, deliveries.error)} onRetry={() => void deliveries.refetch()} />;
+  if (deliveries.isError) return <ErrorState title={t('integrations.log.error')} body={messageOf(t, deliveries.error)} onRetry={() => void deliveries.refetch()} error={deliveries.error} />;
   if (deliveries.data.items.length === 0) return <EmptyState title={t('integrations.log.empty.title')} body={t('integrations.log.empty.body')} />;
   return (
     <div className="border-t border-line">

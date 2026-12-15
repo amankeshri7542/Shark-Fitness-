@@ -110,6 +110,7 @@ export default function RoyaltyReportPanel({ fromMonth, toMonth, branchId, onlin
         }
         onRetry={() => void report.refetch()}
         {...(report.error instanceof ApiError ? { requestId: report.error.requestId } : {})}
+        error={report.error}
       />
     );
   }

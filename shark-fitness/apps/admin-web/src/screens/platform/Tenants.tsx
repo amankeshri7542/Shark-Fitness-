@@ -69,6 +69,7 @@ export default function Tenants({ canAdminister }: { canAdminister: boolean }) {
         title="The customer list could not be read"
         body={tenants.error instanceof ApiError ? tenants.error.message : 'The server did not answer.'}
         onRetry={() => void tenants.refetch()}
+        error={tenants.error}
       />
     );
   }
@@ -206,6 +207,7 @@ function TenantDialog({ tenantId, canAdminister, onClose }: { tenantId: string; 
           title="This customer could not be read"
           body={detail.error instanceof ApiError ? detail.error.message : 'The server did not answer.'}
           onRetry={() => void detail.refetch()}
+          error={detail.error}
         />
       ) : (
         <div className="flex flex-col">

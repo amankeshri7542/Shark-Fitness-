@@ -7,7 +7,7 @@ import { Page } from '../ui/shell';
 import { MembersBulkActions } from './members/BulkActions';
 import { RosterImport } from './RosterImport';
 import { QuickAddDialog } from '../ui/QuickAddDialog';
-import {
+import { buttonClass,
   Button,
   Chip,
   EmptyState,
@@ -127,6 +127,7 @@ export default function MembersScreen() {
           title="Could not load the directory"
           body="The API did not answer. Nothing has changed."
           onRetry={() => void refetch()}
+          error={error}
         />
       </Page>
     );
@@ -280,8 +281,8 @@ export default function MembersScreen() {
                 Clear filters
               </Button>
             ) : (
-              <Link to="/leads">
-                <Button variant="cta">Open leads</Button>
+              <Link to="/leads" className={buttonClass('cta')}>
+                Open leads
               </Link>
             )
           }

@@ -22,6 +22,16 @@ import { hiPrivacy } from './hi-privacy';
  * goes through `t()` falls back to English until a phase translates it here.
  */
 export const hi: Partial<Record<MessageKey, string>> = {
+  // S12: the skip link and the shared error and permission states (ui/console.tsx), so a
+  // translated screen's states are not English. Draft; needs native review.
+  'shell.skip': 'सामग्री पर जाएँ',
+  'state.error.retry': 'फिर से कोशिश करें',
+  'state.error.ref': 'संदर्भ {ref}',
+  'state.error.offline': 'कनेक्शन नहीं है। कुछ नहीं बदला। नेटवर्क जाँचें और फिर से कोशिश करें।',
+  'state.permission.title': 'आपकी भूमिका के लिए उपलब्ध नहीं',
+  'state.permission.body': '{what} प्रतिबंधित है। मालिक या क्षेत्रीय प्रबंधक सेटिंग्स में बदल सकते हैं कि आपकी भूमिका क्या खोल सकती है।',
+  'state.permission.bodyThis': 'आपकी भूमिका इसे नहीं खोल सकती। मालिक या क्षेत्रीय प्रबंधक सेटिंग्स में बदल सकते हैं कि आपकी भूमिका क्या खोल सकती है।',
+  'state.permission.who': 'अगर आपकी भूमिका को यह खोलना चाहिए, तो मालिक या क्षेत्रीय प्रबंधक इसे सेटिंग्स में बदल सकते हैं।',
   // S05: offline desk queue, kiosk and desk settings (hi-desk.ts). Needs native review.
   ...hiDesk,
   // S05: devices, guest passes, staff clock (hi-front-desk.ts). Needs native review.

@@ -45,6 +45,8 @@ type Section = 'register' | 'inventory' | 'orders' | 'transfers' | 'insights';
 
 /** What a failed surface says, and which read has to succeed for it to work. */
 interface SurfaceFailure {
+  /** The failed query's error, so a refusal reads as one (ui/console ErrorState). */
+  error?: unknown;
   title: string;
   body: string;
   failed: boolean;
@@ -124,30 +126,35 @@ export default function StoreScreen() {
       title: 'Could not open the till',
       body: 'The catalogue did not load, so nothing can be rung up. Nothing has been sold and no stock has moved.',
       failed: products.isError,
+      error: products.error,
       retry: () => void products.refetch(),
     },
     inventory: {
       title: 'Could not load the catalogue',
       body: 'The product list did not load. Do not count a stocktake against this screen until it does.',
       failed: products.isError,
+      error: products.error,
       retry: () => void products.refetch(),
     },
     orders: {
       title: 'Could not load the sales history',
       body: 'The API did not answer. This is not a quiet day — the sales are there and could not be read.',
       failed: orders.isError,
+      error: orders.error,
       retry: () => void orders.refetch(),
     },
     transfers: {
       title: 'Could not load transfers',
       body: 'The API did not answer. Stock may still be in transit; this screen cannot currently say either way.',
       failed: transfers.isError,
+      error: transfers.error,
       retry: () => void transfers.refetch(),
     },
     insights: {
       title: 'Could not load the figures',
       body: 'The API did not answer. Nothing here is a zero — the numbers could not be read at all.',
       failed: report.isError,
+      error: report.error,
       retry: () => void report.refetch(),
     },
   };
@@ -186,7 +193,7 @@ export default function StoreScreen() {
         </div>
       }
     >
-      <Tabs label="Store sections" items={sections} active={section} onChange={(key) => setSection(key as Section)} />
+      <Tabs panelled label="Store sections" items={sections} active={section} onChange={(key) => setSection(key as Section)} />
 
       {!online ? (
         <Panel tone="warn" className="p-3">
@@ -204,7 +211,7 @@ export default function StoreScreen() {
         className="flex min-h-0 flex-col"
       >
         {failure.failed ? (
-          <ErrorState title={failure.title} body={failure.body} onRetry={failure.retry} />
+          <ErrorState title={failure.title} body={failure.body} onRetry={failure.retry} error={failure.error} />
         ) : (
           <>
             {section === 'register' ? (

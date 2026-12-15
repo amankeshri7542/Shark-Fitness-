@@ -87,7 +87,8 @@ export default function SignInScreen() {
   };
 
   return (
-    <div className="grid h-dvh place-items-center p-6">
+    // The sign-in page's one `main` landmark (S12, Lighthouse landmark-one-main).
+    <main className="grid h-dvh place-items-center p-6">
       <div className="w-[min(880px,100%)] border border-line">
         <div className="grid grid-cols-1 md:grid-cols-2">
           <div
@@ -153,7 +154,7 @@ export default function SignInScreen() {
             />
 
             {error ? (
-              <div className="border border-chum bg-wash-chum p-3">
+              <div role="alert" className="border border-chum bg-wash-chum p-3">
                 <p className="text-[13px] leading-relaxed">{error}</p>
               </div>
             ) : null}
@@ -184,6 +185,6 @@ export default function SignInScreen() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

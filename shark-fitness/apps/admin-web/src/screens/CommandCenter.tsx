@@ -5,7 +5,7 @@ import { NewTaskDialog, type TaskPrefill } from '../ui/NewTaskDialog';
 import { api } from '../lib/api';
 import { useAdmin, useBranchTimeZone, usePermission } from '../lib/store';
 import { OccupancyTrace } from '../ui/OccupancyTrace';
-import {
+import { buttonClass,
   Bar,
   Button,
   Chip,
@@ -106,6 +106,7 @@ export default function CommandCenterScreen() {
           title="Could not load the console"
           body="The API did not answer. Nothing has changed — try again."
           onRetry={() => void refetch()}
+          error={error}
         />
       </Page>
     );
@@ -148,8 +149,8 @@ export default function CommandCenterScreen() {
                   Create task
                 </Button>
               ) : null}
-              <Link to={alert.actionTo as '/'}>
-                <Button variant="outline">{alert.actionLabel}</Button>
+              <Link to={alert.actionTo as '/'} className={buttonClass('outline')}>
+                {alert.actionLabel}
               </Link>
             </div>
           ))}
@@ -295,18 +296,17 @@ function KpiCell({ kpi }: { kpi: Kpi }) {
     <div className="min-w-[160px] flex-1 px-3.5 py-3">
       <div className="flex items-start gap-1.5">
         <Label>{kpi.label}</Label>
-        <span
-          className="cursor-help font-utility text-[10px] text-foam-25"
-          title={kpi.definition}
-          aria-label={`Definition: ${kpi.definition}`}
-        >
+        {/* The mark is for the eye (hover shows the definition); the
+            definition itself is text, so it is read and not only hovered. */}
+        <span aria-hidden="true" className="cursor-help font-utility text-[10px] text-foam-45" title={kpi.definition}>
           ⓘ
         </span>
+        <span className="sr-only">Definition: {kpi.definition}</span>
       </div>
 
       {kpi.unavailableReason ? (
         <>
-          <div className="mt-1.5 font-display text-[22px] leading-none text-foam-25">—</div>
+          <div aria-hidden="true" className="mt-1.5 font-display text-[22px] leading-none text-foam-45">—</div>
           <p className="mt-1 text-[11px] leading-snug text-foam-35">{kpi.unavailableReason}</p>
         </>
       ) : (

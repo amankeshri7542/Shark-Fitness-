@@ -168,6 +168,7 @@ export default function RoyaltyRules({ branchId, branchName, onChanged }: { bran
           body={messageOf(rules.error, t('franchise.error.body'))}
           onRetry={() => void rules.refetch()}
           {...(rules.error instanceof ApiError ? { requestId: rules.error.requestId } : {})}
+          error={rules.error}
         />
       ) : rules.data.items.length === 0 ? (
         <div className="flex flex-col items-start gap-1.5 px-3.5 py-4">

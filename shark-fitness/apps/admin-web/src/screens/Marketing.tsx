@@ -184,7 +184,7 @@ export default function MarketingScreen() {
         {list.isPending ? (
           <Skeleton className="h-40" />
         ) : list.isError ? (
-          <ErrorState title="Could not load broadcasts" body="Try again in a moment." onRetry={() => void list.refetch()} />
+          <ErrorState title="Could not load broadcasts" body="Try again in a moment." onRetry={() => void list.refetch()} error={list.error} />
         ) : list.data.items.length === 0 ? (
           <EmptyState
             title="No broadcasts yet"
@@ -442,7 +442,7 @@ function BroadcastDrawer({ broadcastId, online, onClose }: { broadcastId: string
       {detail.isPending ? (
         <Skeleton className="h-48" />
       ) : detail.isError || !b ? (
-        <ErrorState title="Could not open this broadcast" body="Try again." onRetry={() => void detail.refetch()} />
+        <ErrorState title="Could not open this broadcast" body="Try again." onRetry={() => void detail.refetch()} error={detail.error} />
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">

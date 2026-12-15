@@ -376,6 +376,7 @@ function DayGrid() {
           body="The API did not answer. No class has been changed."
           onRetry={() => void day.refetch()}
           requestId={day.error instanceof ApiError ? day.error.requestId : undefined}
+          error={day.error}
         />
       </Page>
     );
@@ -537,6 +538,7 @@ function DayGrid() {
                         title="Could not load the roster"
                         body="The class above is unchanged."
                         onRetry={() => void detail.refetch()}
+                        error={detail.error}
                       />
                     ) : (
                       <SessionDetail

@@ -59,6 +59,7 @@ export default function Branches({ canManage }: { canManage: boolean }) {
         title="Your branches could not be read"
         body={branches.error instanceof ApiError ? branches.error.message : 'The server did not answer.'}
         onRetry={() => void branches.refetch()}
+        error={branches.error}
       />
     );
   }

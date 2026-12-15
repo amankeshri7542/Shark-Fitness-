@@ -93,7 +93,7 @@ export default function PlansScreen() {
   if (error || !data) {
     return (
       <Page title="Plans">
-        <ErrorState title="Could not load the catalogue" body="The API did not answer. Nothing has changed." onRetry={() => void refetch()} />
+        <ErrorState title="Could not load the catalogue" body="The API did not answer. Nothing has changed." onRetry={() => void refetch()} error={error} />
       </Page>
     );
   }

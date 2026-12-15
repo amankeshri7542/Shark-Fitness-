@@ -102,6 +102,7 @@ export default function ReferralsScreen() {
         body={list.error instanceof ApiError ? list.error.message : t('crm.referrals.error')}
         onRetry={() => void list.refetch()}
         requestId={list.error instanceof ApiError ? list.error.requestId : undefined}
+        error={list.error}
       />
     );
   } else {

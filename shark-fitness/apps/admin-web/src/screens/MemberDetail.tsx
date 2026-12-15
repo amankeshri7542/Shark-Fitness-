@@ -5,7 +5,7 @@ import { formatNumber } from '@shark/domain/format';
 import { ApiError, api } from '../lib/api';
 import { usePermission } from '../lib/store';
 import { Page } from '../ui/shell';
-import { Bar, Button, Checkbox, Chip, ErrorState, Field, Label, Metric, Panel, Seam, SelectField as ConsoleSelectField, Skeleton, Table, TableScroll, cx, type Tone } from '../ui/console';
+import { buttonClass, Bar, Button, Checkbox, Chip, ErrorState, Field, Label, Metric, Panel, Seam, SelectField as ConsoleSelectField, Skeleton, Table, TableScroll, cx, type Tone } from '../ui/console';
 import { Modal } from '../ui/overlay';
 import { useIdempotentAttempt } from '../lib/idempotent-attempt';
 import { MemberEditor } from './MemberEditor';
@@ -135,6 +135,7 @@ export default function MemberDetailScreen() {
               : 'The API did not answer. Nothing has changed.'
           }
           onRetry={() => void refetch()}
+          error={error}
         />
       </Page>
     );
@@ -150,8 +151,8 @@ export default function MemberDetailScreen() {
       kicker={`${m.memberNo} · ${m.branchName}`}
       actions={
         <div className="flex gap-2">
-          <Link to="/members">
-            <Button variant="ghost">← Directory</Button>
+          <Link to="/members" className={buttonClass('ghost')}>
+            ← Directory
           </Link>
           {canTask ? (
             <Button variant="outline" onClick={() => setTaskOpen(true)}>
@@ -736,7 +737,9 @@ function AssignPlanSheet({ memberId, onClose, onDone }: { memberId: string; onCl
           ) : products.error ? (
             <ErrorState title="Could not load plans"
               body={products.error instanceof ApiError ? products.error.message : 'The API did not answer. Reconnect and retry; nothing has changed.'}
-              onRetry={() => void products.refetch()} />
+              onRetry={() => void products.refetch()}
+              error={products.error}
+            />
           ) : publishedProducts.length === 0 ? (
             <Panel tone="warn">
               <p className="px-3 py-2.5 text-[12px] leading-relaxed">No published products yet. Publish one from Plans first.</p>

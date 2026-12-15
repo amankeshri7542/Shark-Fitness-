@@ -67,7 +67,7 @@ export default function TrainingBuilderScreen() {
   if (detail.error || exercises.error || !detail.data || !exercises.data) {
     const error = detail.error ?? exercises.error;
     const body = !online || error instanceof OfflineError ? 'This machine is offline. Reconnect to load the program.' : error instanceof ApiError ? error.message : 'The API did not answer. Nothing has changed.';
-    return <Page title="Program builder"><ErrorState title="Could not load this program" body={body} onRetry={() => { void detail.refetch(); void exercises.refetch(); }} /></Page>;
+    return <Page title="Program builder"><ErrorState title="Could not load this program" body={body} onRetry={() => { void detail.refetch(); void exercises.refetch(); }} error={detail.error} /></Page>;
   }
 
   const { program, days } = detail.data;

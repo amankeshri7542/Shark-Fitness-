@@ -417,6 +417,7 @@ function ProductDrawer({
             title="Could not load the movement history"
             body="The API did not answer. This is not an empty ledger — it could not be read."
             onRetry={() => void ledger.refetch()}
+            error={ledger.error}
           />
         ) : ledger.isPending ? (
           <Skeleton className="m-3 h-32" />
@@ -748,6 +749,7 @@ function SupplierDrawer({
           title="Could not load suppliers"
           body="The API did not answer. There may well be suppliers on file — this list could not read them."
           onRetry={() => void suppliers.refetch()}
+          error={suppliers.error}
         />
       ) : suppliers.isPending ? (
         <Skeleton className="m-3 h-32" />

@@ -192,6 +192,7 @@ export default function CommissionSurface() {
         title="Commission could not be read"
         body={report.error instanceof ApiError ? report.error.message : 'The server did not answer.'}
         onRetry={() => void report.refetch()}
+        error={report.error}
       />
     );
   }

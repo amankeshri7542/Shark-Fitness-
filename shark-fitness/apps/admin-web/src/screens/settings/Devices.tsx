@@ -99,6 +99,7 @@ export default function Devices({ canManage }: { canManage: boolean }) {
             body={failureText(list.error, t('settings.devices.failed'))}
             {...(list.error instanceof ApiError ? { requestId: list.error.requestId } : {})}
             onRetry={() => void list.refetch()}
+            error={list.error}
           />
         ) : list.data.devices.length === 0 ? (
           <EmptyState title={t('settings.devices.empty.title')} body={t('settings.devices.empty.body')} />
@@ -349,6 +350,7 @@ function DevicePanel({ deviceId, onIssued }: { deviceId: string; onIssued: (issu
         title={t('settings.devices.error')}
         body={failureText(detail.error, t('settings.devices.failed'))}
         onRetry={() => void detail.refetch()}
+        error={detail.error}
       />
     );
   }

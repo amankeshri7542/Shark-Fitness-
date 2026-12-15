@@ -115,7 +115,7 @@ export default function StaffDetailScreen() {
   if (detail.isLoading) return <StaffDetailSkeleton />;
   if (detail.error || !detail.data) {
     const body = !online || detail.error instanceof OfflineError ? 'This machine is offline. Reconnect to read the current profile.' : detail.error instanceof ApiError ? detail.error.message : 'The API did not answer. Nothing has changed.';
-    return <Page title="Staff"><ErrorState title="Could not load this profile" body={body} onRetry={() => void detail.refetch()} /></Page>;
+    return <Page title="Staff"><ErrorState title="Could not load this profile" body={body} onRetry={() => void detail.refetch()} error={detail.error} /></Page>;
   }
 
   const { staff, workload, shifts } = detail.data;
@@ -446,6 +446,7 @@ function CoveragePanel({
           title="Absences could not be read"
           body={absences.error instanceof ApiError ? absences.error.message : 'The server did not answer.'}
           onRetry={() => void absences.refetch()}
+          error={absences.error}
         />
       ) : live.length === 0 ? (
         <EmptyState title="Available" body="No absence is recorded for this profile." />
@@ -483,6 +484,7 @@ function CoveragePanel({
           title="What this affects could not be read"
           body={impact.error instanceof ApiError ? impact.error.message : 'The server did not answer.'}
           onRetry={() => void impact.refetch()}
+          error={impact.error}
         />
       ) : impact.data && impact.data.sessions.length + impact.data.appointments.length === 0 ? (
         <EmptyState title="Nothing affected" body="No classes or appointments fall inside a recorded absence." />
@@ -580,6 +582,7 @@ function SubstitutePicker({
           title="Cover could not be looked up"
           body={candidates.error instanceof ApiError ? candidates.error.message : 'The server did not answer.'}
           onRetry={() => void candidates.refetch()}
+          error={candidates.error}
         />
       </div>
     );

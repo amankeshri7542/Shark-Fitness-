@@ -118,7 +118,7 @@ export default function CoachingScreen() {
               ))}
             </div>
           ) : roster.isError ? (
-            <ErrorState title="Could not load your members" body="Try again in a moment." onRetry={() => void roster.refetch()} />
+            <ErrorState title="Could not load your members" body="Try again in a moment." onRetry={() => void roster.refetch()} error={roster.error} />
           ) : roster.data.items.length === 0 ? (
             <EmptyState
               title="No members to coach yet"
@@ -186,6 +186,7 @@ function MemberCoaching({ memberId, online }: { memberId: string; online: boolea
         title="Could not open this member"
         body={detail.error instanceof ApiError && detail.error.status === 404 ? 'They are not one of your members, or they switched nutrition and recovery off.' : 'Try again.'}
         onRetry={() => void detail.refetch()}
+        error={detail.error}
       />
     );
   }

@@ -31,6 +31,7 @@ export default function Setup({ canManage }: { canManage: boolean }) {
         title="The checklist could not be read"
         body={setup.error instanceof ApiError ? setup.error.message : 'The server did not answer.'}
         onRetry={() => void setup.refetch()}
+        error={setup.error}
       />
     );
   }

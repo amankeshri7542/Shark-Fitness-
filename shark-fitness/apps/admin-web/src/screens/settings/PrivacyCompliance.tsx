@@ -104,7 +104,7 @@ function QueryFrame({
     );
   }
   if (query.error || !query.data) {
-    return <ErrorState title={errorTitle} body={messageOf(query.error, t('privacyAdmin.error.body'))} onRetry={() => void query.refetch()} />;
+    return <ErrorState title={errorTitle} body={messageOf(query.error, t('privacyAdmin.error.body'))} onRetry={() => void query.refetch()} error={query.error} />;
   }
   return <>{children()}</>;
 }

@@ -232,3 +232,104 @@
     grid-row: 3;
   }
 }
+
+/* ============================================================================
+   MUTED TEXT, CONSOLE ONLY (S12, UX-ADM-002) — deliberately unlayered.
+
+   The console sets its labels, column headers, eyebrows and timestamps in
+   10–11 px utility type, and it set them in `foam-45` and `foam-35`, which are
+   4.0:1 and 2.9:1 on the dark hull and 3.6:1 and 2.8:1 on the light one. At
+   that size WCAG 1.4.3 asks 4.5:1, and the 9 Dec audit counted 1,563 failing
+   nodes on all 49 screens. Here the muted steps are raised for the console in
+   both themes so that every one of them clears 4.5:1 on every surface and wash
+   the console paints (the lowest pair is 4.77:1; `src/__tests__/contrast.test.ts`
+   computes every pair from these values). The steps still descend, so the
+   hierarchy holds; it is flatter, which is the price of reading it.
+
+   Scoped to the console on purpose: the shared tokens in
+   `packages/design-tokens/src/sonar.css` are the member app's too. Once they
+   clear 4.5:1 for text themselves (UX-MEM-001), this block can go.
+   `foam-25` is left as it is: it is for decoration (rules, disabled marks),
+   never for words.
+   ========================================================================= */
+:root,
+:root[data-theme="dark"] {
+  --sf-foam-50: rgba(232, 241, 245, 0.56);
+  --sf-foam-45: rgba(232, 241, 245, 0.54);
+  --sf-foam-35: rgba(232, 241, 245, 0.52);
+}
+:root[data-theme="light"] {
+  --sf-foam-50: rgba(11, 26, 34, 0.66);
+  --sf-foam-45: rgba(11, 26, 34, 0.65);
+  --sf-foam-35: rgba(11, 26, 34, 0.64);
+}
+
+/* ============================================================================
+   SKIP LINK (S12, UX-ADM-011, UX-ADM-017)
+
+   The first Tab stop on every console screen. Off screen until it has focus,
+   then a sonar plate over the top-left corner. It moves focus to the content
+   pane (`<main id="console-main">`) so a keyboard user does not walk the rail.
+   ========================================================================= */
+.sf-skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 100;
+  padding: 12px 16px;
+  min-height: 44px;
+  background: var(--sf-sonar);
+  color: var(--sf-on-accent);
+  font-family: var(--sf-font-utility);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sf-skip-link:focus {
+  top: 8px;
+  outline: 2px solid var(--sf-on-accent);
+  outline-offset: -4px;
+}
+/* The main pane takes focus from the skip link; it needs no ring of its own. */
+#console-main:focus {
+  outline: none;
+}
+
+/* ============================================================================
+   TOUCH TARGETS (S12, UX-ADM-013) — deliberately unlayered.
+
+   The console is compact by design (it is a desk, used with a mouse), so its
+   controls are 32–36 px tall. On a touch screen (a tablet at the desk, the
+   trainer's phone) PRD 03 asks 44 × 44 px. A coarse pointer is the signal, not
+   the width: a 768 px window on a laptop keeps the desk density. Links inside
+   running text are left inline (WCAG 2.5.8 exempts them).
+   ========================================================================= */
+@media (pointer: coarse) {
+  .bridge button,
+  .bridge select,
+  .bridge [role="tab"],
+  .bridge input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .bridge textarea,
+  .bridge summary {
+    min-height: 44px;
+  }
+  .bridge button,
+  .bridge [role="tab"],
+  .bridge summary {
+    min-width: 44px;
+  }
+  .bridge a:not(p a):not(li > span a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* A checkbox or radio is hit through its whole label. */
+  .bridge label:has(> input[type="checkbox"]),
+  .bridge label:has(> input[type="radio"]) {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}

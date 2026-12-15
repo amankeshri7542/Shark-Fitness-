@@ -94,6 +94,7 @@ export function FollowUpPool() {
         body={pool.error instanceof ApiError ? pool.error.message : t('crm.pool.failed')}
         onRetry={() => void pool.refetch()}
         requestId={pool.error instanceof ApiError ? pool.error.requestId : undefined}
+        error={pool.error}
       />
     );
   }

@@ -75,6 +75,7 @@ export default function Templates() {
         title="Your messages could not be read"
         body={templates.error instanceof ApiError ? templates.error.message : 'The server did not answer.'}
         onRetry={() => void templates.refetch()}
+        error={templates.error}
       />
     );
   }

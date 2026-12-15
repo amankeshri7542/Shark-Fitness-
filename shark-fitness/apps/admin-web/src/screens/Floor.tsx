@@ -332,6 +332,7 @@ export default function FloorScreen() {
           body="The API did not answer, so this would be a guess. Nobody has been checked in or out."
           onRetry={() => void current.refetch()}
           requestId={current.error instanceof ApiError ? current.error.requestId : undefined}
+          error={current.error}
         />
       </Page>
     );
@@ -610,6 +611,7 @@ export default function FloorScreen() {
             title="Could not load the door feed"
             body="Occupancy above is still accurate. Only this list failed to load."
             onRetry={() => void feed.refetch()}
+            error={feed.error}
           />
         ) : feed.data.items.length === 0 ? (
           <EmptyState

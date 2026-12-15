@@ -316,6 +316,7 @@ function OrderDrawer({
             title="Could not load this receipt"
             body="The API did not answer. Nothing has been refunded or voided — close this and try again."
             onRetry={() => void detail.refetch()}
+            error={detail.error}
           />
         ) : detail.isPending || !order ? (
           <Skeleton className="m-3 h-48" />

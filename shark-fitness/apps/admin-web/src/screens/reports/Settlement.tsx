@@ -73,6 +73,7 @@ export default function SettlementReportPanel({ fromMonth, toMonth, branchId, on
         }
         onRetry={() => void report.refetch()}
         {...(report.error instanceof ApiError ? { requestId: report.error.requestId } : {})}
+        error={report.error}
       />
     );
   }

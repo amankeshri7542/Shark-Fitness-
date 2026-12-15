@@ -187,7 +187,7 @@ function MemberList({ kind, from, to, scope }: { kind: MemberListKind; from: str
   if (!canView) return <p className="text-[12px] text-foam-50">{t('analytics.members.listNoPermission')}</p>;
   if (query.isLoading) return <Skeleton className="h-24" />;
   if (query.error || !query.data) {
-    return <ErrorState title={t('analytics.error')} body={query.error instanceof ApiError ? query.error.message : t('analytics.errorBody')} onRetry={() => void query.refetch()} />;
+    return <ErrorState title={t('analytics.error')} body={query.error instanceof ApiError ? query.error.message : t('analytics.errorBody')} onRetry={() => void query.refetch()} error={query.error} />;
   }
   const d = query.data;
   if (!d.items.length) return <p className="text-[12px] text-foam-50">{t('analytics.members.listEmpty')}</p>;

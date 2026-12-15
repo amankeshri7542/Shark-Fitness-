@@ -68,13 +68,14 @@ describe('Runs', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
-  it('shows a failed read as an error with the server message, and retries', async () => {
+  it('shows a refusal as a permission state with the server message, and retries', async () => {
     const user = userEvent.setup();
     apiMock.mockImplementationOnce(() =>
       refuse(new ApiError(403, { error: { code: 'FORBIDDEN', message: 'Automations are not available to your role.', requestId: 'req_1' } })),
     );
     renderPanel(<Runs />);
-    expect(await screen.findByRole('heading', { name: 'The history could not be read' })).toBeInTheDocument();
+    // A 403 is a refusal, not a failed read (S12, UX-ADM-010).
+    expect(await screen.findByRole('heading', { name: 'Not available to your role' })).toBeInTheDocument();
     expect(screen.getByText('Automations are not available to your role.')).toBeInTheDocument();
 
     apiMock.mockResolvedValue({ items: [sent] });
