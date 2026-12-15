@@ -2,6 +2,8 @@ import { useParams } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '../lib/api';
 import { ScreenBody, Stack } from '../ui/shell';
+import { useT } from '../lib/i18n';
+import { usePackT } from './pack/copy';
 import {
   Bar,
   Button,
@@ -80,6 +82,8 @@ interface Payload {
 export default function ChallengeScreen() {
   const { challengeId } = useParams({ from: '/tabs/pack/challenge/$challengeId' });
   const queryClient = useQueryClient();
+  const t = usePackT();
+  const common = useT();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['challenge', challengeId],
@@ -122,11 +126,12 @@ export default function ChallengeScreen() {
           {/* A refusal (another branch's challenge, or one that is not
               there) says so; trying again would only get the same answer. */}
           {error instanceof ApiError && (error.status === 403 || error.status === 404) ? (
-            <ErrorState title="Could not open this challenge" body={error.message} requestId={error.requestId} />
+            <ErrorState title={t('challenge.error.open')} body={error.message} requestId={error.requestId} />
           ) : (
             <ErrorState
-              title="Could not load this challenge"
-              body="Your score is safe on the server. Try again in a moment."
+              title={t('challenge.error.title')}
+              body={t('challenge.error.body')}
+              retryLabel={common('common.retry')}
               onRetry={() => void refetch()}
               requestId={error instanceof ApiError ? error.requestId : undefined}
             />
@@ -152,20 +157,20 @@ export default function ChallengeScreen() {
 
         <Seam>
           <SeamCell>
-            <Label>Days left</Label>
+            <Label>{t('challenge.daysLeft')}</Label>
             <div className="mt-1">
               <Metric value={challenge.daysLeft} size="md" tone={challenge.daysLeft <= 3 ? 'warn' : 'accent'} />
             </div>
           </SeamCell>
           <SeamCell>
-            <Label>In it</Label>
+            <Label>{t('challenge.inIt')}</Label>
             <div className="mt-1">
               <Metric value={challenge.participantCount} size="md" />
             </div>
           </SeamCell>
           {challenge.joined ? (
             <SeamCell>
-              <Label>{challenge.ranked ? 'Your rank' : 'Your score'}</Label>
+              <Label>{challenge.ranked ? t('challenge.yourRank') : t('challenge.yourScore')}</Label>
               <div className="mt-1">
                 <Metric
                   value={challenge.ranked ? (challenge.myRank ?? '—') : (challenge.myScore ?? '—')}
@@ -181,17 +186,17 @@ export default function ChallengeScreen() {
 
         {challenge.joined ? (
           <Button variant="outline" full disabled={leave.isPending} onClick={() => leave.mutate()}>
-            Leave challenge
+            {t('challenge.leave')}
           </Button>
         ) : (
           <Button variant="cta" full disabled={join.isPending} onClick={() => join.mutate()}>
-            Join challenge
+            {t('challenge.join')}
           </Button>
         )}
 
         {actionError ? (
           <p role="alert" className="text-[12px] leading-relaxed text-chum">
-            {actionError instanceof ApiError ? actionError.message : 'That did not go through. Nothing has changed.'}
+            {actionError instanceof ApiError ? actionError.message : t('challenge.failed')}
           </p>
         ) : null}
 
@@ -205,11 +210,11 @@ export default function ChallengeScreen() {
                 <>
                   <Bar value={challenge.teamProgressPct} max={100} tone="good" />
                   <p className="font-utility text-[11px] uppercase tracking-[0.12em] text-foam-45">
-                    {challenge.teamProgress} of {challenge.teamTarget}
+                    {t('challenge.teamProgress', { progress: challenge.teamProgress ?? 0, target: challenge.teamTarget })}
                   </p>
                 </>
               ) : (
-                <p className="text-[13px] text-foam-65">Your squad is in. No target set for this one.</p>
+                <p className="text-[13px] text-foam-65">{t('challenge.noTarget')}</p>
               )}
               {teams.length > 1 ? (
                 <div className="mt-2 flex flex-col gap-1.5">
@@ -219,7 +224,7 @@ export default function ChallengeScreen() {
                       <span className="flex-1">
                         <Bar
                           value={team.rawCount}
-                          max={Math.max(1, ...teams.map((t) => t.rawCount))}
+                          max={Math.max(1, ...teams.map((other) => other.rawCount))}
                           tone={team.name === challenge.teamName ? 'accent' : 'neutral'}
                         />
                       </span>
@@ -236,17 +241,17 @@ export default function ChallengeScreen() {
 
         {/* — Board, or the reason there isn't one ————————————— */}
 
-        <SectionRule>Board</SectionRule>
+        <SectionRule>{t('challenge.board')}</SectionRule>
 
         {!challenge.ranked ? (
           <Panel className="flex flex-col gap-2 p-4">
-            <Label>Not ranked</Label>
+            <Label>{t('challenge.notRanked')}</Label>
             <p className="text-[13px] leading-relaxed text-foam-65">{challenge.unrankedReason}</p>
           </Panel>
         ) : board.length === 0 ? (
           <Panel className="p-4">
             <p className="text-[13px] leading-relaxed text-foam-65">
-              Nobody has scored yet. First one on the board sets the pace.
+              {t('challenge.empty')}
             </p>
           </Panel>
         ) : (
@@ -264,8 +269,8 @@ export default function ChallengeScreen() {
                   {row.initials}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[13px]">{row.displayName}</span>
-                {row.isPrivate ? <Chip tone="neutral">Private</Chip> : null}
-                {row.flagged ? <Chip tone="warn">Under review</Chip> : null}
+                {row.isPrivate ? <Chip tone="neutral">{t('challenge.private')}</Chip> : null}
+                {row.flagged ? <Chip tone="warn">{t('challenge.underReview')}</Chip> : null}
                 <span className="font-display text-[16px] tabular-nums">{row.score}</span>
               </div>
             ))}
@@ -274,14 +279,14 @@ export default function ChallengeScreen() {
 
         {challenge.rewardLabel ? (
           <Panel tone="good" className="p-4">
-            <Label>Reward</Label>
+            <Label>{t('challenge.reward')}</Label>
             <p className="mt-1 text-[13px] leading-relaxed text-foam-65">{challenge.rewardLabel}</p>
           </Panel>
         ) : null}
 
         {challenge.rules ? (
           <Panel className="p-4">
-            <Label>Rules</Label>
+            <Label>{t('challenge.rules')}</Label>
             <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-foam-65">{challenge.rules}</p>
           </Panel>
         ) : null}
