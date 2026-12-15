@@ -145,7 +145,7 @@ export default function MessagesScreen() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <Display size="sm" as="h3" className="truncate">
+                    <Display size="sm" as="h3" className="break-words">
                       {conversation.counterpartName}
                     </Display>
                     <span className="flex-1" />

@@ -187,7 +187,7 @@ export default function ProfileScreen() {
             <Display size="sm" as="h2" className="break-words">
               {viewer.name}
             </Display>
-            <p className="mt-1 truncate text-[12px] text-foam-50">{viewer.email ?? t('profile.noEmail')}</p>
+            <p className="mt-1 break-all text-[12px] text-foam-50">{viewer.email ?? t('profile.noEmail')}</p>
           </div>
           <Chip tone={viewer.accountState === 'active' ? 'good' : 'warn'}>{t('profile.accountState', { state: viewer.accountState })}</Chip>
         </Panel>

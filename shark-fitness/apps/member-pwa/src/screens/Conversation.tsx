@@ -248,7 +248,7 @@ export default function ConversationScreen() {
       {/* — Who you are talking to, and when they answer ————————— */}
       <div className="flex flex-none items-center gap-3 border-b border-line px-4 py-3">
         <div className="min-w-0 flex-1">
-          <Display size="sm" as="h1" className="truncate">
+          <Display size="sm" as="h1" className="break-words">
             {conversation.counterpartName}
           </Display>
           <p className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.12em] text-foam-35">

@@ -135,3 +135,16 @@
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Hindi (S12): letter-spacing pulls Devanagari conjuncts apart and widens
+   every label it is on, which is what pushed Hindi labels past 360 px. Hindi
+   text gets none; uppercase already does nothing to it. Unlayered, so it
+   wins over the tracking-* utilities. The Hindi copy itself stays a draft. */
+:lang(hi) [class*='tracking-'] {
+  letter-spacing: 0;
+}
+/* Long words (Hindi compounds, an email, a server sentence) break rather
+   than push the screen sideways. */
+:lang(hi) .sf-device {
+  overflow-wrap: anywhere;
+}

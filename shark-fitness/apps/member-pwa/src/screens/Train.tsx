@@ -323,7 +323,7 @@ export default function TrainScreen() {
                     {day.dayName}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className={cx('truncate text-[14px]', day.isRest && 'text-foam-50')}>{day.label}</div>
+                    <div className={cx('break-words text-[14px]', day.isRest && 'text-foam-50')}>{day.label}</div>
                     {!day.isRest ? (
                       <div className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
                         {t('train.day', { exercises: day.exerciseCount, sets: day.setCount, minutes: day.estimatedMin })}
@@ -382,7 +382,7 @@ export default function TrainScreen() {
                         <span className="w-4 flex-none font-display text-[13px] text-foam-35">{index + 1}</span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="truncate font-utility text-[15px] font-semibold">{item.exerciseName}</span>
+                            <span className="break-words font-utility text-[15px] font-semibold">{item.exerciseName}</span>
                             {item.trainerLocked ? (
                               <Chip tone="warn" glyph={false}>
                                 {t('train.locked')}

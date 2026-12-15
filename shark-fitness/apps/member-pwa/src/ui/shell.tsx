@@ -50,7 +50,7 @@ export function BottomNav() {
             key={item.to}
             to={item.to}
             aria-current={active ? 'page' : undefined}
-            className="relative flex min-h-[58px] flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 px-1 pb-3 pt-3"
+            className="relative flex min-h-[58px] min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 px-1 pb-3 pt-3"
           >
             <span
               aria-hidden="true"
@@ -73,7 +73,7 @@ export function BottomNav() {
               }
             />
             <span
-              className="font-utility text-[10px] font-semibold uppercase tracking-[0.1em]"
+              className="max-w-full break-words text-center font-utility text-[10px] font-semibold uppercase leading-tight tracking-[0.1em]"
               style={{ color: colour }}
             >
               {label}

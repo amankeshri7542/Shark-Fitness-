@@ -82,7 +82,7 @@ describe('states', () => {
     expect(await screen.findByRole('heading', { name: 'Could not load the leaderboards' })).toBeInTheDocument();
     serve();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Asha K', { selector: '.truncate.text-\\[14px\\]' })).toBeInTheDocument();
+    expect(await screen.findByText('Asha K', { selector: '.break-words.text-\\[14px\\]' })).toBeInTheDocument();
   });
 
   it('no permission and no licence are told apart', async () => {

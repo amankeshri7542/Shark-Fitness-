@@ -510,14 +510,14 @@ function SessionRow({ session, busy, onBook, onCancel, onWaitlist, onLeaveWaitli
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="truncate font-utility text-[16px] font-semibold">{session.name}</span>
+            <span className="break-words font-utility text-[16px] font-semibold">{session.name}</span>
             {session.substituteFor ? (
               <Chip tone="warn" glyph={false}>
                 {t('book.row.cover')}
               </Chip>
             ) : null}
           </div>
-          <div className="mt-0.5 truncate text-[12px] text-foam-50">
+          <div className="mt-0.5 break-words text-[12px] text-foam-50">
             {session.trainerName} · {session.roomName}
             {session.seatsLeft > 0 && !cancelled ? ` · ${t('book.row.left', { count: session.seatsLeft })}` : ''}
             {session.waitlistCount > 0 ? ` · ${t('book.row.waiting', { count: session.waitlistCount })}` : ''}
