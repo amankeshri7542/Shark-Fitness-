@@ -77,6 +77,8 @@ import { platformRoutes } from './routes/platform.js';
 import { supportRoutes } from './routes/admin/support.js';
 import { securityRoutes } from './routes/admin/security.js';
 import { integrationRoutes } from './routes/admin/integrations.js';
+import { dataRoutes } from './routes/admin/data.js';
+import { scheduleFeedRoutes } from './routes/admin/schedule-feeds.js';
 import { attachmentRoutes } from './routes/attachments.js';
 import { inboxRoutes } from './routes/admin/inbox.js';
 import { communityRoutes } from './routes/admin/community.js';
@@ -266,6 +268,8 @@ app.route('/v1/admin/billing', paymentAdminRoutes);
 app.route('/v1/admin/billing', adminBillingRoutes);
 app.route('/v1/admin/attendance', attendanceRoutes);
 app.route('/v1/admin/access', accessRoutes);
+// Before the schedule routes, whose `/:id` patterns would take `/feeds`.
+app.route('/v1/admin/schedule/feeds', scheduleFeedRoutes);
 app.route('/v1/admin/schedule', adminScheduleRoutes);
 app.route('/v1/admin/training', adminTrainingRoutes);
 // Before `/v1/admin/staff`: the staff detail route is `GET /:staffId`, which
@@ -283,6 +287,7 @@ app.route('/v1/admin/engagement', adminEngagementRoutes);
 app.route('/v1/admin/privacy', privacyRoutes);
 app.route('/v1/admin/security', securityRoutes);
 app.route('/v1/admin/integrations', integrationRoutes);
+app.route('/v1/admin/data', dataRoutes);
 app.route('/v1/admin/inbox', inboxRoutes);
 // S08: announcements with read counts, and polls (engagement licence).
 app.route('/v1/admin/community', adminCommunityBoardRoutes);

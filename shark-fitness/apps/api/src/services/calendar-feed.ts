@@ -29,6 +29,8 @@ import { assertLicensed } from './licences.js';
  */
 
 export const CALENDAR_FEED_PATH = '/v1/calendar';
+/** Staff and branch feeds (S09, services/schedule-feeds.ts) share the address space under their own prefix. */
+export const SCHEDULE_FEED_PREFIX = 'scf_';
 const PAST_DAYS = 30;
 const AHEAD_DAYS = 60;
 const MAX_EVENTS = 200;
@@ -158,4 +160,106 @@ export function renderCalendarFeed(rawToken: string): string {
       location: row.roomName ? `${row.roomName}, ${row.branchName}` : row.branchName,
     })),
   });
+}
+
+/* ============================================================================
+   Staff schedule and branch timetable feeds (S09). Managed in
+   services/schedule-feeds.ts; answered here, where the token lookup may run
+   above the tenant scope.
+
+   - A staff feed: classes the person teaches, their PT sessions (as "PT
+     session", no member named) and their shifts, 30 days back and 60 ahead.
+     It stops answering when the person is no longer active staff.
+   - A branch timetable: the branch's classes, a week back and 60 days ahead,
+     class name, times, room and branch only. Cancelled classes drop out.
+   ========================================================================= */
+
+const STAFF_PAST_DAYS = 30;
+const TIMETABLE_PAST_DAYS = 7;
+const SCHEDULE_MAX_EVENTS = 400;
+
+export function renderScheduleFeed(rawToken: string): { body: string; filename: string } {
+  const raw = rawToken.endsWith('.ics') ? rawToken.slice(0, -4) : rawToken;
+  if (!new RegExp(`^${SCHEDULE_FEED_PREFIX}[A-Za-z0-9_-]{20,80}$`).test(raw)) throw notFound('That calendar');
+  const hash = hashToken(raw);
+  const feed = asSystem('schedule feed: find the feed by its token hash', () =>
+    db
+      .select({ id: schema.scheduleFeeds.id, tenantId: schema.scheduleFeeds.tenantId, kind: schema.scheduleFeeds.kind, staffId: schema.scheduleFeeds.staffId, branchId: schema.scheduleFeeds.branchId, revokedAt: schema.scheduleFeeds.revokedAt, lastUsedAt: schema.scheduleFeeds.lastUsedAt })
+      .from(schema.scheduleFeeds)
+      .where(eq(schema.scheduleFeeds.tokenHash, hash))
+      .get(),
+  );
+  if (!feed || feed.revokedAt !== null) throw notFound('That calendar');
+  bindRequestTenant(feed.tenantId);
+  assertLicensed(feed.tenantId, 'classes');
+  const tenant = db.select({ name: schema.tenants.displayName }).from(schema.tenants).where(eq(schema.tenants.id, feed.tenantId)).get();
+  if (!tenant) throw notFound('That calendar');
+  const atMs = now();
+  const events: Array<{ uid: string; start: Date; end: Date; summary: string; location: string }> = [];
+  let name: string;
+  let filename: string;
+
+  if (feed.kind === 'staff' && feed.staffId) {
+    const staff = db.select({ id: schema.staff.id, employmentStatus: schema.staff.employmentStatus }).from(schema.staff).where(and(eq(schema.staff.tenantId, feed.tenantId), eq(schema.staff.id, feed.staffId))).get();
+    if (!staff || staff.employmentStatus !== 'active') throw notFound('That calendar');
+    const from = atMs - STAFF_PAST_DAYS * DAY;
+    const to = atMs + AHEAD_DAYS * DAY;
+    const classes = db
+      .select({ id: schema.classSessions.id, startsAt: schema.classSessions.startsAt, endsAt: schema.classSessions.endsAt, className: schema.classTypes.name, roomName: schema.rooms.name, branchName: schema.branches.name })
+      .from(schema.classSessions)
+      .innerJoin(schema.classTypes, eq(schema.classTypes.id, schema.classSessions.classTypeId))
+      .innerJoin(schema.branches, eq(schema.branches.id, schema.classSessions.branchId))
+      .leftJoin(schema.rooms, eq(schema.rooms.id, schema.classSessions.roomId))
+      .where(and(eq(schema.classSessions.tenantId, feed.tenantId), eq(schema.classSessions.trainerId, feed.staffId), ne(schema.classSessions.state, 'cancelled'), gte(schema.classSessions.startsAt, from), lte(schema.classSessions.startsAt, to)))
+      .orderBy(asc(schema.classSessions.startsAt))
+      .limit(SCHEDULE_MAX_EVENTS)
+      .all();
+    for (const row of classes) events.push({ uid: `${row.id}@classes.sharkfitness`, start: new Date(row.startsAt), end: new Date(row.endsAt), summary: row.className, location: row.roomName ? `${row.roomName}, ${row.branchName}` : row.branchName });
+    const sessions = db
+      .select({ id: schema.appointments.id, startsAt: schema.appointments.startsAt, endsAt: schema.appointments.endsAt, branchName: schema.branches.name })
+      .from(schema.appointments)
+      .innerJoin(schema.branches, eq(schema.branches.id, schema.appointments.branchId))
+      .where(and(eq(schema.appointments.tenantId, feed.tenantId), eq(schema.appointments.trainerId, feed.staffId), ne(schema.appointments.state, 'cancelled'), gte(schema.appointments.startsAt, from), lte(schema.appointments.startsAt, to)))
+      .orderBy(asc(schema.appointments.startsAt))
+      .limit(SCHEDULE_MAX_EVENTS)
+      .all();
+    for (const row of sessions) events.push({ uid: `${row.id}@pt.sharkfitness`, start: new Date(row.startsAt), end: new Date(row.endsAt), summary: 'PT session', location: row.branchName });
+    const shifts = db
+      .select({ id: schema.shifts.id, startsAt: schema.shifts.startsAt, endsAt: schema.shifts.endsAt, role: schema.shifts.role, branchName: schema.branches.name })
+      .from(schema.shifts)
+      .innerJoin(schema.branches, eq(schema.branches.id, schema.shifts.branchId))
+      .where(and(eq(schema.shifts.tenantId, feed.tenantId), eq(schema.shifts.staffId, feed.staffId), ne(schema.shifts.state, 'cancelled'), gte(schema.shifts.startsAt, from), lte(schema.shifts.startsAt, to)))
+      .orderBy(asc(schema.shifts.startsAt))
+      .limit(SCHEDULE_MAX_EVENTS)
+      .all();
+    for (const row of shifts) events.push({ uid: `${row.id}@shifts.sharkfitness`, start: new Date(row.startsAt), end: new Date(row.endsAt), summary: `Shift: ${row.role}`, location: row.branchName });
+    name = `${tenant.name} schedule`;
+    filename = 'schedule.ics';
+  } else if (feed.kind === 'branch' && feed.branchId) {
+    const branch = db.select({ id: schema.branches.id, name: schema.branches.name }).from(schema.branches).where(and(eq(schema.branches.tenantId, feed.tenantId), eq(schema.branches.id, feed.branchId))).get();
+    if (!branch) throw notFound('That calendar');
+    const classes = db
+      .select({ id: schema.classSessions.id, startsAt: schema.classSessions.startsAt, endsAt: schema.classSessions.endsAt, className: schema.classTypes.name, roomName: schema.rooms.name })
+      .from(schema.classSessions)
+      .innerJoin(schema.classTypes, eq(schema.classTypes.id, schema.classSessions.classTypeId))
+      .leftJoin(schema.rooms, eq(schema.rooms.id, schema.classSessions.roomId))
+      .where(and(eq(schema.classSessions.tenantId, feed.tenantId), eq(schema.classSessions.branchId, branch.id), ne(schema.classSessions.state, 'cancelled'), gte(schema.classSessions.startsAt, atMs - TIMETABLE_PAST_DAYS * DAY), lte(schema.classSessions.startsAt, atMs + AHEAD_DAYS * DAY)))
+      .orderBy(asc(schema.classSessions.startsAt))
+      .limit(SCHEDULE_MAX_EVENTS)
+      .all();
+    for (const row of classes) events.push({ uid: `${row.id}@timetable.sharkfitness`, start: new Date(row.startsAt), end: new Date(row.endsAt), summary: row.className, location: row.roomName ? `${row.roomName}, ${branch.name}` : branch.name });
+    name = `${tenant.name} ${branch.name} timetable`;
+    filename = 'timetable.ics';
+  } else {
+    throw notFound('That calendar');
+  }
+
+  if (feed.lastUsedAt === null || atMs - feed.lastUsedAt >= LAST_USED_RESOLUTION_MS) {
+    db.update(schema.scheduleFeeds).set({ lastUsedAt: atMs }).where(eq(schema.scheduleFeeds.id, feed.id)).run();
+  }
+  events.sort((a, b) => a.start.getTime() - b.start.getTime());
+  return {
+    body: buildIcsCalendar({ prodId: '-//Shark Fitness//Schedule//EN', name, generatedAt: new Date(atMs), events: events.slice(0, SCHEDULE_MAX_EVENTS) }),
+    filename,
+  };
 }

@@ -271,7 +271,12 @@ export type SyncConflictResolution = z.infer<typeof SyncConflictResolution>;
  * set and starts empty: the export never invents a ledger name and says
  * which ones are missing.
  */
-export const ACCOUNTING_LEDGERS = ['sales', 'cgst', 'sgst', 'igst', 'cash', 'card', 'upi', 'bank', 'online', 'other'] as const;
+/**
+ * `debtors` is the party ledger every sale is booked against (the Tally
+ * layout names the member in the narration); `online` takes payments
+ * collected through the online gateway; `other` takes wallets and vouchers.
+ */
+export const ACCOUNTING_LEDGERS = ['sales', 'debtors', 'cgst', 'sgst', 'igst', 'cash', 'card', 'upi', 'bank', 'online', 'other'] as const;
 export type AccountingLedger = (typeof ACCOUNTING_LEDGERS)[number];
 
 const LedgerName = z.string().trim().min(1).max(100).nullable();
