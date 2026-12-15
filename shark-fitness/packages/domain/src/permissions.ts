@@ -93,6 +93,12 @@ export const PERMISSIONS = [
   'report.export',
   'automation.manage',
   'settings.manage',
+  /** Make, rotate and revoke the gym's API keys for the public REST API (S09).
+   *  Owner only by default: a key reads member data from outside the building,
+   *  so it is the owner's call, the way webhook secrets are. A regional manager
+   *  does not hold it; the owner can still hand a key to whoever runs the
+   *  integration. Creating and rotating also need a step-up. */
+  'integrations.manage',
   'audit.view',
   'platform.admin',
   'platform.impersonate',

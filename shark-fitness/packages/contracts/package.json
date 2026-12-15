@@ -7,7 +7,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./pt": "./src/schemas/pt.ts",
-    "./community": "./src/schemas/community.ts"
+    "./community": "./src/schemas/community.ts",
+    "./api-keys": "./src/schemas/api-keys.ts",
+    "./public-api": "./src/schemas/public-api.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
