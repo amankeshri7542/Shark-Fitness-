@@ -120,6 +120,16 @@ function isPublicSitePath(path: string): boolean {
 const CSRF_EXEMPT_PATHS = new Set([CSP_REPORT_PATH]);
 
 /**
+ * The public REST API (S09, routes/public-api.ts). Its only credential is an
+ * API key the caller sends in `Authorization` on every request; it never reads
+ * a cookie, and a browser cannot attach the key on its own (CORS does not
+ * allow `authorization` to any origin). With no ambient credential there is
+ * nothing for a forged cross-site request to borrow, and its callers are
+ * servers that send no Origin, so neither check applies.
+ */
+export const PUBLIC_API_PATH_PREFIX = '/v1/api/';
+
+/**
  * Rejects cross-origin unsafe requests and requires a double-submit token for
  * browser sessions. Login endpoints do not have a session cookie yet, so the
  * strict Origin check is their CSRF boundary.
@@ -131,7 +141,7 @@ export const csrfProtection: MiddlewareHandler = async (c, next) => {
     return;
   }
 
-  if (c.req.path.startsWith(WEBHOOK_PATH_PREFIX) || CSRF_EXEMPT_PATHS.has(c.req.path)) {
+  if (c.req.path.startsWith(WEBHOOK_PATH_PREFIX) || c.req.path.startsWith(PUBLIC_API_PATH_PREFIX) || CSRF_EXEMPT_PATHS.has(c.req.path)) {
     await next();
     return;
   }

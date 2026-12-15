@@ -19,6 +19,7 @@ import { pushSubscriptionRoutes } from './routes/push-subscriptions.js';
 import { assetLinksRoutes } from './routes/asset-links.js';
 import { doorRoutes } from './routes/door.js';
 import { kioskRoutes } from './routes/kiosk.js';
+import { publicApiRoutes } from './routes/public-api.js';
 import { deviceIntakeRoutes } from './routes/device-intake.js';
 import { publicRoutes } from './routes/public.js';
 
@@ -200,6 +201,8 @@ app.route('/v1/auth', authRoutes);
 app.route('/v1/door', doorRoutes);
 // The self-scan kiosk (S05): its own credential, no session (routes/kiosk.ts).
 app.route('/v1/kiosk', kioskRoutes);
+// The public REST API (S09): an API key, no session; its own chain (routes/public-api.ts).
+app.route('/v1/api', publicApiRoutes);
 // S05: punch intake for door and biometric devices (per-device key, ADR 0008).
 app.route('/v1/devices', deviceIntakeRoutes);
 // The public website (PF-CRM-001). No session; see routes/public.ts.
