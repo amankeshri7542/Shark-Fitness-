@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { MuscleGroup } from '@shark/contracts';
 import { MUSCLE_LABEL, muscleShare, platesPerSide, sessionVolumeKg } from '@shark/domain';
 import { formatNumber } from '../lib/format';
-import { api } from '../lib/api';
+import { openingData } from '../lib/opening-data';
 import { enqueue, useOutboxCount } from '../lib/outbox';
 import { useOnline } from '../lib/realtime';
 import { haptic, useUnits } from '../lib/preferences';
@@ -346,7 +346,7 @@ export default function WorkoutScreen() {
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: QK.plan,
-    queryFn: () => api<PlanPayload>('/member/training/plan'),
+    queryFn: () => openingData<PlanPayload>('/member/training/plan'),
     // A resumed session already has everything it needs cached locally, so a
     // failed plan fetch must never block logging.
     retry: resuming ? false : 1,

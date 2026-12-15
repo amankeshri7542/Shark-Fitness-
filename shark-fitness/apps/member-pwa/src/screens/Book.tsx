@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatDate, formatMoney, formatTime } from '../lib/format';
 import { api, idempotencyKey } from '../lib/api';
+import { openingData } from '../lib/opening-data';
 import { ApiError } from '../lib/api';
 import { useMemberTimeZone } from '../lib/store';
 import { useT } from '../lib/i18n';
@@ -147,7 +148,7 @@ export default function BookScreen() {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['schedule', date, category],
     queryFn: async () => {
-      const payload = await api<SchedulePayload>(`/member/schedule${query.toString() ? `?${query}` : ''}`);
+      const payload = await openingData<SchedulePayload>(`/member/schedule${query.toString() ? `?${query}` : ''}`);
       if (payload.serverNow) setClockOffset(Date.parse(payload.serverNow) - Date.now());
       return payload;
     },

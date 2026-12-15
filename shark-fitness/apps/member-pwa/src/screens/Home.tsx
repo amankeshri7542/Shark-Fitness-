@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, api } from '../lib/api';
+import { ApiError } from '../lib/api';
+import { openingData } from '../lib/opening-data';
 import { formatCalendarDate, formatMoney, formatNumber } from '../lib/format';
 import { useT } from '../lib/i18n';
 import { screenCatalogue } from '../lib/i18n-screen';
@@ -123,7 +124,7 @@ export default function HomeScreen() {
 
   const { data, isLoading, refetch, error } = useQuery({
     queryKey: ['home'],
-    queryFn: () => api<HomePayload>('/member/home'),
+    queryFn: () => openingData<HomePayload>('/member/home'),
   });
 
   if (isLoading) return <HomeSkeleton />;
