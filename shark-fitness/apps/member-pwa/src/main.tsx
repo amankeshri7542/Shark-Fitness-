@@ -10,6 +10,7 @@ import { queryClient } from './lib/query-client';
 import { ownerOf, purgeExpiredSnapshots, startPersisting } from './lib/persisted-cache';
 import { refreshPushRegistration } from './lib/push';
 import { hasMemberSessionHint, setMemberSessionHint } from './lib/session-hint';
+import { prefetchOpeningData } from './lib/opening-data';
 import { installGlobalErrorListeners } from './lib/error-reporting';
 import { AppErrorBoundary } from './ui/ErrorBoundary';
 import { registerServiceWorker } from './lib/sw-update';
@@ -128,8 +129,12 @@ captureInstallPrompt();
 countVisit();
 registerServiceWorker();
 void purgeExpiredSnapshots();
-// Signed in (as far as this browser knows): fetch the opening screen's chunk now, beside the catalogue.
-if (hasMemberSessionHint()) preloadOpeningScreen(window.location.pathname);
+// Signed in (as far as this browser knows): fetch the opening screen's chunk
+// and its data now, beside the catalogue and /me (lib/opening-data.ts).
+if (hasMemberSessionHint()) {
+  preloadOpeningScreen(window.location.pathname);
+  prefetchOpeningData(window.location.pathname);
+}
 
 // A member whose language is not English gets its catalogue chunk (precached,
 // so this works offline) before the first paint; localeReady never rejects.

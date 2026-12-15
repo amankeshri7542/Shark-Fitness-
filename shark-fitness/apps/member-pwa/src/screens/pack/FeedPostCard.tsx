@@ -161,17 +161,17 @@ export function FeedPostCard({ post, onChanged, onKudos }: { post: FeedPost; onC
         </button>
         <span className="flex-1" />
         {!post.isMine && post.canReport !== false ? (
-          <button type="button" className="min-h-11 text-[11px] text-foam-50 hover:text-chum" onClick={() => setPending({ kind: 'report', targetType: 'post', targetId: post.id })}>
+          <button type="button" className="min-h-11 min-w-11 px-1 text-[11px] text-foam-50 hover:text-chum" onClick={() => setPending({ kind: 'report', targetType: 'post', targetId: post.id })}>
             {t('feed.report')}
           </button>
         ) : null}
         {post.canMute ? (
-          <button type="button" className="min-h-11 text-[11px] text-foam-50 hover:text-foam" onClick={() => setPending({ kind: 'mute' })}>
+          <button type="button" className="min-h-11 min-w-11 px-1 text-[11px] text-foam-50 hover:text-foam" onClick={() => setPending({ kind: 'mute' })}>
             {t('feed.mute')}
           </button>
         ) : null}
         {post.canBlock ? (
-          <button type="button" className="min-h-11 text-[11px] text-foam-50 hover:text-chum" onClick={() => setPending({ kind: 'block' })}>
+          <button type="button" className="min-h-11 min-w-11 px-1 text-[11px] text-foam-50 hover:text-chum" onClick={() => setPending({ kind: 'block' })}>
             {t('feed.block')}
           </button>
         ) : null}
@@ -231,14 +231,14 @@ export function FeedPostCard({ post, onChanged, onKudos }: { post: FeedPost; onC
                     {c.moderationNote ? <p className="text-[11px] text-flare">{c.moderationNote}</p> : null}
                     <span className="flex gap-3">
                       {c.canDelete ? (
-                        <button type="button" className="min-h-9 text-[11px] text-foam-50 hover:text-chum" onClick={() => deleteComment.mutate(c.id)}>
+                        <button type="button" className="min-h-11 min-w-11 text-[11px] text-foam-50 hover:text-chum" onClick={() => deleteComment.mutate(c.id)}>
                           {t('feed.delete')}
                         </button>
                       ) : null}
                       {c.canReport ? (
                         <button
                           type="button"
-                          className="min-h-9 text-[11px] text-foam-50 hover:text-chum"
+                          className="min-h-11 min-w-11 text-[11px] text-foam-50 hover:text-chum"
                           onClick={() => setPending({ kind: 'report', targetType: 'comment', targetId: c.id })}
                         >
                           {t('feed.report')}

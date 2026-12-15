@@ -100,7 +100,7 @@ export default function ExerciseScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('exercise.error.title')}
             body={t('exercise.error.body')}
             retryLabel={common('common.retry')}

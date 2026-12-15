@@ -14,6 +14,7 @@ export const progressEn = {
   'progress.prs': 'New PRs',
   'progress.recovery.title': 'Recovery map',
   'progress.recovery.hint': 'Tap a region. Filled means still recovering.',
+  'progress.recovery.pick': 'Muscle',
   'progress.recovery.recovered': 'recovered',
   'progress.recovery.last': 'Last worked {when}',
   'progress.recovery.failed': 'Could not load the recovery estimate.',

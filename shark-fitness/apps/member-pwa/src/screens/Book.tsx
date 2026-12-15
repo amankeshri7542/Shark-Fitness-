@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatDate, formatMoney, formatTime } from '../lib/format';
 import { api, idempotencyKey } from '../lib/api';
+import { openingData } from '../lib/opening-data';
 import { ApiError } from '../lib/api';
 import { useMemberTimeZone } from '../lib/store';
 import { useT } from '../lib/i18n';
@@ -147,7 +148,7 @@ export default function BookScreen() {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['schedule', date, category],
     queryFn: async () => {
-      const payload = await api<SchedulePayload>(`/member/schedule${query.toString() ? `?${query}` : ''}`);
+      const payload = await openingData<SchedulePayload>(`/member/schedule${query.toString() ? `?${query}` : ''}`);
       if (payload.serverNow) setClockOffset(Date.parse(payload.serverNow) - Date.now());
       return payload;
     },
@@ -176,8 +177,11 @@ export default function BookScreen() {
       setActionError(null);
       setNotice(null);
     },
-    onSuccess: () => {
+    onSuccess: (_result, { session }) => {
       setPicking(null);
+      // Said in words and announced (the notice is a status region), so a
+      // keyboard or screen-reader member hears that the booking went through.
+      setNotice(t('book.booked', { name: session.name, time: session.localTime }));
       refresh();
     },
     onError: (e) => {
@@ -259,7 +263,7 @@ export default function BookScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('book.error.title')}
             body={t('book.error.body')}
             retryLabel={common('common.retry')}
@@ -299,11 +303,15 @@ export default function BookScreen() {
             />
           ))}
 
-          {notice ? (
-            <Panel tone="good" className="p-3" role="status">
-              <p className="text-[13px] leading-relaxed text-foam-80">{notice}</p>
-            </Panel>
-          ) : null}
+          {/* The status region stays mounted, so a message put into it is read
+              out (a region that mounts with its text often is not). */}
+          <div role="status" className="empty:hidden">
+            {notice ? (
+              <Panel tone="good" className="p-3">
+                <p className="text-[13px] leading-relaxed text-foam-80">{notice}</p>
+              </Panel>
+            ) : null}
+          </div>
 
           {!data.membership.entitled ? (
             <Panel tone="warn" className="p-3.5">
@@ -358,7 +366,7 @@ export default function BookScreen() {
                   onClick={() => setCategory(cat.value)}
                   aria-pressed={cat.value === data.category}
                   className={cx(
-                    'min-h-9 border px-3 font-utility text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors',
+                    'min-h-11 border px-3 font-utility text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors',
                     cat.value === data.category
                       ? 'border-sonar text-sonar'
                       : 'border-line text-foam-50 hover:text-foam',
@@ -502,14 +510,14 @@ function SessionRow({ session, busy, onBook, onCancel, onWaitlist, onLeaveWaitli
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="truncate font-utility text-[16px] font-semibold">{session.name}</span>
+            <span className="break-words font-utility text-[16px] font-semibold">{session.name}</span>
             {session.substituteFor ? (
               <Chip tone="warn" glyph={false}>
                 {t('book.row.cover')}
               </Chip>
             ) : null}
           </div>
-          <div className="mt-0.5 truncate text-[12px] text-foam-50">
+          <div className="mt-0.5 break-words text-[12px] text-foam-50">
             {session.trainerName} · {session.roomName}
             {session.seatsLeft > 0 && !cancelled ? ` · ${t('book.row.left', { count: session.seatsLeft })}` : ''}
             {session.waitlistCount > 0 ? ` · ${t('book.row.waiting', { count: session.waitlistCount })}` : ''}

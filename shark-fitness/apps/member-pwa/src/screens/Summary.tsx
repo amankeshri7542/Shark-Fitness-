@@ -185,7 +185,7 @@ export default function SummaryScreen() {
     return (
       <Frame share={null}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('summary.error.title')}
             body={t('summary.error.body')}
             retryLabel={common('common.retry')}
@@ -338,7 +338,7 @@ function Frame({ children, share }: { children: ReactNode; share: string | null 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   return (
     <>
-      <ScreenBody>{children}</ScreenBody>
+      <ScreenBody scrollFocusable>{children}</ScreenBody>
       <footer className="sf-safe-bottom sf-safe-x flex flex-none gap-2.5 border-t border-line bg-hull pt-3">
         {share && canShare ? (
           <button

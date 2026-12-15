@@ -97,7 +97,21 @@ the owner can make). Console and website, 24 findings:
 Two causes behind several findings. The console's muted text sat under 4.5:1 (UX-ADM-002). Screen-reader-only text
 had no positioned ancestor, so it widened the page at 320 px and 200 % (UX-ADM-007/-008). "Fixed" means fixed in
 code and covered by component or built-site tests. The harness and Lighthouse need browsers and have not been re-run
-(KNOWN-ISSUES K-156). The member app's 17 findings are triaged on their own branch.
+(KNOWN-ISSUES K-156).
+
+## Status after S12: member app
+
+Member app, 17 findings (details in `docs/phases/S12/PHASE-NOTES-member.md`):
+
+| Status | Count | Findings |
+|---|---|---|
+| fixed | 15 | UX-MEM-001 to -005, -007 to -015, -017 |
+| wontfix | 1 | UX-MEM-006 (a measurement artefact: the "could not load" panels exist but fall after the 600 characters the report reads) |
+| needs-owner | 1 | UX-MEM-016 (Lighthouse scores: pending the CI run) |
+
+"Fixed" means fixed in code and covered by component tests; the Hindi overflow spec and the harness need browsers
+and run in CI (KNOWN-ISSUES K-161). Until K-160 was fixed, the CI Lighthouse job scored the member sign-in screen
+in place of Home, Pass, Book and Workout.
 
 ## Measurement artefacts that were filtered
 So the numbers can be trusted, two false signals were removed in the report logic (with unit tests):

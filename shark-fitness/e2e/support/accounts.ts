@@ -37,6 +37,7 @@ const POOLS = [
     // S08: saves the app language to the account (member-locale.spec.ts, @single, so this pool only).
     // In grace in the seed's mix: signs in and holds a membership.
     locale: 'trisha.dutta@example.com',
+    // S12: reads only (member-hindi-overflow.spec.ts opens screens in Hindi).
     spare: 'aisha.khan@example.com',
   },
   {

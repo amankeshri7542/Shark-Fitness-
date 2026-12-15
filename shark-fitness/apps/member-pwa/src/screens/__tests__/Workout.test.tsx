@@ -205,6 +205,23 @@ describe('Workout', () => {
     expect(readSessionPlan()).toBeNull();
   });
 
+  it('the finish sheet takes focus, keeps Tab inside and gives focus back (S12, UX-MEM-009)', async () => {
+    api.mockResolvedValue(plan());
+    renderWorkout();
+    const opener = await screen.findByRole('button', { name: 'Finish this session' });
+    opener.focus();
+    fireEvent.click(opener);
+    const sheet = screen.getByRole('dialog', { name: 'Leave this session?' });
+    expect(sheet).toContainElement(document.activeElement as HTMLElement);
+    const inside = [...sheet.querySelectorAll<HTMLElement>('button:not([tabindex="-1"]), textarea')];
+    inside.at(-1)!.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.activeElement).toBe(inside[0]);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('offline: says what is safe on the phone, and logging still lands and queues', async () => {
     api.mockResolvedValue(plan());
     net.online = false;

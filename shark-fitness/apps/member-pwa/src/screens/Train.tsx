@@ -26,6 +26,7 @@ import {
   SectionRule,
   Skeleton,
   cx,
+  buttonClass,
 } from '../ui/primitives';
 
 interface PlanDay {
@@ -112,7 +113,7 @@ export default function TrainScreen() {
   const canMessage = useRouteLicensed()('/messages');
   const queryClient = useQueryClient();
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error } = useQuery({
     queryKey: QK.plan,
     queryFn: () => api<PlanPayload>('/member/training/plan'),
   });
@@ -137,7 +138,7 @@ export default function TrainScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('train.error.title')}
             body={t('train.error.body')}
             retryLabel={common('common.retry')}
@@ -159,10 +160,8 @@ export default function TrainScreen() {
             action={
               <div className="flex gap-2.5">
                 {canMessage ? (
-                  <Link to="/messages">
-                    <Button variant="cta" size="sm">
-                      {t('train.noPlan.ask')}
-                    </Button>
+                  <Link to="/messages" className={buttonClass({ variant: 'cta', size: 'sm' })}>
+                    {t('train.noPlan.ask')}
                   </Link>
                 ) : null}
                 <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
@@ -261,10 +260,8 @@ export default function TrainScreen() {
                   </>
                 ) : null}
                 {canMessage ? (
-                  <Link to="/messages" className="ml-auto">
-                    <Button variant="ghost" size="sm">
-                      {t('train.why.ask')}
-                    </Button>
+                  <Link to="/messages" className={buttonClass({ variant: 'ghost', size: 'sm', className: 'ml-auto' })}>
+                    {t('train.why.ask')}
                   </Link>
                 ) : null}
               </div>
@@ -326,7 +323,7 @@ export default function TrainScreen() {
                     {day.dayName}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className={cx('truncate text-[14px]', day.isRest && 'text-foam-50')}>{day.label}</div>
+                    <div className={cx('break-words text-[14px]', day.isRest && 'text-foam-50')}>{day.label}</div>
                     {!day.isRest ? (
                       <div className="mt-0.5 font-utility text-[10px] uppercase tracking-[0.1em] text-foam-35">
                         {t('train.day', { exercises: day.exerciseCount, sets: day.setCount, minutes: day.estimatedMin })}
@@ -362,10 +359,8 @@ export default function TrainScreen() {
                 body={t('train.restDay.body')}
                 action={
                   <div className="flex flex-wrap gap-2">
-                    <Link to="/habits">
-                      <Button variant="outline" size="sm">
-                        {t('train.restDay.habits')}
-                      </Button>
+                    <Link to="/habits" className={buttonClass({ variant: 'outline', size: 'sm' })}>
+                      {t('train.restDay.habits')}
                     </Link>
                     <Button variant="outline" size="sm" onClick={() => void navigate({ to: '/workout', search: { mode: 'freestyle' } })}>
                       {t('train.logWorkout')}
@@ -387,7 +382,7 @@ export default function TrainScreen() {
                         <span className="w-4 flex-none font-display text-[13px] text-foam-35">{index + 1}</span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="truncate font-utility text-[15px] font-semibold">{item.exerciseName}</span>
+                            <span className="break-words font-utility text-[15px] font-semibold">{item.exerciseName}</span>
                             {item.trainerLocked ? (
                               <Chip tone="warn" glyph={false}>
                                 {t('train.locked')}

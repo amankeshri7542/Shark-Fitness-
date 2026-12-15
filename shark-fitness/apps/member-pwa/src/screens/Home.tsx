@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, api } from '../lib/api';
+import { ApiError } from '../lib/api';
+import { openingData } from '../lib/opening-data';
 import { formatCalendarDate, formatMoney, formatNumber } from '../lib/format';
 import { useT } from '../lib/i18n';
 import { screenCatalogue } from '../lib/i18n-screen';
@@ -26,6 +27,7 @@ import {
   SectionRule,
   Skeleton,
   ErrorState,
+  buttonClass,
 } from '../ui/primitives';
 
 const useHomeT = screenCatalogue(homeEn, { hi: homeHi });
@@ -123,7 +125,7 @@ export default function HomeScreen() {
 
   const { data, isLoading, refetch, error } = useQuery({
     queryKey: ['home'],
-    queryFn: () => api<HomePayload>('/member/home'),
+    queryFn: () => openingData<HomePayload>('/member/home'),
   });
 
   if (isLoading) return <HomeSkeleton />;
@@ -152,7 +154,7 @@ export default function HomeScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('home.error.title')}
             body={t('home.error.body')}
             onRetry={() => void refetch()}
@@ -195,10 +197,8 @@ export default function HomeScreen() {
           <p className="font-display text-[22px] leading-none">{formatMoney(data.outstanding.totalMinor)}</p>
         ) : null}
         {licensed(data.membershipIssue.action.to) ? (
-          <Link to={data.membershipIssue.action.to}>
-            <Button variant="cta" size="sm">
-              {data.membershipIssue.action.label}
-            </Button>
+          <Link to={data.membershipIssue.action.to} className={buttonClass({ variant: 'cta', size: 'sm' })}>
+            {data.membershipIssue.action.label}
           </Link>
         ) : null}
       </Panel>
@@ -213,7 +213,7 @@ export default function HomeScreen() {
         <div className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">
           <Eyebrow>{training.state === 'rest' ? t('home.training.rest') : t('home.training.today')}</Eyebrow>
           <span className="flex-1" />
-          <span className="min-w-0 truncate text-[11px] tracking-[0.04em] text-foam-50">{blockLabel}</span>
+          <span className="min-w-0 break-words text-[11px] tracking-[0.04em] text-foam-50">{blockLabel}</span>
         </div>
 
         <div className="px-3.5 pb-3.5 pt-3.5">
@@ -293,8 +293,8 @@ export default function HomeScreen() {
           <Label className="mt-1 block">{data.nextBooking.isToday ? t('home.booking.today') : t('home.booking.next')}</Label>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-utility text-[16px] font-semibold">{data.nextBooking.name}</p>
-          <p className="mt-0.5 truncate text-[12px] text-foam-50">
+          <p className="break-words font-utility text-[16px] font-semibold">{data.nextBooking.name}</p>
+          <p className="mt-0.5 break-words text-[12px] text-foam-50">
             {data.nextBooking.cancelled
               ? (data.nextBooking.cancelledReason ?? t('home.booking.cancelled'))
               : t('home.booking.detail', {
@@ -390,7 +390,7 @@ export default function HomeScreen() {
       <Link key="challenge" to="/pack/challenge/$challengeId" params={{ challengeId: data.challenge.id }}>
         <Panel className="p-3.5 hover:border-line-strong">
           <div className="flex items-center gap-2">
-            <Eyebrow className="min-w-0 truncate">{data.challenge.name}</Eyebrow>
+            <Eyebrow className="min-w-0 break-words">{data.challenge.name}</Eyebrow>
             <span className="flex-1" />
             <span className="flex-none text-[11px] text-foam-50">{t('home.challenge.daysLeft', { count: data.challenge.daysLeft })}</span>
           </div>

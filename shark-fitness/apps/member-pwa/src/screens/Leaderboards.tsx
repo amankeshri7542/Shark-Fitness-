@@ -132,7 +132,7 @@ export default function LeaderboardsScreen() {
                     <span aria-hidden="true" className="grid h-8 w-8 flex-none place-items-center border border-line font-utility text-[11px]">
                       {entry.initials}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[14px]">{entry.name}</span>
+                    <span className="min-w-0 flex-1 break-words text-[14px]">{entry.name}</span>
                     {entry.me ? <Chip tone="accent">{t('leaders.you')}</Chip> : null}
                     <span className="flex-none font-utility text-[12px] text-foam-80">{scoreLabel(entry.score)}</span>
                   </li>
@@ -221,7 +221,7 @@ function PrBoard({
           <Skeleton className="h-20 w-full" />
         </div>
       ) : query.error || !query.data ? (
-        <ErrorState title={t('prs.error')} body={t('leaders.error.body')} retryLabel={t('community.retry')} onRetry={() => void query.refetch()} />
+        <ErrorState error={query.error} title={t('prs.error')} body={t('leaders.error.body')} retryLabel={t('community.retry')} onRetry={() => void query.refetch()} />
       ) : (
         <>
           {query.data.exercises.length > 0 ? (
@@ -285,8 +285,8 @@ function PrRow({ t, entry, timeZone }: { t: CommunityT; entry: PrBoardEntry; tim
             {entry.initials}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-semibold">{entry.name}</p>
-            <p className="truncate text-[12px] text-foam-50">{entry.exerciseName}</p>
+            <p className="break-words text-[14px] font-semibold">{entry.name}</p>
+            <p className="break-words text-[12px] text-foam-50">{entry.exerciseName}</p>
           </div>
           {entry.me ? <Chip tone="accent">{t('leaders.you')}</Chip> : null}
           <span className="flex-none font-utility text-[13px] text-sonar">{entry.display}</span>

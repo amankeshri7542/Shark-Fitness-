@@ -102,7 +102,7 @@ export function FreestylePicker({ onStart, onCancel }: { onStart: (picked: Libra
           ))}
         </div>
       ) : !items ? (
-        <ErrorState
+        <ErrorState error={library.error}
           title={t('freestyle.error.title')}
           body={t('freestyle.error.body')}
           retryLabel={common('common.retry')}

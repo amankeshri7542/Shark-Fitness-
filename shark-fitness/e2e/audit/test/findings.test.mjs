@@ -52,7 +52,9 @@ test('each broken rule is reported, by id', () => {
 
 test('a finding can be fixed, won’t-fix or left to the owner, with a note (S12)', () => {
   for (const status of ['fixed', 'wontfix', 'needs-owner']) {
-    assert.deepEqual(validateFindings([finding({ status, note: 'Why, in a line.' })]), []);
+    for (const note of ['Why, in a line.', 'S12: why.']) {
+      assert.deepEqual(validateFindings([finding({ status, note })]), []);
+    }
   }
 });
 

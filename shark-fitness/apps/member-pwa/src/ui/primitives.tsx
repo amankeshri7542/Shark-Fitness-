@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useT } from '../lib/i18n';
+import { ApiError } from '../lib/api';
 
 /* ============================================================================
    Sonar primitives.
@@ -200,13 +201,20 @@ export function LiveDot({ tone = 'accent' }: { tone?: Tone }) {
   );
 }
 
-export function Bar({ value, max = 100, tone = 'accent', className, height = 'h-1.5', ticks = false }: {
+/**
+ * A progress bar. With a `label` it is a named progressbar for assistive
+ * technology; without one it is drawing only (hidden from it), because every
+ * unlabelled bar in the app sits beside text that already states its value
+ * (UX-MEM-002: 78 unnamed progressbars were announced as just "progress bar").
+ */
+export function Bar({ value, max = 100, tone = 'accent', className, height = 'h-1.5', ticks = false, label }: {
   value: number;
   max?: number;
   tone?: Tone;
   className?: string;
   height?: string;
   ticks?: boolean;
+  label?: string;
 }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   const fill = {
@@ -219,10 +227,9 @@ export function Bar({ value, max = 100, tone = 'accent', className, height = 'h-
   return (
     <div
       className={cx('relative w-full bg-[var(--sf-data-track)]', height, className)}
-      role="progressbar"
-      aria-valuenow={Math.round(pct)}
-      aria-valuemin={0}
-      aria-valuemax={100}
+      {...(label
+        ? { role: 'progressbar', 'aria-label': label, 'aria-valuenow': Math.round(pct), 'aria-valuemin': 0, 'aria-valuemax': 100 }
+        : { 'aria-hidden': true })}
     >
       <div className={cx('h-full transition-[width] duration-500', fill)} style={{ width: `${pct}%` }} />
       {ticks ? (
@@ -248,12 +255,17 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   full?: boolean;
 };
 
-export function Button({ children, variant = 'outline', size = 'md', full, className, ...rest }: ButtonProps) {
+/**
+ * The classes of a Button, for a link that looks like one (S12): a button
+ * inside a link is two tab stops and invalid nesting, so a link to another
+ * screen carries the button's look itself.
+ */
+export function buttonClass({ variant = 'outline', size = 'md', full, className }: Pick<ButtonProps, 'variant' | 'size' | 'full' | 'className'> = {}): string {
   const base =
     'inline-flex items-center justify-center gap-2 cursor-pointer select-none transition-[filter,border-color,color,background] duration-150 disabled:opacity-40 disabled:cursor-not-allowed';
 
   const sizes = {
-    sm: 'min-h-9 px-3 text-[11px]',
+    sm: 'min-h-11 min-w-11 px-3 text-[11px]',
     md: 'min-h-11 px-4 text-[12px]',
     lg: 'min-h-14 px-5 text-[16px]',
   }[size];
@@ -271,10 +283,14 @@ export function Button({ children, variant = 'outline', size = 'md', full, class
 
   const ctaSize = variant === 'cta' ? { sm: 'text-[13px]', md: 'text-[15px]', lg: 'text-[18px]' }[size] : '';
 
+  return cx(base, sizes, variants, ctaSize, full && 'w-full', className);
+}
+
+export function Button({ children, variant = 'outline', size = 'md', full, className, ...rest }: ButtonProps) {
   return (
     <button
       type="button"
-      className={cx(base, sizes, variants, ctaSize, full && 'w-full', className)}
+      className={buttonClass({ variant, size, full, className })}
       {...rest}
     >
       {children}
@@ -393,16 +409,40 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
   );
 }
 
-/** Errors explain what happened and how to fix it. They do not apologise. */
-export function ErrorState({ title, body, onRetry, requestId, retryLabel }: {
+/** A 403 that is about this person's access, not a module the gym has not bought (that is the licence gate's). */
+export function isAccessDenied(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 403 && error.code !== 'MODULE_NOT_LICENSED';
+}
+
+/**
+ * Errors explain what happened and how to fix it. They do not apologise.
+ * Given the failed request's `error`, a refusal (403) is said as one: access
+ * is not available and the front desk can say why, with no retry that would
+ * only be refused again (UX-MEM-012).
+ */
+export function ErrorState({ title, body, onRetry, requestId, retryLabel, error }: {
   title: string;
   body: string;
   onRetry?: () => void;
   requestId?: string;
   /** The retry button's words, for a screen whose copy is translated. */
   retryLabel?: string;
+  /** The error that caused this state, so a refusal reads as one. */
+  error?: unknown;
 }) {
   const t = useT();
+  if (isAccessDenied(error)) {
+    const ref = requestId ?? (error as ApiError).requestId;
+    return (
+      <Panel className="flex flex-col items-start gap-3 p-5">
+        <Display size="sm" as="h3">
+          {t('permission.title')}
+        </Display>
+        <p className="max-w-[38ch] text-[13px] leading-relaxed text-foam-65">{t('permission.denied')}</p>
+        {ref ? <p className="font-utility text-[10px] tracking-[0.1em] text-foam-35">{t('common.ref', { id: ref })}</p> : null}
+      </Panel>
+    );
+  }
   return (
     <Panel tone="bad" className="flex flex-col items-start gap-3 p-5">
       <div className="flex items-center gap-2 text-chum">

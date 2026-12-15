@@ -145,7 +145,7 @@ export default function PackScreen() {
     return (
       <ScreenBody>
         <Stack>
-          <ErrorState
+          <ErrorState error={engagement.error}
             title={p('pack.error.title')}
             body={p('pack.error.body')}
             retryLabel={t('common.retry')}
@@ -319,7 +319,13 @@ export default function PackScreen() {
                   : t('pack.referral.joined', { count: d.referral.joined })}
               </p>
               {d.referral.target ? (
-                <Bar className="mt-2" value={d.referral.joined} max={d.referral.target} height="h-[3px]" />
+                <Bar
+                  className="mt-2"
+                  value={d.referral.joined}
+                  max={d.referral.target}
+                  height="h-[3px]"
+                  label={t('pack.referral.progress', { joined: d.referral.joined, target: d.referral.target })}
+                />
               ) : null}
               <div className="mt-3 flex gap-2">
                 <div

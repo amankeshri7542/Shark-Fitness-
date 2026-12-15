@@ -81,7 +81,7 @@ export default function NotificationsScreen() {
 
   if (isLoading) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('shell.notifications.link')}>
         <Stack>
           <Skeleton className="h-8" />
           {Array.from({ length: 5 }, (_, i) => (
@@ -94,9 +94,9 @@ export default function NotificationsScreen() {
 
   if (error || !data) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('shell.notifications.link')}>
         <Stack>
-          <ErrorState
+          <ErrorState error={error}
             title={t('notifications.error.title')}
             body={t('notifications.error.body')}
             retryLabel={common('common.retry')}
@@ -110,7 +110,7 @@ export default function NotificationsScreen() {
 
   if (data.items.length === 0) {
     return (
-      <ScreenBody>
+      <ScreenBody title={common('shell.notifications.link')}>
         <Stack>
           <EmptyState
             title={t('notifications.empty.title')}
@@ -122,7 +122,7 @@ export default function NotificationsScreen() {
   }
 
   return (
-    <ScreenBody>
+    <ScreenBody title={common('shell.notifications.link')}>
       <Stack>
         <SectionRule
           action={

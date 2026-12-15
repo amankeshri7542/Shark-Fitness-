@@ -6,8 +6,9 @@
 export const SEVERITIES = ['blocker', 'major', 'minor', 'polish'];
 export const APPS = { ADM: 'admin', MEM: 'member', WEB: 'website' };
 export const EFFORTS = ['S', 'M', 'L'];
-/** S12: `needs-owner` is a finding only the gym's owner can settle (a design or
- *  business call), with the reason in `note`. */
+/** S12: `needs-owner` is a finding only its owner can settle (a design or
+ *  business call for the gym's owner, or a measurement only a CI run can
+ *  take), with the reason in `note`. */
 export const STATUSES = ['open', 'fixed', 'wontfix', 'needs-owner'];
 
 const ID = /^UX-(ADM|MEM|WEB)-(\d{3})$/;

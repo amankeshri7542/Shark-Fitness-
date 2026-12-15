@@ -62,6 +62,7 @@ export const bookHi: Partial<Record<BookKey, string>> = {
   'book.row.cancel': 'रद्द करें',
   'book.row.waitlist': 'वेटलिस्ट',
   'book.row.pay': 'भरें',
+  'book.booked': 'बुक हो गई: {name}, {time}।',
   'book.row.book': 'बुक करें',
   'book.row.closed': 'बंद',
   'book.row.unavailable': 'उपलब्ध नहीं',
