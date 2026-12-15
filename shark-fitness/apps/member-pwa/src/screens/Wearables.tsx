@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { WearableImportResult, WearableImportSource, WearablesView } from '@shark/contracts';
-import { formatCalendarDate, formatDate, formatNumber } from '@shark/domain/format';
+import { formatCalendarDate, formatDate, formatNumber } from '../lib/format';
 import { ApiError, OfflineError, api } from '../lib/api';
 import { useCommunityT, type CommunityMessageKey, type CommunityT } from '../lib/i18n-community';
 import { useOnline } from '../lib/realtime';

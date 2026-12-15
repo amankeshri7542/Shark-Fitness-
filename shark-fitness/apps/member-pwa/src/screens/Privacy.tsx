@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CorrectionField, PrivacyCentreView, PrivacyRequestView } from '@shark/contracts';
 import { CORRECTION_FIELDS } from '@shark/contracts/community';
-import { formatDate } from '@shark/domain/format';
+import { formatDate } from '../lib/format';
 import { API_ORIGIN, ApiError, api } from '../lib/api';
 import { useCommunityT, type CommunityMessageKey, type CommunityT } from '../lib/i18n-community';
 import { useOnline } from '../lib/realtime';
