@@ -446,6 +446,9 @@ async function time(path: string): Promise<void> {
     const taken: number[] = [];
     let rows: number | undefined;
     for (let attempt = 0; attempt < warmups + samples; attempt += 1) {
+      // An export needs a sign-in within the last five minutes, and the run is longer than that:
+      // the owner counts as having just signed in again before each sample.
+      (ctx as unknown as { reauthenticatedAt: number }).reauthenticatedAt = Date.now();
       const started = performance.now();
       const body = JSON.stringify(withTenant(owner.tenantId, run));
       const elapsed = performance.now() - started;
