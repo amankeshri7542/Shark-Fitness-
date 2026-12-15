@@ -64,7 +64,7 @@ describe('shell accessibility (S12)', () => {
 });
 
 describe('a refused request reads as a refusal (S12, UX-MEM-012)', () => {
-  const refused = (code: string) => new ApiError(403, { error: { code, message: 'Forbidden', requestId: 'req_403' } });
+  const refused = (code: 'FORBIDDEN' | 'INTERNAL' | 'MODULE_NOT_LICENSED') => new ApiError(403, { error: { code, message: 'Forbidden', requestId: 'req_403' } });
 
   it('a 403 says access is not available and who can help, with no retry', () => {
     render(<ErrorState title="Could not load billing" body="Try again." onRetry={() => undefined} error={refused('FORBIDDEN')} />);

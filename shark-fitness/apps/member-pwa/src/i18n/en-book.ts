@@ -68,6 +68,7 @@ export const bookEn = {
   'book.row.cancel': 'Cancel',
   'book.row.waitlist': 'Waitlist',
   'book.row.pay': 'Pay',
+  'book.booked': 'Booked: {name} at {time}.',
   'book.row.book': 'Book',
   'book.row.closed': 'Closed',
   'book.row.unavailable': 'Unavailable',

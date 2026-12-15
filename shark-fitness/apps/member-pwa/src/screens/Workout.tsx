@@ -11,6 +11,9 @@ import { haptic, useUnits } from '../lib/preferences';
 import { QK } from '../lib/query-keys';
 import { type ActiveSet, useCopy, useWorkout } from '../lib/store';
 import { ScreenBody } from '../ui/shell';
+/* The shared sheet: it takes focus, keeps Tab inside and gives focus back
+   (UX-MEM-009; the old local copy left focus behind the scrim). */
+import { Sheet } from '../ui/Sheet';
 import { FreestylePicker, type LibraryExercise } from './workout/FreestylePicker';
 import { useWorkoutT, type WorkoutT } from './workout/copy';
 import { useT } from '../lib/i18n';
@@ -1364,44 +1367,6 @@ function Stepper({ label, unit, value, step, onAdjust }: {
         >
           <span aria-hidden="true">+</span>
         </button>
-      </div>
-    </div>
-  );
-}
-
-function Sheet({ title, children, onClose }: {
-  title: string;
-  children: React.ReactNode;
-  onClose: () => void;
-}) {
-  const t = useWorkoutT();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  return (
-    <div className="absolute inset-0 z-20 flex flex-col justify-end bg-scrim" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label={t('workout.close')} className="flex-1 cursor-pointer" onClick={onClose} />
-      <div className="sf-safe-bottom sf-sheet animate-rise border-t border-line-strong bg-overlay">
-        <div className="max-h-[72dvh] overflow-y-auto p-4">
-          <div className="flex items-center gap-2.5">
-            <Eyebrow>{title}</Eyebrow>
-            <span className="h-px flex-1 bg-line" />
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t('workout.close')}
-              className="grid h-9 w-9 flex-none place-items-center border border-line-strong hover:border-sonar hover:text-sonar"
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-          <div className="mt-3.5">{children}</div>
-        </div>
       </div>
     </div>
   );

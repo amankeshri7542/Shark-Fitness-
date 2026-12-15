@@ -194,7 +194,7 @@ describe('calendar link', () => {
     expect(field).toHaveValue(`${location.origin}/v1/calendar/cal_secret.ics`);
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     expect(writeText).toHaveBeenCalledWith(`${location.origin}/v1/calendar/cal_secret.ics`);
-    expect(screen.getByRole('status')).toHaveTextContent('Copied.');
+    expect(screen.getAllByRole('status').some((node) => node.textContent?.includes('Copied.'))).toBe(true);
   });
 
   it('does not show an existing link again; a new one needs a second yes', async () => {
@@ -218,7 +218,7 @@ describe('calendar link', () => {
     });
     renderBook();
     fireEvent.click(await screen.findByRole('button', { name: 'Turn off' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Your calendar link is off.');
+    await waitFor(() => expect(screen.getAllByRole('status').some((node) => node.textContent?.includes('Your calendar link is off.'))).toBe(true));
     expect(screen.getByRole('button', { name: 'Make my calendar link' })).toBeInTheDocument();
   });
 
@@ -232,5 +232,27 @@ describe('calendar link', () => {
     expect(await screen.findByText('Could not load your calendar link.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Book' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+});
+
+describe('the booking is announced', () => {
+  it('says the class and time in a status region that was already there', async () => {
+    serve([session()]);
+    renderBook();
+    await screen.findByRole('button', { name: 'Book' });
+    const region = screen.getAllByRole('status').find((node) => node.classList.contains('empty:hidden'))!;
+    expect(region).toBeEmptyDOMElement();
+    fireEvent.click(screen.getByRole('button', { name: 'Book' }));
+    await waitFor(() => expect(region).toHaveTextContent('Booked: Engine Room at 07:00.'));
+  });
+
+  it('the Book button is a real tab stop after the day strip', async () => {
+    serve([session()]);
+    renderBook();
+    const book = await screen.findByRole('button', { name: 'Book' });
+    expect(book.tagName).toBe('BUTTON');
+    expect(book).not.toHaveAttribute('tabindex', '-1');
+    const day = screen.getByRole('button', { name: /Sat 24/ });
+    expect(day.compareDocumentPosition(book) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

@@ -177,8 +177,11 @@ export default function BookScreen() {
       setActionError(null);
       setNotice(null);
     },
-    onSuccess: () => {
+    onSuccess: (_result, { session }) => {
       setPicking(null);
+      // Said in words and announced (the notice is a status region), so a
+      // keyboard or screen-reader member hears that the booking went through.
+      setNotice(t('book.booked', { name: session.name, time: session.localTime }));
       refresh();
     },
     onError: (e) => {
@@ -300,11 +303,15 @@ export default function BookScreen() {
             />
           ))}
 
-          {notice ? (
-            <Panel tone="good" className="p-3" role="status">
-              <p className="text-[13px] leading-relaxed text-foam-80">{notice}</p>
-            </Panel>
-          ) : null}
+          {/* The status region stays mounted, so a message put into it is read
+              out (a region that mounts with its text often is not). */}
+          <div role="status" className="empty:hidden">
+            {notice ? (
+              <Panel tone="good" className="p-3">
+                <p className="text-[13px] leading-relaxed text-foam-80">{notice}</p>
+              </Panel>
+            ) : null}
+          </div>
 
           {!data.membership.entitled ? (
             <Panel tone="warn" className="p-3.5">
