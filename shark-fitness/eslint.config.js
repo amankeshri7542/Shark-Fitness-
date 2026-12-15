@@ -115,6 +115,8 @@ const I18N_CONVERTED = [
   'apps/member-pwa/src/screens/NotificationPreferences.tsx',
   'apps/member-pwa/src/screens/community/Links.tsx',
   'apps/member-pwa/src/ui/CommunityStates.tsx',
+  'apps/admin-web/src/screens/community/GymBoard.tsx',
+  'apps/admin-web/src/screens/settings/CorrectionDecision.tsx',
 ];
 
 export default tseslint.config(
