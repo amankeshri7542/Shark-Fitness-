@@ -22,17 +22,27 @@ const emptyCell = (): AgeingCell => ({ count: 0, amountMinor: 0 });
 const emptyBuckets = (): Record<AgeingBucketKey, AgeingCell> =>
   Object.fromEntries(AGEING_BUCKETS.map((bucket) => [bucket.key, emptyCell()])) as Record<AgeingBucketKey, AgeingCell>;
 
-export function duesAgeing(ctx: RequestContext, requestedBranchId?: string | null): DuesAgeingReport {
-  requirePermission(ctx, 'billing.view');
-  const scope = branchScope(ctx, requestedBranchId);
-  const atMs = now();
+export interface BranchAgeing {
+  branchId: string;
+  branchName: string;
+  asOf: string;
+  archived: boolean;
+  buckets: Record<AgeingBucketKey, AgeingCell>;
+  total: AgeingCell;
+}
 
-  const tenant = db.select({ currency: schema.tenants.currency }).from(schema.tenants).where(eq(schema.tenants.id, ctx.tenantId)).get();
+/**
+ * The ageing of every unpaid invoice at these branches, per branch and in
+ * total, each judged against its own branch's local date. No permission check:
+ * callers decide who may see it (Billing → `billing.view`, Reports →
+ * `report.financial`, S10).
+ */
+export function ageingByBranch(tenantId: string, scope: string[], atMs = now()): { byBranch: Map<string, BranchAgeing>; grand: { buckets: Record<AgeingBucketKey, AgeingCell>; total: AgeingCell } } {
   const branches = scope.length
     ? db
         .select({ id: schema.branches.id, name: schema.branches.name, timezone: schema.branches.timezone, state: schema.branches.state })
         .from(schema.branches)
-        .where(and(eq(schema.branches.tenantId, ctx.tenantId), inArray(schema.branches.id, scope)))
+        .where(and(eq(schema.branches.tenantId, tenantId), inArray(schema.branches.id, scope)))
         .all()
     : [];
 
@@ -46,7 +56,7 @@ export function duesAgeing(ctx: RequestContext, requestedBranchId?: string | nul
         .from(schema.invoices)
         .where(
           and(
-            eq(schema.invoices.tenantId, ctx.tenantId),
+            eq(schema.invoices.tenantId, tenantId),
             inArray(schema.invoices.branchId, scope),
             sql`${schema.invoices.voided} = 0 and ${schema.invoices.totalMinor} > ${schema.invoices.paidMinor}`,
           ),
@@ -54,7 +64,7 @@ export function duesAgeing(ctx: RequestContext, requestedBranchId?: string | nul
         .all()
     : [];
 
-  const byBranch = new Map(
+  const byBranch = new Map<string, BranchAgeing>(
     branches.map((branch) => [
       branch.id,
       {
@@ -79,6 +89,14 @@ export function duesAgeing(ctx: RequestContext, requestedBranchId?: string | nul
       cell.amountMinor += amount;
     }
   }
+  return { byBranch, grand };
+}
+
+export function duesAgeing(ctx: RequestContext, requestedBranchId?: string | null): DuesAgeingReport {
+  requirePermission(ctx, 'billing.view');
+  const scope = branchScope(ctx, requestedBranchId);
+  const tenant = db.select({ currency: schema.tenants.currency }).from(schema.tenants).where(eq(schema.tenants.id, ctx.tenantId)).get();
+  const { byBranch, grand } = ageingByBranch(ctx.tenantId, scope);
 
   return {
     currency: tenant?.currency ?? 'INR',

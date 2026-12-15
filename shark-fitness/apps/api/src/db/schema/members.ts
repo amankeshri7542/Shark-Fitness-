@@ -71,6 +71,8 @@ export const members = sqliteTable(
     referralCodeUq: uniqueIndex('members_referral_code_uq').on(t.tenantId, t.referralCode),
     bySourceLead: index('members_source_lead_idx').on(t.tenantId, t.sourceLeadId),
     externalUq: uniqueIndex('members_external_uq').on(t.tenantId, t.externalSource, t.externalId),
+    /** Retention cohorts by join month (S10 analytics). */
+    byJoined: index('members_joined_idx').on(t.tenantId, t.joinedOn),
   }),
 );
 
@@ -185,6 +187,10 @@ export const memberships = sqliteTable(
     byTenantState: index('memberships_tenant_state_idx').on(t.tenantId, t.state, t.endsOn),
     byPrimary: index('memberships_primary_idx').on(t.tenantId, t.primaryMembershipId),
     externalUq: uniqueIndex('memberships_external_uq').on(t.tenantId, t.externalSource, t.externalId),
+    /** Terms sold in a period (S10 analytics). */
+    byCreated: index('memberships_tenant_created_idx').on(t.tenantId, t.createdAt),
+    /** Members' terms by member, covering what churn, coverage and first-sale checks read (S10 analytics). */
+    byTenantMember: index('memberships_tenant_member_idx').on(t.tenantId, t.memberId, t.state, t.startedOn, t.endsOn, t.cancelEffectiveOn, t.createdAt, t.id),
   }),
 );
 
@@ -202,7 +208,11 @@ export const membershipEvents = sqliteTable(
     source: text('source').notNull(),
     effectiveAt: integer('effective_at').notNull(),
   },
-  (t) => ({ byMembership: index('membership_events_idx').on(t.membershipId, t.effectiveAt) }),
+  (t) => ({
+    byMembership: index('membership_events_idx').on(t.membershipId, t.effectiveAt),
+    /** Terms that ended in a period, sales by person (S10 analytics). */
+    byState: index('membership_events_state_idx').on(t.tenantId, t.toState, t.effectiveAt),
+  }),
 );
 
 /**
@@ -383,6 +393,8 @@ export const leads = sqliteTable(
     byOwner: index('leads_owner_idx').on(t.ownerId),
     byMember: index('leads_member_idx').on(t.tenantId, t.memberId),
     byConverted: index('leads_converted_idx').on(t.tenantId, t.convertedMemberId),
+    /** Leads created in a period, per branch (S10 analytics). Tenant-led: the tenant scope adds tenant_id = ? to every read, and an index that does not lead with it loses (S10 PERFORMANCE-BASELINE). */
+    byBranchCreated: index('leads_branch_created_idx').on(t.tenantId, t.branchId, t.createdAt),
   }),
 );
 
@@ -400,7 +412,13 @@ export const leadActivities = sqliteTable(
     toStage: text('to_stage'),
     at: integer('at').notNull(),
   },
-  (t) => ({ byLead: index('lead_activities_idx').on(t.leadId, t.at) }),
+  (t) => ({
+    byLead: index('lead_activities_idx').on(t.leadId, t.at),
+    /** Leads won in a period (S10 analytics). */
+    byStage: index('lead_activities_stage_idx').on(t.tenantId, t.toStage, t.at),
+    /** A lead's moves, by lead (S10 funnel). */
+    byTenantLead: index('lead_activities_tenant_lead_idx').on(t.tenantId, t.leadId),
+  }),
 );
 
 /**

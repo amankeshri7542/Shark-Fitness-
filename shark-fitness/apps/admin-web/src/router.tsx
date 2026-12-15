@@ -38,6 +38,9 @@ const StoreScreen = lazyRouteComponent(() => import('./screens/Store'));
 const EquipmentScreen = lazyRouteComponent(() => import('./screens/Equipment'));
 const AutomationsScreen = lazyRouteComponent(() => import('./screens/Automations'));
 const ReportsScreen = lazyRouteComponent(() => import('./screens/Reports'));
+// S10: the owner's roll-up and its phone summary.
+const AnalyticsScreen = lazyRouteComponent(() => import('./screens/Analytics'));
+const AnalyticsMobileScreen = lazyRouteComponent(() => import('./screens/AnalyticsMobile'));
 const SupportScreen = lazyRouteComponent(() => import('./screens/Support'));
 const SettingsScreen = lazyRouteComponent(() => import('./screens/Settings'));
 const PlatformScreen = lazyRouteComponent(() => import('./screens/Platform'));
@@ -273,7 +276,7 @@ const automationsRoute = createRoute({
   }),
 });
 // S06: 'sales' is the lead funnel and lead sources (screens/reports/Sales.tsx).
-const REPORT_TABS = ['revenue', 'membership', 'attendance', 'trainer', 'retention', 'sales'] as const;
+const REPORT_TABS = ['revenue', 'membership', 'attendance', 'trainer', 'retention', 'sales', 'royalty', 'settlement'] as const;
 
 export interface ReportsSearch {
   tab: (typeof REPORT_TABS)[number];
@@ -303,6 +306,41 @@ const reportsRoute = createRoute({
     ...(typeof search.branchId === 'string' && search.branchId.length > 0 ? { branchId: search.branchId } : {}),
   }),
 });
+/* Analytics (S10): the view, the period, the scope and the staff order all
+   live in the URL, for the same reason as Reports. The lists mirror
+   screens/Analytics.tsx and contracts' STAFF_SORT_KEYS; they are repeated here
+   so the router does not pull the screen into the entry chunk. An id is kept
+   only if it looks like one; the server refuses anything else anyway. */
+const ANALYTICS_VIEWS = ['overview', 'revenue', 'members', 'cohorts', 'attendance', 'utilisation', 'leads', 'staff', 'dues', 'store'] as const;
+const ANALYTICS_SORTS = ['name', 'sales', 'renewals', 'collected', 'store', 'leads_won', 'classes', 'pt', 'overrides'] as const;
+const isScopeId = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v);
+
+export interface AnalyticsSearch {
+  view: (typeof ANALYTICS_VIEWS)[number];
+  from?: string;
+  to?: string;
+  regionId?: string;
+  branchId?: string;
+  sort?: (typeof ANALYTICS_SORTS)[number];
+}
+
+const analyticsRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  path: '/analytics',
+  component: AnalyticsScreen,
+  validateSearch: (search: Record<string, unknown>): AnalyticsSearch => ({
+    view: ANALYTICS_VIEWS.includes(search.view as never) ? (search.view as AnalyticsSearch['view']) : 'overview',
+    ...(isDay(search.from) ? { from: search.from } : {}),
+    ...(isDay(search.to) ? { to: search.to } : {}),
+    ...(isScopeId(search.regionId) ? { regionId: search.regionId } : {}),
+    ...(isScopeId(search.branchId) ? { branchId: search.branchId } : {}),
+    ...(ANALYTICS_SORTS.includes(search.sort as never) ? { sort: search.sort as AnalyticsSearch['sort'] } : {}),
+  }),
+});
+
+/** The owner's phone summary: today and the month so far. */
+const analyticsMobileRoute = createRoute({ getParentRoute: () => consoleRoute, path: '/analytics/today', component: AnalyticsMobileScreen });
+
 /** Same reasoning as Store: which surface is open belongs in the URL, and the
  *  validator returns a concrete value so search accumulating down the pathless
  *  console layout cannot hand the screen a tab that does not exist. */
@@ -323,7 +361,7 @@ const supportRoute = createRoute({
     ...(typeof search.ticket === 'string' && search.ticket.length > 0 ? { ticket: search.ticket } : {}),
   }),
 });
-const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'billing', 'desk', 'frontDesk', 'setup'] as const;
+const SETTINGS_TABS = ['business', 'branches', 'regions', 'privacy', 'security', 'integrations', 'billing', 'desk', 'frontDesk', 'franchise', 'setup'] as const;
 type SettingsSearch = { tab: (typeof SETTINGS_TABS)[number] };
 
 const settingsRoute = createRoute({
@@ -449,6 +487,8 @@ const routeTree = rootRoute.addChildren([
     equipmentRoute,
     automationsRoute,
     reportsRoute,
+    analyticsRoute,
+    analyticsMobileRoute,
     supportRoute,
     settingsRoute,
     platformRoute,

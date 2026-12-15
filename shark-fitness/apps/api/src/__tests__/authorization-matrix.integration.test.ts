@@ -143,16 +143,28 @@ function bodyFor(key: string, caller: { branchId: string }): Record<string, unkn
       return { branchId: caller.branchId, startsAt: at(6), endsAt: at(10), role: 'floor', note: null };
     case 'POST /v1/admin/store/products/:productId/stock':
       return { branchId: caller.branchId, delta: 1, reason: 'count_correction', note: null, unitCostMinor: null, overrideReason: null };
+    // S10: a real export, so the financial check for revenue is recorded too.
+    case 'POST /v1/admin/reports/analytics/export':
+      return { kind: 'revenue', from: '2026-03-01', to: '2026-03-31' };
     default:
       return {};
   }
 }
 
 /** Query strings for GET routes whose handlers need one. */
-const QUERIES: Record<string, string> = { 'GET /v1/admin/search': '?q=an' };
+const S10_PERIOD = '?from=2026-03-01&to=2026-03-31';
+const QUERIES: Record<string, string> = {
+  'GET /v1/admin/search': '?q=an',
+  // S10 analytics: a valid period, so each read goes past its scope check to
+  // every permission it asks for (member.view for the list, staff.view for staff).
+  ...Object.fromEntries(
+    ['overview', 'revenue', 'members', 'cohorts', 'peak-hours', 'utilisation', 'leads', 'staff', 'dues', 'store'].map((path) => [`GET /v1/admin/reports/analytics/${path}`, S10_PERIOD]),
+  ),
+  'GET /v1/admin/reports/analytics/members/list': `${S10_PERIOD}&kind=churned`,
+};
 
 /** Path parameters that are not record ids: a cross-tenant 404 does not apply. */
-const NOT_A_RECORD = new Set(['targetType']);
+const NOT_A_RECORD = new Set(['targetType', 'month']);
 
 /** One real Shark Fitness record per path parameter, by route area. */
 function sharkId(table: string, where = '1 = 1'): string | null {
@@ -272,6 +284,13 @@ function idFor(path: string, param: string): string {
       return pick('sync_connections');
     case 'conflictId':
       return pick('sync_conflicts');
+    // S10 franchise: no royalty rule is seeded (the owner sets every rate), so
+    // rule routes are proved cross-tenant in s10-franchise and in
+    // security-route-enumeration (which builds one); a month is a period.
+    case 'ruleId':
+      return pick('royalty_rules');
+    case 'month':
+      return '2026-11';
     case 'id':
       if (area.startsWith('privacy/holds')) return pick('legal_holds');
       if (area.startsWith('privacy/requests')) return pick('privacy_requests');

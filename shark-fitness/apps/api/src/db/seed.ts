@@ -252,6 +252,29 @@ const owner = staffByEmail.get('owner@sharkfitness.in')!;
 const branchManager = staffByEmail.get('manager@sharkfitness.in')!;
 const TRAINERS = [coachRehan, coachNikhil, coachPriya];
 
+/* S10 franchise (SAMPLE). HSR Trench is shown as a franchise branch so the
+   franchise screens and the royalty report have something true to show. The
+   franchisee is a SAMPLE name with no GSTIN, and there is deliberately no
+   royalty rule: the rate, the fee and the minimum are the owner's figures
+   (PRD-v3 §13), so the report says "no royalty rule set" until one is made. */
+db.update(schema.branches).set({ ownershipType: 'franchise' }).where(eq(schema.branches.id, 'br_hsr')).run();
+db.insert(schema.branchFranchisees)
+  .values({
+    id: 'frn_sample_hsr',
+    tenantId,
+    branchId: 'br_hsr',
+    legalName: 'SAMPLE Trench Fitness LLP',
+    gstin: null,
+    contactName: 'SAMPLE franchisee contact',
+    contactPhone: null,
+    contactEmail: null,
+    createdByUserId: owner.userId,
+    updatedByUserId: owner.userId,
+    createdAt: NOW - 400 * DAY,
+    updatedAt: NOW - 400 * DAY,
+  })
+  .run();
+
 db.insert(schema.commissionRates)
   .values([
     { id: id('cmr'), tenantId, kind: 'session', ratePct: 40, version: 'v2', effectiveFrom: '2026-01-01' },

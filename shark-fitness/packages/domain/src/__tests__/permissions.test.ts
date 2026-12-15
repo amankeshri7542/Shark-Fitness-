@@ -113,3 +113,23 @@ describe('what a platform operator sees in the rail', () => {
     expect(keys).not.toContain('reports');
   });
 });
+
+describe('franchise and royalty (S10)', () => {
+  it('leaves ownership and royalty rules to the owner alone', () => {
+    expect(can('owner', 'franchise.manage')).toBe(true);
+    for (const role of ['regional_manager', 'branch_manager', 'accountant', 'reception', 'trainer', 'member'] as const) {
+      expect(can(role, 'franchise.manage')).toBe(false);
+    }
+  });
+
+  it('shows every royalty statement to the owner and the accountant, and only their own to a branch manager', () => {
+    expect(can('owner', 'royalty.view')).toBe(true);
+    expect(can('accountant', 'royalty.view')).toBe(true);
+    expect(can('branch_manager', 'royalty.view')).toBe(false);
+    expect(can('branch_manager', 'royalty.statement.own')).toBe(true);
+    for (const role of ['regional_manager', 'reception', 'trainer', 'member'] as const) {
+      expect(can(role, 'royalty.view')).toBe(false);
+      expect(can(role, 'royalty.statement.own')).toBe(false);
+    }
+  });
+});

@@ -30,6 +30,7 @@ export const TENANT_SCOPE_BOUNDARY = {
   'apps/api/src/db/bootstrap.ts': 'operator CLI creates a tenant, then writes inside it',
   'apps/api/src/db/e2e-accounts.ts': 'e2e fixture, bound to the SAMPLE gym',
   'apps/api/src/db/mfa-fixture.ts': 'test fixture enrolling staff of every SAMPLE gym',
+  'apps/api/scripts/sample-scale.ts': 'S10 SAMPLE scale timing reads the SAMPLE gym as its owner, on a scratch database only',
   'apps/api/src/middleware/index.ts': 'opens the request scope, binds the session tenant; platformOnly runs as system',
   'apps/api/src/routes/auth.ts': 'gym picker; activation link names its gym; step-up of a support operator',
   'apps/api/src/routes/public.ts': 'public website binds the gym named by the slug',
@@ -118,6 +119,17 @@ const I18N_CONVERTED = [
   'apps/admin-web/src/screens/exchange/AccountingExport.tsx',
   'apps/admin-web/src/screens/exchange/CalendarLinks.tsx',
   'apps/admin-web/src/screens/exchange/shared.tsx',
+  // S10 owner analytics: the roll-up, its views and the phone summary.
+  'apps/admin-web/src/screens/Analytics.tsx',
+  'apps/admin-web/src/screens/AnalyticsMobile.tsx',
+  'apps/admin-web/src/screens/analytics/Views.tsx',
+  'apps/admin-web/src/screens/analytics/shared.tsx',
+  // S10: branch ownership, royalty rules, royalty and settlement reports, downloads.
+  'apps/admin-web/src/screens/settings/Franchise.tsx',
+  'apps/admin-web/src/screens/settings/RoyaltyRules.tsx',
+  'apps/admin-web/src/screens/reports/Royalty.tsx',
+  'apps/admin-web/src/screens/reports/Settlement.tsx',
+  'apps/admin-web/src/screens/reports/DownloadButtons.tsx',
   // S08 member app v2 (EN/HI): every member screen.
   'apps/member-pwa/src/screens/Home.tsx',
   'apps/member-pwa/src/screens/Profile.tsx',

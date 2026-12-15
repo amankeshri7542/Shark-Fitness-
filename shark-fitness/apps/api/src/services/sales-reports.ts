@@ -86,7 +86,7 @@ export interface SourcesReport {
   byCampaign: Array<{ code: string; campaignId: string | null; campaignName: string | null } & SourceRow>;
 }
 
-interface CohortLead {
+export interface CohortLead {
   id: string;
   branchId: string;
   source: string;
@@ -102,19 +102,19 @@ interface CohortLead {
 const CLOSED_LOST = new Set(['lost', 'disqualified']);
 const TRIAL_INDEX = LEAD_FUNNEL_STAGES.indexOf('trial_booked');
 
-function cohort(ctx: RequestContext, range: ReportRange): { leads: CohortLead[]; meta: SalesMeta } {
-  requirePermission(ctx, 'report.view');
-  validateRange(range);
-  const branchIds = scopeFor(ctx, range.branchId);
-  const timeZone = zoneFor(ctx, branchIds);
-  const window = localDayRange(range.from, range.to, timeZone);
+/**
+ * The leads created in [from, to) at these branches, each with how far it got.
+ * No permission check: callers scope and authorise (the sales reports here,
+ * owner analytics in S10, which runs it once per time zone).
+ */
+export function leadCohortAt(tenantId: string, branchIds: string[], window: { from: number; to: number }): CohortLead[] {
   const rows = branchIds.length
     ? db
         .select()
         .from(schema.leads)
         .where(
           and(
-            eq(schema.leads.tenantId, ctx.tenantId),
+            eq(schema.leads.tenantId, tenantId),
             inArray(schema.leads.branchId, branchIds),
             gte(schema.leads.createdAt, window.from),
             lt(schema.leads.createdAt, window.to),
@@ -128,7 +128,7 @@ function cohort(ctx: RequestContext, range: ReportRange): { leads: CohortLead[];
     for (const a of db
       .select({ leadId: schema.leadActivities.leadId, toStage: schema.leadActivities.toStage, at: schema.leadActivities.at })
       .from(schema.leadActivities)
-      .where(and(eq(schema.leadActivities.tenantId, ctx.tenantId), inArray(schema.leadActivities.leadId, ids.slice(i, i + 500))))
+      .where(and(eq(schema.leadActivities.tenantId, tenantId), inArray(schema.leadActivities.leadId, ids.slice(i, i + 500))))
       .all()) {
       if (!a.toStage) continue;
       const list = history.get(a.leadId) ?? [];
@@ -136,7 +136,7 @@ function cohort(ctx: RequestContext, range: ReportRange): { leads: CohortLead[];
       history.set(a.leadId, list);
     }
   }
-  const leads = rows.map((lead): CohortLead => {
+  return rows.map((lead): CohortLead => {
     const moves = history.get(lead.id) ?? [];
     const furthest = furthestFunnelIndex(['new', lead.stage, ...moves.map((m) => m.to)]);
     const wonMove = moves.filter((m) => m.to === 'won').sort((a, b) => a.at - b.at)[0];
@@ -153,6 +153,14 @@ function cohort(ctx: RequestContext, range: ReportRange): { leads: CohortLead[];
       createdAt: lead.createdAt,
     };
   });
+}
+
+function cohort(ctx: RequestContext, range: ReportRange): { leads: CohortLead[]; meta: SalesMeta } {
+  requirePermission(ctx, 'report.view');
+  validateRange(range);
+  const branchIds = scopeFor(ctx, range.branchId);
+  const timeZone = zoneFor(ctx, branchIds);
+  const leads = leadCohortAt(ctx.tenantId, branchIds, localDayRange(range.from, range.to, timeZone));
   const names = branchNames(ctx.tenantId);
   return {
     leads,
