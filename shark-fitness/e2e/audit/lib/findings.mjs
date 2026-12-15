@@ -6,7 +6,8 @@
 export const SEVERITIES = ['blocker', 'major', 'minor', 'polish'];
 export const APPS = { ADM: 'admin', MEM: 'member', WEB: 'website' };
 export const EFFORTS = ['S', 'M', 'L'];
-export const STATUSES = ['open', 'fixed', 'wontfix'];
+/** S12 triage adds needs-owner: a finding only its owner (or a CI run) can close. */
+export const STATUSES = ['open', 'fixed', 'wontfix', 'needs-owner'];
 
 const ID = /^UX-(ADM|MEM|WEB)-(\d{3})$/;
 const WCAG = /^[1-4]\.\d{1,2}\.\d{1,2}$/;

@@ -49,6 +49,12 @@ test('each broken rule is reported, by id', () => {
   }
 });
 
+test('S12 triage statuses are accepted, with a note', () => {
+  for (const status of ['fixed', 'wontfix', 'needs-owner']) {
+    assert.deepEqual(validateFindings([finding({ status, note: 'S12: why.' })]), []);
+  }
+});
+
 test('a WCAG criterion alone, or a PRD reference alone, is enough', () => {
   assert.deepEqual(validateFindings([finding({ prdRef: '' })]), []);
   assert.deepEqual(validateFindings([finding({ wcag: [] })]), []);
